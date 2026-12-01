@@ -11,8 +11,13 @@ import Combine
 class VehicleIntent: MviIntentProtocol {
     private weak var modelAction: VehicleModelActionProtocol?
     private weak var modelRouter: VehicleModelRouterProtocol?
-    private var findVehicleTimer: Timer?
     private let bindingCoordinator: VehicleBindingCoordinator
+
+    // MARK: - 远控编排（IOS-APP-DSN-CR-014 D-014-1）
+    /// 一次用户意图的生命周期（提交 → 轮询 / 恢复 → 终态 → 清理）
+    private let remoteCoordinator: RemoteOperationCoordinator
+    /// 待二次确认的车控意图（高风险动作必须确认）
+    private var pendingRemoteConfirm: PendingRemoteSubmit?
     private var startedContext: VehiclePageContext?
     /// 是否已请求过我的车辆列表（用于 VSO 返回 VIN 后自动补全上下文）
     private var didRequestVehicleList = false
@@ -28,12 +33,17 @@ class VehicleIntent: MviIntentProtocol {
 
     init(model: VehicleModelActionProtocol & VehicleModelRouterProtocol,
          loginGate: LoginGateProviding = AppLoginGate.shared,
-         pendingQRTokenStore: PendingQRTokenStore = PendingQRTokenStore()) {
+         pendingQRTokenStore: PendingQRTokenStore = PendingQRTokenStore(),
+         remoteCoordinator: RemoteOperationCoordinator = RemoteOperationCoordinator()) {
         self.modelAction = model
         self.modelRouter = model
         self.loginGate = loginGate
         self.pendingQRTokenStore = pendingQRTokenStore
         self.bindingCoordinator = VehicleBindingCoordinator(service: ServiceContainer.vehicleBindingService)
+        self.remoteCoordinator = remoteCoordinator
+        if let output = model as? RemoteOperationCoordinatorOutput {
+            remoteCoordinator.output = output
+        }
         bindCoordinator()
         bindLoginState()
     }
@@ -137,6 +147,7 @@ class VehicleIntent: MviIntentProtocol {
         pendingQRTokenStore.invalidate()
         modelAction?.setContext(context)
         bindingCoordinator.start(context: context)
+        bindRemoteContext(context)
         if reloadVehicleIndex {
             modelAction?.displayLoading()
             loadVehicleIndex(fallbackVin: context.vin)
@@ -151,6 +162,15 @@ class VehicleIntent: MviIntentProtocol {
         let rawVin = VehicleVin.normalize(VehicleManager.shared.getCurrentVin())
         let vin = VehicleVin.isValid(rawVin) ? rawVin : nil
         return VehiclePageContext(accountId: accountId, vehicleId: vehicleId, vin: vin)
+    }
+
+    /// 远控上下文与页面上下文对齐（代次变化即停轮询、清空旧快照）
+    private func bindRemoteContext(_ context: VehiclePageContext) {
+        let remote = RemoteControlPageContext(accountId: context.accountId,
+                                              vehicleId: context.vehicleId,
+                                              vin: context.vin)
+        remoteCoordinator.bind(context: remote)
+        remoteCoordinator.loadSnapshot()
     }
 
     private func loadVehicleIndex(fallbackVin: String?) {
@@ -168,6 +188,7 @@ class VehicleIntent: MviIntentProtocol {
                         self.startedContext = updated
                         self.modelAction?.setContext(updated)
                         self.bindingCoordinator.start(context: updated)
+                        self.bindRemoteContext(updated)
                     }
                 } else {
                     self.modelAction?.displayError(text: response.message ?? "异常")
@@ -255,7 +276,13 @@ extension VehicleIntent: VehicleIntentProtocol {
     }
 
     func onScenePhaseChange(isActive: Bool) {
-        guard !isActive else { return }
+        // 后台立即停止轮询（INV-014-9 ④）；`.inactive`（控制中心 / 来电）不打断
+        remoteCoordinator.handleScenePhase(isActive: isActive)
+        guard !isActive else {
+            // 回前台：按 operationId 对未终态操作各查一次（推送仅提示，不解析 extras）
+            onAppBecomeActive()
+            return
+        }
         // 后台停止自动恢复；回前台不自动重启（仅保留手动刷新）
         bindingCoordinator.pausePolling()
     }
@@ -293,204 +320,133 @@ extension VehicleIntent: VehicleIntentProtocol {
         AppRouter.shared.push(.marketing(.orderDetail(orderNo: orderNo)))
     }
 
+    // MARK: - 远程操作（IOS-APP-DSN-CR-014 §5.1）
+
+    /// 上锁：真实提交（`LOCK`）；契约未要求二次确认，但提交期间入口禁用
     func onTapLock() {
-        modelAction?.buttonLoading(button: "lock")
-        ServiceContainer.vehicleService.lockVehicle { result in
-            switch result {
-            case .success(let response):
-                if response.isSuccess {
-                    // 更新本地状态
-                    var vehicle = mockVehicle()
-                    vehicle.lockState = true
-                    self.modelAction?.updateVehicle(vehicle: vehicle, button: "lock")
-                } else {
-                    self.modelAction?.displayError(text: response.message ?? "异常")
-                }
-            case .failure(let error):
-                print(error)
-                self.modelAction?.displayError(text: "请求异常")
-            }
-        }
+        submitRemoteControl(kind: .lock, type: .lock, requiresConfirmation: false)
     }
+
+    /// 解锁：高风险动作，必须二次确认（Q-014-4 初定 UNLOCK / WINDOW_OPEN 必确认）
     func onTapUnlock() {
-        modelAction?.buttonLoading(button: "lock")
-        if BluetoothManager.shared.isConnected() {
-            BluetoothApi.unlockVehicle() { (result: Result<BluetoothResponse<NoReply>, Error>) in
-                switch result {
-                case .success(let response):
-                    if(response.isSuccess) {
-                        var vehicle = mockVehicle()
-                        vehicle.lockState = false
-                        self.modelAction?.updateVehicle(vehicle: vehicle, button: "lock")
-                    } else {
-                        self.modelAction?.displayError(text: response.message ?? "异常")
-                    }
-                case let .failure(error):
-                    self.modelAction?.displayError(text: "请求异常")
-                }
-            }
-        } else {
-            TspApi.unlockVehicle() { (result: Result<TspResponse<NoReply>, Error>) in
-                switch result {
-                case .success(let response):
-                    if(response.isSuccess) {
-                        var vehicle = mockVehicle()
-                        vehicle.lockState = false
-                        self.modelAction?.updateVehicle(vehicle: vehicle, button: "lock")
-                    } else {
-                        self.modelAction?.displayError(text: response.message ?? "异常")
-                    }
-                case let .failure(error):
-                    self.modelAction?.displayError(text: "请求异常")
-                }
-            }
-        }
+        submitRemoteControl(kind: .lock, type: .unlock, requiresConfirmation: true)
     }
-    func onTapSetWindow(percent: Int) {
-        modelAction?.buttonLoading(button: "window")
-        if BluetoothManager.shared.isConnected() {
-            BluetoothApi.setWindow(percent: percent) { (result: Result<BluetoothResponse<NoReply>, Error>) in
-                switch result {
-                case .success(let response):
-                    if(response.isSuccess) {
-                        var vehicle = mockVehicle()
-                        vehicle.windowPercentage = percent
-                        self.modelAction?.updateVehicle(vehicle: vehicle, button: "window")
-                    } else {
-                        self.modelAction?.displayError(text: response.message ?? "异常")
-                    }
-                case let .failure(error):
-                    self.modelAction?.displayError(text: "请求异常")
-                }
-            }
-        } else {
-            TspApi.setWindow(percent: percent) { (result: Result<TspResponse<NoReply>, Error>) in
-                switch result {
-                case .success(let response):
-                    if(response.isSuccess) {
-                        var vehicle = mockVehicle()
-                        vehicle.windowPercentage = percent
-                        self.modelAction?.updateVehicle(vehicle: vehicle, button: "window")
-                    } else {
-                        self.modelAction?.displayError(text: response.message ?? "异常")
-                    }
-                case let .failure(error):
-                    self.modelAction?.displayError(text: "请求异常")
-                }
-            }
-        }
+
+    /// 车窗：**P1/P2 · TBD-P12** —— 目标口径·待需求细化（§22.7.3 含 TC-014-26）。
+    /// 本期只渲染入口：不生成 `targets[]`、不做参数交互、**不调接口**。
+    func onTapWindow(action: VehicleWindowAction) {
+        guard ensureRemotePrecondition(kind: .window) else { return }
+        modelAction?.displayInfo(text: VehicleRemoteTodo.tbdP12WindowKey, button: "")
     }
-    func onTapSetTrunk(percent: Int) {
-        modelAction?.buttonLoading(button: "trunk")
-        if BluetoothManager.shared.isConnected() {
-            BluetoothApi.setTrunk(percent: percent) { (result: Result<BluetoothResponse<NoReply>, Error>) in
-                switch result {
-                case .success(let response):
-                    if(response.isSuccess) {
-                        var vehicle = mockVehicle()
-                        vehicle.trunkPercentage = percent
-                        self.modelAction?.updateVehicle(vehicle: vehicle, button: "trunk")
-                    } else {
-                        self.modelAction?.displayError(text: response.message ?? "异常")
-                    }
-                case let .failure(error):
-                    self.modelAction?.displayError(text: "请求异常")
-                }
-            }
-        } else {
-            TspApi.setTrunk(percent: percent) { (result: Result<TspResponse<NoReply>, Error>) in
-                switch result {
-                case .success(let response):
-                    if(response.isSuccess) {
-                        var vehicle = mockVehicle()
-                        vehicle.trunkPercentage = percent
-                        self.modelAction?.updateVehicle(vehicle: vehicle, button: "trunk")
-                    } else {
-                        self.modelAction?.displayError(text: response.message ?? "异常")
-                    }
-                case let .failure(error):
-                    self.modelAction?.displayError(text: "请求异常")
-                }
-            }
-        }
-    }
+
+    /// 寻车：真实提交（`FIND_VEHICLE`）
     func onTapFind() {
-        modelAction?.buttonLoading(button: "find")
-        if BluetoothManager.shared.isConnected() {
-            BluetoothApi.findVehicle() { (result: Result<BluetoothResponse<NoReply>, Error>) in
-                switch result {
-                case .success(let response):
-                    if(response.isSuccess) {
-                        let vehicle = mockVehicle()
-                        self.modelAction?.updateVehicle(vehicle: vehicle, button: "find")
-                    } else {
-                        self.modelAction?.displayError(text: response.message ?? "异常")
-                    }
-                case let .failure(error):
-                    self.modelAction?.displayError(text: "请求异常")
-                }
-            }
-        } else {
-            TspApi.findVehicle(vin: "HWYZTEST000000001") { (result: Result<TspResponse<RemoteControlState>, Error>) in
-                switch result {
-                case .success(let response):
-                    if(response.isSuccess) {
-                        if let cmdId = response.data?.cmdId as? String {
-                            self.modelAction?.mappingCmdId(cmdId: cmdId, button: "find")
-                            self.startGetFindVehicleState(cmdId: cmdId)
-                        }
-                    } else {
-                        self.modelAction?.displayError(text: response.message ?? "异常", button: "find")
-                    }
-                case let .failure(error):
-                    self.modelAction?.displayError(text: error.localizedDescription, button: "find")
-                }
-            }
+        submitRemoteControl(kind: .find, type: .findVehicle, requiresConfirmation: false)
+    }
+
+    /// 空调：**P1/P2 · TBD-P12** —— 参数级校验矩阵（§22.5.3）待需求细化。
+    /// 本期只渲染入口：不传 `parameters`、**不调接口**。
+    func onTapClimate(action: VehicleClimateAction) {
+        guard ensureRemotePrecondition(kind: .climate) else { return }
+        modelAction?.displayInfo(text: VehicleRemoteTodo.tbdP12ClimateKey, button: "")
+    }
+
+    /// 刷新车况快照：`POST status/refresh`（202 + operationId）→ 随后读取一次 `GET status`
+    func onTapRefreshSnapshot() {
+        guard ensureRemotePrecondition(kind: .refresh) else { return }
+        remoteCoordinator.refreshSnapshot(requestedFields: nil)
+    }
+
+    /// 刷新操作结果：**只发 `GET /operations`，零 `POST`**
+    func onTapRefreshOperation() {
+        remoteCoordinator.refreshCurrentOperation()
+    }
+
+    /// 冷启动 / 回前台：对未终态上下文按 operationId 各查一次
+    func onAppBecomeActive() {
+        remoteCoordinator.resumeOnAppActive()
+    }
+
+    // MARK: 前置校验与提交
+
+    /// ① 登录态 ② 上下文（账号 / 车辆 / 合法 VIN）③ 非 busy ④ 未限流 ⑤ 能力门禁在协调器内判定
+    private func ensureRemotePrecondition(kind: RemoteActionKind) -> Bool {
+        guard loginGate.isLoggedIn else {
+            modelAction?.displayError(text: "remote_op_authentication_required")
+            modelRouter?.routeToLogin()
+            return false
         }
-    }
-    private func startGetFindVehicleState(cmdId: String) {
-        let queue = DispatchQueue.global(qos: .background)
-        queue.async {
-            self.findVehicleTimer = Timer.scheduledTimer(withTimeInterval: 5.0, repeats: true) { timer in
-                self.getCmdState(cmdId: cmdId)
-            }
-            RunLoop.current.run()
+        guard let context = startedContext, context.hasAccountAndVehicle,
+              let vin = context.vin, VehicleVin.isValid(vin) else {
+            modelAction?.displayError(text: "remote_op_invalid_request")
+            return false
         }
+        if remoteCoordinator.isBusy(kind) { return false }
+        if let until = remoteCoordinator.rateLimitedUntil, Date() < until { return false }
+        return true
     }
-    func stopGetFindVehicleState() {
-        findVehicleTimer?.invalidate()
-        findVehicleTimer = nil
-    }
-    private func getCmdState(cmdId: String) {
-        TspApi.getCmdState(vin: "HWYZTEST000000001", cmdId: cmdId) { (result: Result<TspResponse<RemoteControlState>, Error>) in
-            switch result {
-            case .success(let response):
-                if response.isSuccess {
-                    let cmdId = response.data?.cmdId
-                    let button: String = (self.modelAction?.getCmdIdMapping(cmdId: cmdId!)!)!
-                    let cmdState = response.data?.cmdState
-                    if(cmdState == "EXECUTING") {
-                        self.modelAction?.buttonExecuting(button: button)
-                    }
-                    if(cmdState == "SUCCESS") {
-                        self.stopGetFindVehicleState()
-                        self.modelAction?.displayInfo(text: "执行成功", button: button)
-                    }
-                    if(cmdState == "FAILURE") {
-                        self.stopGetFindVehicleState()
-                        self.modelAction?.displayError(text: "执行失败", button: button)
-                    }
-                    DispatchQueue.main.async {
-                        
-                    }
-                } else {
-                    // Handle error
-                    print("Error polling find vehicle status: \(response.message ?? "Unknown error")")
-                }
-            case .failure(let error):
-                // Handle network error
-                print("Network error while polling find vehicle status: \(error.localizedDescription)")
-            }
+
+    private func submitRemoteControl(kind: RemoteActionKind,
+                                     type: RemoteOperationType,
+                                     requiresConfirmation: Bool,
+                                     targets: [TargetVo]? = nil,
+                                     requestedFields: [String]? = nil,
+                                     parameters: RemoteOperationParametersDTO? = nil) {
+        guard ensureRemotePrecondition(kind: kind) else { return }
+        guard remoteCoordinator.isOperationEnabled(type) else {
+            modelAction?.displayError(text: RemoteControlError.capabilityUnsupported.messageKey)
+            return
         }
+        // 二次确认：脱敏 VIN + 目标动作（禁止「一键全开」类无确认批量操作）
+        if requiresConfirmation {
+            pendingRemoteConfirm = PendingRemoteSubmit(kind: kind,
+                                                       type: type,
+                                                       targets: targets,
+                                                       requestedFields: requestedFields,
+                                                       parameters: parameters)
+            let maskedVin = VehicleVinMask.mask(startedContext?.vin) ?? "-"
+            modelAction?.updateRemoteConfirmation(RemoteControlConfirmation(type: type, maskedVin: maskedVin))
+            return
+        }
+        performSubmit(kind: kind, type: type, targets: targets, requestedFields: requestedFields, parameters: parameters)
     }
+
+    private func performSubmit(kind: RemoteActionKind,
+                               type: RemoteOperationType,
+                               targets: [TargetVo]?,
+                               requestedFields: [String]?,
+                               parameters: RemoteOperationParametersDTO?) {
+        remoteCoordinator.submit(kind: kind,
+                                 operationType: type,
+                                 targets: targets,
+                                 requestedFields: requestedFields,
+                                 parameters: parameters)
+    }
+
+    /// 确认：确认即「同一意图」，复用同一幂等键（不重复生成）
+    func onConfirmRemoteControl() {
+        guard let pending = pendingRemoteConfirm else { return }
+        pendingRemoteConfirm = nil
+        modelAction?.updateRemoteConfirmation(nil)
+        performSubmit(kind: pending.kind,
+                      type: pending.type,
+                      targets: pending.targets,
+                      requestedFields: pending.requestedFields,
+                      parameters: pending.parameters)
+    }
+
+    /// 取消：零请求、零状态变更、不消耗幂等键
+    func onCancelRemoteControl() {
+        pendingRemoteConfirm = nil
+        modelAction?.updateRemoteConfirmation(nil)
+    }
+}
+
+/// 待二次确认的提交参数（确认前不发请求）
+private struct PendingRemoteSubmit {
+    var kind: RemoteActionKind
+    var type: RemoteOperationType
+    var targets: [TargetVo]?
+    var requestedFields: [String]?
+    var parameters: RemoteOperationParametersDTO?
 }

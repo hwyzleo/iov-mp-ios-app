@@ -38,14 +38,24 @@ protocol VehicleIntentProtocol : MviIntentProtocol {
     func onVehicleDataChanged()
     /// 点击订单详情
     func onTapOrderDetail()
-    /// 点击上锁
+    /// 点击上锁（LOCK，真实提交，二次确认）
     func onTapLock()
-    /// 点击解锁
+    /// 点击解锁（UNLOCK，真实提交，二次确认）
     func onTapUnlock()
-    /// 点击设置窗户打开度
-    func onTapSetWindow(percent: Int)
-    /// 点击设置后备箱打开度
-    func onTapSetTrunk(percent: Int)
-    /// 点击寻车
+    /// 车窗（P1/P2：入口存在但参数交互标 TBD-P12，不调接口）
+    func onTapWindow(action: VehicleWindowAction)
+    /// 点击寻车（FIND_VEHICLE，真实提交）
     func onTapFind()
+    /// 空调（P1/P2：入口存在但参数交互标 TBD-P12，不调接口）
+    func onTapClimate(action: VehicleClimateAction)
+    /// 刷新车况快照（POST status/refresh → GET status）
+    func onTapRefreshSnapshot()
+    /// 刷新当前操作结果（只发 GET /operations，零 POST）
+    func onTapRefreshOperation()
+    /// 场景激活（冷启动 / 回前台）按 operationId 恢复
+    func onAppBecomeActive()
+    /// 确认高风险车控动作（确认 = 同一意图，复用同一幂等键）
+    func onConfirmRemoteControl()
+    /// 取消高风险车控动作（不产生请求、不消耗幂等键）
+    func onCancelRemoteControl()
 }

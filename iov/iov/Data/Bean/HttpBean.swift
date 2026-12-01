@@ -622,18 +622,6 @@ struct ProductOrder: Codable {
     var remainingPoints: Int32
 }
 
-/// 远控状态
-struct RemoteControlState: Codable {
-    /// 车架号
-    var vin: String
-    /// 指令ID
-    var cmdId: String
-    /// 指令状态
-    var cmdState: String
-    /// 远控指令错误信息
-    var failureMsg: String?
-}
-
 /// 发送手机验证码请求
 struct SendMobileCodeRequest: Codable {
     var mobile: String

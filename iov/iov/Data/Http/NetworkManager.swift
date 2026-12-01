@@ -23,6 +23,20 @@ struct HTTPConditionalResponse {
     }
 }
 
+/// 带元信息的响应（IOS-APP-DSN-CR-014 §6.2 / §9.1）
+///
+/// 远控需要同时拿到：HTTP 状态（202 受理判定）、响应头（`701003` 的 `Retry-After`）、响应体（包络码）。
+/// 既有 `requestGet` / `requestPost` 的签名与语义保持不变。
+struct HTTPResponseMetadata {
+    let statusCode: Int
+    let headers: [String: String]
+    let data: Data
+
+    func headerValue(_ name: String) -> String? {
+        headers.first { $0.key.caseInsensitiveCompare(name) == .orderedSame }?.value
+    }
+}
+
 // 网络模块,设计为单例模式
 class NetworkManager {
     // 共享对象
@@ -176,6 +190,66 @@ class NetworkManager {
     static func redactedURL(_ url: String) -> String {
         guard let index = url.firstIndex(of: "?") else { return url }
         return String(url[..<index]) + "?***"
+    }
+
+    // MARK: - 带元信息的请求（远控专用，IOS-APP-DSN-CR-014 §6）
+
+    /// POST 并保留状态码 / 响应头（不改变既有 `requestPost` 语义）
+    @discardableResult
+    func requestPostWithMetadata(path: String,
+                                 parameters: Parameters?,
+                                 headers: HTTPHeaders?,
+                                 completion: @escaping (Result<HTTPResponseMetadata, Error>) -> Void) -> DataRequest {
+        logRequest(method: "POST", url: path)
+        return session.request(path,
+                   method: .post,
+                   parameters: parameters,
+                   encoding: JSONEncoding.default,
+                   headers: headers,
+                   requestModifier: { $0.timeoutInterval = 30 })
+            .responseData(emptyResponseCodes: Set(200...599)) { response in
+                self.logResponse(method: "POST", url: path, statusCode: response.response?.statusCode)
+                switch response.result {
+                case let .success(data):
+                    completion(.success(self.metadata(from: response.response, data: data)))
+                case let .failure(error):
+                    completion(.failure(self.mappedError(error)))
+                }
+            }
+    }
+
+    /// GET 并保留状态码 / 响应头
+    @discardableResult
+    func requestGetWithMetadata(path: String,
+                                parameters: Parameters?,
+                                headers: HTTPHeaders?,
+                                completion: @escaping (Result<HTTPResponseMetadata, Error>) -> Void) -> DataRequest {
+        logRequest(method: "GET", url: path)
+        return session.request(path,
+                   parameters: parameters,
+                   headers: headers,
+                   requestModifier: { $0.timeoutInterval = 30 })
+            .responseData(emptyResponseCodes: Set(200...599)) { response in
+                self.logResponse(method: "GET", url: path, statusCode: response.response?.statusCode)
+                switch response.result {
+                case let .success(data):
+                    completion(.success(self.metadata(from: response.response, data: data)))
+                case let .failure(error):
+                    completion(.failure(self.mappedError(error)))
+                }
+            }
+    }
+
+    private func metadata(from response: HTTPURLResponse?, data: Data) -> HTTPResponseMetadata {
+        var headerMap: [String: String] = [:]
+        if let rawHeaders = response?.allHeaderFields {
+            for (key, value) in rawHeaders {
+                headerMap[String(describing: key)] = String(describing: value)
+            }
+        }
+        return HTTPResponseMetadata(statusCode: response?.statusCode ?? 0,
+                                    headers: headerMap,
+                                    data: data)
     }
     
     /// 归一化网络错误为 `Error`

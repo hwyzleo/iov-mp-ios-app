@@ -10,16 +10,26 @@ import SwiftUI
 final class VehicleModel: ObservableObject, VehicleModelStateProtocol {
     @Published var contentState: VehicleTypes.Model.ContentState = .content
     let routerSubject = VehicleRouter.Subjects()
+
+    // MARK: - 车况摘要（`getVehicleIndex` 保留位，**不作为远控字段事实来源**）
     var vehicle: Vehicle?
-    var lockLoading: Bool = false
-    var lockDuration: Double = 0.0
-    var windowLoading: Bool = false
-    var windowDuration: Double = 0.0
-    var trunkLoading: Bool = false
-    var trunkDuration: Double = 0.0
-    @Published var findLoading: Bool = false
-    @Published var findDuration: Double = 0.0
-    var cmdMapping: [String : String] = [:]
+
+    // MARK: - 远程操作 / 快照（IOS-APP-DSN-CR-014）
+
+    /// 车控入口 busy（替代原三个非 `@Published` 布尔，D-014-13）
+    @Published private(set) var actionBusy: [RemoteActionKind: Bool] = [:]
+    /// 操作区视图态（九态渲染结果，中间态一律非成功）
+    @Published private(set) var operation: OperationViewState?
+    /// 快照视图态（逐字段值 + 采集时间 + 质量；无值即「未知」，**严禁默认值 / mock 冒充**）
+    @Published private(set) var snapshot: SnapshotViewState
+    /// 快照区块状态
+    @Published private(set) var snapshotState: VehicleTypes.Model.SnapshotState = .loading
+    /// 限流倒计时终点（701003）：期间入口不可点
+    @Published private(set) var rateLimitedUntil: Date?
+    /// 车轮询已耗尽（App 停止轮询 ≠ 云端超时：文案为「结果未知」）
+    @Published private(set) var remotePollingExhausted: Bool = false
+    /// 待二次确认的车控意图
+    @Published private(set) var pendingRemoteConfirmation: RemoteControlConfirmation?
 
     // MARK: - 绑定 / 关系状态（IOS-APP-DSN-CR-010）
 
@@ -38,6 +48,10 @@ final class VehicleModel: ObservableObject, VehicleModelStateProtocol {
     @Published private(set) var loginHint: VehicleBindingLoginHint?
     private(set) var pageContext: VehiclePageContext?
 
+    init(capability: RemoteCapability = RemoteControlCapabilityFallback.capability) {
+        snapshot = SnapshotFieldPresenter.make(snapshot: nil, capability: capability)
+    }
+
     /// 扫码失败的动作分类（弹窗按钮据此渲染）
     var scanFailureAction: ScanFailureAction? {
         scanFailure?.scanFailureAction
@@ -50,6 +64,16 @@ final class VehicleModel: ObservableObject, VehicleModelStateProtocol {
     var maskedVin: String? {
         VehicleVinMask.mask(pageContext?.vin ?? bindingSession?.vin ?? vehicle?.vin)
     }
+
+    /// 限流期间入口是否可用
+    func isRateLimited(now: Date = Date()) -> Bool {
+        guard let until = rateLimitedUntil else { return false }
+        return now < until
+    }
+
+    func isBusy(_ kind: RemoteActionKind) -> Bool {
+        actionBusy[kind] ?? false
+    }
 }
 
 // MARK: - Action Protocol
@@ -58,37 +82,18 @@ extension VehicleModel: VehicleModelActionProtocol {
     func displayLoading() {
         contentState = .loading
     }
-    func mappingCmdId(cmdId: String, button: String) {
-        self.cmdMapping[cmdId] = button
+
+    func displayInfo(text: String, button: String) {
+        contentState = .info(text: text)
     }
-    func getCmdIdMapping(cmdId: String) -> String? {
-        self.cmdMapping[cmdId]
+
+    func displayError(text: String) {
+        contentState = .error(text: text)
     }
-    func buttonLoading(button: String) {
-        setButton(button: button, loading: true, duration: 0)
-    }
-    func buttonExecuting(button: String) {
-        setButton(button: button, loading: false, duration: 10)
-    }
-    func updateVehicle(vehicle: Vehicle, button: String) {
-        self.vehicle = vehicle
-        setButton(button: button, loading: false, duration: 0)
-        contentState = .content
-    }
+
     func updateContent(vehicleIndex: VehicleIndex) {
         self.vehicle = vehicleIndex.vehicle
         contentState = .content
-    }
-    func displayInfo(text: String, button: String) {
-        setButton(button: button, loading: false, duration: 0)
-        contentState = .info(text: text)
-    }
-    func displayError(text: String, button: String) {
-        setButton(button: button, loading: false, duration: 0)
-        contentState = .error(text: text)
-    }
-    func displayError(text: String) {
-        contentState = .error(text: text)
     }
 
     func setContext(_ context: VehiclePageContext) {
@@ -149,28 +154,61 @@ extension VehicleModel: VehicleModelActionProtocol {
         loginHint = hint
     }
 
+    func updateRemoteConfirmation(_ confirmation: RemoteControlConfirmation?) {
+        pendingRemoteConfirmation = confirmation
+    }
+
     /// 迟到响应与切换账号/车辆后的旧响应一律丢弃
     private func isCurrent(_ context: VehiclePageContext) -> Bool {
         guard let pageContext else { return false }
         return pageContext == context
     }
-    
-    private func setButton(button: String, loading: Bool, duration: Double) {
-        switch button {
-        case "lock":
-            self.lockLoading = loading
-            self.lockDuration = duration
-        case "window":
-            self.windowLoading = loading
-            self.windowDuration = duration
-        case "trunk":
-            self.trunkLoading = loading
-            self.trunkDuration = duration
-        case "find":
-            self.findLoading = loading
-            self.findDuration = duration
-        default:break
-        }
+}
+
+// MARK: - 远控状态写入（仅由 Coordinator 调用）
+
+extension VehicleModel: RemoteOperationCoordinatorOutput {
+
+    func coordinatorDidUpdateOperation(_ view: OperationViewState?) {
+        operation = view
+    }
+
+    func coordinatorDidUpdateSnapshot(_ view: SnapshotViewState) {
+        snapshot = view
+        snapshotState = view.isEmpty ? .empty : .content
+    }
+
+    func coordinatorDidFailSnapshot(_ messageKey: String) {
+        // 读取失败：保留旧快照，标注「车况待刷新」
+        snapshotState = .failed(messageKey: messageKey)
+    }
+
+    func coordinatorDidFail(_ error: RemoteControlError) {
+        contentState = .error(text: error.messageKey)
+    }
+
+    func coordinatorDidChangeBusy(_ kind: RemoteActionKind, isBusy: Bool) {
+        var next = actionBusy
+        next[kind] = isBusy
+        actionBusy = next
+    }
+
+    func coordinatorDidChangeRateLimit(_ until: Date?) {
+        rateLimitedUntil = until
+    }
+
+    func coordinatorDidShowToast(_ key: String) {
+        // 只有 SUCCEEDED（`remote_op_state_succeeded`）会走到这里
+        contentState = .info(text: key)
+    }
+
+    func coordinatorDidExhaustPolling(_ exhausted: Bool) {
+        remotePollingExhausted = exhausted
+    }
+
+    func coordinatorDidNoticeAckSlow() {
+        // 仅追加提示，不判失败、不落终态
+        contentState = .info(text: "remote_op_ack_slow")
     }
 }
 
@@ -192,5 +230,12 @@ extension VehicleTypes.Model {
         case content
         case info(text: String)
         case error(text: String)
+    }
+
+    enum SnapshotState: Equatable {
+        case loading
+        case content
+        case empty
+        case failed(messageKey: String)
     }
 }

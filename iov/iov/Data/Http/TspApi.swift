@@ -750,84 +750,6 @@ class TspApi {
         }
     }
 
-    /// 解锁车辆
-    static func unlockVehicle(completion: @escaping (Result<TspResponse<NoReply>, Error>) -> Void) {
-        if(!AppGlobalState.shared.isMock) {
-            TspManager.requestPost(path: "/unlockVehicle", parameters: [:]) { (result: Result<TspResponse<NoReply>, Error>) in
-                completion(result)
-            }
-        } else {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
-                let res = TspResponse<NoReply>(code: "000000", ts: Date().timestamp())
-                debugPrint("Mock HTTP API[unlockVehicle] Response")
-                completion(.success(res))
-            }
-        }
-    }
-    
-    /// 上锁车辆
-    static func lockVehicle(completion: @escaping (Result<TspResponse<NoReply>, Error>) -> Void) {
-        if(!AppGlobalState.shared.isMock) {
-            TspManager.requestPost(path: "/lockVehicle", parameters: [:]) { (result: Result<TspResponse<NoReply>, Error>) in
-                completion(result)
-            }
-        } else {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
-                let res = TspResponse<NoReply>(code: "000000", ts: Date().timestamp())
-                debugPrint("Mock HTTP API[lockVehicle] Response")
-                completion(.success(res))
-            }
-        }
-    }
-    
-    /// 设置车窗
-    static func setWindow(percent: Int, completion: @escaping (Result<TspResponse<NoReply>, Error>) -> Void) {
-        if(!AppGlobalState.shared.isMock) {
-            TspManager.requestPost(path: "/setWindow", parameters: [:]) { (result: Result<TspResponse<NoReply>, Error>) in
-                completion(result)
-            }
-        } else {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
-                let res = TspResponse<NoReply>(code: "000000", ts: Date().timestamp())
-                debugPrint("Mock HTTP API[setWindow] Response")
-                completion(.success(res))
-            }
-        }
-    }
-    
-    /// 设置尾门
-    static func setTrunk(percent: Int, completion: @escaping (Result<TspResponse<NoReply>, Error>) -> Void) {
-        if(!AppGlobalState.shared.isMock) {
-            TspManager.requestPost(path: "/setTrunk", parameters: [:]) { (result: Result<TspResponse<NoReply>, Error>) in
-                completion(result)
-            }
-        } else {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
-                let res = TspResponse<NoReply>(code: "000000", ts: Date().timestamp())
-                debugPrint("Mock HTTP API[setTrunk] Response")
-                completion(.success(res))
-            }
-        }
-    }
-    
-    /// 寻车
-    static func findVehicle(vin: String, completion: @escaping (Result<TspResponse<RemoteControlState>, Error>) -> Void) {
-        if(AppGlobalState.shared.isMock) {
-            let parameters = [
-                "vin": vin
-            ]
-            TspManager.requestPost(path: "/mp/rvc/action/findVehicle", parameters: parameters) { (result: Result<TspResponse<RemoteControlState>, Error>) in
-                completion(result)
-            }
-        } else {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
-                let res = TspResponse<RemoteControlState>(code: "000000", ts: Date().timestamp())
-                debugPrint("Mock HTTP API[findVehicle] Response")
-                completion(.success(res))
-            }
-        }
-    }
-    
     /// 获取商城首页
     static func getMallIndex(completion: @escaping (Result<TspResponse<MallIndex>, Error>) -> Void) {
         if(!AppGlobalState.shared.isMock) {
@@ -876,18 +798,105 @@ class TspApi {
         }
     }
     
-    // 获取远控指令状态
-    static func getCmdState(vin: String, cmdId: String, completion: @escaping (Result<TspResponse<RemoteControlState>, Error>) -> Void) {
-        if(AppGlobalState.shared.isMock) {
-            TspManager.requestGet(path: "/mp/rvc/cmd", parameters: ["vin": vin, "cmdId": cmdId]) {(result: Result<TspResponse<RemoteControlState>, Error>) in
-                completion(result)}
-        } else {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
-                let res = TspResponse<RemoteControlState>(code: "000000", ts: Date().timestamp())
-                debugPrint("Mock HTTP API[findVehicle] Response")
-                completion(.success(res))
+    // MARK: - 远程车辆操作（IOS-APP-DSN-CR-014 / IOV-TSP-DSN-CR-023）
+    //
+    // 契约（§6.1，相对 `/api/mobile/remote-control/v1`）：
+    //   POST /operations                          提交操作（必带 Idempotency-Key）
+    //   GET  /operations/{operationId}            查询操作（唯一终态事实来源）
+    //   GET  /vehicles/{vin}/status               读取快照（车况与能力目录唯一来源）
+    //   POST /vehicles/{vin}/status/refresh       刷新快照（必带 Idempotency-Key，返回 202 + OperationVo）
+    //
+    // 旧同步车控端点（/unlockVehicle、/lockVehicle、/setWindow、/setTrunk、/mp/rvc/**）服务端已
+    // `row_valid = 0` 退役，客户端调用与方法一并删除（D-014-14），**不保留**运行期开关。
+
+    static let remoteControlBasePath = "/api/mobile/remote-control/v1"
+
+    /// 提交操作：一次意图一次提交，必带 `Idempotency-Key`；成功与幂等回放均为 202
+    static func submitRemoteOperation(vin: String,
+                                      request: RemoteOperationSubmitRequest,
+                                      idempotencyKey: String,
+                                      completion: @escaping (Result<RemoteControlHTTPEnvelope<RemoteOperationAcceptedDTO>, Error>) -> Void) {
+        let parameters = TspManager.model2Dic(request) ?? [:]
+        var headers = HTTPHeaders()
+        headers["Idempotency-Key"] = idempotencyKey
+        TspManager.requestPostWithMetadata(path: remoteControlBasePath + "/operations",
+                                           parameters: parameters,
+                                           extraHeaders: headers) { (result: Result<TspManager.MetadataEnvelope<RemoteOperationAcceptedDTO>, Error>) in
+            switch result {
+            case let .success(payload):
+                completion(.success(RemoteControlHTTPEnvelope(statusCode: payload.metadata.statusCode,
+                                                              headers: payload.metadata.headers,
+                                                              envelope: payload.response,
+                                                              rawData: payload.metadata.data)))
+            case let .failure(error):
+                completion(.failure(error))
             }
         }
     }
-    
+
+    /// 查询操作（`operationId` 进路径前按 alphanumerics 编码）
+    static func queryRemoteOperation(operationId: String,
+                                     completion: @escaping (Result<RemoteControlHTTPEnvelope<RemoteOperationDTO>, Error>) -> Void) {
+        let encoded = operationId.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? operationId
+        TspManager.requestGetWithMetadata(path: remoteControlBasePath + "/operations/" + encoded,
+                                          parameters: [:]) { (result: Result<TspManager.MetadataEnvelope<RemoteOperationDTO>, Error>) in
+            switch result {
+            case let .success(payload):
+                completion(.success(RemoteControlHTTPEnvelope(statusCode: payload.metadata.statusCode,
+                                                              headers: payload.metadata.headers,
+                                                              envelope: payload.response,
+                                                              rawData: payload.metadata.data)))
+            case let .failure(error):
+                completion(.failure(error))
+            }
+        }
+    }
+
+    /// 读取车况快照（字段 / 能力目录唯一事实来源）
+    static func getVehicleStatus(vin: String,
+                                 completion: @escaping (Result<RemoteControlHTTPEnvelope<VehicleStatusSnapshotDTO>, Error>) -> Void) {
+        let encoded = vin.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? vin
+        TspManager.requestGetWithMetadata(path: remoteControlBasePath + "/vehicles/" + encoded + "/status",
+                                          parameters: [:]) { (result: Result<TspManager.MetadataEnvelope<VehicleStatusSnapshotDTO>, Error>) in
+            switch result {
+            case let .success(payload):
+                completion(.success(RemoteControlHTTPEnvelope(statusCode: payload.metadata.statusCode,
+                                                              headers: payload.metadata.headers,
+                                                              envelope: payload.response,
+                                                              rawData: payload.metadata.data)))
+            case let .failure(error):
+                completion(.failure(error))
+            }
+        }
+    }
+
+    /// 刷新车况快照：等价 `POST /operations` + `operationType=STATE_REFRESH`，返回 202 + 同一 OperationVo
+    /// （**不返回字段**；随后必须再读一次 `GET status`）
+    static func refreshVehicleStatus(vin: String,
+                                     requestedFields: [String]?,
+                                     idempotencyKey: String,
+                                     completion: @escaping (Result<RemoteControlHTTPEnvelope<RemoteOperationAcceptedDTO>, Error>) -> Void) {
+        let encoded = vin.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? vin
+        let request = RemoteOperationSubmitRequest(vin: vin,
+                                                  operationType: RemoteOperationType.stateRefresh.rawValue,
+                                                  targets: nil,
+                                                  requestedFields: requestedFields)
+        let parameters = TspManager.model2Dic(request) ?? [:]
+        var headers = HTTPHeaders()
+        headers["Idempotency-Key"] = idempotencyKey
+        TspManager.requestPostWithMetadata(path: remoteControlBasePath + "/vehicles/" + encoded + "/status/refresh",
+                                           parameters: parameters,
+                                           extraHeaders: headers) { (result: Result<TspManager.MetadataEnvelope<RemoteOperationAcceptedDTO>, Error>) in
+            switch result {
+            case let .success(payload):
+                completion(.success(RemoteControlHTTPEnvelope(statusCode: payload.metadata.statusCode,
+                                                              headers: payload.metadata.headers,
+                                                              envelope: payload.response,
+                                                              rawData: payload.metadata.data)))
+            case let .failure(error):
+                completion(.failure(error))
+            }
+        }
+    }
+
 }

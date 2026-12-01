@@ -9,19 +9,28 @@ import SwiftUI
 
 // MARK: - View State
 
-protocol VehicleModelStateProtocol {
+protocol VehicleModelStateProtocol: ObservableObject {
     var contentState: VehicleTypes.Model.ContentState { get }
     var routerSubject: VehicleRouter.Subjects { get }
+    /// 车况摘要旧结构（仅用于续航/能源等非远控字段，**不是远控字段事实来源**）
     var vehicle: Vehicle? { get }
-    var lockLoading: Bool { get }
-    var lockDuration: Double { get }
-    var windowLoading: Bool { get }
-    var windowDuration: Double { get }
-    var trunkLoading: Bool { get }
-    var trunkDuration: Double { get }
-    var findLoading: Bool { get }
-    var findDuration: Double { get }
-    var cmdMapping: [String: String] { get }
+
+    // MARK: 远控（IOS-APP-DSN-CR-014）
+    /// 车控入口 busy（提交期间即时禁用 + loading）
+    var actionBusy: [RemoteActionKind: Bool] { get }
+    /// 操作区视图态（九态渲染唯一结果）
+    var operation: OperationViewState? { get }
+    /// 快照视图态（逐字段值 + 采集时间 + 质量）
+    var snapshot: SnapshotViewState { get }
+    /// 快照区块状态（loading / content / empty / failed）
+    var snapshotState: VehicleTypes.Model.SnapshotState { get }
+    /// 限流倒计时终点（701003）
+    var rateLimitedUntil: Date? { get }
+    /// 轮询耗尽（保留「结果未知 + 手动刷新」）
+    var remotePollingExhausted: Bool { get }
+    /// 待二次确认的车控意图（nil = 无）
+    var pendingRemoteConfirmation: RemoteControlConfirmation? { get }
+
     /// 当前账号与选中车辆的关系状态
     var relationshipState: VehicleRelationshipState { get }
     /// 车机登录状态（当前无查询接口，保持 unknown）
@@ -46,27 +55,20 @@ protocol VehicleModelStateProtocol {
     var displayState: VehiclePageDisplayState { get }
     /// 脱敏后的当前车辆 VIN
     var maskedVin: String? { get }
+
+    func isBusy(_ kind: RemoteActionKind) -> Bool
+    func isRateLimited(now: Date) -> Bool
 }
 
 // MARK: - Intent Action
 
 protocol VehicleModelActionProtocol: MviModelActionProtocol {
-    /// 映射指令ID
-    func mappingCmdId(cmdId: String, button: String)
-    /// 获取指令ID映射
-    func getCmdIdMapping(cmdId: String) -> String?
-    /// 按钮加载中
-    func buttonLoading(button: String)
-    /// 按钮执行中
-    func buttonExecuting(button: String)
-    /// 更新车辆信息
-    func updateVehicle(vehicle: Vehicle, button: String)
     /// 更新内容
     func updateContent(vehicleIndex: VehicleIndex)
-    /// 显示信息并恢复按钮
+    /// 显示信息
     func displayInfo(text: String, button: String)
-    /// 显示错误并恢复按钮
-    func displayError(text: String, button: String)
+    /// 显示错误
+    func displayError(text: String)
     /// 设置当前页面上下文（账号 + 车辆 + VIN）
     func setContext(_ context: VehiclePageContext)
     /// 更新关系状态（仅当前上下文生效）
@@ -87,6 +89,8 @@ protocol VehicleModelActionProtocol: MviModelActionProtocol {
     func updatePollingExhausted(_ exhausted: Bool, context: VehiclePageContext)
     /// 更新登录门禁提示
     func updateLoginHint(_ hint: VehicleBindingLoginHint?)
+    /// 更新待二次确认的车控意图
+    func updateRemoteConfirmation(_ confirmation: RemoteControlConfirmation?)
 }
 
 // MARK: - Route

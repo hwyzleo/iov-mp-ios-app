@@ -7,6 +7,31 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		AE4DB0908DAF8622532E7D97 /* RemoteControlLegacyRemovalTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F91DCCF983BC811081DBCC41 /* RemoteControlLegacyRemovalTests.swift */; };
+		E66E4EF1704515D92B0E0BEE /* RemoteControlSourceScanTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 90571C1C3E6BA485623835F9 /* RemoteControlSourceScanTests.swift */; };
+		82E2CD9F9D09B443198B9713 /* RemoteControlErrorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5EF721CD53668916E9C0B071 /* RemoteControlErrorTests.swift */; };
+		34FD2CA4A0560C5D3B8F5564 /* RemoteControlSnapshotTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0D0728FAA62671C3F5CDBEB2 /* RemoteControlSnapshotTests.swift */; };
+		F30671932C198C7AD1ADC014 /* RemoteControlPresenterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E9E646F457300964E188D5A /* RemoteControlPresenterTests.swift */; };
+		354D02FA107ECCBC5D24EAEE /* RemoteControlRecoveryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBDD5EF194D2B613237B436E /* RemoteControlRecoveryTests.swift */; };
+		E22C6576DCD2E87B4DBEC3F8 /* RemoteControlSubmitTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F41D4A0A27DC76D583483429 /* RemoteControlSubmitTests.swift */; };
+		9E26A548885B60D71F3BC223 /* RemoteControlStateMachineTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1ED3035F9A41CB73CCD0A1B6 /* RemoteControlStateMachineTests.swift */; };
+		667388F6C0FF273516F7630C /* RemoteControlContractTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B38620C276F0CB760DCCDFC7 /* RemoteControlContractTests.swift */; };
+		FB26D4F6D8DAB925A9537218 /* RemoteControlTestSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 98613AF2829248C504787682 /* RemoteControlTestSupport.swift */; };
+		372FAF87EB633AE954870162 /* VehicleSnapshotViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 62C8925DA6636684B0CEA318 /* VehicleSnapshotViews.swift */; };
+		A6385D1C9EC241B0A592D46C /* RemoteOperationCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = B8CA85D68AD3B62D0CDC7F3C /* RemoteOperationCoordinator.swift */; };
+		4B6A49D12B6E54277C32BDEC /* RemoteControlService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20274EBF05B1EC291686B775 /* RemoteControlService.swift */; };
+		43E7AE8021A94DCD5DD4E874 /* SnapshotFieldPresenter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2EDF2CEB41DE66A19A38BD94 /* SnapshotFieldPresenter.swift */; };
+		406DB9667009C02904891AB6 /* RemoteOperationPresenter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A343C8CC0358E402D850B13 /* RemoteOperationPresenter.swift */; };
+		F6055E7DF1FCDF63226C85AC /* RemoteOperationPoller.swift in Sources */ = {isa = PBXBuildFile; fileRef = A24B1B0931FFFB14BCE68B3D /* RemoteOperationPoller.swift */; };
+		CAD9339EEBB5E4F53DEA064B /* RemoteOperationRecoveryPolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 910E507CCCDB3E98CB745295 /* RemoteOperationRecoveryPolicy.swift */; };
+		F03D7AB94BF4D47A0667FD02 /* RemoteCapabilityGate.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1718BAD34F17A1934633CAA /* RemoteCapabilityGate.swift */; };
+		2BD1E3AA05260B7C8695D5E0 /* RemoteRequestValidator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 524C031CDC58AF82E05260BE /* RemoteRequestValidator.swift */; };
+		802CA8363096B32F66F53592 /* IdempotencyKeyFactory.swift in Sources */ = {isa = PBXBuildFile; fileRef = 26861A9F12C1E1696DADFA7A /* IdempotencyKeyFactory.swift */; };
+		4EB04C73B413536D22E9EDFE /* RemoteControlServiceProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F7C7716EA18C0F01770B609 /* RemoteControlServiceProtocol.swift */; };
+		873AEAC64DD3E963630FAA58 /* RemoteControlErrorClassifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = E94CC76795ADC6A429581B15 /* RemoteControlErrorClassifier.swift */; };
+		204CE0D747847EBF5D8023C4 /* RemoteControlError.swift in Sources */ = {isa = PBXBuildFile; fileRef = 363F09FB59192B94C0A2C828 /* RemoteControlError.swift */; };
+		E57D0C86F0E0B476107BA959 /* RemoteOperationContextStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 310DE01BD59A0F31805E6528 /* RemoteOperationContextStore.swift */; };
+		25DF179E5BB5A0171E2EDE16 /* RemoteControlBean.swift in Sources */ = {isa = PBXBuildFile; fileRef = 87AA83F05DBB21581F3DF96F /* RemoteControlBean.swift */; };
 		0F2179EB9DACDAC63F00CDB7 /* ExploreDecodingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0BF960ECA1175F7DE626ACB1 /* ExploreDecodingTests.swift */; };
 		1145D8A30DEF29BEE7D1F662 /* TokenRefreshCoordinatorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B8B698AF85C185208A5A24F6 /* TokenRefreshCoordinatorTests.swift */; };
 		1350E8D0F514DC2448B3752D /* TestSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 54FF8062F56FD007F58CF8D9 /* TestSupport.swift */; };
@@ -513,6 +538,31 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		F91DCCF983BC811081DBCC41 /* RemoteControlLegacyRemovalTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteControlLegacyRemovalTests.swift; sourceTree = "<group>"; };
+		90571C1C3E6BA485623835F9 /* RemoteControlSourceScanTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteControlSourceScanTests.swift; sourceTree = "<group>"; };
+		5EF721CD53668916E9C0B071 /* RemoteControlErrorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteControlErrorTests.swift; sourceTree = "<group>"; };
+		0D0728FAA62671C3F5CDBEB2 /* RemoteControlSnapshotTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteControlSnapshotTests.swift; sourceTree = "<group>"; };
+		0E9E646F457300964E188D5A /* RemoteControlPresenterTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteControlPresenterTests.swift; sourceTree = "<group>"; };
+		BBDD5EF194D2B613237B436E /* RemoteControlRecoveryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteControlRecoveryTests.swift; sourceTree = "<group>"; };
+		F41D4A0A27DC76D583483429 /* RemoteControlSubmitTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteControlSubmitTests.swift; sourceTree = "<group>"; };
+		1ED3035F9A41CB73CCD0A1B6 /* RemoteControlStateMachineTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteControlStateMachineTests.swift; sourceTree = "<group>"; };
+		B38620C276F0CB760DCCDFC7 /* RemoteControlContractTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteControlContractTests.swift; sourceTree = "<group>"; };
+		98613AF2829248C504787682 /* RemoteControlTestSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteControlTestSupport.swift; sourceTree = "<group>"; };
+		62C8925DA6636684B0CEA318 /* VehicleSnapshotViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VehicleSnapshotViews.swift; sourceTree = "<group>"; };
+		B8CA85D68AD3B62D0CDC7F3C /* RemoteOperationCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteOperationCoordinator.swift; sourceTree = "<group>"; };
+		20274EBF05B1EC291686B775 /* RemoteControlService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteControlService.swift; sourceTree = "<group>"; };
+		2EDF2CEB41DE66A19A38BD94 /* SnapshotFieldPresenter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnapshotFieldPresenter.swift; sourceTree = "<group>"; };
+		0A343C8CC0358E402D850B13 /* RemoteOperationPresenter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteOperationPresenter.swift; sourceTree = "<group>"; };
+		A24B1B0931FFFB14BCE68B3D /* RemoteOperationPoller.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteOperationPoller.swift; sourceTree = "<group>"; };
+		910E507CCCDB3E98CB745295 /* RemoteOperationRecoveryPolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteOperationRecoveryPolicy.swift; sourceTree = "<group>"; };
+		E1718BAD34F17A1934633CAA /* RemoteCapabilityGate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteCapabilityGate.swift; sourceTree = "<group>"; };
+		524C031CDC58AF82E05260BE /* RemoteRequestValidator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteRequestValidator.swift; sourceTree = "<group>"; };
+		26861A9F12C1E1696DADFA7A /* IdempotencyKeyFactory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IdempotencyKeyFactory.swift; sourceTree = "<group>"; };
+		4F7C7716EA18C0F01770B609 /* RemoteControlServiceProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteControlServiceProtocol.swift; sourceTree = "<group>"; };
+		E94CC76795ADC6A429581B15 /* RemoteControlErrorClassifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteControlErrorClassifier.swift; sourceTree = "<group>"; };
+		363F09FB59192B94C0A2C828 /* RemoteControlError.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteControlError.swift; sourceTree = "<group>"; };
+		310DE01BD59A0F31805E6528 /* RemoteOperationContextStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteOperationContextStore.swift; sourceTree = "<group>"; };
+		87AA83F05DBB21581F3DF96F /* RemoteControlBean.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteControlBean.swift; sourceTree = "<group>"; };
 		02404D25D14665EDD5DECFDD /* ExploreViewStateMapperTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ExploreViewStateMapperTests.swift; sourceTree = "<group>"; };
 		0838D69E00E43B87CB35C231 /* ExploreWebViews.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ExploreWebViews.swift; sourceTree = "<group>"; };
 		0BF960ECA1175F7DE626ACB1 /* ExploreDecodingTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ExploreDecodingTests.swift; sourceTree = "<group>"; };
@@ -1038,6 +1088,31 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		BFE0000000000000000000A2 /* RemoteControl */ = {
+			isa = PBXGroup;
+			children = (
+				2EDF2CEB41DE66A19A38BD94 /* SnapshotFieldPresenter.swift */,
+				0A343C8CC0358E402D850B13 /* RemoteOperationPresenter.swift */,
+				A24B1B0931FFFB14BCE68B3D /* RemoteOperationPoller.swift */,
+				910E507CCCDB3E98CB745295 /* RemoteOperationRecoveryPolicy.swift */,
+				E1718BAD34F17A1934633CAA /* RemoteCapabilityGate.swift */,
+				524C031CDC58AF82E05260BE /* RemoteRequestValidator.swift */,
+				26861A9F12C1E1696DADFA7A /* IdempotencyKeyFactory.swift */,
+				4F7C7716EA18C0F01770B609 /* RemoteControlServiceProtocol.swift */,
+				E94CC76795ADC6A429581B15 /* RemoteControlErrorClassifier.swift */,
+				363F09FB59192B94C0A2C828 /* RemoteControlError.swift */,
+			);
+			path = RemoteControl;
+			sourceTree = "<group>";
+		};
+		BFE0000000000000000000A1 /* Local */ = {
+			isa = PBXGroup;
+			children = (
+				310DE01BD59A0F31805E6528 /* RemoteOperationContextStore.swift */,
+			);
+			path = Local;
+			sourceTree = "<group>";
+		};
 		317E46C74D716ED83B52BEEE /* Auth */ = {
 			isa = PBXGroup;
 			children = (
@@ -1096,6 +1171,7 @@
 		77774BDDEBE30160BE11502D /* Domain */ = {
 			isa = PBXGroup;
 			children = (
+				BFE0000000000000000000A2 /* RemoteControl */,
 				317E46C74D716ED83B52BEEE /* Auth */,
 				BF2E8A04577D1D28AF4BC0E3 /* Avatar */,
 				CE473790DAD25F513109EEC1 /* Explore */,
@@ -1142,6 +1218,7 @@
 		BF8914A12F65451900A3F0FE /* Service */ = {
 			isa = PBXGroup;
 			children = (
+				20274EBF05B1EC291686B775 /* RemoteControlService.swift */,
 				BF8914A02F65451900A3F0FE /* VehicleService.swift */,
 				BFCC00062F9B000100A3F0FE /* VehicleBindingService.swift */,
 			);
@@ -1867,6 +1944,7 @@
 		BFA188512C8419C5004D625D /* Data */ = {
 			isa = PBXGroup;
 			children = (
+				BFE0000000000000000000A1 /* Local */,
 				BFA188522C8419D1004D625D /* Bean */,
 				A3799A99E9DBD0B7F50BBE51 /* Auth */,
 				BFA189552C842BE2004D625D /* Bluetooth */,
@@ -1878,6 +1956,7 @@
 		BFA188522C8419D1004D625D /* Bean */ = {
 			isa = PBXGroup;
 			children = (
+				87AA83F05DBB21581F3DF96F /* RemoteControlBean.swift */,
 				BFA189582C842C18004D625D /* BluetoothBean.swift */,
 				BFA188532C8419DE004D625D /* HttpBean.swift */,
 				BFA1885C2C841B02004D625D /* MockBean.swift */,
@@ -2732,6 +2811,7 @@
 		BFA18A232C843670004D625D /* Page */ = {
 			isa = PBXGroup;
 			children = (
+				62C8925DA6636684B0CEA318 /* VehicleSnapshotViews.swift */,
 				BFA18A242C84367C004D625D /* VehiclePage.swift */,
 				BFA18A352C843767004D625D /* VehiclePage_TopBar.swift */,
 				BFA18A372C843783004D625D /* VehicleSettingPage.swift */,
@@ -2943,6 +3023,7 @@
 		BFCC00012F9B000100A3F0FE /* Domain */ = {
 			isa = PBXGroup;
 			children = (
+				B8CA85D68AD3B62D0CDC7F3C /* RemoteOperationCoordinator.swift */,
 				BFCC00022F9B000100A3F0FE /* VehicleBindingModels.swift */,
 				BFCC00042F9B000100A3F0FE /* VehicleBindingCoordinator.swift */,
 				BFCC20002F9B000100A3F0FE /* LoginGate.swift */,
@@ -3025,6 +3106,7 @@
 		CDD7838A5B3FD7A2E497C197 /* Support */ = {
 			isa = PBXGroup;
 			children = (
+				98613AF2829248C504787682 /* RemoteControlTestSupport.swift */,
 				2AD372472350952DAB25C562 /* Fakes.swift */,
 				54FF8062F56FD007F58CF8D9 /* TestSupport.swift */,
 				BFEB1C0ACA595C485DF5F04F /* AvatarTestSupport.swift */,
@@ -3053,6 +3135,15 @@
 		F61F434E8B472A403A5BBA59 /* Unit */ = {
 			isa = PBXGroup;
 			children = (
+				F91DCCF983BC811081DBCC41 /* RemoteControlLegacyRemovalTests.swift */,
+				90571C1C3E6BA485623835F9 /* RemoteControlSourceScanTests.swift */,
+				5EF721CD53668916E9C0B071 /* RemoteControlErrorTests.swift */,
+				0D0728FAA62671C3F5CDBEB2 /* RemoteControlSnapshotTests.swift */,
+				0E9E646F457300964E188D5A /* RemoteControlPresenterTests.swift */,
+				BBDD5EF194D2B613237B436E /* RemoteControlRecoveryTests.swift */,
+				F41D4A0A27DC76D583483429 /* RemoteControlSubmitTests.swift */,
+				1ED3035F9A41CB73CCD0A1B6 /* RemoteControlStateMachineTests.swift */,
+				B38620C276F0CB760DCCDFC7 /* RemoteControlContractTests.swift */,
 				BF3461B2D7E5BAC070DAABB2 /* AvatarImageProcessorTests.swift */,
 				BFB689BCF83B39F49E470129 /* AvatarUploadServiceTests.swift */,
 				BF20EC345383C95D87F4EC0E /* AvatarContractTests.swift */,
@@ -3289,6 +3380,21 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				372FAF87EB633AE954870162 /* VehicleSnapshotViews.swift in Sources */,
+				A6385D1C9EC241B0A592D46C /* RemoteOperationCoordinator.swift in Sources */,
+				4B6A49D12B6E54277C32BDEC /* RemoteControlService.swift in Sources */,
+				43E7AE8021A94DCD5DD4E874 /* SnapshotFieldPresenter.swift in Sources */,
+				406DB9667009C02904891AB6 /* RemoteOperationPresenter.swift in Sources */,
+				F6055E7DF1FCDF63226C85AC /* RemoteOperationPoller.swift in Sources */,
+				CAD9339EEBB5E4F53DEA064B /* RemoteOperationRecoveryPolicy.swift in Sources */,
+				F03D7AB94BF4D47A0667FD02 /* RemoteCapabilityGate.swift in Sources */,
+				2BD1E3AA05260B7C8695D5E0 /* RemoteRequestValidator.swift in Sources */,
+				802CA8363096B32F66F53592 /* IdempotencyKeyFactory.swift in Sources */,
+				4EB04C73B413536D22E9EDFE /* RemoteControlServiceProtocol.swift in Sources */,
+				873AEAC64DD3E963630FAA58 /* RemoteControlErrorClassifier.swift in Sources */,
+				204CE0D747847EBF5D8023C4 /* RemoteControlError.swift in Sources */,
+				E57D0C86F0E0B476107BA959 /* RemoteOperationContextStore.swift in Sources */,
+				25DF179E5BB5A0171E2EDE16 /* RemoteControlBean.swift in Sources */,
 				BFCC00032F9B000100A3F0FE /* VehicleBindingModels.swift in Sources */,
 				BFCC00052F9B000100A3F0FE /* VehicleBindingCoordinator.swift in Sources */,
 				BFCC21002F9B000100A3F0FE /* LoginGate.swift in Sources */,
@@ -3739,6 +3845,16 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				AE4DB0908DAF8622532E7D97 /* RemoteControlLegacyRemovalTests.swift in Sources */,
+				E66E4EF1704515D92B0E0BEE /* RemoteControlSourceScanTests.swift in Sources */,
+				82E2CD9F9D09B443198B9713 /* RemoteControlErrorTests.swift in Sources */,
+				34FD2CA4A0560C5D3B8F5564 /* RemoteControlSnapshotTests.swift in Sources */,
+				F30671932C198C7AD1ADC014 /* RemoteControlPresenterTests.swift in Sources */,
+				354D02FA107ECCBC5D24EAEE /* RemoteControlRecoveryTests.swift in Sources */,
+				E22C6576DCD2E87B4DBEC3F8 /* RemoteControlSubmitTests.swift in Sources */,
+				9E26A548885B60D71F3BC223 /* RemoteControlStateMachineTests.swift in Sources */,
+				667388F6C0FF273516F7630C /* RemoteControlContractTests.swift in Sources */,
+				FB26D4F6D8DAB925A9537218 /* RemoteControlTestSupport.swift in Sources */,
 				BFCC000D2F9B000100A3F0FE /* VehicleBindingStateTests.swift in Sources */,
 				BFCC000F2F9B000100A3F0FE /* VehicleBindingCoordinatorTests.swift in Sources */,
 				BFCC00112F9B000100A3F0FE /* VehicleBindingContractTests.swift in Sources */,
@@ -3821,6 +3937,7 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 194725E2C366FA30FBEDEDBB /* Pods-iovTests.debug.xcconfig */;
 			buildSettings = {
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
@@ -4042,6 +4159,7 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = BF99273A935AA48A1077699A /* Pods-iovTests.release.xcconfig */;
 			buildSettings = {
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;

@@ -87,6 +87,22 @@ struct VehiclePage: View {
                       intent.onDismissLoginHint()
                   })
         }
+        // 高风险车控二次确认：写明脱敏 VIN 与目标动作，禁止无确认批量操作
+        .alert(item: Binding(
+            get: { state.pendingRemoteConfirmation },
+            set: { value in
+                if value == nil { intent.onCancelRemoteControl() }
+            }
+        )) { confirmation in
+            Alert(title: Text(LocalizedStringKey(confirmation.titleKey)),
+                  message: Text(LocalizedStringKey(confirmation.messageKey)) + Text(" ") + Text(confirmation.maskedVin),
+                  primaryButton: .default(Text("remote_confirm_action")) {
+                      intent.onConfirmRemoteControl()
+                  },
+                  secondaryButton: .cancel(Text("remote_confirm_cancel")) {
+                      intent.onCancelRemoteControl()
+                  })
+        }
         .sheet(isPresented: Binding(
             get: { state.bindingSession != nil },
             set: { presented in
@@ -126,14 +142,11 @@ struct VehiclePage: View {
             displayState: state.displayState,
             maskedVin: state.maskedVin,
             displayName: VehicleManager.shared.getCurrentVehicle()?.displayName,
-            lockLoading: state.lockLoading,
-            lockDuration: state.lockDuration,
-            windowLoading: state.windowLoading,
-            windowDuration: state.windowDuration,
-            trunkLoading: state.trunkLoading,
-            trunkDuration: state.trunkDuration,
-            findLoading: Binding.constant(state.findLoading),
-            findDuration: Binding.constant(state.findDuration),
+            actionBusy: state.actionBusy,
+            rateLimitedUntil: state.rateLimitedUntil,
+            snapshot: state.snapshot,
+            snapshotState: state.snapshotState,
+            operation: state.operation,
             onHowToBind: { showHowToBind = true }
         )
     }
@@ -147,14 +160,15 @@ extension VehiclePage {
         var displayState: VehiclePageDisplayState
         var maskedVin: String?
         var displayName: String?
-        @State var lockLoading = false
-        @State var lockDuration = 0.0
-        @State var windowLoading = false
-        @State var windowDuration = 0.0
-        @State var trunkLoading = false
-        @State var trunkDuration = 0.0
-        @Binding var findLoading: Bool
-        @Binding var findDuration: Double
+        /// 车控入口 busy（提交期间即时禁用 / loading，D-014-13）
+        var actionBusy: [RemoteActionKind: Bool] = [:]
+        /// 701003 限流倒计时终点（期间入口不可点）
+        var rateLimitedUntil: Date?
+        /// 快照视图态（逐字段值 + 采集时间 + 质量）
+        var snapshot: SnapshotViewState
+        var snapshotState: VehicleTypes.Model.SnapshotState = .loading
+        /// 操作区九态视图态
+        var operation: OperationViewState?
         var onHowToBind: () -> Void
 
         var body: some View {
@@ -197,15 +211,15 @@ extension VehiclePage {
 
         @ViewBuilder
         private func vehicleContent(_ vehicle: Vehicle) -> some View {
-            // 车辆状态摘要
+            // 车况摘要：车锁**只**取快照字段（无值为「未知」，严禁默认值 / mock 冒充）
             HStack(spacing: 12) {
                 Image(systemName: "car.front.waves.up")
                 Image(systemName: "key.radiowaves.forward")
-                Text(vehicle.lockState ? "已落锁" : "未上锁")
+                SnapshotFieldValueText(display: lockStateDisplay)
                     .font(AppTheme.fonts.subtext)
                     .bold()
                 Divider().frame(height: 12).background(Color.white.opacity(0.2))
-                Text("蓝牙连接中")
+                Text("remote_snapshot_not_realtime_short")
                     .font(AppTheme.fonts.subtext)
                 Spacer()
                 Image(systemName: "chevron.right")
@@ -214,7 +228,7 @@ extension VehiclePage {
             .foregroundColor(AppTheme.colors.fontSecondary)
             .padding(.horizontal, 4)
 
-            // 续航里程显示
+            // 续航里程（`getVehicleIndex` 保留位，非远控字段）
             VStack(spacing: 8) {
                 HStack(alignment: .lastTextBaseline, spacing: 4) {
                     Text("\(vehicle.drivingRange)")
@@ -246,52 +260,100 @@ extension VehiclePage {
                     .padding(.vertical, 10)
             }
 
-            // 快捷控车按钮
+            // 快捷控车入口（锁 / 车窗 / 寻车）
             HStack {
-                ControlButton(icon: "icon_lock", name: vehicle.lockState ? "解锁" : "上锁", loading: lockLoading) {
-                    vehicle.lockState ? intent.onTapUnlock() : intent.onTapLock()
+                ControlButton(icon: "icon_lock",
+                              name: isLocked ? "解锁" : "上锁",
+                              loading: actionBusy[.lock] ?? false,
+                              enabled: isEntryEnabled(.lock)) {
+                    isLocked ? intent.onTapUnlock() : intent.onTapLock()
                 }
                 Spacer()
-                ControlButton(icon: "icon_window", name: vehicle.windowPercentage > 0 ? "关窗" : "通风", loading: windowLoading) {
-                    intent.onTapSetWindow(percent: vehicle.windowPercentage > 0 ? 0 : 10)
+                // P1/P2 · TBD-P12：车窗入口保留，参数交互不可用（不调接口）
+                ControlButton(icon: "icon_window",
+                              name: "车窗",
+                              loading: actionBusy[.window] ?? false,
+                              enabled: isEntryEnabled(.window)) {
+                    intent.onTapWindow(action: .open)
                 }
                 Spacer()
-                ControlButton(icon: "icon_trunk", name: vehicle.trunkPercentage > 0 ? "关尾门" : "开尾门", loading: trunkLoading) {
-                    intent.onTapSetTrunk(percent: vehicle.trunkPercentage > 0 ? 0 : 80)
-                }
-                Spacer()
-                ControlButton(icon: "icon_vehicle_search", name: "寻车", loading: findLoading) {
+                ControlButton(icon: "icon_vehicle_search",
+                              name: "寻车",
+                              loading: actionBusy[.find] ?? false,
+                              enabled: isEntryEnabled(.find)) {
                     intent.onTapFind()
                 }
             }
             .padding(.horizontal, 10)
 
+            // 操作结果区（九态渲染唯一出口）
+            if let operation {
+                OperationResultCard(operation: operation,
+                                    onRefresh: { intent.onTapRefreshOperation() },
+                                    onRetry: { intent.onTapRefreshOperation() },
+                                    onOpenInFlight: { intent.onTapRefreshOperation() })
+            }
+
+            // 快照区（逐字段值 + 采集时间 + 质量）
+            VehicleSnapshotSection(snapshot: snapshot,
+                                   state: snapshotState,
+                                   onRetry: { intent.onTapRefreshSnapshot() })
+
             // 功能模块
             VStack(spacing: AppTheme.layout.spacing) {
-                FeatureGridSection(title: "常用功能", detailText: "全部服务") {
-                    FeatureItem(icon: "steeringwheel", name: "智驾学习")
-                    FeatureItem(icon: "key.fill", name: "蓝牙钥匙")
-                    FeatureItem(icon: "person.badge.key.fill", name: "车辆授权")
-                }
+                // 原「常用功能」三个死控件无后端能力，已按 D-014-12 移除（不得以空 action 占位）
 
                 FeatureSection(title: "车内环境", detailText: "调节") {
                     VStack(spacing: 20) {
                         HStack(alignment: .firstTextBaseline, spacing: 2) {
-                            Text("\(vehicle.interiorTemp)")
+                            SnapshotFieldValueText(display: cabinTemperatureDisplay)
                                 .font(.system(size: 36, weight: .medium, design: .rounded))
-                            Text("℃")
-                                .font(.system(size: 16))
+                                .foregroundColor(AppTheme.colors.fontPrimary)
                         }
-                        .foregroundColor(AppTheme.colors.fontPrimary)
 
                         HStack(spacing: 12) {
-                            QuickActionBtn(icon: "sun.max.fill", label: "急速升温", sub: "HI")
-                            QuickActionBtn(icon: "snowflake", label: "急速降温", sub: "LO")
-                            QuickActionBtn(icon: "thermometer.medium", label: "一键舒适", sub: "24℃")
+                            // 急速升温 → CLIMATE_ON；急速降温 → CLIMATE_OFF（入口保留，参数交互 TBD-P12）
+                            QuickActionBtn(icon: "sun.max.fill", label: "急速升温", sub: "TBD-P12") {
+                                intent.onTapClimate(action: .on)
+                            }
+                            QuickActionBtn(icon: "snowflake", label: "急速降温", sub: "TBD-P12") {
+                                intent.onTapClimate(action: .off)
+                            }
                         }
                     }
                 }
             }
+        }
+
+        // MARK: 快照派生展示（无值即「未知」）
+
+        private var lockField: SnapshotFieldViewState? {
+            snapshot.fields.first { $0.fieldCode == RemoteControlFieldCatalog.lockState }
+        }
+
+        private var lockStateDisplay: FieldValueDisplay {
+            lockField?.valueDisplay ?? .localizedKey(SnapshotFieldPresenter.valueUnknownKey)
+        }
+
+        private var isLocked: Bool {
+            if case let .localizedKey(key) = lockStateDisplay {
+                return key == SnapshotFieldPresenter.valueLockedKey
+            }
+            return false
+        }
+
+        private var cabinTemperatureDisplay: FieldValueDisplay {
+            guard let field = snapshot.fields.first(where: { $0.fieldCode == RemoteControlFieldCatalog.climateCabinTemp }) else {
+                return .localizedKey(SnapshotFieldPresenter.valueUnknownKey)
+            }
+            return field.valueDisplay
+        }
+
+        /// 限流期间入口不可点；busy 时入口禁用
+        private func isEntryEnabled(_ kind: RemoteActionKind) -> Bool {
+            if actionBusy[kind] == true { return false }
+            if let until = rateLimitedUntil, Date() < until { return false }
+            return true
         }
     }
 }
@@ -323,7 +385,10 @@ private struct ControlButton: View {
     var icon: String
     var name: String
     var loading: Bool
+    /// 能力门禁 / 限流 / busy 期间不可点（不可点即不得渲染 loading 之外的活性）
+    var enabled: Bool = true
     var action: () -> Void
+
     var body: some View {
         VStack(spacing: 8) {
             Button(action: action) {
@@ -332,10 +397,15 @@ private struct ControlButton: View {
                     if loading {
                         ProgressView().tint(AppTheme.colors.brandMain)
                     } else {
-                        Image(icon).resizable().renderingMode(.template).foregroundColor(AppTheme.colors.fontPrimary).frame(width: 24, height: 24)
+                        Image(icon)
+                            .resizable()
+                            .renderingMode(.template)
+                            .foregroundColor(enabled ? AppTheme.colors.fontPrimary : AppTheme.colors.fontTertiary)
+                            .frame(width: 24, height: 24)
                     }
                 }
             }
+            .disabled(!enabled || loading)
             Text(name).font(AppTheme.fonts.subtext).foregroundColor(AppTheme.colors.fontSecondary)
         }
     }
@@ -403,16 +473,21 @@ private struct QuickActionBtn: View {
     var icon: String
     var label: String
     var sub: String
+    var action: () -> Void
+
     var body: some View {
-        VStack(spacing: 4) {
-            Image(systemName: icon).font(.system(size: 18)).foregroundColor(AppTheme.colors.fontPrimary)
-            Text(label).font(.system(size: 11)).foregroundColor(AppTheme.colors.fontPrimary)
-            Text(sub).font(.system(size: 10)).foregroundColor(AppTheme.colors.fontSecondary)
+        Button(action: action) {
+            VStack(spacing: 4) {
+                Image(systemName: icon).font(.system(size: 18)).foregroundColor(AppTheme.colors.fontPrimary)
+                Text(label).font(.system(size: 11)).foregroundColor(AppTheme.colors.fontPrimary)
+                Text(sub).font(.system(size: 10)).foregroundColor(AppTheme.colors.fontSecondary)
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 12)
+            .background(Color.white.opacity(0.05))
+            .cornerRadius(AppTheme.layout.radiusSmall)
         }
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, 12)
-        .background(Color.white.opacity(0.05))
-        .cornerRadius(AppTheme.layout.radiusSmall)
+        .buttonStyle(.plain)
     }
 }
 

@@ -4,80 +4,15 @@
 //
 //  Created by hwyz_leo on 2024/9/1.
 //
+//  ⚠️ 本文件原有的车控方法（unlock / lock / setWindow / setTrunk / findVehicle）已删除：
+//  它们的 `isMock` 硬编码为 `true`，任何调用都会在 200ms 后返回「成功」，
+//  属于 IOS-APP-DSN-CR-014 §13.3 明令禁止的「假成功」实现（D-1b 型缺陷）。
+//
+//  BLE 双通道口径见 Q-014-1：BLE 结果视为**本地执行结果**，不更新云端快照、不得声称云端已执行；
+//  是否保留 BLE 车控入口待产品确认。确认后按 EDD/云端 BLE 契约另立 CR 实现，
+//  且必须在界面区分标识（`remote_local_ble_badge`），禁止与云端远控结果混用。
+//
+//  `BluetoothManager`（扫描 / 连接 / 权益查询）保持不变，仍被「我的-权益」与启动流程使用。
+//
 
 import Foundation
-
-/// 蓝牙接口
-class BluetoothApi {
-    
-    /// Mock状态
-    static private var isMock = true
-    
-    /// 解锁车辆
-    static func unlockVehicle(completion: @escaping (Result<BluetoothResponse<NoReply>, Error>) -> Void) {
-        sendVehicleControlCmd(controlCmd: .lock, parameter: .off, completion: completion)
-    }
-    
-    /// 上锁车辆
-    static func lockVehicle(completion: @escaping (Result<BluetoothResponse<NoReply>, Error>) -> Void) {
-        sendVehicleControlCmd(controlCmd: .lock, parameter: .on, completion: completion)
-    }
-    
-    /// 设置后备箱
-    static func setTrunk(percent: Int, completion: @escaping (Result<BluetoothResponse<NoReply>, Error>) -> Void) {
-        var paramter: ControlParameter = .off
-        if(percent > 0) {
-            paramter = .on
-        }
-        sendVehicleControlCmd(controlCmd: .trunk, parameter: paramter, completion: completion)
-    }
-    
-    /// 设置车窗
-    static func setWindow(percent: Int, completion: @escaping (Result<BluetoothResponse<NoReply>, Error>) -> Void) {
-        var paramter: ControlParameter = .off
-        if(percent > 0) {
-            paramter = .on
-        }
-        sendVehicleControlCmd(controlCmd: .window, parameter: paramter, completion: completion)
-    }
-    
-    /// 寻车
-    static func findVehicle(completion: @escaping (Result<BluetoothResponse<NoReply>, Error>) -> Void) {
-        sendVehicleControlCmd(controlCmd: .find, parameter: .on, completion: completion)
-    }
-    
-    /// 发送车控命令
-    static private func sendVehicleControlCmd(controlCmd: ControlCmd, parameter: ControlParameter, completion: @escaping (Result<BluetoothResponse<NoReply>, Error>) -> Void) {
-        if(!isMock) {
-            sendCmd(cmdType: .control, cmd: controlCmd.rawValue, parameter: parameter.rawValue, completion: completion)
-        } else {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
-                completion(.success(BluetoothResponse.init(code: 0, ts: Int64(Date().timeIntervalSince1970*1000))))
-            }
-        }
-    }
-    /// 发送通用命令
-    static private func sendCmd(cmdType: CmdType, cmd: String, parameter: String, completion: @escaping (Result<BluetoothResponse<NoReply>, Error>) -> Void) {
-        var data: Data = (cmdType.rawValue + cmd + parameter).toHexData()
-        BluetoothManager.shared.writeData(data: data, completion: completion)
-    }
-}
-
-/// 命令类型
-enum CmdType: String {
-    case control = "0"
-}
-
-/// 车控命令
-enum ControlCmd: String {
-    case lock = "0"
-    case window = "1"
-    case trunk = "2"
-    case find = "3"
-}
-
-/// 车控参数
-enum ControlParameter: String {
-    case off = "00"
-    case on = "01"
-}

@@ -17,6 +17,12 @@ enum SafeLog {
     private static let mainlandMobilePattern = "\\b1[3-9]\\d{9}\\b"
     /// 17 位 VIN（ISO 3779：不含 I/O/Q）
     private static let vinPattern = "\\b[A-HJ-NPR-Z0-9]{17}\\b"
+    /// 裸幂等键：`op` + 32 位十六进制（34 字符，IOS-APP-DSN-CR-014 D-014-3）
+    private static let idempotencyKeyPattern = "\\bop[0-9a-fA-F]{32}\\b"
+    /// 裸 operationId：`RMT` + Crockford ULID（契约 29 字符 = `RMT` + 26 位）。
+    /// 数量词放宽为 20～30：脱敏是安全边界（CR-014 §13.4「完整 operationId 一律不入日志」），
+    /// 不得因长度与契约不符（历史数据 / ULID 版本差异）而漏掩码。
+    private static let operationIdPattern = "\\bRMT[0-9A-HJKMNP-TV-Z]{20,30}\\b"
 
     /// 脱敏任意日志文本
     static func sanitized(_ text: String) -> String {
@@ -25,7 +31,22 @@ enum SafeLog {
         result = replace(pattern: jsonSensitivePattern, template: "$1=***", in: result)
         result = replaceMainlandMobile(in: result)
         result = maskBareVin(in: result)
+        result = replace(pattern: idempotencyKeyPattern, template: "op****", in: result)
+        result = replace(pattern: operationIdPattern, template: "RMT****", in: result)
         return result
+    }
+
+    /// 幂等键掩码（供日志调用点显式使用）
+    static func maskIdempotencyKey(_ key: String?) -> String {
+        guard let key, !key.isEmpty else { return "-" }
+        return IdempotencyKeyFactory.isCanonical(key) ? "op****" : "***"
+    }
+
+    /// operationId 掩码（可排障定位后缀，不暴露全量）
+    static func maskOperationId(_ value: String?) -> String {
+        guard let value, !value.isEmpty else { return "-" }
+        guard value.count > 7 else { return "****" }
+        return "\(value.prefix(3))****\(value.suffix(4))"
     }
 
     /// accountId / userId / vehicleId 掩码：保留前 3 后 4（长度 < 10 全掩）

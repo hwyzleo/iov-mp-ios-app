@@ -203,9 +203,79 @@ class TspManager {
         }
     }
 
+    // MARK: - 带元信息的请求（远控专用，IOS-APP-DSN-CR-014 §6.2）
+
+    /// 一次远控请求的结果：业务包络 + HTTP 元信息（状态码 / 响应头）
+    struct MetadataEnvelope<T: Codable> {
+        var response: TspResponse<T>
+        var metadata: HTTPResponseMetadata
+    }
+
+    /// POST 并保留 HTTP 状态与响应头（供 202 受理判定与 `701003` 的 `Retry-After`）
+    static func requestPostWithMetadata<T: Codable>(path: String,
+                                                    parameters: Parameters,
+                                                    extraHeaders: HTTPHeaders? = nil,
+                                                    completion: @escaping (Result<MetadataEnvelope<T>, Error>) -> Void) {
+        ensureTokenValid { result in
+            switch result {
+            case let .failure(error):
+                completion(.failure(error))
+            case .success:
+                var headers = tspHeaders
+                extraHeaders?.forEach { headers[$0.name] = $0.value }
+                SafeLog.log("request post tsp:", path, SafeLog.redacted(parameters: parameters), SafeLog.redacted(headers: headers))
+                networkManagerProvider().requestPostWithMetadata(path: AppGlobalState.shared.tspUrl + path,
+                                                                parameters: parameters,
+                                                                headers: headers) { requestResult in
+                    switch requestResult {
+                    case let .failure(error):
+                        completion(.failure(error))
+                    case let .success(metadata):
+                        let parsed: Result<TspResponse<T>, Error> = parseData(metadata.data)
+                        switch parsed {
+                        case let .success(response):
+                            completion(.success(MetadataEnvelope(response: response, metadata: metadata)))
+                        case let .failure(error):
+                            completion(.failure(error))
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    /// GET 并保留 HTTP 状态与响应头（远控查询 / 快照读取）
+    static func requestGetWithMetadata<T: Codable>(path: String,
+                                                   parameters: Parameters,
+                                                   completion: @escaping (Result<MetadataEnvelope<T>, Error>) -> Void) {
+        ensureTokenValid { result in
+            switch result {
+            case let .failure(error):
+                completion(.failure(error))
+            case .success:
+                SafeLog.log("request get tsp:", path, SafeLog.redacted(parameters: parameters), SafeLog.redacted(headers: tspHeaders))
+                networkManagerProvider().requestGetWithMetadata(path: AppGlobalState.shared.tspUrl + path,
+                                                                parameters: parameters,
+                                                                headers: tspHeaders) { requestResult in
+                    switch requestResult {
+                    case let .failure(error):
+                        completion(.failure(error))
+                    case let .success(metadata):
+                        let parsed: Result<TspResponse<T>, Error> = parseData(metadata.data)
+                        switch parsed {
+                        case let .success(response):
+                            completion(.success(MetadataEnvelope(response: response, metadata: metadata)))
+                        case let .failure(error):
+                            completion(.failure(error))
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     // json -> model
-    static func parseData<T: Decodable>(_ data: Data, logResponseBody: Bool = true) -> Result<T, Error> {
-        let decoder = makeDecoder()
+    static func parseData<T: Decodable>(_ data: Data, logResponseBody: Bool = true) -> Result<T, Error> {        let decoder = makeDecoder()
 
         if logResponseBody {
             let dataStr = String(data: data, encoding: .utf8) ?? "<unreadable response>"
