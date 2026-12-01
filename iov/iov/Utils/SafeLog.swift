@@ -58,6 +58,16 @@ enum SafeLog {
         return "\(value.prefix(3))****\(value.suffix(4))"
     }
 
+
+    /// 推送 token 掩码：只保留后 4 位；长度不足 4 位返回全掩码（IOS-APP-DSN-CR-015 D-015-9）
+    static func maskPushToken(_ value: String?) -> String {
+        guard let value = value?.trimmingCharacters(in: .whitespacesAndNewlines), !value.isEmpty else {
+            return "-"
+        }
+        guard value.count >= 4 else { return "****" }
+        return "****\(value.suffix(4))"
+    }
+
     /// VIN 掩码：复用 `VehicleVinMask`（前 3 + `****` + 后 4）
     static func maskVin(_ value: String?) -> String? {
         guard let value, !value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return nil }

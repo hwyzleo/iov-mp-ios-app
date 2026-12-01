@@ -1012,3 +1012,21 @@ struct GetQuoteCmd: Codable {
     /// 区域编码
     var regionCode: String
 }
+
+/// 设备推送端点上报请求（IOS-APP-DSN-CR-015 D-015-4）
+///
+/// 服务端契约：`POST /api/mobile/account/v1/devices/push`（SEC-CIAM-DSN-CR-008 D008-03）。
+/// - `deviceId` 必须等于登录使用的 `X-Device-Id`（即 `ciam_device.device_id`）；
+/// - `appId` 必须同时等于 `X-Client-Id` 与设备登记 client_id，否则服务端返回 701303；
+/// - `pushToken` 为空串表示清除端点，字段必须存在（缺失会被 701001 拒绝）；
+/// - `os` 仅为客户端声明，不覆盖服务端 `device_os`。
+struct DevicePushReportRequest: Codable, Equatable {
+    /// 推送通道：本 App 使用 JPush SDK（不是原生 APNs）
+    static let channelJPush = "JPUSH"
+
+    var deviceId: String
+    var pushToken: String
+    var channel: String
+    var appId: String
+    var os: String?
+}

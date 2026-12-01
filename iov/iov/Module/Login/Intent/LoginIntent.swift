@@ -48,6 +48,8 @@ class LoginIntent {
     /// 登录响应的资料落库（凭证与资料分离，失败不影响登录结果）
     private let profileUpdater: (LoginResponse) -> Void
     private let now: () -> Date
+    /// 推送端点上报（IOS-APP-DSN-CR-015 D-015-5）：登录成功后上报一次，失败不阻塞登录
+    private let pushReporter: PushEndpointReporting
 
     init(model: LoginModelActionProtocol & LoginModelRouterProtocol & LoginModelStateProtocol,
          loginService: LoginServiceProtocol = ServiceContainer.loginService,
@@ -55,7 +57,8 @@ class LoginIntent {
          authState: LoginAuthPublishing = AppGlobalState.shared,
          profileRefresher: LoginProfileRefreshing = TspLoginProfileRefresher(),
          profileUpdater: @escaping (LoginResponse) -> Void = { UserManager.updateProfile(response: $0) },
-         now: @escaping () -> Date = Date.init) {
+         now: @escaping () -> Date = Date.init,
+         pushReporter: PushEndpointReporting = ServiceContainer.pushEndpointReporter) {
         self.modelAction = model
         self.modelState = model
         self.modelRouter = model
@@ -65,6 +68,7 @@ class LoginIntent {
         self.profileRefresher = profileRefresher
         self.profileUpdater = profileUpdater
         self.now = now
+        self.pushReporter = pushReporter
     }
 }
 
@@ -221,6 +225,10 @@ private extension LoginIntent {
                 modelAction?.completeOperation()
                 authState.handleLoginCompleted()
                 modelRouter?.closeScreen()
+
+                // 登录成功后上报推送端点（IOS-APP-DSN-CR-015 FR-IOS-015-06）；
+                // 静默执行，失败退避重试，绝不阻塞登录主流程。
+                pushReporter.reportIfNeeded(.login)
 
                 // 资料刷新独立进行，失败不回滚已保存会话
                 profileRefresher.refreshProfile { account in

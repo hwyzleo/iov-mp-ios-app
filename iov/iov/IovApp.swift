@@ -12,6 +12,7 @@ import SwiftData
 struct IovApp: App {
     @StateObject var appGlobalState = AppGlobalState.shared
     @UIApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
+    @Environment(\.scenePhase) private var scenePhase
     
     var body: some Scene {
         WindowGroup {
@@ -22,11 +23,19 @@ struct IovApp: App {
                     requestNotificationPrivillege()
                     BluetoothManager.shared.scan()
                 }
+                .onChange(of: scenePhase) { phase in
+                    // 已登录态回到前台：校验/补发推送端点（IOS-APP-DSN-CR-015 FR-IOS-015-06）
+                    guard phase == .active else { return }
+                    ServiceContainer.pushEndpointReporter.reportIfNeeded(.foreground)
+                }
         }
     }
 }
 
 /// 请求通知权限
+///
+/// 通知权限是本 App 唯一的推送开关（IOS-APP-DSN-CR-015 D-015-8）：
+/// 授权后立即上报端点，被拒绝则不上报空 token（仅当曾经上报过时才清除）。
 func requestNotificationPrivillege() {
     let center = UNUserNotificationCenter.current()
     center.requestAuthorization(options: [.alert, .sound, .badge]) { granted, error in
@@ -34,6 +43,9 @@ func requestNotificationPrivillege() {
             print("通知权限已获得")
         } else {
             print("通知权限未获得")
+        }
+        DispatchQueue.main.async {
+            ServiceContainer.pushEndpointReporter.handlePermissionResult(granted: granted)
         }
     }
 }

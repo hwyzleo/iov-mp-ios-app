@@ -39,6 +39,12 @@ struct ServiceContainer {
         return RealStatusSnapshotService()
     }
 
+/// 设备推送端点上报编排（IOS-APP-DSN-CR-015 §23）。
+    /// 上报失败静默退避，不得阻塞登录与登出；`channel` 固定 JPUSH。
+    static var pushEndpointReporter: PushEndpointReporting {
+        return PushEndpointReporter.shared
+    }
+
     /// 获取登录相关的业务服务
     static var loginService: LoginServiceProtocol {
         return RealLoginService()

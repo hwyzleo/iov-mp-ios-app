@@ -7,6 +7,12 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		7E690971ED43AA567ED91EFA /* PushEndpointRegistration.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCFD3B7D59D146E280F2055C /* PushEndpointRegistration.swift */; };
+		0496FBA112B4F30E8C82F71F /* PushEndpointReporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A4323E2D669D93B6B01BDF7 /* PushEndpointReporter.swift */; };
+		809FF943B89315E5088ECADF /* PushEndpointTestSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F73433507C56644C74C0B21 /* PushEndpointTestSupport.swift */; };
+		A7F3815125EF8CD55E73A5E4 /* PushEndpointContractTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 641A96ED911A24CFCE9EA6C6 /* PushEndpointContractTests.swift */; };
+		766493A5B595DCC17DD444F4 /* PushEndpointReporterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 270CB43919010068126A1FAD /* PushEndpointReporterTests.swift */; };
+		4A4D849C0BB432E9AE340A4F /* PushEndpointSourceScanTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4FEF3C1AFD44E4FC857F9E7F /* PushEndpointSourceScanTests.swift */; };
 		AE4DB0908DAF8622532E7D97 /* RemoteControlLegacyRemovalTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F91DCCF983BC811081DBCC41 /* RemoteControlLegacyRemovalTests.swift */; };
 		E66E4EF1704515D92B0E0BEE /* RemoteControlSourceScanTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 90571C1C3E6BA485623835F9 /* RemoteControlSourceScanTests.swift */; };
 		82E2CD9F9D09B443198B9713 /* RemoteControlErrorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5EF721CD53668916E9C0B071 /* RemoteControlErrorTests.swift */; };
@@ -538,6 +544,12 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		CCFD3B7D59D146E280F2055C /* PushEndpointRegistration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PushEndpointRegistration.swift; sourceTree = "<group>"; };
+		5A4323E2D669D93B6B01BDF7 /* PushEndpointReporter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PushEndpointReporter.swift; sourceTree = "<group>"; };
+		4F73433507C56644C74C0B21 /* PushEndpointTestSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PushEndpointTestSupport.swift; sourceTree = "<group>"; };
+		641A96ED911A24CFCE9EA6C6 /* PushEndpointContractTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PushEndpointContractTests.swift; sourceTree = "<group>"; };
+		270CB43919010068126A1FAD /* PushEndpointReporterTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PushEndpointReporterTests.swift; sourceTree = "<group>"; };
+		4FEF3C1AFD44E4FC857F9E7F /* PushEndpointSourceScanTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PushEndpointSourceScanTests.swift; sourceTree = "<group>"; };
 		F91DCCF983BC811081DBCC41 /* RemoteControlLegacyRemovalTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteControlLegacyRemovalTests.swift; sourceTree = "<group>"; };
 		90571C1C3E6BA485623835F9 /* RemoteControlSourceScanTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteControlSourceScanTests.swift; sourceTree = "<group>"; };
 		5EF721CD53668916E9C0B071 /* RemoteControlErrorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteControlErrorTests.swift; sourceTree = "<group>"; };
@@ -1979,6 +1991,8 @@
 			isa = PBXGroup;
 			children = (
 				BFA188632C841B6D004D625D /* TspApi.swift */,
+				CCFD3B7D59D146E280F2055C /* PushEndpointRegistration.swift */,
+				5A4323E2D669D93B6B01BDF7 /* PushEndpointReporter.swift */,
 				BFA188652C841B98004D625D /* TspManager.swift */,
 				BFA188672C841BB3004D625D /* NetworkManager.swift */,
 			);
@@ -3107,6 +3121,7 @@
 			isa = PBXGroup;
 			children = (
 				98613AF2829248C504787682 /* RemoteControlTestSupport.swift */,
+				4F73433507C56644C74C0B21 /* PushEndpointTestSupport.swift */,
 				2AD372472350952DAB25C562 /* Fakes.swift */,
 				54FF8062F56FD007F58CF8D9 /* TestSupport.swift */,
 				BFEB1C0ACA595C485DF5F04F /* AvatarTestSupport.swift */,
@@ -3144,6 +3159,9 @@
 				F41D4A0A27DC76D583483429 /* RemoteControlSubmitTests.swift */,
 				1ED3035F9A41CB73CCD0A1B6 /* RemoteControlStateMachineTests.swift */,
 				B38620C276F0CB760DCCDFC7 /* RemoteControlContractTests.swift */,
+				641A96ED911A24CFCE9EA6C6 /* PushEndpointContractTests.swift */,
+				270CB43919010068126A1FAD /* PushEndpointReporterTests.swift */,
+				4FEF3C1AFD44E4FC857F9E7F /* PushEndpointSourceScanTests.swift */,
 				BF3461B2D7E5BAC070DAABB2 /* AvatarImageProcessorTests.swift */,
 				BFB689BCF83B39F49E470129 /* AvatarUploadServiceTests.swift */,
 				BF20EC345383C95D87F4EC0E /* AvatarContractTests.swift */,
@@ -3588,6 +3606,8 @@
 				BFA189EE2C84335B004D625D /* TestDriveReportModel.swift in Sources */,
 				BFA188CE2C842444004D625D /* SettingPage.swift in Sources */,
 				BFA188642C841B6D004D625D /* TspApi.swift in Sources */,
+				7E690971ED43AA567ED91EFA /* PushEndpointRegistration.swift in Sources */,
+				0496FBA112B4F30E8C82F71F /* PushEndpointReporter.swift in Sources */,
 				BF3CA33E2CCE2B49006CD801 /* LicenseAreaModelProtocol.swift in Sources */,
 				BF3CA33C2CCD132A006CD801 /* LicenseAreaPage+Build.swift in Sources */,
 				BFA1894D2C842B5E004D625D /* MySettingPrivillegeModelProtocol.swift in Sources */,
@@ -3854,7 +3874,11 @@
 				E22C6576DCD2E87B4DBEC3F8 /* RemoteControlSubmitTests.swift in Sources */,
 				9E26A548885B60D71F3BC223 /* RemoteControlStateMachineTests.swift in Sources */,
 				667388F6C0FF273516F7630C /* RemoteControlContractTests.swift in Sources */,
+				A7F3815125EF8CD55E73A5E4 /* PushEndpointContractTests.swift in Sources */,
+				766493A5B595DCC17DD444F4 /* PushEndpointReporterTests.swift in Sources */,
+				4A4D849C0BB432E9AE340A4F /* PushEndpointSourceScanTests.swift in Sources */,
 				FB26D4F6D8DAB925A9537218 /* RemoteControlTestSupport.swift in Sources */,
+				809FF943B89315E5088ECADF /* PushEndpointTestSupport.swift in Sources */,
 				BFCC000D2F9B000100A3F0FE /* VehicleBindingStateTests.swift in Sources */,
 				BFCC000F2F9B000100A3F0FE /* VehicleBindingCoordinatorTests.swift in Sources */,
 				BFCC00112F9B000100A3F0FE /* VehicleBindingContractTests.swift in Sources */,

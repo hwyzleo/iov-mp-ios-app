@@ -10,10 +10,14 @@ import SwiftUI
 class SettingIntent: MviIntentProtocol {
     private weak var modelAction: SettingModelActionProtocol?
     private weak var modelRouter: SettingModelRouterProtocol?
-    
-    init(model: SettingModelActionProtocol & SettingModelRouterProtocol) {
+    /// 推送端点上报（IOS-APP-DSN-CR-015 D-015-6）：登出前清除端点
+    private let pushReporter: PushEndpointReporting
+
+    init(model: SettingModelActionProtocol & SettingModelRouterProtocol,
+         pushReporter: PushEndpointReporting = ServiceContainer.pushEndpointReporter) {
         self.modelAction = model
         self.modelRouter = model
+        self.pushReporter = pushReporter
     }
     
     func viewOnAppear() {}
@@ -61,19 +65,23 @@ extension SettingIntent: SettingIntentProtocol {
 //        modelRouter?.routeToPrivacyAgreement()
 //    }
     func onTapLogout() {
-        TspApi.logout { result in
-            switch result {
-            case .success(let response):
-                if !response.isSuccess {
-                    SafeLog.log("退出登录失败:", response.code)
+        // 先清除推送端点再登出（FR-IOS-015-09）：登出会撤销会话，之后无法再鉴权上报；
+        // 清除失败/超时不得阻塞登出，因此设 3s 上限后照常走登出。
+        pushReporter.clearBeforeLogout(timeout: 3) { [weak self] in
+            TspApi.logout { result in
+                switch result {
+                case .success(let response):
+                    if !response.isSuccess {
+                        SafeLog.log("退出登录失败:", response.code)
+                    }
+                case .failure(let error):
+                    SafeLog.log("退出登录请求失败:", AuthError.mapNetworkError(error).logCategory)
                 }
-            case .failure(let error):
-                SafeLog.log("退出登录请求失败:", AuthError.mapNetworkError(error).logCategory)
-            }
-            // 无论服务端结果如何，本地会话都必须清理并发布未登录状态
-            DispatchQueue.main.async {
-                AuthEnvironment.shared.handleLogoutCompleted()
-                self.modelAction?.logout()
+                // 无论服务端结果如何，本地会话都必须清理并发布未登录状态
+                DispatchQueue.main.async {
+                    AuthEnvironment.shared.handleLogoutCompleted()
+                    self?.modelAction?.logout()
+                }
             }
         }
     }

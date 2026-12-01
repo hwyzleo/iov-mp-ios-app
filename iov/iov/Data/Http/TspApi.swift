@@ -899,4 +899,29 @@ class TspApi {
         }
     }
 
+
+    // MARK: - 设备推送端点（IOS-APP-DSN-CR-015 D-015-4）
+
+    /// 上报 / 清除当前设备的推送端点。
+    ///
+    /// `POST /api/mobile/account/v1/devices/push`；公共头（`X-Device-Id` / `X-Client-Id` /
+    /// `X-Client-Type`）与 token 有效性由 `TspManager` 统一处理。
+    /// 清除时 `pushToken` 传空串（字段必须存在）。
+    static func reportDevicePush(_ request: DevicePushReportRequest,
+                                 completion: @escaping (Result<TspResponse<NoReply>, Error>) -> Void) {
+        var parameters: Parameters = [
+            "deviceId": request.deviceId,
+            "pushToken": request.pushToken,
+            "channel": request.channel,
+            "appId": request.appId
+        ]
+        if let os = request.os, !os.isEmpty {
+            parameters["os"] = os
+        }
+        TspManager.requestPost(path: "/api/mobile/account/v1/devices/push", parameters: parameters) {
+            (result: Result<TspResponse<NoReply>, Error>) in
+            completion(result)
+        }
+    }
+
 }
