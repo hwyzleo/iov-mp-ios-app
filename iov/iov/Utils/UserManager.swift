@@ -5,6 +5,7 @@
 //  Created by hwyz_leo on 2024/9/1.
 //
 
+import Combine
 import SwiftyJSON
 import RealmSwift
 import RxSwift
@@ -65,6 +66,21 @@ class UserManager: Object {
         return (getUser()?.avatar ?? "").isEmpty ? false : true
     }
 
+    /// 读取资料快照（视图求值期一次性取值，避免渲染期访问 Realm 托管对象）
+    class func snapshot() -> UserProfileSnapshot? {
+        guard let user = getUser() else { return nil }
+        return UserProfileSnapshot(
+            nickname: user.nickname,
+            avatar: user.avatar,
+            followingCount: user.followingCount,
+            followerCount: user.followerCount,
+            postCount: user.postCount,
+            collectionCount: user.collectionCount,
+            unreadMsgCount: user.unreadMsgCount,
+            latestMsgTitle: user.latestMsgTitle
+        )
+    }
+
     /// 修改昵称（内部方法）
     private class func updateNickname(nickname: String) -> Observable<UserManager> {
         let realm = RealmManager.user.realm
@@ -77,6 +93,7 @@ class UserManager: Object {
                 }
             }
             if let result = userResult {
+                UserProfileStore.shared.notifyChanged()
                 return Observable.just(result)
             }
             return .error(IovError(message: "用户不存在"))
@@ -86,41 +103,74 @@ class UserManager: Object {
     }
     
     /// 更新登录用户资料（仅资料，不含凭证；凭证由 AuthSessionRepository 存入 Keychain）
+    ///
+    /// CIAM 登录响应（`LoginResultResponse`）只含凭证与用户标识，不含昵称/头像/社交统计，
+    /// 因此**响应缺省的字段不得覆盖本地已有资料**，否则登录瞬间会清空昵称与头像
+    /// （缺陷：登录回到“我的”页后资料空白，切 Tab 才恢复）。
     @discardableResult
     class func updateProfile(response: LoginResponse) -> Observable<UserManager> {
         let realm = RealmManager.user.realm
         do {
             var userResult: UserManager?
             try realm.write {
-                if let user = realm.objects(UserManager.self).first, !user.isInvalidated {
-                    // 旧版本 Realm 中的凭证字段在迁移后必须保持为空，不做双写
-                    user.token = ""
-                    user.refreshToken = ""
-                    user.tokenExpiresAt = nil
-                    user.userId = response.userId
-                    user.sessionId = response.sessionId ?? ""
-                    user.nickname = response.nickname ?? ""
-                    user.avatar = response.avatar ?? ""
-                    user.followingCount = response.followingCount ?? 0
-                    user.followerCount = response.followerCount ?? 0
-                    user.postCount = response.postCount ?? 0
-                    user.collectionCount = response.collectionCount ?? 0
-                    user.unreadMsgCount = response.unreadMsgCount ?? 0
-                    user.latestMsgTitle = response.latestMsgTitle ?? ""
-                    userResult = user
+                let user: UserManager
+                if let existing = realm.objects(UserManager.self).first, !existing.isInvalidated {
+                    user = existing
                 } else {
-                    let user = UserManager(response: response)
-                    realm.add(user)
-                    userResult = user
+                    let created = UserManager(response: response)
+                    realm.add(created)
+                    user = created
                 }
+                // 旧版本 Realm 中的凭证字段在迁移后必须保持为空，不做双写
+                user.token = ""
+                user.refreshToken = ""
+                user.tokenExpiresAt = nil
+                mergeProfile(response: response, into: user)
+                userResult = user
             }
             if let result = userResult {
+                UserProfileStore.shared.notifyChanged()
                 return Observable.just(result)
             }
         } catch {
             return Observable.error(error)
         }
         return Observable.error(IovError(message: "登录失败"))
+    }
+
+    /// 合并登录响应中的资料字段到本地资料
+    ///
+    /// 规则：只写入响应显式提供（非空）的字段，缺省字段保留本地既有值；
+    /// 这样即使登录响应不含资料，也不会把已缓存的昵称/头像/统计清零。
+    static func mergeProfile(response: LoginResponse, into user: UserManager) {
+        user.userId = response.userId
+        if let sessionId = response.sessionId, !sessionId.isEmpty {
+            user.sessionId = sessionId
+        }
+        if let nickname = response.nickname, !nickname.isEmpty {
+            user.nickname = nickname
+        }
+        if let avatar = response.avatar, !avatar.isEmpty {
+            user.avatar = avatar
+        }
+        if let followingCount = response.followingCount {
+            user.followingCount = followingCount
+        }
+        if let followerCount = response.followerCount {
+            user.followerCount = followerCount
+        }
+        if let postCount = response.postCount {
+            user.postCount = postCount
+        }
+        if let collectionCount = response.collectionCount {
+            user.collectionCount = collectionCount
+        }
+        if let unreadMsgCount = response.unreadMsgCount {
+            user.unreadMsgCount = unreadMsgCount
+        }
+        if let latestMsgTitle = response.latestMsgTitle {
+            user.latestMsgTitle = latestMsgTitle
+        }
     }
 
     /// 修改昵称
@@ -132,10 +182,15 @@ class UserManager: Object {
     class func modifyAvatar(avatar: String) {
         let realm = RealmManager.user.realm
         do {
+            var changed = false
             try realm.write {
                 if let user = realm.objects(UserManager.self).first, !user.isInvalidated {
                     user.avatar = avatar
+                    changed = true
                 }
+            }
+            if changed {
+                UserProfileStore.shared.notifyChanged()
             }
         } catch {
             SafeLog.log("更新头像缓存失败:", error.localizedDescription)
@@ -146,11 +201,16 @@ class UserManager: Object {
     class func updateNicknameAndAvatar(nickname: String, avatar: String) {
         let realm = RealmManager.user.realm
         do {
+            var changed = false
             try realm.write {
                 if let user = realm.objects(UserManager.self).first, !user.isInvalidated {
                     user.nickname = nickname
                     user.avatar = avatar
+                    changed = true
                 }
+            }
+            if changed {
+                UserProfileStore.shared.notifyChanged()
             }
         } catch {
             print("更新昵称头像失败: \(error)")
@@ -172,6 +232,7 @@ class UserManager: Object {
                 realm.delete(realm.objects(UserManager.self))
                 realm.refresh()
             }
+            UserProfileStore.shared.notifyChanged()
             VehicleManager.shared.clear()
             return Observable.just(())
         } catch {
@@ -179,4 +240,32 @@ class UserManager: Object {
         }
     }
     
+}
+
+// MARK: - 资料变更通知
+
+/// 用户资料变更通知源
+///
+/// `UserManager` 是 Realm 托管对象，属性变化不会发布到 SwiftUI；
+/// 视图（如“我的”页）只有订阅本对象的 `revision`，才能在资料异步回填后自动重绘，
+/// 避免「登录回到我的页资料空白、切 Tab 才显示」这类非响应式读取问题。
+/// `revision` 只表示“资料变了”，不承载任何业务状态（与 `VehicleManager.revision` 同构）。
+final class UserProfileStore: ObservableObject {
+
+    static let shared = UserProfileStore()
+
+    @Published private(set) var revision: Int = 0
+
+    private init() {}
+
+    /// 通知资料已变化（写操作后调用；保证在主线程发布）
+    func notifyChanged() {
+        if Thread.isMainThread {
+            revision &+= 1
+        } else {
+            DispatchQueue.main.async { [weak self] in
+                self?.revision &+= 1
+            }
+        }
+    }
 }

@@ -10,6 +10,9 @@ import SwiftUI
 struct MyPage: View {
     
     @StateObject var container: MviContainer<MyIntentProtocol, MyModelStateProtocol>
+    /// 订阅用户资料变更：登录后资料是异步回填的（CIAM 登录响应不含昵称/头像），
+    /// Realm 对象不会发布变化，必须由这里感知才能自动重绘
+    @ObservedObject private var profileStore = UserProfileStore.shared
     private var intent: MyIntentProtocol { container.intent }
     private var state: MyModelStateProtocol { container.model }
     
@@ -21,23 +24,14 @@ struct MyPage: View {
                     .progressViewStyle(.circular)
                     .scaleEffect(2)
             case .notLogin:
-                MyPage.NotLogin(
-                    tapScanAction: { intent.onTapScan() },
-                    tapQrCodeAction: { intent.onTapMyQrCode() },
-                    tapLoginAction: { intent.onTapLogin() },
-                    tapSettingAction: { intent.onTapSetting() }
-                )
+                notLogin
             case .login:
-                MyPage.Login(
-                    user: UserManager.getUser()!,
-                    tapScanAction: { intent.onTapScan() },
-                    tapQrCodeAction: { intent.onTapMyQrCode() },
-                    tapMessageAction: { intent.onTapMessage() },
-                    tapSettingAction: { intent.onTapSetting() },
-                    tapUserAction: { intent.onTapProfile() },
-                    tapOrderAction: { intent.onTapMyOrder() },
-                    tapChargingPileAction: { intent.onTapChargingPile() }
-                )
+                // 资料未落库（如退出登录、会话失效竞态）时降级为未登录态，禁止强解包崩溃
+                if let profile = UserManager.snapshot() {
+                    login(profile: profile)
+                } else {
+                    notLogin
+                }
             case .scan:
                 CustomScannerView() {
                     intent.onTapBackFromScan()
@@ -54,5 +48,29 @@ struct MyPage: View {
             intent.viewOnAppear()
         }
         .modifier(MyRouter(subjects: state.routerSubject))
+    }
+    
+    // MARK: - 子视图
+    
+    private var notLogin: some View {
+        MyPage.NotLogin(
+            tapScanAction: { intent.onTapScan() },
+            tapQrCodeAction: { intent.onTapMyQrCode() },
+            tapLoginAction: { intent.onTapLogin() },
+            tapSettingAction: { intent.onTapSetting() }
+        )
+    }
+    
+    private func login(profile: UserProfileSnapshot) -> some View {
+        MyPage.Login(
+            user: profile,
+            tapScanAction: { intent.onTapScan() },
+            tapQrCodeAction: { intent.onTapMyQrCode() },
+            tapMessageAction: { intent.onTapMessage() },
+            tapSettingAction: { intent.onTapSetting() },
+            tapUserAction: { intent.onTapProfile() },
+            tapOrderAction: { intent.onTapMyOrder() },
+            tapChargingPileAction: { intent.onTapChargingPile() }
+        )
     }
 }

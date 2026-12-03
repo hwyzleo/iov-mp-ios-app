@@ -9,7 +9,7 @@ import SwiftUI
 
 extension MyPage {
     struct Login: View {
-        var user: UserManager
+        var user: UserProfileSnapshot
         var tapScanAction: (() -> Void)?
         var tapQrCodeAction: (() -> Void)?
         var tapMessageAction: (() -> Void)?
@@ -211,20 +211,19 @@ private struct ListRowItem: View {
 
 struct MyView_Login_Previews: PreviewProvider {
     static var previews: some View {
-        // 由于 UserManager 需要 Realm 环境，这里可以使用普通对象包装一下，
-        // 或者简单地传一个 mock 对象
-        let user = UserManager()
         let mock = mockLoginResponse()
-        user.nickname = mock.nickname ?? ""
-        user.avatar = mock.avatar ?? ""
-        user.followingCount = mock.followingCount ?? 0
-        user.followerCount = mock.followerCount ?? 0
-        user.postCount = mock.postCount ?? 0
-        user.collectionCount = mock.collectionCount ?? 0
-        user.unreadMsgCount = mock.unreadMsgCount ?? 0
-        user.latestMsgTitle = mock.latestMsgTitle ?? ""
+        let profile = UserProfileSnapshot(
+            nickname: mock.nickname ?? "",
+            avatar: mock.avatar ?? "",
+            followingCount: mock.followingCount ?? 0,
+            followerCount: mock.followerCount ?? 0,
+            postCount: mock.postCount ?? 0,
+            collectionCount: mock.collectionCount ?? 0,
+            unreadMsgCount: mock.unreadMsgCount ?? 0,
+            latestMsgTitle: mock.latestMsgTitle ?? ""
+        )
         
-        return MyPage.Login(user: user)
+        return MyPage.Login(user: profile)
             .environment(\.locale, .init(identifier: "zh-Hans"))
     }
 }

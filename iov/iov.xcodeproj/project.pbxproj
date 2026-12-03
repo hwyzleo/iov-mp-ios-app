@@ -76,6 +76,7 @@
 		8600F9D78C00431F1967D6A1 /* MobileNumber.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC8DB6DF7F9168D72EA8AA6E /* MobileNumber.swift */; };
 		895C9AA2484A81990C94A398 /* ExploreFlowIntegrationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1605B6DCCAAAC899B49CA6C0 /* ExploreFlowIntegrationTests.swift */; };
 		C0DEC01700000000000000D1 /* SaleModelMediaFlowIntegrationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DEC01700000000000000D2 /* SaleModelMediaFlowIntegrationTests.swift */; };
+		BF180C010000000000000001 /* UserProfileMergeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF180C010000000000000002 /* UserProfileMergeTests.swift */; };
 		8D1ED027B466B7C7C557609C /* ExploreServiceProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = 77FD1688416E31502E28A48F /* ExploreServiceProtocol.swift */; };
 		8DEE15E41CD83C5717D7B37D /* Pods_iovTests.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = CAAD1CB23BD55083C90C4AFB /* Pods_iovTests.framework */; };
 		8FDE5D2B061BABE11CC83701 /* ExploreModelIntentTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A931AD02E74955B658D0CA0B /* ExploreModelIntentTests.swift */; };
@@ -594,6 +595,7 @@
 		12F5C664A99F1F66159D99AC /* SafeLogTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SafeLogTests.swift; sourceTree = "<group>"; };
 		1605B6DCCAAAC899B49CA6C0 /* ExploreFlowIntegrationTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ExploreFlowIntegrationTests.swift; sourceTree = "<group>"; };
 		C0DEC01700000000000000D2 /* SaleModelMediaFlowIntegrationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SaleModelMediaFlowIntegrationTests.swift; sourceTree = "<group>"; };
+		BF180C010000000000000002 /* UserProfileMergeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserProfileMergeTests.swift; sourceTree = "<group>"; };
 		194725E2C366FA30FBEDEDBB /* Pods-iovTests.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-iovTests.debug.xcconfig"; path = "Target Support Files/Pods-iovTests/Pods-iovTests.debug.xcconfig"; sourceTree = "<group>"; };
 		1A90A79ECD75F23FE1615845 /* ExploreTargetResolver.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ExploreTargetResolver.swift; sourceTree = "<group>"; };
 		1ADD6CB82076398173DADCD3 /* ExploreTestSupport.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ExploreTestSupport.swift; sourceTree = "<group>"; };
@@ -3178,6 +3180,7 @@
 				1ED3035F9A41CB73CCD0A1B6 /* RemoteControlStateMachineTests.swift */,
 				B38620C276F0CB760DCCDFC7 /* RemoteControlContractTests.swift */,
 				641A96ED911A24CFCE9EA6C6 /* PushEndpointContractTests.swift */,
+				BF180C010000000000000002 /* UserProfileMergeTests.swift */,
 				270CB43919010068126A1FAD /* PushEndpointReporterTests.swift */,
 				4FEF3C1AFD44E4FC857F9E7F /* PushEndpointSourceScanTests.swift */,
 				BF3461B2D7E5BAC070DAABB2 /* AvatarImageProcessorTests.swift */,
@@ -3898,6 +3901,7 @@
 				9E26A548885B60D71F3BC223 /* RemoteControlStateMachineTests.swift in Sources */,
 				667388F6C0FF273516F7630C /* RemoteControlContractTests.swift in Sources */,
 				A7F3815125EF8CD55E73A5E4 /* PushEndpointContractTests.swift in Sources */,
+				BF180C010000000000000001 /* UserProfileMergeTests.swift in Sources */,
 				766493A5B595DCC17DD444F4 /* PushEndpointReporterTests.swift in Sources */,
 				4A4D849C0BB432E9AE340A4F /* PushEndpointSourceScanTests.swift in Sources */,
 				FB26D4F6D8DAB925A9537218 /* RemoteControlTestSupport.swift in Sources */,
