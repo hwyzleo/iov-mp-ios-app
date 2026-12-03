@@ -43,6 +43,8 @@ extension LoginModel: LoginModelActionProtocol {
     }
 
     func updateMobile(_ mobile: String) {
+        // 值未变化时不触发 @Published，避免每次回写都重刷整页（输入卡顿）
+        guard self.mobile != mobile else { return }
         self.mobile = mobile
     }
 

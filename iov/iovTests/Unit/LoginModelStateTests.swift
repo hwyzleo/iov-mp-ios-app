@@ -43,6 +43,20 @@ final class LoginModelStateTests: XCTestCase {
         return Harness(model: model, intent: intent, credentialStore: credentialStore, repository: repository, loginService: loginService, authState: authState, profileRefresher: profileRefresher)
     }
 
+    // MARK: - 手机号输入
+
+    func testRedundantMobileUpdateDoesNotRepublish() {
+        let model = LoginModel()
+        model.updateMobile("138 0013 8000")
+
+        let inverted = expectation(description: "重复回写不应再次触发整页重绘")
+        inverted.isInverted = true
+        let cancellable = model.objectWillChange.sink { inverted.fulfill() }
+        model.updateMobile("138 0013 8000")
+        wait(for: [inverted], timeout: 0.05)
+        cancellable.cancel()
+    }
+
     // MARK: - 协议勾选
 
     func testToggleAgreeFlipsModelValue() {
