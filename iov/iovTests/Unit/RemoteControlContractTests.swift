@@ -321,7 +321,7 @@ final class RemoteControlContractTests: XCTestCase {
         let captured = StubURLProtocol.requests.first
         let url = try? XCTUnwrap(captured?.url)
         XCTAssertEqual(captured?.httpMethod, "POST")
-        XCTAssertEqual(url?.path, "/api/mobile/remote-control/v1/operations")
+        XCTAssertEqual(url?.path, "/api/mobile/remote-operation/v1/operations")
         XCTAssertEqual(captured?.avatarTestHeader("Idempotency-Key"),
                        "op0123456789abcdef0123456789abcdef")
         XCTAssertTrue(IdempotencyKeyFactory.isValid("op0123456789abcdef0123456789abcdef"))
@@ -408,7 +408,7 @@ final class RemoteControlContractTests: XCTestCase {
         let captured = StubURLProtocol.requests.first
         XCTAssertEqual(captured?.httpMethod, "GET")
         XCTAssertEqual(captured?.url?.path,
-                       "/api/mobile/remote-control/v1/operations/RMT01J8ZQ4M8W7K3D5F6G7H8J9K0")
+                       "/api/mobile/remote-operation/v1/operations/RMT01J8ZQ4M8W7K3D5F6G7H8J9K0")
         guard case let .success(envelope)? = outcome else { return XCTFail("查询应解析成功") }
         XCTAssertEqual(envelope.envelope.data?.parsedState, .succeeded)
     }
@@ -430,7 +430,7 @@ final class RemoteControlContractTests: XCTestCase {
         wait(for: [snapshotDone], timeout: 5)
         XCTAssertEqual(StubURLProtocol.requests.first?.httpMethod, "GET")
         XCTAssertEqual(StubURLProtocol.requests.first?.url?.path,
-                       "/api/mobile/remote-control/v1/vehicles/LSGJA52U1NH000001/status")
+                       "/api/mobile/remote-operation/v1/vehicles/LSGJA52U1NH000001/status")
         guard case let .success(snapshot)? = snapshotOutcome else { return XCTFail("快照应解析成功") }
         XCTAssertNotNil(snapshot.envelope.data?.fields)
 
@@ -447,7 +447,7 @@ final class RemoteControlContractTests: XCTestCase {
         let post = StubURLProtocol.requests.last
         XCTAssertEqual(post?.httpMethod, "POST")
         XCTAssertEqual(post?.url?.path,
-                       "/api/mobile/remote-control/v1/vehicles/LSGJA52U1NH000001/status/refresh")
+                       "/api/mobile/remote-operation/v1/vehicles/LSGJA52U1NH000001/status/refresh")
         XCTAssertEqual(post?.avatarTestHeader("Idempotency-Key"), "op0123456789abcdef0123456789abcdef")
         XCTAssertEqual(post?.avatarTestJSONBody()?["operationType"] as? String, "STATE_REFRESH")
     }
@@ -506,8 +506,8 @@ final class RemoteControlContractTests: XCTestCase {
         XCTAssertEqual(Set(keys), [key], "同意图重试必须复用同一幂等键")
         XCTAssertTrue(IdempotencyKeyFactory.isCanonical(key))
         // 同键跨入口（POST /operations 与 POST status/refresh）共用幂等域
-        let operationsPath = "/api/mobile/remote-control/v1/operations"
-        let refreshPath = "/api/mobile/remote-control/v1/vehicles/LSGJA52U1NH000001/status/refresh"
+        let operationsPath = "/api/mobile/remote-operation/v1/operations"
+        let refreshPath = "/api/mobile/remote-operation/v1/vehicles/LSGJA52U1NH000001/status/refresh"
         XCTAssertNotEqual(operationsPath, refreshPath)
     }
 }

@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import UIKit
 import Kingfisher
 
 struct VehiclePage: View {
@@ -138,14 +139,13 @@ struct VehiclePage: View {
     private var contentView: some View {
         Content(
             intent: intent,
-            vehicle: state.vehicle,
+            imageUrl: VehicleManager.shared.getCurrentVehicle()?.imageUrl,
             displayState: state.displayState,
             maskedVin: state.maskedVin,
             displayName: VehicleManager.shared.getCurrentVehicle()?.displayName,
             actionBusy: state.actionBusy,
             rateLimitedUntil: state.rateLimitedUntil,
             snapshot: state.snapshot,
-            snapshotState: state.snapshotState,
             operation: state.operation,
             onHowToBind: { showHowToBind = true }
         )
@@ -156,7 +156,8 @@ extension VehiclePage {
 
     struct Content: View {
         var intent: VehicleIntentProtocol
-        var vehicle: Vehicle?
+        /// 车辆图片来自 VSO 我的车辆列表（`saleModelImages`），无图不渲染假图
+        var imageUrl: String?
         var displayState: VehiclePageDisplayState
         var maskedVin: String?
         var displayName: String?
@@ -166,7 +167,6 @@ extension VehiclePage {
         var rateLimitedUntil: Date?
         /// 快照视图态（逐字段值 + 采集时间 + 质量）
         var snapshot: SnapshotViewState
-        var snapshotState: VehicleTypes.Model.SnapshotState = .loading
         /// 操作区九态视图态
         var operation: OperationViewState?
         var onHowToBind: () -> Void
@@ -191,15 +191,15 @@ extension VehiclePage {
                         if displayState == .unbound {
                             // 只有关系权威明确“当前账号未绑定”时才出现（关系查询能力缺失时不伪造）
                             VehicleUnboundCard(
-                                vehicle: vehicle,
+                                imageUrl: imageUrl,
                                 displayName: displayName,
                                 maskedVin: maskedVin,
                                 onScan: { intent.onTapScan() },
                                 onHowToBind: onHowToBind,
                                 onOrderDetail: { intent.onTapOrderDetail() }
                             )
-                        } else if let vehicle = vehicle {
-                            vehicleContent(vehicle)
+                        } else {
+                            vehicleContent()
                         }
                     }
                     .padding(.horizontal, AppTheme.layout.margin)
@@ -210,7 +210,7 @@ extension VehiclePage {
         }
 
         @ViewBuilder
-        private func vehicleContent(_ vehicle: Vehicle) -> some View {
+        private func vehicleContent() -> some View {
             // 车况摘要：车锁**只**取快照字段（无值为「未知」，严禁默认值 / mock 冒充）
             HStack(spacing: 12) {
                 Image(systemName: "car.front.waves.up")
@@ -218,6 +218,11 @@ extension VehiclePage {
                 SnapshotFieldValueText(display: lockStateDisplay)
                     .font(AppTheme.fonts.subtext)
                     .bold()
+                if lockStateIsStale {
+                    Text("remote_field_quality_stale")
+                        .font(.system(size: 10))
+                        .foregroundColor(AppTheme.colors.brandMain)
+                }
                 Divider().frame(height: 12).background(Color.white.opacity(0.2))
                 Text("remote_snapshot_not_realtime_short")
                     .font(AppTheme.fonts.subtext)
@@ -228,31 +233,53 @@ extension VehiclePage {
             .foregroundColor(AppTheme.colors.fontSecondary)
             .padding(.horizontal, 4)
 
-            // 续航里程（`getVehicleIndex` 保留位，非远控字段）
+            // 综合续航：**只取快照 `TOTAL_RANGE`**（无值即未知，不推算、不回落 mock）
             VStack(spacing: 8) {
                 HStack(alignment: .lastTextBaseline, spacing: 4) {
-                    Text("\(vehicle.drivingRange)")
+                    Text(totalRangeText)
                         .font(.system(size: 64, weight: .bold, design: .rounded))
                         .foregroundColor(AppTheme.colors.fontPrimary)
                     Text("km")
                         .font(AppTheme.fonts.title1)
                         .foregroundColor(AppTheme.colors.fontSecondary)
                 }
-                Text("WLTC 综合续航")
+                Text("remote_field_total_range")
                     .font(AppTheme.fonts.subtext)
                     .foregroundColor(AppTheme.colors.fontTertiary)
             }
             .padding(.vertical, 10)
 
-            // 能源分布卡片
-            HStack(spacing: 20) {
-                EnergyProgress(icon: "bolt.fill", value: vehicle.electricDrivingRange, percentage: vehicle.electricPercentage, color: Color(hex: "#00E676"))
-                EnergyProgress(icon: "drop.fill", value: vehicle.fuelDrivingRange, percentage: vehicle.fuelPercentage, color: AppTheme.colors.brandMain)
+            // 能源分布卡片（快照 `BATTERY_SOC` / `EV_RANGE` / `FUEL_LEVEL_PERCENT`）
+            VStack(spacing: 6) {
+                HStack(spacing: 20) {
+                    EnergyProgress(icon: "bolt.fill",
+                                   value: evRange,
+                                   percentage: batterySoc,
+                                   color: Color(hex: "#00E676"))
+                    EnergyProgress(icon: "drop.fill",
+                                   value: fuelRange,
+                                   percentage: fuelLevel,
+                                   color: AppTheme.colors.brandMain)
+                }
+                if energyDataExpired {
+                    // STALE：值来自云端但已超 TTL，必须标注已过期（不得当作有效）
+                    Text("remote_field_reason_stale_beyond_ttl")
+                        .font(.system(size: 10))
+                        .foregroundColor(AppTheme.colors.brandMain)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                if fuelRangeIsDerived {
+                    // 派生口径必须明示：燃油续航 = 总续航 − 纯电续航
+                    Text("remote_energy_fuel_range_derived")
+                        .font(.system(size: 10))
+                        .foregroundColor(AppTheme.colors.fontTertiary)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
             }
             .appCardStyle()
 
-            // 车辆图片预览
-            if let bodyImg = vehicle.bodyImg, let url = URL(string: bodyImg) {
+            // 车辆图片预览（VSO `saleModelImages`；无图不渲染）
+            if let imageUrl, let url = URL(string: imageUrl) {
                 KFImage(url)
                     .resizable()
                     .scaledToFit()
@@ -262,7 +289,9 @@ extension VehiclePage {
 
             // 快捷控车入口（锁 / 车窗 / 寻车）
             HStack {
+                // 图标反映“当前可执行的动作”：已落锁 → 解锁图标；未上锁 → 上锁图标
                 ControlButton(icon: "icon_lock",
+                              systemIcon: isLocked ? "lock.open.fill" : "lock.fill",
                               name: isLocked ? "解锁" : "上锁",
                               loading: actionBusy[.lock] ?? false,
                               enabled: isEntryEnabled(.lock)) {
@@ -270,11 +299,13 @@ extension VehiclePage {
                 }
                 Spacer()
                 // P1/P2 · TBD-P12：车窗入口保留，参数交互不可用（不调接口）
+                // 图标反映“当前可执行的动作”：有窗未关 → 关窗图标；全关 → 开窗图标
                 ControlButton(icon: "icon_window",
-                              name: "车窗",
+                              systemIcon: windowSystemIcon,
+                              name: windowActionName,
                               loading: actionBusy[.window] ?? false,
                               enabled: isEntryEnabled(.window)) {
-                    intent.onTapWindow(action: .open)
+                    intent.onTapWindow(action: windowAnyOpen ? .close : .open)
                 }
                 Spacer()
                 ControlButton(icon: "icon_vehicle_search",
@@ -294,10 +325,7 @@ extension VehiclePage {
                                     onOpenInFlight: { intent.onTapRefreshOperation() })
             }
 
-            // 快照区（逐字段值 + 采集时间 + 质量）
-            VehicleSnapshotSection(snapshot: snapshot,
-                                   state: snapshotState,
-                                   onRetry: { intent.onTapRefreshSnapshot() })
+            // 快照明细列表已按 UI 调整移除（车况字段仍在车辆中心/车况页展示）
 
             // 功能模块
             VStack(spacing: AppTheme.layout.spacing) {
@@ -336,17 +364,103 @@ extension VehiclePage {
         }
 
         private var isLocked: Bool {
-            if case let .localizedKey(key) = lockStateDisplay {
-                return key == SnapshotFieldPresenter.valueLockedKey
-            }
-            return false
+            // 动作方向按“展示中的锁态”推导：VALID 与 STALE 均可用（STALE 会在摘要标注已过期）
+            guard let field = lockField,
+                  field.quality == .valid || field.quality == .stale,
+                  case let .localizedKey(key) = field.valueDisplay else { return false }
+            return key == SnapshotFieldPresenter.valueLockedKey
+        }
+
+        /// 锁态已过期（STALE/超 expiresAt）：展示值可用，但必须在摘要标注
+        private var lockStateIsStale: Bool {
+            guard let field = lockField else { return false }
+            return field.quality == .stale || field.isExpired
+        }
+
+        // MARK: 车窗动作态（快照四窗开度）
+
+        private var windowPositions: [Double] {
+            RemoteControlFieldCatalog.windowFieldCodes.compactMap { snapshotField($0)?.numericValue }
+        }
+
+        /// 四窗全部有值才算“车窗状态已知”；否则不臆测动作方向
+        private var windowStateKnown: Bool {
+            windowPositions.count == RemoteControlFieldCatalog.windowFieldCodes.count
+        }
+
+        private var windowAnyOpen: Bool {
+            windowStateKnown && windowPositions.contains { $0 > 0 }
+        }
+
+        private var windowActionName: String {
+            guard windowStateKnown else { return "车窗" }
+            return windowAnyOpen ? "关窗" : "开窗"
+        }
+
+        private var windowSystemIcon: String? {
+            guard windowStateKnown else { return nil }
+            return windowAnyOpen ? "window.vertical.closed" : "window.vertical.open"
+        }
+
+        /// 能源四项存在过期（STALE/超 expiresAt）→ 顶部摘要必须标注「数据已过期」
+        private var energyDataExpired: Bool {
+            [RemoteControlFieldCatalog.totalRange,
+             RemoteControlFieldCatalog.evRange,
+             RemoteControlFieldCatalog.batterySoc,
+             RemoteControlFieldCatalog.fuelLevelPercent]
+                .compactMap { snapshotField($0) }
+                .contains { $0.quality == .stale || $0.isExpired }
         }
 
         private var cabinTemperatureDisplay: FieldValueDisplay {
             guard let field = snapshot.fields.first(where: { $0.fieldCode == RemoteControlFieldCatalog.climateCabinTemp }) else {
-                return .localizedKey(SnapshotFieldPresenter.valueUnknownKey)
+                // P2 字段本期末启用：缺失按「暂不支持」，不得显示为「未知/数据异常」
+                return .localizedKey("remote_field_reason_not_supported")
             }
             return field.valueDisplay
+        }
+
+        // MARK: 快照派生展示（能源）
+
+        private func snapshotField(_ code: String) -> SnapshotFieldViewState? {
+            snapshot.fields.first { $0.fieldCode.uppercased() == code.uppercased() }
+        }
+
+        /// 综合续航文字（无有效值 → 「未知」）
+        private var totalRangeText: String {
+            guard let value = snapshotField(RemoteControlFieldCatalog.totalRange)?.numericValue else {
+                return NSLocalizedString(SnapshotFieldPresenter.valueUnknownKey, comment: "")
+            }
+            return Self.trimmed(value)
+        }
+
+        private var batterySoc: Int? {
+            snapshotField(RemoteControlFieldCatalog.batterySoc)?.numericValue.map { Int($0.rounded()) }
+        }
+
+        private var evRange: Double? {
+            snapshotField(RemoteControlFieldCatalog.evRange)?.numericValue
+        }
+
+        private var fuelLevel: Int? {
+            snapshotField(RemoteControlFieldCatalog.fuelLevelPercent)?.numericValue.map { Int($0.rounded()) }
+        }
+
+        /// 燃油续航：仅当 `TOTAL_RANGE` 与 `EV_RANGE` 均为有效值时派生（总续航 − 纯电续航）
+        private var fuelRange: Double? {
+            guard let total = snapshotField(RemoteControlFieldCatalog.totalRange)?.numericValue,
+                  let ev = evRange else { return nil }
+            let derived = total - ev
+            return derived >= 0 ? derived : nil
+        }
+
+        private var fuelRangeIsDerived: Bool { fuelRange != nil }
+
+        private static func trimmed(_ value: Double) -> String {
+            if value == value.rounded() {
+                return String(Int(value))
+            }
+            return String(format: "%.1f", value)
         }
 
         /// 限流期间入口不可点；busy 时入口禁用
@@ -361,28 +475,45 @@ extension VehiclePage {
 // MARK: - 辅助组件
 private struct EnergyProgress: View {
     var icon: String
-    var value: Int
-    var percentage: Int
+    /// 续航（km）；nil = 无有效值 → 显示「未知」
+    var value: Double?
+    /// 百分比；nil = 无有效值
+    var percentage: Int?
     var color: Color
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 4) {
                 Image(systemName: icon).font(.system(size: 10)).foregroundColor(color)
-                Text("\(value)km").font(.system(size: 14, weight: .bold)).foregroundColor(AppTheme.colors.fontPrimary)
+                Text(valueText).font(.system(size: 14, weight: .bold)).foregroundColor(AppTheme.colors.fontPrimary)
                 Spacer()
-                Text("\(percentage)%").font(.system(size: 10)).foregroundColor(AppTheme.colors.fontSecondary)
+                Text(percentageText).font(.system(size: 10)).foregroundColor(AppTheme.colors.fontSecondary)
             }
             ZStack(alignment: .leading) {
                 Capsule().fill(Color.white.opacity(0.05)).frame(height: 4)
-                Capsule().fill(color).frame(width: 60 * CGFloat(percentage) / 100, height: 4)
+                Capsule().fill(color).frame(width: 60 * CGFloat(percentage ?? 0) / 100, height: 4)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
+    }
+
+    private var valueText: String {
+        guard let value else { return NSLocalizedString(SnapshotFieldPresenter.valueUnknownKey, comment: "") }
+        if value == value.rounded() {
+            return "\(Int(value))km"
+        }
+        return String(format: "%.1fkm", value)
+    }
+
+    private var percentageText: String {
+        guard let percentage else { return "--" }
+        return "\(percentage)%"
     }
 }
 
 private struct ControlButton: View {
     var icon: String
+    /// 状态相关图标（SF Symbols）；不可用时回落到 `icon` 资源图
+    var systemIcon: String? = nil
     var name: String
     var loading: Bool
     /// 能力门禁 / 限流 / busy 期间不可点（不可点即不得渲染 loading 之外的活性）
@@ -396,6 +527,10 @@ private struct ControlButton: View {
                     Circle().fill(AppTheme.colors.cardBackground).frame(width: 60, height: 60)
                     if loading {
                         ProgressView().tint(AppTheme.colors.brandMain)
+                    } else if let systemIcon, UIImage(systemName: systemIcon) != nil {
+                        Image(systemName: systemIcon)
+                            .font(.system(size: 22, weight: .medium))
+                            .foregroundColor(enabled ? AppTheme.colors.fontPrimary : AppTheme.colors.fontTertiary)
                     } else {
                         Image(icon)
                             .resizable()

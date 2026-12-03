@@ -247,13 +247,22 @@ final class RemoteControlPresenterTests: XCTestCase {
         }
     }
 
+    /// P2 空调字段不在 29 项 P0 目录；此处显式构造仅用于格式化口径测试的能力集
+    private let p2ClimateCapability = RemoteCapability(
+        supportedOperations: [],
+        supportedFields: ["CLIMATE_STATE", "CLIMATE_TARGET_TEMP", "CLIMATE_CABIN_TEMP"],
+        unsupportedFields: [],
+        version: "test-p2",
+        isFromCloud: true
+    )
+
     func testTemperatureValueTypes() {
         func display(_ value: Any) -> FieldValueDisplay? {
             let payload = RemoteControlFixtures.field(code: "CLIMATE_TARGET_TEMP", value: value,
                                                       valueType: "DECIMAL", unit: "CELSIUS", quality: "VALID",
                                                       collectedAt: "2026-11-30T07:50:05Z")
             let field = try! RemoteControlFixtures.decode(VehicleSnapshotFieldDTO.self, payload)
-            return SnapshotFieldPresenter.make(field: field, capability: RemoteControlCapabilityFallback.capability)?
+            return SnapshotFieldPresenter.make(field: field, capability: p2ClimateCapability)?
                 .valueDisplay
         }
         XCTAssertEqual(display(24.5), .text("24.5℃"))
@@ -268,7 +277,7 @@ final class RemoteControlPresenterTests: XCTestCase {
                                                       unit: nil, quality: "VALID",
                                                       collectedAt: "2026-11-30T07:50:05Z")
             let field = try! RemoteControlFixtures.decode(VehicleSnapshotFieldDTO.self, payload)
-            return SnapshotFieldPresenter.make(field: field, capability: RemoteControlCapabilityFallback.capability)?
+            return SnapshotFieldPresenter.make(field: field, capability: p2ClimateCapability)?
                 .valueDisplay
         }
         XCTAssertEqual(display("COOLING"), .localizedKey("remote_climate_state_cooling"))

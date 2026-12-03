@@ -663,6 +663,9 @@ enum FieldQuality: Equatable {
     /// 该值能否作为「有效值」展示（只有 VALID）
     var isUsableValue: Bool { self == .valid }
 
+    /// 该值能否展示（VALID 与 STALE：STALE 可展示旧值，但必须标注已过期）
+    var isDisplayableValue: Bool { self == .valid || self == .stale }
+
     /// 字段质量文案 key（独立命名空间 `remote_field_quality_*`）
     var localizationKey: String {
         switch self {

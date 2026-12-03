@@ -12,8 +12,6 @@ import SwiftUI
 protocol VehicleModelStateProtocol: ObservableObject {
     var contentState: VehicleTypes.Model.ContentState { get }
     var routerSubject: VehicleRouter.Subjects { get }
-    /// 车况摘要旧结构（仅用于续航/能源等非远控字段，**不是远控字段事实来源**）
-    var vehicle: Vehicle? { get }
 
     // MARK: 远控（IOS-APP-DSN-CR-014）
     /// 车控入口 busy（提交期间即时禁用 + loading）
@@ -63,8 +61,8 @@ protocol VehicleModelStateProtocol: ObservableObject {
 // MARK: - Intent Action
 
 protocol VehicleModelActionProtocol: MviModelActionProtocol {
-    /// 更新内容
-    func updateContent(vehicleIndex: VehicleIndex)
+    /// 内容就绪（IOS-APP-DSN-CR-016：车况不再依赖旧车辆信息接口）
+    func displayContent()
     /// 显示信息
     func displayInfo(text: String, button: String)
     /// 显示错误

@@ -672,22 +672,6 @@ class TspApi {
         }
     }
     
-    /// 获取爱车首页
-    static func getVehicleIndex(completion: @escaping (Result<TspResponse<VehicleIndex>, Error>) -> Void) {
-        if(!AppGlobalState.shared.isMock) {
-            TspManager.requestGet(path: "/account/mp/account/info", parameters: [:]) { (result: Result<TspResponse<VehicleIndex>, Error>) in
-                completion(result)
-            }
-        } else {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
-                var data: VehicleIndex =  mockVehicleIndex()
-                let res = TspResponse(code: "000000", ts: Int64(Date().timeIntervalSince1970*1000), data: data)
-                debugPrint("Mock API[getVehicleIndex] Response")
-                completion(.success(res))
-            }
-        }
-    }
-    
     // MARK: - 绑车激活（IOV-TSP-DSN-CR-017 C 端接口）
     //
     // 不使用 mock 伪造绑定结果：扫码 / 取消 / 确认 / 操作查询均走真实链路，
@@ -800,7 +784,7 @@ class TspApi {
     
     // MARK: - 远程车辆操作（IOS-APP-DSN-CR-014 / IOV-TSP-DSN-CR-023）
     //
-    // 契约（§6.1，相对 `/api/mobile/remote-control/v1`）：
+    // 契约（§6.1，相对 `/api/mobile/remote-operation/v1`）：
     //   POST /operations                          提交操作（必带 Idempotency-Key）
     //   GET  /operations/{operationId}            查询操作（唯一终态事实来源）
     //   GET  /vehicles/{vin}/status               读取快照（车况与能力目录唯一来源）
@@ -809,7 +793,7 @@ class TspApi {
     // 旧同步车控端点（/unlockVehicle、/lockVehicle、/setWindow、/setTrunk、/mp/rvc/**）服务端已
     // `row_valid = 0` 退役，客户端调用与方法一并删除（D-014-14），**不保留**运行期开关。
 
-    static let remoteControlBasePath = "/api/mobile/remote-control/v1"
+    static let remoteControlBasePath = "/api/mobile/remote-operation/v1"
 
     /// 提交操作：一次意图一次提交，必带 `Idempotency-Key`；成功与幂等回放均为 202
     static func submitRemoteOperation(vin: String,

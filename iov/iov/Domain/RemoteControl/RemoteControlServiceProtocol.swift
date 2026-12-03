@@ -36,24 +36,24 @@ struct RemoteControlHTTPEnvelope<Model: Codable> {
 
 /// 提交 / 查询操作
 protocol RemoteControlServiceProtocol {
-    /// `POST /api/mobile/remote-control/v1/operations`（必带 `Idempotency-Key`）
+    /// `POST /api/mobile/remote-operation/v1/operations`（必带 `Idempotency-Key`）
     func submitOperation(vin: String,
                          request: RemoteOperationSubmitRequest,
                          idempotencyKey: String,
                          completion: @escaping (Result<RemoteControlHTTPEnvelope<RemoteOperationAcceptedDTO>, Error>) -> Void)
 
-    /// `GET /api/mobile/remote-control/v1/operations/{operationId}`（唯一终态事实来源）
+    /// `GET /api/mobile/remote-operation/v1/operations/{operationId}`（唯一终态事实来源）
     func queryOperation(operationId: String,
                         completion: @escaping (Result<RemoteControlHTTPEnvelope<RemoteOperationDTO>, Error>) -> Void)
 }
 
 /// 读取 / 刷新快照
 protocol StatusSnapshotServiceProtocol {
-    /// `GET /api/mobile/remote-control/v1/vehicles/{vin}/status`
+    /// `GET /api/mobile/remote-operation/v1/vehicles/{vin}/status`
     func getSnapshot(vin: String,
                      completion: @escaping (Result<RemoteControlHTTPEnvelope<VehicleStatusSnapshotDTO>, Error>) -> Void)
 
-    /// `POST /api/mobile/remote-control/v1/vehicles/{vin}/status/refresh`
+    /// `POST /api/mobile/remote-operation/v1/vehicles/{vin}/status/refresh`
     /// 等价 `POST /operations` + `operationType=STATE_REFRESH`；**必带** `Idempotency-Key`，返回 202 + 同一 OperationVo
     func refreshSnapshot(vin: String,
                          requestedFields: [String]?,

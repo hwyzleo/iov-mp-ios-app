@@ -140,7 +140,7 @@ final class RemoteControlSubmitTests: XCTestCase {
 
         let allowed = RemoteOperationSubmitRequest(vin: "LSGJA52U1NH000001",
                                                    operationType: "STATE_REFRESH",
-                                                   requestedFields: ["LOCK_STATE", "CLIMATE_CABIN_TEMP"])
+                                                   requestedFields: ["LOCK_STATE", "BATTERY_SOC"])
         XCTAssertTrue(RemoteRequestValidator.validate(allowed).isEmpty)
 
         let unknownField = RemoteOperationSubmitRequest(vin: "LSGJA52U1NH000001",

@@ -59,10 +59,14 @@ final class RemoteControlLegacyRemovalTests: XCTestCase {
         XCTAssertFalse(bean.contains("cmdState"), "旧指令状态字段必须删除")
     }
 
-    func testVehicleServiceNoLongerExposesLegacyLockCall() throws {
-        let service = codeOnly(try source("Module/Vehicle/Service/VehicleService.swift"))
-        XCTAssertFalse(service.contains("lockVehicle"), "旧同步上锁调用必须删除")
-        XCTAssertTrue(service.contains("getVehicleIndex"))
+    func testVehicleServiceIsGoneWithMockVehicleChain() throws {
+        // IOS-APP-DSN-CR-016：整车信息不再走本地/旧接口，VehicleService 整体删除
+        let serviceURL = Self.appRoot.appendingPathComponent("Module/Vehicle/Service/VehicleService.swift")
+        XCTAssertFalse(FileManager.default.fileExists(atPath: serviceURL.path),
+                       "VehicleService/MockVehicleService 必须删除")
+        let container = codeOnly(try source("Utils/ServiceContainer.swift"))
+        XCTAssertFalse(container.contains("vehicleService"), "不得再暴露 mock 车辆信息服务")
+        XCTAssertFalse(container.contains("getVehicleIndex"))
     }
 
     // MARK: - 假成功删除
@@ -132,9 +136,9 @@ final class RemoteControlLegacyRemovalTests: XCTestCase {
         }
     }
 
-    func testNoAmbientAirQualityOrTireFieldCodesAnywhere() throws {
-        let banned = ["TIRE_PRESSURE", "TIRE_TEMPERATURE", "TIRE_TEMP",
-                      "AMBIENT_TEMP", "AIR_QUALITY"]
+    func testNoAmbientAirQualityOrLegacyTireFieldCodesAnywhere() throws {
+        // CR-016 起 TIRE_PRESSURE_* 是合法 P0 字段；此处只禁止旧目录外字段码
+        let banned = ["TIRE_TEMPERATURE", "TIRE_TEMP", "AMBIENT_TEMP", "AIR_QUALITY"]
         guard let enumerator = FileManager.default.enumerator(at: Self.appRoot,
                                                              includingPropertiesForKeys: nil) else {
             return XCTFail("无法遍历源码目录")

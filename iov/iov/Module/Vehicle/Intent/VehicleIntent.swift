@@ -104,7 +104,7 @@ class VehicleIntent: MviIntentProtocol {
         let context = makePageContext()
         // 账号/车辆变化才重新开始；同一页面内保留已确认的绑定结果
         if startedContext != context {
-            apply(context, reloadVehicleIndex: true)
+            apply(context)
         } else if bindingCoordinator.context == nil {
             bindingCoordinator.start(context: context)
         }
@@ -138,20 +138,18 @@ class VehicleIntent: MviIntentProtocol {
         let context = makePageContext()
         guard context.hasAccountAndVehicle else { return }
         guard startedContext != context else { return }
-        apply(context, reloadVehicleIndex: false)
+        apply(context)
     }
 
-    private func apply(_ context: VehiclePageContext, reloadVehicleIndex: Bool) {
+    private func apply(_ context: VehiclePageContext) {
         startedContext = context
         // 账号/车辆切换：丢弃待续跑二维码，防跨账号续跑（D-011-1 §3.2）
         pendingQRTokenStore.invalidate()
         modelAction?.setContext(context)
         bindingCoordinator.start(context: context)
         bindRemoteContext(context)
-        if reloadVehicleIndex {
-            modelAction?.displayLoading()
-            loadVehicleIndex(fallbackVin: context.vin)
-        }
+        // IOS-APP-DSN-CR-016：车况只走快照，不再请求本地/旧车辆信息接口
+        modelAction?.displayContent()
     }
 
     /// 当前账号 + 当前选中车辆 + 可得的 VIN
@@ -171,33 +169,6 @@ class VehicleIntent: MviIntentProtocol {
                                               vin: context.vin)
         remoteCoordinator.bind(context: remote)
         remoteCoordinator.loadSnapshot()
-    }
-
-    private func loadVehicleIndex(fallbackVin: String?) {
-        ServiceContainer.vehicleService.getVehicleIndex { [weak self] result in
-            guard let self else { return }
-            switch result {
-            case .success(let response):
-                if response.isSuccess, let data = response.data {
-                    self.modelAction?.updateContent(vehicleIndex: data)
-                    // VSO 订单未返回 VIN 时，用 TSP 车辆信息里的 VIN 作为当前车辆标识（仍需服务端校验）
-                    let normalizedVin = VehicleVin.normalize(data.vehicle.vin)
-                    if (fallbackVin ?? "").isEmpty, let normalizedVin, VehicleVin.isValid(normalizedVin), self.startedContext?.vin == nil {
-                        guard let current = self.startedContext, current.vehicleId == VehicleManager.shared.getCurrentVehicleId() else { return }
-                        let updated = VehiclePageContext(accountId: current.accountId, vehicleId: current.vehicleId, vin: normalizedVin)
-                        self.startedContext = updated
-                        self.modelAction?.setContext(updated)
-                        self.bindingCoordinator.start(context: updated)
-                        self.bindRemoteContext(updated)
-                    }
-                } else {
-                    self.modelAction?.displayError(text: response.message ?? "异常")
-                }
-            case .failure(let error):
-                print(error)
-                self.modelAction?.displayError(text: "请求异常")
-            }
-        }
     }
 }
 

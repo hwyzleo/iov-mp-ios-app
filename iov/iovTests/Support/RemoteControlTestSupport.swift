@@ -167,7 +167,7 @@ enum RemoteControlFixtures {
             "idempotentReplay": idempotentReplay,
             "acceptedAt": "2026-11-30T07:50:00Z",
             "expiresAt": "2026-11-30T08:05:00Z",
-            "links": ["self": "/api/mobile/remote-control/v1/operations/RMT01J8ZQ4M8W7K3D5F6G7H8J9K0"]
+            "links": ["self": "/api/mobile/remote-operation/v1/operations/RMT01J8ZQ4M8W7K3D5F6G7H8J9K0"]
         ]
     }
 

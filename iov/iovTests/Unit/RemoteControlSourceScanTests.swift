@@ -53,6 +53,17 @@ final class RemoteControlSourceScanTests: XCTestCase {
 
     // MARK: - TC-014-17 源码级缺陷断言
 
+    /// 路径契约唯一来源：必须与 IOV-TSP-DSN-CR-023 的 `/api/mobile/remote-operation/v1` 一致。
+    /// 历史偏差：iOS 曾用 `/api/mobile/remote-control/v1`，SGW 无该前缀 → 404（2026-12-02 修正）。
+    func testRemoteOperationBasePathMatchesTspContract() throws {
+        XCTAssertEqual(TspApi.remoteControlBasePath, "/api/mobile/remote-operation/v1")
+        for file in try swiftFiles(under: "") {
+            let text = codeOnly(try contents(file))
+            XCTAssertFalse(text.contains("remote-control"),
+                           "\(file.lastPathComponent) 不得出现旧路径 remote-control")
+        }
+    }
+
     func testNoMockVehicleOverridesVehicleControl() throws {
         let scopes = ["Module/Vehicle/Intent", "Module/Vehicle/Model", "Module/Vehicle/Domain",
                       "Module/Vehicle/Page", "Domain/RemoteControl"]
@@ -133,7 +144,7 @@ final class RemoteControlSourceScanTests: XCTestCase {
         }
         // AppDelegate 不解析推送 payload 触发远控查询
         let appDelegate = try contents(Self.appRoot.appendingPathComponent("AppDelegate.swift"))
-        XCTAssertFalse(appDelegate.contains("remote-control"),
+        XCTAssertFalse(appDelegate.contains("remote-operation"),
                        "推送链路不得触发远控请求")
         XCTAssertFalse(appDelegate.contains("operationId"),
                        "推送链路不得解析 operationId")
@@ -146,7 +157,7 @@ final class RemoteControlSourceScanTests: XCTestCase {
         XCTAssertTrue(code.contains("RealStatusSnapshotService"))
         // 快照 / 远控不得出现在 isMock 分支内
         let mockBranches = code.split(separator: "\n").filter { $0.contains("isMock") }
-        XCTAssertEqual(mockBranches.count, 1, "仅车况摘要（非远控）允许 isMock 分支")
+        XCTAssertEqual(mockBranches.count, 0, "CR-016 后车辆服务不再有 isMock 分支；远控/快照无条件真实")
         for line in mockBranches {
             XCTAssertFalse(line.contains("RemoteControl"), "远控不得随 isMock 切换")
         }

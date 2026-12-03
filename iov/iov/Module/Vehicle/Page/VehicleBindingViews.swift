@@ -130,27 +130,8 @@ struct VehicleBindingStatusBanner: View {
                 }
             }
         case .bound, .boundLoginPending:
-            banner(icon: "checkmark.shield") {
-                VStack(alignment: .leading, spacing: 4) {
-                    HStack(spacing: 8) {
-                        Text("vehicle_binding_bound")
-                            .font(AppTheme.fonts.subtext)
-                            .foregroundColor(AppTheme.colors.fontPrimary)
-                        if let maskedVin {
-                            Text(maskedVin)
-                                .font(.system(size: 11, design: .monospaced))
-                                .foregroundColor(AppTheme.colors.fontTertiary)
-                        }
-                        Spacer()
-                    }
-                    // 当前无车机登录状态查询接口：只给操作指引，不声称已登录/一定待完成
-                    Text(displayState == .boundLoginPending
-                         ? "vehicle_binding_login_guidance"
-                         : "vehicle_binding_login_state_unavailable")
-                        .font(.system(size: 11))
-                        .foregroundColor(AppTheme.colors.fontSecondary)
-                }
-            }
+            // 已绑定：顶部不再重复提示（仅未绑定时展示扫码激活入口）
+            EmptyView()
         case .unbound:
             EmptyView()
         }
@@ -175,7 +156,8 @@ struct VehicleBindingStatusBanner: View {
 
 /// 当前账号明确未绑定时展示；只在关系权威明确返回“未绑定”后可达。
 struct VehicleUnboundCard: View {
-    let vehicle: Vehicle?
+    /// 车辆图片（VSO `saleModelImages`）；无图不渲染假图
+    let imageUrl: String?
     let displayName: String?
     let maskedVin: String?
     let onScan: () -> Void
@@ -184,7 +166,7 @@ struct VehicleUnboundCard: View {
 
     var body: some View {
         VStack(spacing: 16) {
-            if let bodyImg = vehicle?.bodyImg, let url = URL(string: bodyImg) {
+            if let imageUrl, let url = URL(string: imageUrl) {
                 KFImage(url)
                     .resizable()
                     .scaledToFit()

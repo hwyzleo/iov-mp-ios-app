@@ -121,7 +121,7 @@ class VehicleManager: ObservableObject {
             let displayName = myVehicle.displayName ?? "未命名车辆"
             // OTD-VSO-DSN-CR-009 / CR-016：是否已交付并进入车辆场景以 state=650/900 为准，不依赖云端 type 是否映射
             let type = VehicleType.resolve(cloudType: myVehicle.type, state: myVehicle.state)
-            add(orderNum: myVehicle.id, type: type, subState: myVehicle.state, displayName: displayName, vin: myVehicle.vin)
+            add(orderNum: myVehicle.id, type: type, subState: myVehicle.state, displayName: displayName, vin: myVehicle.vin, imageUrl: myVehicle.saleModelImages?.first)
         }
         
         // 设置当前车辆：多车场景下优先选中已激活车辆，保证切到车控页后操作对象正确
@@ -153,13 +153,14 @@ class VehicleManager: ObservableObject {
     }
     
     /// 添加车辆信息
-    func add(orderNum: String, type: VehicleType, subState: Int = 0, displayName: String, vin: String? = nil) {
+    func add(orderNum: String, type: VehicleType, subState: Int = 0, displayName: String, vin: String? = nil, imageUrl: String? = nil) {
         let vehicle = VehiclePo()
         vehicle.id = orderNum
         vehicle.type = type
         vehicle.subState = subState
         vehicle.displayName = displayName
         vehicle.vin = vin?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        vehicle.imageUrl = imageUrl?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         let realm = RealmManager.vehicle.realm
         do {
             try realm.write {
@@ -404,4 +405,6 @@ class VehiclePo: Object {
     @Persisted var subState: Int = 0 // 细分状态，如 100:心愿单, 200:待支付定金, 201:待支付意向金, 300:已支付...
     @Persisted var vin: String = ""
     @Persisted var displayName: String = ""
+    /// 车辆图片（VSO `myVehicleList.saleModelImages[0]`）；空串 = 无图（不渲染假图）
+    @Persisted var imageUrl: String = ""
 }

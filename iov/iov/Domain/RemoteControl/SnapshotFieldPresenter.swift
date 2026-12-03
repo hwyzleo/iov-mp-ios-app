@@ -42,6 +42,9 @@ struct SnapshotFieldViewState: Equatable, Identifiable {
     var reasonKey: String?
     var collectedAt: Date?
     var unit: String?
+    /// 已确认可信的数值（VALID/STALE 且值可解析时非 nil），供页面做纯展示排版；
+    /// 不得用于在客户端推算未上报字段。
+    var numericValue: Double?
 }
 
 struct SnapshotViewState: Equatable {
@@ -85,6 +88,30 @@ enum SnapshotFieldPresenter {
         case RemoteControlFieldCatalog.climateState: return "remote_field_climate_state"
         case RemoteControlFieldCatalog.climateTargetTemp: return "remote_field_climate_target_temp"
         case RemoteControlFieldCatalog.climateCabinTemp: return "remote_field_climate_cabin_temp"
+        case RemoteControlFieldCatalog.batterySoc: return "remote_field_battery_soc"
+        case RemoteControlFieldCatalog.fuelLevelPercent: return "remote_field_fuel_level"
+        case RemoteControlFieldCatalog.totalRange: return "remote_field_total_range"
+        case RemoteControlFieldCatalog.evRange: return "remote_field_ev_range"
+        case RemoteControlFieldCatalog.doorFrontLeftLock: return "remote_field_door_front_left_lock"
+        case RemoteControlFieldCatalog.doorFrontRightLock: return "remote_field_door_front_right_lock"
+        case RemoteControlFieldCatalog.doorRearLeftLock: return "remote_field_door_rear_left_lock"
+        case RemoteControlFieldCatalog.doorRearRightLock: return "remote_field_door_rear_right_lock"
+        case RemoteControlFieldCatalog.drivingState: return "remote_field_driving_state"
+        case RemoteControlFieldCatalog.gearState: return "remote_field_gear_state"
+        case RemoteControlFieldCatalog.powerMode: return "remote_field_power_mode"
+        case RemoteControlFieldCatalog.chargingState: return "remote_field_charging_state"
+        case RemoteControlFieldCatalog.odometer: return "remote_field_odometer"
+        case RemoteControlFieldCatalog.chargePortDoorState: return "remote_field_charge_port_door"
+        case RemoteControlFieldCatalog.fuelDoorState: return "remote_field_fuel_door"
+        case RemoteControlFieldCatalog.tirePressureFrontLeft: return "remote_field_tire_pressure_front_left"
+        case RemoteControlFieldCatalog.tirePressureFrontRight: return "remote_field_tire_pressure_front_right"
+        case RemoteControlFieldCatalog.tirePressureRearLeft: return "remote_field_tire_pressure_rear_left"
+        case RemoteControlFieldCatalog.tirePressureRearRight: return "remote_field_tire_pressure_rear_right"
+        case RemoteControlFieldCatalog.locationLatitude: return "remote_field_location_latitude"
+        case RemoteControlFieldCatalog.locationLongitude: return "remote_field_location_longitude"
+        case RemoteControlFieldCatalog.locationAltitude: return "remote_field_location_altitude"
+        case RemoteControlFieldCatalog.vehicleHeading: return "remote_field_heading"
+        case RemoteControlFieldCatalog.vehicleSpeed: return "remote_field_vehicle_speed"
         default: return nil
         }
     }
@@ -100,6 +127,7 @@ enum SnapshotFieldPresenter {
         case "MISSING_COLLECTED_AT": return "remote_field_reason_missing_collected_at"
         case "OUT_OF_ORDER": return "remote_field_reason_out_of_order"
         case "NOT_SUPPORTED": return "remote_field_reason_not_supported"
+        case "PRIVACY_NOT_GRANTED": return "remote_field_reason_privacy_not_granted"
         default: return "remote_field_reason_invalid"
         }
     }
@@ -116,19 +144,15 @@ enum SnapshotFieldPresenter {
         let quality = field.parsedQuality
         let mappedTitle = titleKey(for: field.fieldCode)
 
+        // 只有 VALID 是「有效值」；STALE 可展示旧值（必须标注已过期），其余不展示数值
+        let formatted = quality.isDisplayableValue ? format(field: field) : nil
         var display: FieldValueDisplay
         var isKnown = false
-
-        if quality.isUsableValue {
-            if field.value == nil {
-                display = .localizedKey(valueUnknownKey)
-            } else {
-                let formatted = format(field: field)
-                display = formatted ?? .localizedKey(valueUnknownKey)
-                isKnown = formatted != nil
-            }
+        if let formatted {
+            display = formatted
+            isKnown = quality == .valid
         } else {
-            // 非 VALID：一律未知口径（附带质量文案），不得把值当作有效
+            // 非 VALID / 不可展示值：一律未知口径（附带质量文案），不得把值当作有效
             display = .localizedKey(valueUnknownKey)
         }
 
@@ -148,7 +172,8 @@ enum SnapshotFieldPresenter {
             isExpired: expired,
             reasonKey: reasonKey(for: field.reasonCode),
             collectedAt: field.collectedDate,
-            unit: field.unit
+            unit: field.unit,
+            numericValue: formatted == nil ? nil : numericValue(field.value)
         )
     }
 
@@ -183,9 +208,108 @@ enum SnapshotFieldPresenter {
             // 合同隐含的合理区间；越界视为异常（未知），不做截断
             guard celsius >= -50, celsius <= 80 else { return nil }
             return .text(String(format: "%.1f℃", celsius))
+
+        // MARK: CR-016 新增字段（29 个 P0）
+        case RemoteControlFieldCatalog.batterySoc,
+             RemoteControlFieldCatalog.fuelLevelPercent:
+            guard let percent = integerValue(field.value), percent >= 0, percent <= 100 else { return nil }
+            return .text("\(percent)%")
+        case RemoteControlFieldCatalog.totalRange,
+             RemoteControlFieldCatalog.evRange,
+             RemoteControlFieldCatalog.odometer:
+            guard let kilometers = decimalValue(field.value), kilometers >= 0 else { return nil }
+            return .text(String(format: "%.1f km", kilometers))
+        case RemoteControlFieldCatalog.tirePressureFrontLeft,
+             RemoteControlFieldCatalog.tirePressureFrontRight,
+             RemoteControlFieldCatalog.tirePressureRearLeft,
+             RemoteControlFieldCatalog.tirePressureRearRight:
+            guard let kpa = integerValue(field.value), kpa >= 0 else { return nil }
+            return .text("\(kpa) kPa")
+        case RemoteControlFieldCatalog.vehicleSpeed:
+            guard let speed = decimalValue(field.value), speed >= 0 else { return nil }
+            return .text(String(format: "%.1f km/h", speed))
+        case RemoteControlFieldCatalog.locationLatitude:
+            guard let latitude = decimalValue(field.value), latitude >= -90, latitude <= 90 else { return nil }
+            return .text(String(format: "%.6f°", latitude))
+        case RemoteControlFieldCatalog.locationLongitude:
+            guard let longitude = decimalValue(field.value), longitude >= -180, longitude <= 180 else { return nil }
+            return .text(String(format: "%.6f°", longitude))
+        case RemoteControlFieldCatalog.locationAltitude:
+            guard let altitude = decimalValue(field.value) else { return nil }
+            return .text(String(format: "%.1f m", altitude))
+        case RemoteControlFieldCatalog.vehicleHeading:
+            guard let heading = decimalValue(field.value), heading >= 0, heading < 360 else { return nil }
+            return .text(String(format: "%.1f°", heading))
+        case RemoteControlFieldCatalog.doorFrontLeftLock,
+             RemoteControlFieldCatalog.doorFrontRightLock,
+             RemoteControlFieldCatalog.doorRearLeftLock,
+             RemoteControlFieldCatalog.doorRearRightLock:
+            return enumDisplay(field, mapping: lockValueKeys)
+        case RemoteControlFieldCatalog.drivingState:
+            return enumDisplay(field, mapping: drivingStateValueKeys)
+        case RemoteControlFieldCatalog.gearState:
+            guard let text = field.value?.value as? String,
+                  ["P", "R", "N", "D", "S"].contains(text.uppercased()) else { return nil }
+            return .text(text.uppercased())
+        case RemoteControlFieldCatalog.powerMode:
+            return enumDisplay(field, mapping: powerModeValueKeys)
+        case RemoteControlFieldCatalog.chargingState:
+            return enumDisplay(field, mapping: chargingStateValueKeys)
+        case RemoteControlFieldCatalog.chargePortDoorState,
+             RemoteControlFieldCatalog.fuelDoorState:
+            return enumDisplay(field, mapping: openClosedValueKeys)
         default:
             // 未登记字段：不猜测语义，不格式化
             return nil
+        }
+    }
+
+    // MARK: 枚举 / 数值工具
+
+    private static let lockValueKeys: [String: String] = [
+        "LOCKED": valueLockedKey,
+        "UNLOCKED": valueUnlockedKey
+    ]
+
+    private static let drivingStateValueKeys: [String: String] = [
+        "STATIONARY": "remote_enum_driving_stationary",
+        "DRIVING": "remote_enum_driving_driving"
+    ]
+
+    private static let powerModeValueKeys: [String: String] = [
+        "OFF": "remote_enum_power_off",
+        "ACC": "remote_enum_power_acc",
+        "ON": "remote_enum_power_on",
+        "READY": "remote_enum_power_ready"
+    ]
+
+    private static let chargingStateValueKeys: [String: String] = [
+        "NOT_CHARGING": "remote_enum_charging_not_charging",
+        "CHARGING": "remote_enum_charging_charging",
+        "FULL": "remote_enum_charging_full",
+        "FAULT": "remote_enum_charging_fault"
+    ]
+
+    private static let openClosedValueKeys: [String: String] = [
+        "OPEN": "remote_enum_open",
+        "CLOSED": "remote_enum_closed"
+    ]
+
+    /// 受控枚举 → 本地化 key；未登记值一律 nil（未知），不猜译
+    private static func enumDisplay(_ field: VehicleSnapshotFieldDTO,
+                                    mapping: [String: String]) -> FieldValueDisplay? {
+        guard let text = field.value?.value as? String,
+              let key = mapping[text.uppercased()] else { return nil }
+        return .localizedKey(key)
+    }
+
+    /// 展示数值（仅用于页面排版，不参与任何推算）
+    private static func numericValue(_ value: AnyCodable?) -> Double? {
+        switch value?.value {
+        case let int as Int: return Double(int)
+        case let double as Double: return double
+        case let text as String: return Double(text.trimmingCharacters(in: .whitespaces))
+        default: return nil
         }
     }
 

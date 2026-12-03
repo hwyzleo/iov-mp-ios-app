@@ -11,8 +11,7 @@ final class VehicleModel: ObservableObject, VehicleModelStateProtocol {
     @Published var contentState: VehicleTypes.Model.ContentState = .content
     let routerSubject = VehicleRouter.Subjects()
 
-    // MARK: - 车况摘要（`getVehicleIndex` 保留位，**不作为远控字段事实来源**）
-    var vehicle: Vehicle?
+    // MARK: - 内容态（IOS-APP-DSN-CR-016：不再依赖本地车辆信息接口）
 
     // MARK: - 远程操作 / 快照（IOS-APP-DSN-CR-014）
 
@@ -62,7 +61,7 @@ final class VehicleModel: ObservableObject, VehicleModelStateProtocol {
     }
 
     var maskedVin: String? {
-        VehicleVinMask.mask(pageContext?.vin ?? bindingSession?.vin ?? vehicle?.vin)
+        VehicleVinMask.mask(pageContext?.vin ?? bindingSession?.vin)
     }
 
     /// 限流期间入口是否可用
@@ -91,8 +90,7 @@ extension VehicleModel: VehicleModelActionProtocol {
         contentState = .error(text: text)
     }
 
-    func updateContent(vehicleIndex: VehicleIndex) {
-        self.vehicle = vehicleIndex.vehicle
+    func displayContent() {
         contentState = .content
     }
 

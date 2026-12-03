@@ -18,8 +18,20 @@ final class RemoteControlSnapshotTests: XCTestCase {
     // MARK: - TC-014-3 字段展示
 
     func testNonValidQualityUsesQualityCopyNotValue() {
-        for (raw, key) in [("STALE", "remote_field_quality_stale"),
-                           ("INVALID", "remote_field_quality_invalid"),
+        // STALE：云端超 TTL，可展示旧值但不得当作有效（IOS-APP-DSN-CR-016 D-016-5）
+        let stalePayload = RemoteControlFixtures.field(code: "WINDOW_FRONT_LEFT_POSITION", value: 42,
+                                                       valueType: "INT", unit: "PERCENT", quality: "STALE",
+                                                       collectedAt: "2026-11-30T07:50:05Z")
+        let staleField = try! RemoteControlFixtures.decode(VehicleSnapshotFieldDTO.self, stalePayload)
+        let staleView = try! XCTUnwrap(SnapshotFieldPresenter.make(field: staleField,
+                                                                   capability: RemoteControlCapabilityFallback.capability,
+                                                                   now: now))
+        XCTAssertEqual(staleView.qualityKey, "remote_field_quality_stale")
+        XCTAssertEqual(staleView.valueDisplay, .text("42%"), "STALE 允许展示旧值")
+        XCTAssertFalse(staleView.isValueKnown, "STALE 不得当作有效值")
+        XCTAssertNotNil(staleView.numericValue, "展示用数值可为 STALE，但不得用于推算未上报字段")
+
+        for (raw, key) in [("INVALID", "remote_field_quality_invalid"),
                            ("UNSUPPORTED", "remote_field_quality_unsupported"),
                            ("UNKNOWN", "remote_field_quality_unknown")] {
             let payload = RemoteControlFixtures.field(code: "WINDOW_FRONT_LEFT_POSITION", value: 42,
@@ -31,8 +43,9 @@ final class RemoteControlSnapshotTests: XCTestCase {
                                                                   now: now))
             XCTAssertEqual(view.qualityKey, key, raw)
             XCTAssertEqual(view.valueDisplay, .localizedKey(SnapshotFieldPresenter.valueUnknownKey),
-                           "非 VALID 一律未知口径，不得展示数值")
+                           "\(raw) 不得展示数值")
             XCTAssertFalse(view.isValueKnown)
+            XCTAssertNil(view.numericValue)
         }
     }
 
@@ -41,8 +54,13 @@ final class RemoteControlSnapshotTests: XCTestCase {
                                                   valueType: "DECIMAL", unit: "CELSIUS", quality: "VALID",
                                                   collectedAt: "2026-11-30T07:50:05Z")
         let field = try! RemoteControlFixtures.decode(VehicleSnapshotFieldDTO.self, payload)
+        let capability = RemoteCapability(supportedOperations: [],
+                                          supportedFields: ["CLIMATE_CABIN_TEMP"],
+                                          unsupportedFields: [],
+                                          version: "test-p2",
+                                          isFromCloud: true)
         let view = try! XCTUnwrap(SnapshotFieldPresenter.make(field: field,
-                                                              capability: RemoteControlCapabilityFallback.capability,
+                                                              capability: capability,
                                                               now: now))
         XCTAssertEqual(view.valueDisplay, .localizedKey(SnapshotFieldPresenter.valueUnknownKey))
         XCTAssertFalse(view.isValueKnown)
@@ -185,7 +203,7 @@ final class RemoteControlSnapshotTests: XCTestCase {
         XCTAssertEqual(capability.supportedFields, RemoteControlFieldCatalog.all)
 
         // 服务端 401203 才是最终裁判：本地白名单不得成为第二事实源
-        XCTAssertEqual(RemoteControlFieldCatalog.all.count, 8, "本地白名单仅 8 个字段码")
+        XCTAssertEqual(RemoteControlFieldCatalog.all.count, 29, "本地白名单与 TSP CR-026 的 29 个 P0 字段一致")
     }
 
     func testUnrecognizedCloudOperationIsNotEnabled() {
@@ -212,7 +230,7 @@ final class RemoteControlSnapshotTests: XCTestCase {
         // **不渲染**（C-014-4 裁决）」。FALLBACK 的 supportedFields 恰为本期 8 个字段码，
         // 因此 `make(...)` 必须返回 nil（旧期望 `try! XCTUnwrap` 要求非 nil，与 C-014-4 相反，
         // 也与本用例名称 NeverRequestedOrRendered 自相矛盾）。
-        let absent = ["TIRE_PRESSURE", "TIRE_TEMPERATURE", "AMBIENT_TEMP", "AIR_QUALITY"]
+        let absent = ["TIRE_TEMPERATURE", "AMBIENT_TEMP", "AIR_QUALITY"]
         for code in absent {
             XCTAssertFalse(RemoteControlFieldCatalog.all.contains(code), code)
             XCTAssertNil(SnapshotFieldPresenter.titleKey(for: code), code)
