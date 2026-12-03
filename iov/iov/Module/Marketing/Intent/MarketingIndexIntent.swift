@@ -10,6 +10,9 @@ import SwiftUI
 class MarketingIndexIntent: MviIntentProtocol {
     private weak var modelAction: MarketingIndexModelActionProtocol?
     private weak var modelRouter: MarketingIndexModelRouterProtocol?
+    /// 是否已完成一次首屏加载。已完成时再次进入（切 Tab 回来）只做静默刷新，
+    /// 不再切 loading：否则内容视图会被 ProgressView 替掉，视频播放器被销毁并重新拉流（性能BUG修复）
+    private var hasLoadedOnce = false
     
     init(model: MarketingIndexModelActionProtocol & MarketingIndexModelRouterProtocol) {
         self.modelAction = model
@@ -17,7 +20,16 @@ class MarketingIndexIntent: MviIntentProtocol {
     }
     
     func viewOnAppear() {
+        if hasLoadedOnce {
+            refresh()
+            return
+        }
         modelAction?.displayLoading()
+        refresh()
+    }
+    
+    /// 拉取首屏数据（登录态先取车辆列表，未登录直接取车型列表）
+    private func refresh() {
         if AppGlobalState.shared.isLogin {
             fetchMyVehicleListFirst()
         } else {
@@ -42,6 +54,7 @@ class MarketingIndexIntent: MviIntentProtocol {
                     }
                     
                     if let vehicle = resData.first {
+                        self?.hasLoadedOnce = true
                         self?.modelAction?.displayMyVehicle(vehicle: vehicle)
                     } else {
                         self?.fetchSaleModelList()
@@ -60,6 +73,7 @@ class MarketingIndexIntent: MviIntentProtocol {
             switch result {
             case .success(let res):
                 if res.isSuccess, let saleModelList = res.data, !saleModelList.isEmpty {
+                    self?.hasLoadedOnce = true
                     self?.modelAction?.displaySaleModelList(saleModelList: saleModelList)
                     self?.modelAction?.displayNoOrder()
                 } else {

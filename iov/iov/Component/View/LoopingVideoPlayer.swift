@@ -10,6 +10,7 @@
 //  - 静音（`isMuted = true`），不提供播放控制与音量开关；
 //  - 就绪回调 `onReady` 供上层隐藏封面底图；失败回调 `onFailure` 供上层回落占位；
 //  - `updateUIView` 换 URL 时整体替换 item 并释放旧播放器（车型切换不串台）；
+//  - URL 既可为远程地址，也可为 `VideoCache` 落盘的本地缓存文件（本地文件即时就绪，无重新拉流卡顿）；
 //  - `dismantleUIView` / `isActive == false` 时停播并释放资源（离开车型页面即停）。
 //
 
@@ -123,7 +124,8 @@ final class LoopingVideoPlayerView: UIView {
         let item = AVPlayerItem(url: url)
         let queuePlayer = AVQueuePlayer()
         queuePlayer.isMuted = configuration.muted
-        queuePlayer.automaticallyWaitsToMinimizeStalling = true
+        // 本地缓存文件无需等待缓冲，命中缓存即秒播；远程流保留最小卡顿等待
+        queuePlayer.automaticallyWaitsToMinimizeStalling = !url.isFileURL
         queuePlayer.actionAtItemEnd = .advance
         playerLayer.player = queuePlayer
         playerLayer.videoGravity = .resizeAspectFill

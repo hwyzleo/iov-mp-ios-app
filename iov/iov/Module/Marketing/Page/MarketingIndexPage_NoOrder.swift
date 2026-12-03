@@ -91,29 +91,42 @@ struct SaleModelImageSlider: View {
 }
 
 /// 单个销售车型的媒体渲染：视频 → 图片 → 占位三级降级（IOS-APP-DSN-CR-017 §25.5）
+///
+/// 性能修复：视频优先播放本地缓存文件（命中即播，无网络等待）；未命中时展示封面并后台
+/// 下载缓存，超过 `streamFallbackDelay` 仍未落盘或下载失败时回落直连流播。
+/// 这样切换 Tab 回来不再触发重新拉流，只有首次进入才需要等一次下载。
 struct SaleModelMediaView: View {
+    /// 首次拉取超过该时长仍未落盘，先用远程流播放，避免长时间只有封面
+    private static let streamFallbackDelay: TimeInterval = 1.5
+    
     let media: SaleModelMedia
     var isActive: Bool = true
     
+    /// 当前实际播放地址：本地缓存文件优先，其次回落远程流
+    @State private var playbackURL: URL?
     @State private var isVideoReady = false
     @State private var didVideoFail = false
+    /// 正在准备的远程地址；下载回调据此丢弃换车型后的过期结果
+    @State private var preparingURL: URL?
     
     var body: some View {
         ZStack {
             placeholder
             
             switch media {
-            case let .video(url, cover):
+            case let .video(_, cover):
                 if !didVideoFail {
-                    LoopingVideoPlayer(
-                        url: url,
-                        isActive: isActive,
-                        onReady: { isVideoReady = true },
-                        onFailure: { didVideoFail = true }
-                    )
-                    .opacity(isVideoReady ? 1 : 0)
+                    if let playbackURL {
+                        LoopingVideoPlayer(
+                            url: playbackURL,
+                            isActive: isActive,
+                            onReady: { isVideoReady = true },
+                            onFailure: { didVideoFail = true }
+                        )
+                        .opacity(isVideoReady ? 1 : 0)
+                    }
                     
-                    // 视频加载完成前展示封面，避免黑屏/空白（D-017-4）
+                    // 视频就绪前展示封面，避免黑屏/空白（D-017-4）
                     if !isVideoReady, let cover {
                         KFImage(cover)
                             .resizable()
@@ -131,8 +144,44 @@ struct SaleModelMediaView: View {
             }
         }
         .clipped()
+        .onAppear { prepareVideo() }
         .onChange(of: media) { _ in
             resetVideoState()
+            prepareVideo()
+        }
+    }
+    
+    /// 命中缓存直接播放本地文件，否则先放封面并下载缓存
+    private func prepareVideo() {
+        guard case let .video(remoteURL, _) = media else {
+            playbackURL = nil
+            preparingURL = nil
+            return
+        }
+        if let cached = VideoCache.shared.cachedFileURL(for: remoteURL) {
+            playbackURL = cached
+            preparingURL = nil
+            return
+        }
+        playbackURL = nil
+        preparingURL = remoteURL
+        VideoCache.shared.download(remoteURL) { result in
+            guard preparingURL == remoteURL else { return }
+            switch result {
+            case let .success(localURL):
+                // 已经用远程流兜底播放时不打断当前播放，本次仅完成缓存
+                if playbackURL == nil {
+                    playbackURL = localURL
+                }
+            case .failure:
+                // 缓存不可用（超限/网络异常）时回落直连流播，保证功能可用
+                playbackURL = remoteURL
+            }
+        }
+        // 下载偏慢时先用远程流播放，避免首次进入长时间只有一张封面
+        DispatchQueue.main.asyncAfter(deadline: .now() + Self.streamFallbackDelay) {
+            guard preparingURL == remoteURL, playbackURL == nil else { return }
+            playbackURL = remoteURL
         }
     }
     
@@ -144,6 +193,8 @@ struct SaleModelMediaView: View {
     private func resetVideoState() {
         isVideoReady = false
         didVideoFail = false
+        playbackURL = nil
+        preparingURL = nil
     }
 }
 

@@ -69,7 +69,8 @@ extension MarketingIndexModel: MarketingIndexModelActionProtocol {
     }
     func displaySaleModelList(saleModelList: [SaleModelMp]) {
         self.saleModelList = saleModelList
-        if !saleModelList.isEmpty {
+        // 静默刷新时保持当前选中车型（不再每次回到第一台车）
+        if saleModelList.isEmpty || !saleModelList.indices.contains(selectedSaleModelIndex) {
             self.selectedSaleModelIndex = 0
         }
         contentState = .content

@@ -504,6 +504,8 @@
 		BFCC37002F9B000100A3F0FE /* LocalizationParityTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFCC36002F9B000100A3F0FE /* LocalizationParityTests.swift */; };
 		BFCC39002F9B000100A3F0FE /* BindingTestSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFCC38002F9B000100A3F0FE /* BindingTestSupport.swift */; };
 		BFD12FEB2F711DBB00BF26C4 /* CacheManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFD12FEA2F711DBB00BF26C4 /* CacheManager.swift */; };
+		C0DEC01700000000000000E1 /* VideoCache.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DEC01700000000000000E2 /* VideoCache.swift */; };
+		C0DEC01700000000000000E3 /* VideoCacheTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DEC01700000000000000E4 /* VideoCacheTests.swift */; };
 		BFD12FF02F738E5400BF26C4 /* LanguageSettingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFD12FED2F738E5400BF26C4 /* LanguageSettingView.swift */; };
 		BFD4AE442F6C37FC009CA7E6 /* MyAccountQrcodeTypes.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFD4AE422F6C37FC009CA7E6 /* MyAccountQrcodeTypes.swift */; };
 		BFD4AE452F6C37FC009CA7E6 /* MyAccountQrcodeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFD4AE3F2F6C37FC009CA7E6 /* MyAccountQrcodeView.swift */; };
@@ -1043,6 +1045,8 @@
 		BFCC36002F9B000100A3F0FE /* LocalizationParityTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalizationParityTests.swift; sourceTree = "<group>"; };
 		BFCC38002F9B000100A3F0FE /* BindingTestSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BindingTestSupport.swift; sourceTree = "<group>"; };
 		BFD12FEA2F711DBB00BF26C4 /* CacheManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CacheManager.swift; sourceTree = "<group>"; };
+		C0DEC01700000000000000E2 /* VideoCache.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VideoCache.swift; sourceTree = "<group>"; };
+		C0DEC01700000000000000E4 /* VideoCacheTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VideoCacheTests.swift; sourceTree = "<group>"; };
 		BFD12FED2F738E5400BF26C4 /* LanguageSettingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LanguageSettingView.swift; sourceTree = "<group>"; };
 		BFD177B82CABBA2A0028941E /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = ../en.lproj/Localizable.strings; sourceTree = "<group>"; };
 		BFD177B92CABBBDB0028941E /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "../zh-Hans.lproj/Localizable.strings"; sourceTree = "<group>"; };
@@ -1955,6 +1959,7 @@
 				BFA189612C842CB9004D625D /* WebViewUtil.swift */,
 				BFD4AE4B2F6C3AA5009CA7E6 /* QRCodeUtil.swift */,
 				BFD12FEA2F711DBB00BF26C4 /* CacheManager.swift */,
+				C0DEC01700000000000000E2 /* VideoCache.swift */,
 				0CE7C9CBA25F802F90CA16A9 /* SafeLog.swift */,
 				63436AC213A9E9005B2DF722 /* AppConfig.swift */,
 			);
@@ -3166,6 +3171,7 @@
 				0D0728FAA62671C3F5CDBEB2 /* RemoteControlSnapshotTests.swift */,
 				C0DEC0160000000000000002 /* RemoteControlFieldCatalogV2Tests.swift */,
 				C0DEC01700000000000000C2 /* SaleModelMediaTests.swift */,
+				C0DEC01700000000000000E4 /* VideoCacheTests.swift */,
 				0E9E646F457300964E188D5A /* RemoteControlPresenterTests.swift */,
 				BBDD5EF194D2B613237B436E /* RemoteControlRecoveryTests.swift */,
 				F41D4A0A27DC76D583483429 /* RemoteControlSubmitTests.swift */,
@@ -3645,6 +3651,7 @@
 				BFA1885B2C841AC6004D625D /* OrderPayView.swift in Sources */,
 				BFA187EA2C841160004D625D /* LoginTypes.swift in Sources */,
 				BFD12FEB2F711DBB00BF26C4 /* CacheManager.swift in Sources */,
+				C0DEC01700000000000000E1 /* VideoCache.swift in Sources */,
 				BF3CA3102CBB7F57006CD801 /* VehicleOrderDetailIntentProtocol.swift in Sources */,
 				BFA189672C842D09004D625D /* MySettingCommunityConventionView.swift in Sources */,
 				BFA188472C8417C0004D625D /* AddressAddView.swift in Sources */,
@@ -3884,6 +3891,7 @@
 				34FD2CA4A0560C5D3B8F5564 /* RemoteControlSnapshotTests.swift in Sources */,
 				C0DEC0160000000000000001 /* RemoteControlFieldCatalogV2Tests.swift in Sources */,
 				C0DEC01700000000000000C1 /* SaleModelMediaTests.swift in Sources */,
+				C0DEC01700000000000000E3 /* VideoCacheTests.swift in Sources */,
 				F30671932C198C7AD1ADC014 /* RemoteControlPresenterTests.swift in Sources */,
 				354D02FA107ECCBC5D24EAEE /* RemoteControlRecoveryTests.swift in Sources */,
 				E22C6576DCD2E87B4DBEC3F8 /* RemoteControlSubmitTests.swift in Sources */,
