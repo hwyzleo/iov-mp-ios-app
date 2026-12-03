@@ -428,7 +428,9 @@ func getMyVehicleList(completion: @escaping (Result<TspResponse<[MyVehicleVo]>, 
     }
 
     func getSaleModelList(completion: @escaping (Result<TspResponse<[SaleModelMp]>, Error>) -> Void) {
-        mockDelayedSuccess(data: mockSaleModelList(), completion: completion)
+        // 销售车型列表（含图片 / 视频媒体）不作 Mock：云端已提供真实接口，
+        // 媒体渲染必须与 VSO 返回的 `images` / `video` / `video_cover` 一致（IOS-APP-DSN-CR-017）
+        RealMarketingService().getSaleModelList(completion: completion)
     }
 
     func getPurchaseAgreements(saleModelCode: String, completion: @escaping (Result<TspResponse<[PurchaseAgreement]>, Error>) -> Void) {

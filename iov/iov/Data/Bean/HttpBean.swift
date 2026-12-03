@@ -882,6 +882,11 @@ struct SaleModelMp: Codable, Identifiable {
     var earnestMoneyPrice: Decimal?
     /// 销售车型图片集
     var images: [String]?
+    /// 车型展示视频（公开访问 URL）。与 `images` 互斥，无视频时为 null
+    /// 见 IOS-APP-DSN-CR-017 / OTD-VSO-DSN-CR-018
+    var video: String?
+    /// 车型展示视频封面（公开访问 URL），App 用作视频加载完成前的底图
+    var videoCover: String?
     /// 卖点文案
     var marketingCopy: String?
     /// 车型图标
@@ -890,6 +895,23 @@ struct SaleModelMp: Codable, Identifiable {
     var sortWeight: Int?
     
     var id: String { saleModelCode }
+    
+    /// 契约使用下划线命名（`video_cover`），解码器未启用 `convertFromSnakeCase`，
+    /// 故必须显式映射；其余键保持与服务端一致，避免遗漏字段。
+    enum CodingKeys: String, CodingKey {
+        case saleModelCode
+        case carlineCode
+        case carlineName
+        case modelName
+        case startingPrice
+        case earnestMoneyPrice
+        case images
+        case video
+        case videoCover = "video_cover"
+        case marketingCopy
+        case icon
+        case sortWeight
+    }
     
     /// 兼容旧逻辑：是否允许意向金
     var earnestMoney: Bool { earnestMoneyPrice != nil && earnestMoneyPrice! > 0 }

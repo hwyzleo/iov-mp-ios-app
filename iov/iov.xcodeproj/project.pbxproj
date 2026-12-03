@@ -18,6 +18,9 @@
 		82E2CD9F9D09B443198B9713 /* RemoteControlErrorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5EF721CD53668916E9C0B071 /* RemoteControlErrorTests.swift */; };
 		34FD2CA4A0560C5D3B8F5564 /* RemoteControlSnapshotTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0D0728FAA62671C3F5CDBEB2 /* RemoteControlSnapshotTests.swift */; };
 		C0DEC0160000000000000001 /* RemoteControlFieldCatalogV2Tests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DEC0160000000000000002 /* RemoteControlFieldCatalogV2Tests.swift */; };
+		C0DEC01700000000000000A1 /* SaleModelMedia.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DEC01700000000000000A2 /* SaleModelMedia.swift */; };
+		C0DEC01700000000000000B1 /* LoopingVideoPlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DEC01700000000000000B2 /* LoopingVideoPlayer.swift */; };
+		C0DEC01700000000000000C1 /* SaleModelMediaTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DEC01700000000000000C2 /* SaleModelMediaTests.swift */; };
 		F30671932C198C7AD1ADC014 /* RemoteControlPresenterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E9E646F457300964E188D5A /* RemoteControlPresenterTests.swift */; };
 		354D02FA107ECCBC5D24EAEE /* RemoteControlRecoveryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBDD5EF194D2B613237B436E /* RemoteControlRecoveryTests.swift */; };
 		E22C6576DCD2E87B4DBEC3F8 /* RemoteControlSubmitTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F41D4A0A27DC76D583483429 /* RemoteControlSubmitTests.swift */; };
@@ -72,6 +75,7 @@
 		8078D1FF054773D821970287 /* ExploreDetailIntentTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D202A7A9FF3B56BFEECBE380 /* ExploreDetailIntentTests.swift */; };
 		8600F9D78C00431F1967D6A1 /* MobileNumber.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC8DB6DF7F9168D72EA8AA6E /* MobileNumber.swift */; };
 		895C9AA2484A81990C94A398 /* ExploreFlowIntegrationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1605B6DCCAAAC899B49CA6C0 /* ExploreFlowIntegrationTests.swift */; };
+		C0DEC01700000000000000D1 /* SaleModelMediaFlowIntegrationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DEC01700000000000000D2 /* SaleModelMediaFlowIntegrationTests.swift */; };
 		8D1ED027B466B7C7C557609C /* ExploreServiceProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = 77FD1688416E31502E28A48F /* ExploreServiceProtocol.swift */; };
 		8DEE15E41CD83C5717D7B37D /* Pods_iovTests.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = CAAD1CB23BD55083C90C4AFB /* Pods_iovTests.framework */; };
 		8FDE5D2B061BABE11CC83701 /* ExploreModelIntentTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A931AD02E74955B658D0CA0B /* ExploreModelIntentTests.swift */; };
@@ -555,6 +559,9 @@
 		5EF721CD53668916E9C0B071 /* RemoteControlErrorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteControlErrorTests.swift; sourceTree = "<group>"; };
 		0D0728FAA62671C3F5CDBEB2 /* RemoteControlSnapshotTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteControlSnapshotTests.swift; sourceTree = "<group>"; };
 		C0DEC0160000000000000002 /* RemoteControlFieldCatalogV2Tests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteControlFieldCatalogV2Tests.swift; sourceTree = "<group>"; };
+		C0DEC01700000000000000A2 /* SaleModelMedia.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SaleModelMedia.swift; sourceTree = "<group>"; };
+		C0DEC01700000000000000B2 /* LoopingVideoPlayer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoopingVideoPlayer.swift; sourceTree = "<group>"; };
+		C0DEC01700000000000000C2 /* SaleModelMediaTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SaleModelMediaTests.swift; sourceTree = "<group>"; };
 		0E9E646F457300964E188D5A /* RemoteControlPresenterTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteControlPresenterTests.swift; sourceTree = "<group>"; };
 		BBDD5EF194D2B613237B436E /* RemoteControlRecoveryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteControlRecoveryTests.swift; sourceTree = "<group>"; };
 		F41D4A0A27DC76D583483429 /* RemoteControlSubmitTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteControlSubmitTests.swift; sourceTree = "<group>"; };
@@ -584,6 +591,7 @@
 		1015E21B42DD1C2A70A661EC /* LoginModelStateTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginModelStateTests.swift; sourceTree = "<group>"; };
 		12F5C664A99F1F66159D99AC /* SafeLogTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SafeLogTests.swift; sourceTree = "<group>"; };
 		1605B6DCCAAAC899B49CA6C0 /* ExploreFlowIntegrationTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ExploreFlowIntegrationTests.swift; sourceTree = "<group>"; };
+		C0DEC01700000000000000D2 /* SaleModelMediaFlowIntegrationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SaleModelMediaFlowIntegrationTests.swift; sourceTree = "<group>"; };
 		194725E2C366FA30FBEDEDBB /* Pods-iovTests.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-iovTests.debug.xcconfig"; path = "Target Support Files/Pods-iovTests/Pods-iovTests.debug.xcconfig"; sourceTree = "<group>"; };
 		1A90A79ECD75F23FE1615845 /* ExploreTargetResolver.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ExploreTargetResolver.swift; sourceTree = "<group>"; };
 		1ADD6CB82076398173DADCD3 /* ExploreTestSupport.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ExploreTestSupport.swift; sourceTree = "<group>"; };
@@ -1154,6 +1162,7 @@
 				DC4A13E5A9ED81B55A07DF61 /* LoginFlowIntegrationTests.swift */,
 				BFDB2F8C291C78D4D40AD3C5 /* AvatarUploadFlowIntegrationTests.swift */,
 				1605B6DCCAAAC899B49CA6C0 /* ExploreFlowIntegrationTests.swift */,
+				C0DEC01700000000000000D2 /* SaleModelMediaFlowIntegrationTests.swift */,
 			);
 			path = Integration;
 			sourceTree = "<group>";
@@ -2004,6 +2013,7 @@
 				BFA188B52C84220C004D625D /* LabelTabView.swift */,
 				BFA188782C841E18004D625D /* RefreshScrollView.swift */,
 				BFA18A332C84372D004D625D /* ScannerView.swift */,
+				C0DEC01700000000000000B2 /* LoopingVideoPlayer.swift */,
 			);
 			path = View;
 			sourceTree = "<group>";
@@ -2956,6 +2966,7 @@
 				BF95DD172FCF1E6F0008EF8C /* ModelVariantSelectionModelProtocol.swift */,
 				BFADC2EB2CB387A800834608 /* MarketingIndexModelProtocol.swift */,
 				BFADC2EF2CB3893500834608 /* MarketingIndexModel.swift */,
+				C0DEC01700000000000000A2 /* SaleModelMedia.swift */,
 				BFADC2F52CB3922400834608 /* VehicleModelConfigModelProtocol.swift */,
 				BFADC2F72CB3925700834608 /* VehicleModelConfigModel.swift */,
 				BF3CA33D2CCE2B49006CD801 /* LicenseAreaModelProtocol.swift */,
@@ -3154,6 +3165,7 @@
 				5EF721CD53668916E9C0B071 /* RemoteControlErrorTests.swift */,
 				0D0728FAA62671C3F5CDBEB2 /* RemoteControlSnapshotTests.swift */,
 				C0DEC0160000000000000002 /* RemoteControlFieldCatalogV2Tests.swift */,
+				C0DEC01700000000000000C2 /* SaleModelMediaTests.swift */,
 				0E9E646F457300964E188D5A /* RemoteControlPresenterTests.swift */,
 				BBDD5EF194D2B613237B436E /* RemoteControlRecoveryTests.swift */,
 				F41D4A0A27DC76D583483429 /* RemoteControlSubmitTests.swift */,
@@ -3692,6 +3704,7 @@
 				BFA1880B2C84131D004D625D /* MyMessageModelProtocol.swift in Sources */,
 				BFA1893A2C842A47004D625D /* MySettingAccountBindingTypes.swift in Sources */,
 				BFADC2F02CB3893500834608 /* MarketingIndexModel.swift in Sources */,
+				C0DEC01700000000000000A1 /* SaleModelMedia.swift in Sources */,
 				BFA189282C84294F004D625D /* TitleList.swift in Sources */,
 				BFA188FD2C8426F1004D625D /* MySettingProfileView+Build.swift in Sources */,
 				BFA189EC2C843347004D625D /* TestDriveReportTypes.swift in Sources */,
@@ -3701,6 +3714,7 @@
 				BFA189902C842F28004D625D /* MyPointsIntentProtocol.swift in Sources */,
 				BFA18A2B2C8436BC004D625D /* VehicleModelProtocol.swift in Sources */,
 				BFA18A342C84372D004D625D /* ScannerView.swift in Sources */,
+				C0DEC01700000000000000B1 /* LoopingVideoPlayer.swift in Sources */,
 				BFA1899E2C842FC5004D625D /* MyPointsIntent.swift in Sources */,
 				BFA18A0A2C8434AA004D625D /* ChargingPileIntent.swift in Sources */,
 				BF554B0B2CD34A9B0025E7D4 /* DealershipModel.swift in Sources */,
@@ -3869,6 +3883,7 @@
 				82E2CD9F9D09B443198B9713 /* RemoteControlErrorTests.swift in Sources */,
 				34FD2CA4A0560C5D3B8F5564 /* RemoteControlSnapshotTests.swift in Sources */,
 				C0DEC0160000000000000001 /* RemoteControlFieldCatalogV2Tests.swift in Sources */,
+				C0DEC01700000000000000C1 /* SaleModelMediaTests.swift in Sources */,
 				F30671932C198C7AD1ADC014 /* RemoteControlPresenterTests.swift in Sources */,
 				354D02FA107ECCBC5D24EAEE /* RemoteControlRecoveryTests.swift in Sources */,
 				E22C6576DCD2E87B4DBEC3F8 /* RemoteControlSubmitTests.swift in Sources */,
@@ -3922,6 +3937,7 @@
 				8078D1FF054773D821970287 /* ExploreDetailIntentTests.swift in Sources */,
 				9B73CC431C906A0A557ED85E /* ExploreLocalizationTests.swift in Sources */,
 				895C9AA2484A81990C94A398 /* ExploreFlowIntegrationTests.swift in Sources */,
+				C0DEC01700000000000000D1 /* SaleModelMediaFlowIntegrationTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

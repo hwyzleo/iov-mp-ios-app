@@ -453,26 +453,3 @@ func mockProductOrder() -> ProductOrder {
     )
 }
 
-/// 销售车型列表
-func mockSaleModelList() -> [SaleModelMp] {
-    return [
-        SaleModelMp(
-            saleModelCode: "HS5",
-            modelName: "寒01",
-            earnestMoneyPrice: 5000,
-            images: [
-                "https://pic.imgdb.cn/item/67065b68d29ded1a8c999b62.png",
-                "https://pic.imgdb.cn/item/670685e4d29ded1a8cb9c55f.png"
-            ]
-        ),
-        SaleModelMp(
-            saleModelCode: "HS7",
-            modelName: "寒03",
-            earnestMoneyPrice: 5000,
-            images: [
-                "https://pic.imgdb.cn/item/67065b68d29ded1a8c999b62.png",
-                "https://pic.imgdb.cn/item/670685e4d29ded1a8cb9c55f.png"
-            ]
-        )
-    ]
-}

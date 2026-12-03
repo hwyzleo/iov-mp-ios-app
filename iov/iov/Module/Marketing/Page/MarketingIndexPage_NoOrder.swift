@@ -70,29 +70,80 @@ struct SaleModelImageSlider: View {
     var selectedIndex: Int
     var onIndexChange: (Int) -> Void
     
-    @State private var currentImageIndex: Int = 0
-    
     var body: some View {
         TabView(selection: Binding(
             get: { selectedIndex },
             set: { onIndexChange($0) }
         )) {
             ForEach(0..<saleModelList.count, id: \.self) { modelIndex in
-                let model = saleModelList[modelIndex]
-                Group {
-                    if let images = model.images, !images.isEmpty {
-                        KFImage(URL(string: images.first ?? ""))
-                            .resizable()
-                            .scaledToFill()
-                    } else {
-                        Color.clear
-                    }
-                }
+                SaleModelMediaView(
+                    media: SaleModelMedia.resolve(saleModel: saleModelList[modelIndex]),
+                    // 仅当前选中的车型播放视频：TabView 会预构建所有页，
+                    // 未选中的页只用封面静态图，避免多路解码与后台播放（D-017-5）。
+                    isActive: modelIndex == selectedIndex
+                )
                 .ignoresSafeArea()
                 .tag(modelIndex)
             }
         }
         .tabViewStyle(.page(indexDisplayMode: .never))
+    }
+}
+
+/// 单个销售车型的媒体渲染：视频 → 图片 → 占位三级降级（IOS-APP-DSN-CR-017 §25.5）
+struct SaleModelMediaView: View {
+    let media: SaleModelMedia
+    var isActive: Bool = true
+    
+    @State private var isVideoReady = false
+    @State private var didVideoFail = false
+    
+    var body: some View {
+        ZStack {
+            placeholder
+            
+            switch media {
+            case let .video(url, cover):
+                if !didVideoFail {
+                    LoopingVideoPlayer(
+                        url: url,
+                        isActive: isActive,
+                        onReady: { isVideoReady = true },
+                        onFailure: { didVideoFail = true }
+                    )
+                    .opacity(isVideoReady ? 1 : 0)
+                    
+                    // 视频加载完成前展示封面，避免黑屏/空白（D-017-4）
+                    if !isVideoReady, let cover {
+                        KFImage(cover)
+                            .resizable()
+                            .scaledToFill()
+                    }
+                }
+            case let .images(urls):
+                if let first = urls.first {
+                    KFImage(first)
+                        .resizable()
+                        .scaledToFill()
+                }
+            case .placeholder:
+                EmptyView()
+            }
+        }
+        .clipped()
+        .onChange(of: media) { _ in
+            resetVideoState()
+        }
+    }
+    
+    /// 占位：沿用主题背景色，不出现黑底/空白（AC-017-5）
+    private var placeholder: some View {
+        AppTheme.colors.background
+    }
+    
+    private func resetVideoState() {
+        isVideoReady = false
+        didVideoFail = false
     }
 }
 
