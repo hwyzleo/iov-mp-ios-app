@@ -126,6 +126,27 @@ class NetworkManager {
             }
     }
     
+    /// DELETE 请求（商城购物车 / 收货地址删除，IOS-APP-DSN-CR-018）
+    @discardableResult
+    func requestDelete(path: String,
+                       parameters: Parameters?,
+                       headers: HTTPHeaders?,
+                       completion: @escaping NetworkRequestCompletion) -> DataRequest {
+        logRequest(method: "DELETE", url: path)
+        return session.request(path,
+                   method: .delete,
+                   parameters: parameters,
+                   headers: headers,
+                   requestModifier: { $0.timeoutInterval = 30 })
+            .responseData { response in
+                self.logResponse(method: "DELETE", url: path, statusCode: response.response?.statusCode)
+                switch response.result {
+                case let .success(data): completion(.success(data))
+                case let .failure(error): completion(self.handleError(error))
+                }
+            }
+    }
+
     @discardableResult
     func requestPut(path: String,
                     parameters: Parameters?,

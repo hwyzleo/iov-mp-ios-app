@@ -81,6 +81,18 @@ class TspManager {
             }
         }
     }
+
+    /// DELETE 请求（商城购物车 / 收货地址删除，IOS-APP-DSN-CR-018）
+    static func requestDelete<T: Codable>(path: String, parameters: Parameters, completion: @escaping (Result<T, Error>) -> Void) {
+        ensureTokenValid { result in
+            switch result {
+            case .success:
+                performRequestDelete(path: path, parameters: parameters, completion: completion)
+            case let .failure(error):
+                completion(.failure(error))
+            }
+        }
+    }
     
     // 确保 token 有效（单飞刷新由 TokenRefreshCoordinator 负责）
     static func ensureTokenValid(completion: @escaping (Result<Void, Error>) -> Void) {
@@ -157,6 +169,20 @@ class TspManager {
         }
     }
     
+    // DELETE 实际执行
+    private static func performRequestDelete<T: Codable>(path: String, parameters: Parameters, completion: @escaping (Result<T, Error>) -> Void) {
+        SafeLog.log("request delete tsp:", path, SafeLog.redacted(parameters: parameters), SafeLog.redacted(headers: tspHeaders))
+        networkManagerProvider().requestDelete(path: AppGlobalState.shared.tspUrl + path, parameters: parameters, headers: tspHeaders) { result in
+            switch result {
+            case let .success(data):
+                let parseResult: Result<T, Error> = parseData(data)
+                completion(parseResult)
+            case let .failure(error):
+                completion(.failure(error))
+            }
+        }
+    }
+
     /// 条件 GET 结果（200 带 ETag / 304 无响应体）
     enum ConditionalGetOutcome<T: Codable> {
         case notModified(etag: String?)

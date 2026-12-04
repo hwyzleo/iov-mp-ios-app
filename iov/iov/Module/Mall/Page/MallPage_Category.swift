@@ -1,92 +1,161 @@
 //
-//  MallView_Category.swift
+//  MallPage_Category.swift
 //  iov
 //
 //  Created by hwyz_leo on 2024/9/1.
 //
 
 import SwiftUI
-import Kingfisher
+
+// MARK: - 分类频道（两级类目 + 商品列表）
 
 extension MallPage {
+
     struct Category: View {
-        var title: String = "类别"
-        var products: [Product] = []
-        var action: ((_ id: String) -> Void)?
-        let gridItems = [GridItem(.flexible(), spacing: 16), GridItem(.flexible(), spacing: 16)]
-        
+        @ObservedObject var model: MallModel
+        var intent: MallIntentProtocol
+
+        private var state: MallModelStateProtocol { model }
+
         var body: some View {
-            VStack(alignment: .leading, spacing: 16) {
-                HStack {
-                    Text(title)
-                        .font(AppTheme.fonts.title1)
-                        .bold()
-                        .foregroundColor(AppTheme.colors.fontPrimary)
-                    Spacer()
-                    Image(systemName: "chevron.right")
-                        .font(.system(size: 12))
-                        .foregroundColor(AppTheme.colors.fontSecondary)
+            VStack(spacing: 0) {
+                if state.categories.isEmpty {
+                    MallLoadingView()
+                } else {
+                    HStack(alignment: .top, spacing: 0) {
+                        primaryList
+                        Divider().background(Color.white.opacity(0.06))
+                        secondaryContent
+                            // HStack 会按子视图理想宽度布局；不显式撑满时商品区会被挤成一条窄列
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                .padding(.horizontal, 4)
-                
-                LazyVGrid(columns: gridItems, spacing: 20) {
-                    ForEach(products.prefix(4), id: \.id) { product in
-                        Button(action: {
-                            action?(product.id)
-                        }) {
-                            VStack(alignment: .leading, spacing: 12) {
-                                ZStack(alignment: .topLeading) {
-                                    if let cover = product.cover {
-                                        KFImage(URL(string: cover))
-                                            .resizable()
-                                            .scaledToFill()
-                                            .frame(minWidth: 0, maxWidth: .infinity)
-                                            .frame(height: 120) // 强制固定高度，防止重叠
-                                            .cornerRadius(AppTheme.layout.radiusMedium)
-                                            .clipped()
-                                    }
-                                    
-                                    // 商品标签
-                                    Text("新品")
-                                        .font(.system(size: 10, weight: .bold))
-                                        .foregroundColor(.black)
-                                        .padding(.horizontal, 6)
-                                        .padding(.vertical, 3)
-                                        .background(AppTheme.colors.brandMain)
-                                        .cornerRadius(4)
-                                        .padding(8)
-                                }
-                                
-                                VStack(alignment: .leading, spacing: 4) {
-                                    Text(product.name)
-                                        .font(.system(size: 14, weight: .medium))
-                                        .foregroundColor(AppTheme.colors.fontPrimary)
-                                        .lineLimit(1)
-                                    
-                                    if let price = product.price {
-                                        Text("￥\(price.formatted())")
-                                            .font(.system(size: 15, weight: .bold, design: .rounded))
-                                            .foregroundColor(AppTheme.colors.brandMain)
-                                    }
-                                }
-                                .padding(.horizontal, 4)
-                                .padding(.bottom, 4)
+            }
+        }
+
+        // MARK: 一级类目
+
+        private var primaryList: some View {
+            ScrollView(showsIndicators: false) {
+                VStack(spacing: 0) {
+                    ForEach(state.categories) { category in
+                        Button {
+                            intent.onSelectCategory(code: category.code)
+                        } label: {
+                            HStack(spacing: 0) {
+                                Rectangle()
+                                    .fill(isSelected(category) ? AppTheme.colors.brandMain : Color.clear)
+                                    .frame(width: 3, height: 18)
+                                Text(category.name)
+                                    .font(.system(size: 13, weight: isSelected(category) ? .semibold : .regular))
+                                    .foregroundColor(isSelected(category) ? AppTheme.colors.fontPrimary : AppTheme.colors.fontSecondary)
+                                    .lineLimit(1)
+                                    .padding(.vertical, 14)
+                                    .padding(.leading, 12)
+                                Spacer(minLength: 4)
                             }
-                            .background(Color.white.opacity(0.02)) // 增加微弱背景色提升边界感
-                            .cornerRadius(AppTheme.layout.radiusMedium)
+                            .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
                     }
                 }
+                .padding(.bottom, 40)
             }
-            .appCardStyle()
+            .frame(width: 96)
         }
-    }
-}
 
+        // MARK: 二级类目 + 商品
 
-#Preview {
-    ForEach(mockMallIndex().categories.sorted(by: {$0.key < $1.key}), id:\.key) { title, products in
-        MallPage.Category(title: title, products: products)
+        private var secondaryContent: some View {
+            ScrollView(showsIndicators: false) {
+                VStack(alignment: .leading, spacing: 12) {
+                    if let parent = selectedParent, !parent.children.isEmpty {
+                        childChips(parent: parent)
+                    }
+
+                    if state.products.isEmpty {
+                        if state.isLoadingMore || state.presentationError == nil {
+                            MallLoadingView()
+                        } else {
+                            MallEmptyStateView(textKey: "mall_empty")
+                        }
+                    } else {
+                        // 右侧面板窄（约 265pt），用行式列表而不是两列网格，避免卡片被左侧类目遮住
+                        LazyVStack(spacing: 10) {
+                            ForEach(state.products) { product in
+                                MallProductRow(product: product) {
+                                    intent.onTapProduct(id: product.id)
+                                }
+                                .onAppear {
+                                    guard state.hasMoreProducts,
+                                          !state.isLoadingMore,
+                                          product.id == state.products.last?.id else { return }
+                                    intent.onLoadMore()
+                                }
+                            }
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+
+                    if state.hasMoreProducts {
+                        MallLoadMoreFooter(isLoading: state.isLoadingMore)
+                    }
+                    Spacer().frame(height: 40)
+                }
+                .padding(.horizontal, 10)
+                .padding(.top, 4)
+            }
+        }
+
+        private func childChips(parent: MallCategoryViewState) -> some View {
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    chip(titleKey: nil,
+                         title: (LocalizedStringKey("mall_category_all")),
+                         selected: state.selectedCategoryCode == parent.code) {
+                        intent.onSelectCategory(code: parent.code)
+                    }
+                    ForEach(parent.children) { child in
+                        chip(titleKey: nil,
+                             title: LocalizedStringKey(child.name),
+                             selected: state.selectedCategoryCode == child.code) {
+                            intent.onSelectCategory(code: child.code)
+                        }
+                    }
+                }
+                .padding(.vertical, 2)
+            }
+        }
+
+        private func chip(titleKey: String?,
+                          title: LocalizedStringKey,
+                          selected: Bool,
+                          action: @escaping () -> Void) -> some View {
+            Button(action: action) {
+                Text(title)
+                    .font(.system(size: 12))
+                    .foregroundColor(selected ? Color.black : AppTheme.colors.fontSecondary)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 6)
+                    .background(selected ? AppTheme.colors.brandMain : AppTheme.colors.cardBackground)
+                    .cornerRadius(14)
+            }
+            .buttonStyle(.plain)
+        }
+
+        // MARK: 选中态
+
+        private func isSelected(_ category: MallCategoryViewState) -> Bool {
+            guard let selected = state.selectedCategoryCode else { return false }
+            if category.code == selected { return true }
+            return category.children.contains(where: { $0.code == selected })
+        }
+
+        private var selectedParent: MallCategoryViewState? {
+            guard let selected = state.selectedCategoryCode else { return nil }
+            if let direct = state.categories.first(where: { $0.code == selected }) { return direct }
+            return state.categories.first { $0.children.contains(where: { $0.code == selected }) }
+        }
     }
 }

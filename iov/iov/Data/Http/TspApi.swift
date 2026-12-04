@@ -734,54 +734,198 @@ class TspApi {
         }
     }
 
-    /// 获取商城首页
-    static func getMallIndex(completion: @escaping (Result<TspResponse<MallIndex>, Error>) -> Void) {
-        if(!AppGlobalState.shared.isMock) {
-            TspManager.requestGet(path: "/account/mp/account/info", parameters: [:]) { (result: Result<TspResponse<MallIndex>, Error>) in
-                completion(result)
-            }
-        } else {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
-                let data: MallIndex = mockMallIndex()
-                let res = TspResponse(code: "000000", ts: Int64(Date().timeIntervalSince1970*1000), data: data)
-                debugPrint("Mock API[getMallIndex] Response")
-                completion(.success(res))
-            }
-        }
+    // MARK: - 商城（IOS-APP-DSN-CR-018 / MKT-MALL-DSN-CR-002）
+    //
+    // 契约：`/api/mobile/mall/v1`。商品读取免登录；购物车/订单/地址要求登录。
+    // 金额单位「分」（Long）；分页 `page` 从 0 开始、`size` ≤ 50。
+
+    static let mallBasePath = "/api/mobile/mall/v1"
+
+    /// 路径分量百分号编码（ID / code）
+    private static func mallPathComponent(_ value: String) -> String {
+        value.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? value
     }
-    
-    /// 获取商品
-    static func getProduct(id: String, completion: @escaping (Result<TspResponse<Product>, Error>) -> Void) {
-        if(!AppGlobalState.shared.isMock) {
-            TspManager.requestGet(path: "/account/mp/account/info", parameters: [:]) { (result: Result<TspResponse<Product>, Error>) in
-                completion(result)
-            }
-        } else {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
-                let data: Product = mockProduct()
-                let res = TspResponse(code: "000000", ts: Int64(Date().timeIntervalSince1970*1000), data: data)
-                debugPrint("Mock API[getProdct] Response")
-                completion(.success(res))
-            }
-        }
+
+    /// 频道
+    static func mallChannels(completion: @escaping (Result<TspResponse<[MallChannel]>, Error>) -> Void) {
+        TspManager.requestGet(path: mallBasePath + "/channels", parameters: [:], logResponseBody: false, completion: completion)
     }
-    
-    /// 购买商品确认
-    static func buyProductConfirm(id: String, buyCount: Int, completion: @escaping (Result<TspResponse<ProductOrder>, Error>) -> Void) {
-        if(!AppGlobalState.shared.isMock) {
-            TspManager.requestGet(path: "/account/mp/account/info", parameters: [:]) { (result: Result<TspResponse<ProductOrder>, Error>) in
-                completion(result)
-            }
-        } else {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
-                let data: ProductOrder = mockProductOrder()
-                let res = TspResponse(code: "000000", ts: Int64(Date().timeIntervalSince1970*1000), data: data)
-                debugPrint("Mock API[buyProductConfirm] Response")
-                completion(.success(res))
-            }
-        }
+
+    /// 轮播
+    static func mallBanners(completion: @escaping (Result<TspResponse<[MallBanner]>, Error>) -> Void) {
+        TspManager.requestGet(path: mallBasePath + "/banners", parameters: [:], logResponseBody: false, completion: completion)
     }
-    
+
+    /// 两级类目树
+    static func mallCategories(completion: @escaping (Result<TspResponse<[MallCategory]>, Error>) -> Void) {
+        TspManager.requestGet(path: mallBasePath + "/categories", parameters: [:], logResponseBody: false, completion: completion)
+    }
+
+    /// 在售商品列表（物理分页）
+    static func mallProducts(categoryCode: String?,
+                             keyword: String?,
+                             sort: MallProductSort,
+                             page: Int,
+                             size: Int,
+                             completion: @escaping (Result<TspResponse<MallPageResult<MallProductSummary>>, Error>) -> Void) {
+        var parameters: Parameters = ["page": page, "size": size, "sort": sort.serverValue]
+        if let categoryCode = categoryCode, !categoryCode.isEmpty {
+            parameters["categoryCode"] = categoryCode
+        }
+        if let keyword = keyword?.trimmingCharacters(in: .whitespacesAndNewlines), !keyword.isEmpty {
+            parameters["keyword"] = keyword
+        }
+        TspManager.requestGet(path: mallBasePath + "/products", parameters: parameters, logResponseBody: false, completion: completion)
+    }
+
+    /// 推荐位商品（仅启用且商品在售）
+    static func mallRecommendProducts(page: Int,
+                                      size: Int,
+                                      completion: @escaping (Result<TspResponse<MallPageResult<MallRecommendSlot>>, Error>) -> Void) {
+        TspManager.requestGet(path: mallBasePath + "/recommend/products",
+                              parameters: ["page": page, "size": size],
+                              logResponseBody: false,
+                              completion: completion)
+    }
+
+    /// 专题列表
+    static func mallTopics(completion: @escaping (Result<TspResponse<[MallTopic]>, Error>) -> Void) {
+        TspManager.requestGet(path: mallBasePath + "/topics", parameters: [:], logResponseBody: false, completion: completion)
+    }
+
+    /// 专题详情
+    static func mallTopicDetail(topicId: String,
+                                completion: @escaping (Result<TspResponse<MallTopicDetail>, Error>) -> Void) {
+        TspManager.requestGet(path: mallBasePath + "/topics/" + mallPathComponent(topicId),
+                              parameters: [:],
+                              logResponseBody: false,
+                              completion: completion)
+    }
+
+    /// 商品详情（含多图与富文本）
+    static func mallProductDetail(productId: String,
+                                  completion: @escaping (Result<TspResponse<MallProductDetail>, Error>) -> Void) {
+        TspManager.requestGet(path: mallBasePath + "/products/" + mallPathComponent(productId),
+                              parameters: [:],
+                              logResponseBody: false,
+                              completion: completion)
+    }
+
+    /// 当前用户购物车
+    static func mallCart(completion: @escaping (Result<TspResponse<MallCart>, Error>) -> Void) {
+        TspManager.requestGet(path: mallBasePath + "/cart", parameters: [:], logResponseBody: false, completion: completion)
+    }
+
+    /// 加购（同商品累加数量）
+    static func mallAddCartItem(productId: String,
+                                quantity: Int,
+                                completion: @escaping (Result<TspResponse<MallCart>, Error>) -> Void) {
+        let request = MallCartAddRequest(productId: productId, quantity: quantity)
+        let parameters = TspManager.model2Dic(request) ?? [:]
+        TspManager.requestPost(path: mallBasePath + "/cart/items", parameters: parameters, completion: completion)
+    }
+
+    /// 修改数量（绝对数量）
+    static func mallUpdateCartQuantity(itemId: String,
+                                       quantity: Int,
+                                       completion: @escaping (Result<TspResponse<MallCart>, Error>) -> Void) {
+        let request = MallCartQuantityRequest(quantity: quantity)
+        let parameters = TspManager.model2Dic(request) ?? [:]
+        TspManager.requestPut(path: mallBasePath + "/cart/items/" + mallPathComponent(itemId),
+                              parameters: parameters,
+                              completion: completion)
+    }
+
+    /// 移除条目
+    static func mallRemoveCartItem(itemId: String,
+                                   completion: @escaping (Result<TspResponse<MallCart>, Error>) -> Void) {
+        TspManager.requestDelete(path: mallBasePath + "/cart/items/" + mallPathComponent(itemId),
+                                 parameters: [:],
+                                 completion: completion)
+    }
+
+    /// 地址列表（默认在前，手机号脱敏）
+    static func mallAddresses(completion: @escaping (Result<TspResponse<[MallAddress]>, Error>) -> Void) {
+        TspManager.requestGet(path: mallBasePath + "/addresses", parameters: [:], logResponseBody: false, completion: completion)
+    }
+
+    /// 新增地址（首条自动默认）
+    static func mallCreateAddress(_ request: MallAddressRequest,
+                                  completion: @escaping (Result<TspResponse<MallAddress>, Error>) -> Void) {
+        let parameters = TspManager.model2Dic(request) ?? [:]
+        TspManager.requestPost(path: mallBasePath + "/addresses", parameters: parameters, completion: completion)
+    }
+
+    /// 修改地址
+    static func mallUpdateAddress(addressId: String,
+                                  request: MallAddressRequest,
+                                  completion: @escaping (Result<TspResponse<MallAddress>, Error>) -> Void) {
+        let parameters = TspManager.model2Dic(request) ?? [:]
+        TspManager.requestPut(path: mallBasePath + "/addresses/" + mallPathComponent(addressId),
+                              parameters: parameters,
+                              completion: completion)
+    }
+
+    /// 删除地址（返回删除后是否仍存在默认地址）
+    static func mallDeleteAddress(addressId: String,
+                                  completion: @escaping (Result<TspResponse<MallAddressDeleteResult>, Error>) -> Void) {
+        TspManager.requestDelete(path: mallBasePath + "/addresses/" + mallPathComponent(addressId),
+                                 parameters: [:],
+                                 completion: completion)
+    }
+
+    /// 设为默认地址
+    static func mallSetDefaultAddress(addressId: String,
+                                      completion: @escaping (Result<TspResponse<MallAddress>, Error>) -> Void) {
+        TspManager.requestPost(path: mallBasePath + "/addresses/" + mallPathComponent(addressId) + "/default",
+                               parameters: [:],
+                               completion: completion)
+    }
+
+    /// 下单（勾选购物车条目 + 可选地址）
+    static func mallCreateOrder(itemIds: [String],
+                                addressId: String?,
+                                completion: @escaping (Result<TspResponse<MallOrder>, Error>) -> Void) {
+        let request = MallCreateOrderRequest(itemIds: itemIds, addressId: addressId)
+        let parameters = TspManager.model2Dic(request) ?? [:]
+        TspManager.requestPost(path: mallBasePath + "/orders", parameters: parameters, completion: completion)
+    }
+
+    /// 模拟支付
+    static func mallPayOrder(orderId: String,
+                             completion: @escaping (Result<TspResponse<MallOrder>, Error>) -> Void) {
+        TspManager.requestPost(path: mallBasePath + "/orders/" + mallPathComponent(orderId) + "/action/pay",
+                               parameters: [:],
+                               completion: completion)
+    }
+
+    /// 取消待支付订单
+    static func mallCancelOrder(orderId: String,
+                                completion: @escaping (Result<TspResponse<MallOrder>, Error>) -> Void) {
+        TspManager.requestPost(path: mallBasePath + "/orders/" + mallPathComponent(orderId) + "/action/cancel",
+                               parameters: [:],
+                               completion: completion)
+    }
+
+    /// 我的订单分页
+    static func mallOrders(page: Int,
+                           size: Int,
+                           completion: @escaping (Result<TspResponse<MallPageResult<MallOrder>>, Error>) -> Void) {
+        TspManager.requestGet(path: mallBasePath + "/orders",
+                              parameters: ["page": page, "size": size],
+                              logResponseBody: false,
+                              completion: completion)
+    }
+
+    /// 我的订单详情
+    static func mallOrderDetail(orderId: String,
+                                completion: @escaping (Result<TspResponse<MallOrder>, Error>) -> Void) {
+        TspManager.requestGet(path: mallBasePath + "/orders/" + mallPathComponent(orderId),
+                              parameters: [:],
+                              logResponseBody: false,
+                              completion: completion)
+    }
+
     // MARK: - 远程车辆操作（IOS-APP-DSN-CR-014 / IOV-TSP-DSN-CR-023）
     //
     // 契约（§6.1，相对 `/api/mobile/remote-operation/v1`）：

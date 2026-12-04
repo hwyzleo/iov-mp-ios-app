@@ -557,42 +557,6 @@ struct Topic: Codable {
     var contents: [BaseContent]
 }
 
-/// 商城首页
-struct MallIndex: Codable {
-    var recommendedProducts: [Product]
-    var categories: [String:[Product]]
-    var zones: [MallZone]?
-}
-
-/// 商城专区
-struct MallZone: Codable {
-    var title: String
-    var subtitle: String?
-    var cover: String?
-    var products: [Product]
-}
-
-/// 商品
-struct Product: Codable {
-    var id: String
-    var name: String
-    var intro: String?
-    var cover: String?
-    var recommendedCover: String?
-    var images: [String]?
-    var price: Int?
-    var points: Int?
-}
-
-/// 商品订单
-struct ProductOrder: Codable {
-    var product: Product
-    var buyCount: Int
-    var totalPrice: Int
-    var freight: Int
-    var remainingPoints: Int32
-}
-
 /// 发送手机验证码请求
 struct SendMobileCodeRequest: Codable {
     var mobile: String
