@@ -30,11 +30,11 @@ struct MySettingProfileGenderView: View {
                         HStack {
                             Text("男")
                                 .font(AppTheme.fonts.body)
-                                .foregroundColor(AppTheme.colors.fontPrimary)
+                                .foregroundColor(AppTheme.colors.textPrimary)
                             Spacer()
                             if showMale {
-                                Image(systemName: "checkmark")
-                                    .foregroundColor(AppTheme.colors.brandMain)
+                                AppIcon(systemName: "checkmark")
+                                    .foregroundColor(AppTheme.colors.brand)
                             }
                         }
                         .padding(.vertical, 20)
@@ -53,11 +53,11 @@ struct MySettingProfileGenderView: View {
                         HStack {
                             Text("女")
                                 .font(AppTheme.fonts.body)
-                                .foregroundColor(AppTheme.colors.fontPrimary)
+                                .foregroundColor(AppTheme.colors.textPrimary)
                             Spacer()
                             if showFemale {
-                                Image(systemName: "checkmark")
-                                    .foregroundColor(AppTheme.colors.brandMain)
+                                AppIcon(systemName: "checkmark")
+                                    .foregroundColor(AppTheme.colors.brand)
                             }
                         }
                         .padding(.vertical, 20)
@@ -76,11 +76,11 @@ struct MySettingProfileGenderView: View {
                         HStack {
                             Text("未知")
                                 .font(AppTheme.fonts.body)
-                                .foregroundColor(AppTheme.colors.fontPrimary)
+                                .foregroundColor(AppTheme.colors.textPrimary)
                             Spacer()
                             if showUnknown {
-                                Image(systemName: "checkmark")
-                                    .foregroundColor(AppTheme.colors.brandMain)
+                                AppIcon(systemName: "checkmark")
+                                    .foregroundColor(AppTheme.colors.brand)
                             }
                         }
                         .padding(.vertical, 20)
@@ -90,7 +90,7 @@ struct MySettingProfileGenderView: View {
                 }
                 .appCardStyle()
                 
-                RoundedCornerButton(nameLocal: LocalizedStringKey("confirm"), color: .black, bgColor: AppTheme.colors.brandMain) {
+                RoundedCornerButton(nameLocal: LocalizedStringKey("confirm"), color: AppTheme.colors.onBrand, bgColor: AppTheme.colors.brand) {
                     action?(selectedGender)
                     dismiss()
                 }

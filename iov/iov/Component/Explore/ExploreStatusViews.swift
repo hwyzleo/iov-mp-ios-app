@@ -12,38 +12,38 @@ struct ExploreStatusView: View {
     let icon: String
     let message: LocalizedStringKey
     let actionTitle: LocalizedStringKey
-    var iconColor: Color = ExploreTheme.Colors.brand
+    var iconColor: Color = AppTheme.colors.brand
     let action: () -> Void
 
     var body: some View {
-        VStack(spacing: ExploreTheme.Layout.spacing) {
+        VStack(spacing: AppTheme.layout.spacing) {
             ZStack {
                 Circle()
-                    .fill(ExploreTheme.Colors.surface2)
+                    .fill(AppTheme.colors.surface2)
                 Circle()
-                    .strokeBorder(ExploreTheme.Colors.border, lineWidth: 1)
-                Image(systemName: icon)
+                    .strokeBorder(AppTheme.colors.border, lineWidth: AppTheme.layout.borderWidth)
+                AppIcon(systemName: icon)
                     .font(.system(size: 28, weight: .medium))
                     .foregroundColor(iconColor)
             }
             .frame(width: 72, height: 72)
 
             Text(message)
-                .font(ExploreTheme.Fonts.body)
-                .foregroundColor(ExploreTheme.Colors.textSecondary)
+                .font(AppTheme.fonts.body)
+                .foregroundColor(AppTheme.colors.textSecondary)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
-                .padding(.horizontal, ExploreTheme.Layout.margin)
+                .padding(.horizontal, AppTheme.layout.margin)
 
             Button(action: action) {
                 Text(actionTitle)
             }
-            .buttonStyle(ExploreSecondaryButtonStyle())
+            .buttonStyle(AppSecondaryButtonStyle())
             .frame(maxWidth: 240)
         }
-        .padding(ExploreTheme.Layout.margin)
+        .padding(AppTheme.layout.margin)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(ExploreTheme.Colors.background)
+        .background(AppTheme.colors.background)
     }
 }
 
@@ -56,13 +56,13 @@ struct ExploreInlineErrorBanner: View {
 
     var body: some View {
         HStack(alignment: .center, spacing: 10) {
-            Image(systemName: "exclamationmark.triangle.fill")
+            AppIcon(systemName: "exclamationmark.triangle.fill")
                 .font(.system(size: 18, weight: .semibold))
-                .foregroundColor(ExploreTheme.Colors.warning)
+                .foregroundColor(AppTheme.colors.warning)
 
             Text(message)
-                .font(ExploreTheme.Fonts.caption)
-                .foregroundColor(ExploreTheme.Colors.textPrimary)
+                .font(AppTheme.fonts.subtext)
+                .foregroundColor(AppTheme.colors.textPrimary)
                 .fixedSize(horizontal: false, vertical: true)
 
             Spacer(minLength: 0)
@@ -70,16 +70,16 @@ struct ExploreInlineErrorBanner: View {
             if canRetry {
                 Button(action: onRetry) {
                     Text(L10n.explore_retry)
-                        .font(ExploreTheme.Fonts.caption.weight(.semibold))
-                        .foregroundColor(ExploreTheme.Colors.brand)
+                        .font(AppTheme.fonts.subtext.weight(.semibold))
+                        .foregroundColor(AppTheme.colors.brand)
                 }
                 .buttonStyle(.plain)
             }
 
             Button(action: onDismiss) {
-                Image(systemName: "xmark")
+                AppIcon(systemName: "xmark")
                     .font(.system(size: 12, weight: .semibold))
-                    .foregroundColor(ExploreTheme.Colors.textTertiary)
+                    .foregroundColor(AppTheme.colors.textTertiary)
                     .frame(width: 28, height: 28)
                     .contentShape(Rectangle())
             }
@@ -88,13 +88,13 @@ struct ExploreInlineErrorBanner: View {
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 12)
-        .background(ExploreTheme.Colors.surface2)
-        .clipShape(RoundedRectangle(cornerRadius: ExploreTheme.Radius.card, style: .continuous))
+        .background(AppTheme.colors.surface2)
+        .clipShape(RoundedRectangle(cornerRadius: AppTheme.layout.radiusCard, style: .continuous))
         .overlay(
-            RoundedRectangle(cornerRadius: ExploreTheme.Radius.card, style: .continuous)
-                .strokeBorder(ExploreTheme.Colors.border, lineWidth: 1)
+            RoundedRectangle(cornerRadius: AppTheme.layout.radiusCard, style: .continuous)
+                .strokeBorder(AppTheme.colors.border, lineWidth: AppTheme.layout.borderWidth)
         )
-        .shadow(color: Color.black.opacity(0.35), radius: 12, x: 0, y: 4)
+        .shadow(color: AppTheme.colors.overlay, radius: 12, x: 0, y: 4)
     }
 }
 

@@ -40,23 +40,23 @@ struct SnapshotFieldRow: View {
                 if let titleKey = field.titleKey {
                     Text(LocalizedStringKey(titleKey))
                         .font(AppTheme.fonts.subtext)
-                        .foregroundColor(AppTheme.colors.fontSecondary)
+                        .foregroundColor(AppTheme.colors.textSecondary)
                 } else {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(field.fieldCode)
                             .font(AppTheme.fonts.subtext)
-                            .foregroundColor(AppTheme.colors.fontSecondary)
+                            .foregroundColor(AppTheme.colors.textSecondary)
                         if let unsupported = field.unsupportedTitleKey {
                             Text(LocalizedStringKey(unsupported))
                                 .font(.system(size: 10))
-                                .foregroundColor(AppTheme.colors.fontTertiary)
+                                .foregroundColor(AppTheme.colors.textTertiary)
                         }
                     }
                 }
                 Spacer()
                 SnapshotFieldValueText(display: field.valueDisplay)
                     .font(AppTheme.fonts.title1)
-                    .foregroundColor(AppTheme.colors.fontPrimary)
+                    .foregroundColor(AppTheme.colors.textPrimary)
             }
 
             HStack(spacing: 8) {
@@ -66,7 +66,7 @@ struct SnapshotFieldRow: View {
                 if field.isExpired {
                     Text("remote_field_expired")
                         .font(.system(size: 10))
-                        .foregroundColor(AppTheme.colors.brandMain)
+                        .foregroundColor(AppTheme.colors.brand)
                 }
                 if let collectedAt = field.collectedAt {
                     HStack(spacing: 2) {
@@ -74,12 +74,12 @@ struct SnapshotFieldRow: View {
                         Text(timestamp(collectedAt))
                     }
                     .font(.system(size: 10))
-                    .foregroundColor(AppTheme.colors.fontTertiary)
+                    .foregroundColor(AppTheme.colors.textTertiary)
                 }
                 if let reasonKey = field.reasonKey {
                     Text(LocalizedStringKey(reasonKey))
                         .font(.system(size: 10))
-                        .foregroundColor(AppTheme.colors.fontTertiary)
+                        .foregroundColor(AppTheme.colors.textTertiary)
                 }
             }
         }
@@ -88,10 +88,10 @@ struct SnapshotFieldRow: View {
 
     private var qualityColor: Color {
         switch field.quality {
-        case .valid: return AppTheme.colors.fontTertiary
-        case .stale: return AppTheme.colors.brandMain
-        case .invalid, .unknownRaw: return AppTheme.colors.fontSecondary
-        case .unsupported, .unknown: return AppTheme.colors.fontTertiary
+        case .valid: return AppTheme.colors.textTertiary
+        case .stale: return AppTheme.colors.brand
+        case .invalid, .unknownRaw: return AppTheme.colors.textSecondary
+        case .unsupported, .unknown: return AppTheme.colors.textTertiary
         }
     }
 
@@ -116,15 +116,15 @@ struct VehicleSnapshotSection: View {
             HStack {
                 Text("remote_snapshot_title")
                     .font(AppTheme.fonts.title1)
-                    .foregroundColor(AppTheme.colors.fontPrimary)
+                    .foregroundColor(AppTheme.colors.textPrimary)
                 Spacer()
                 Text(LocalizedStringKey(snapshot.overallQualityKey))
                     .font(.system(size: 11))
                     .foregroundColor(overallColor)
                 Button(action: onRetry) {
-                    Image(systemName: "arrow.clockwise")
+                    AppIcon(systemName: "arrow.clockwise")
                         .font(.system(size: 12))
-                        .foregroundColor(AppTheme.colors.fontSecondary)
+                        .foregroundColor(AppTheme.colors.textSecondary)
                 }
                 .buttonStyle(.plain)
             }
@@ -135,12 +135,12 @@ struct VehicleSnapshotSection: View {
                     Text(timestamp(snapshotAt))
                 }
                 .font(.system(size: 11))
-                .foregroundColor(AppTheme.colors.fontTertiary)
+                .foregroundColor(AppTheme.colors.textTertiary)
             }
             if let notRealtimeKey = snapshot.notRealtimeKey {
                 Text(LocalizedStringKey(notRealtimeKey))
                     .font(.system(size: 11))
-                    .foregroundColor(AppTheme.colors.fontTertiary)
+                    .foregroundColor(AppTheme.colors.textTertiary)
             }
             if snapshot.showsOldestField, let oldest = snapshot.oldestCollectedAt {
                 HStack(spacing: 2) {
@@ -148,7 +148,7 @@ struct VehicleSnapshotSection: View {
                     Text(timestamp(oldest))
                 }
                 .font(.system(size: 11))
-                .foregroundColor(AppTheme.colors.fontTertiary)
+                .foregroundColor(AppTheme.colors.textTertiary)
             }
 
             content
@@ -160,14 +160,14 @@ struct VehicleSnapshotSection: View {
     private var content: some View {
         switch state {
         case .loading:
-            ProgressView().tint(AppTheme.colors.brandMain)
+            ProgressView().tint(AppTheme.colors.brand)
         case .content:
             if snapshot.fields.isEmpty {
                 emptyView
             } else {
                 ForEach(snapshot.fields) { field in
                     SnapshotFieldRow(field: field)
-                    Divider().background(Color.white.opacity(0.08))
+                    Divider().background(AppTheme.colors.border)
                 }
             }
         case .empty:
@@ -176,7 +176,7 @@ struct VehicleSnapshotSection: View {
             VStack(alignment: .leading, spacing: 6) {
                 Text(LocalizedStringKey(messageKey))
                     .font(AppTheme.fonts.subtext)
-                    .foregroundColor(AppTheme.colors.fontSecondary)
+                    .foregroundColor(AppTheme.colors.textSecondary)
                 if !snapshot.fields.isEmpty {
                     // 读取失败：保留旧快照 + 标注待刷新
                     ForEach(snapshot.fields) { field in
@@ -190,14 +190,14 @@ struct VehicleSnapshotSection: View {
     private var emptyView: some View {
         Text("remote_snapshot_empty")
             .font(AppTheme.fonts.subtext)
-            .foregroundColor(AppTheme.colors.fontSecondary)
+            .foregroundColor(AppTheme.colors.textSecondary)
     }
 
     private var overallColor: Color {
         switch snapshot.overallQuality {
-        case .fresh: return AppTheme.colors.brandMain
-        case .partial, .stale: return AppTheme.colors.brandMain.opacity(0.7)
-        case .unknown, .unknownRaw: return AppTheme.colors.fontTertiary
+        case .fresh: return AppTheme.colors.brand
+        case .partial, .stale: return AppTheme.colors.brand.opacity(0.7)
+        case .unknown, .unknownRaw: return AppTheme.colors.textTertiary
         }
     }
 
@@ -226,12 +226,12 @@ struct OperationResultCard: View {
                     .foregroundColor(toneColor)
                 Spacer()
                 if operation.allowsPolling {
-                    ProgressView().tint(AppTheme.colors.brandMain)
+                    ProgressView().tint(AppTheme.colors.brand)
                 } else if operation.allowsRefresh {
                     Button(action: onRefresh) {
                         Text("remote_op_refresh_result")
                             .font(.system(size: 12))
-                            .foregroundColor(AppTheme.colors.fontSecondary)
+                            .foregroundColor(AppTheme.colors.textSecondary)
                     }
                     .buttonStyle(.plain)
                 }
@@ -240,37 +240,37 @@ struct OperationResultCard: View {
             if let detailKey = operation.detailKey {
                 Text(LocalizedStringKey(detailKey))
                     .font(AppTheme.fonts.subtext)
-                    .foregroundColor(AppTheme.colors.fontSecondary)
+                    .foregroundColor(AppTheme.colors.textSecondary)
             }
             if operation.ackSlow {
                 Text("remote_op_ack_slow")
                     .font(.system(size: 11))
-                    .foregroundColor(AppTheme.colors.fontTertiary)
+                    .foregroundColor(AppTheme.colors.textTertiary)
             }
             if let wakeNote = operation.wakeNoteKey {
                 Text(LocalizedStringKey(wakeNote))
                     .font(.system(size: 11))
-                    .foregroundColor(AppTheme.colors.fontSecondary)
+                    .foregroundColor(AppTheme.colors.textSecondary)
             }
             if let dispatchNote = operation.dispatchNoteKey {
                 Text(LocalizedStringKey(dispatchNote))
                     .font(.system(size: 11))
-                    .foregroundColor(AppTheme.colors.fontSecondary)
+                    .foregroundColor(AppTheme.colors.textSecondary)
             }
             if let reasonNote = operation.reasonNoteKey {
                 Text(LocalizedStringKey(reasonNote))
                     .font(.system(size: 11))
-                    .foregroundColor(AppTheme.colors.fontSecondary)
+                    .foregroundColor(AppTheme.colors.textSecondary)
             }
             if !operation.vehicleStateConfirmed && operation.isTerminal {
                 Text("remote_op_state_unconfirmed")
                     .font(.system(size: 11))
-                    .foregroundColor(AppTheme.colors.fontTertiary)
+                    .foregroundColor(AppTheme.colors.textTertiary)
             }
 
             // PARTIAL / 多目标：逐目标展示，不汇总成单一结论
             if !operation.targetResults.isEmpty {
-                Divider().background(Color.white.opacity(0.08))
+                Divider().background(AppTheme.colors.border)
                 ForEach(operation.targetResults) { target in
                     TargetResultRow(target: target)
                 }
@@ -284,7 +284,7 @@ struct OperationResultCard: View {
                             Text(LocalizedStringKey(key))
                         }
                         .font(.system(size: 11))
-                        .foregroundColor(AppTheme.colors.fontTertiary)
+                        .foregroundColor(AppTheme.colors.textTertiary)
                     }
                 }
             }
@@ -299,7 +299,7 @@ struct OperationResultCard: View {
                         .font(.system(size: 13))
                 }
                 .buttonStyle(.plain)
-                .foregroundColor(AppTheme.colors.brandMain)
+                .foregroundColor(AppTheme.colors.brand)
             }
         }
         .appCardStyle()
@@ -307,10 +307,10 @@ struct OperationResultCard: View {
 
     private var toneColor: Color {
         switch operation.tone {
-        case .success: return AppTheme.colors.brandMain
-        case .warning: return AppTheme.colors.brandMain.opacity(0.8)
-        case .failure: return Color(hex: "#FF5A5F")
-        case .neutral: return AppTheme.colors.fontPrimary
+        case .success: return AppTheme.colors.brand
+        case .warning: return AppTheme.colors.brand.opacity(0.8)
+        case .failure: return AppTheme.colors.remoteDanger
+        case .neutral: return AppTheme.colors.textPrimary
         }
     }
 }
@@ -324,20 +324,20 @@ struct TargetResultRow: View {
             if let titleKey = target.titleKey {
                 Text(LocalizedStringKey(titleKey))
                     .font(AppTheme.fonts.subtext)
-                    .foregroundColor(AppTheme.colors.fontPrimary)
+                    .foregroundColor(AppTheme.colors.textPrimary)
             } else {
                 Text(target.targetKey)
                     .font(AppTheme.fonts.subtext)
-                    .foregroundColor(AppTheme.colors.fontPrimary)
+                    .foregroundColor(AppTheme.colors.textPrimary)
             }
             Spacer()
             Text(LocalizedStringKey(target.stateKey))
                 .font(.system(size: 12))
-                .foregroundColor(target.isSuccess ? AppTheme.colors.brandMain : AppTheme.colors.fontSecondary)
+                .foregroundColor(target.isSuccess ? AppTheme.colors.brand : AppTheme.colors.textSecondary)
             if let reasonKey = target.reasonKey {
                 Text(LocalizedStringKey(reasonKey))
                     .font(.system(size: 10))
-                    .foregroundColor(AppTheme.colors.fontTertiary)
+                    .foregroundColor(AppTheme.colors.textTertiary)
             }
         }
     }
@@ -351,11 +351,11 @@ struct LateResultNote: View {
         VStack(alignment: .leading, spacing: 2) {
             Text("remote_op_late_result_title")
                 .font(.system(size: 11))
-                .foregroundColor(AppTheme.colors.fontTertiary)
+                .foregroundColor(AppTheme.colors.textTertiary)
             if let outcomeKey = late.outcomeKey {
                 Text(LocalizedStringKey(outcomeKey))
                     .font(.system(size: 11))
-                    .foregroundColor(AppTheme.colors.fontSecondary)
+                    .foregroundColor(AppTheme.colors.textSecondary)
             }
             if let vehicleResultAt = late.vehicleResultAt {
                 HStack(spacing: 2) {
@@ -363,7 +363,7 @@ struct LateResultNote: View {
                     Text(formatted(vehicleResultAt))
                 }
                 .font(.system(size: 10))
-                .foregroundColor(AppTheme.colors.fontTertiary)
+                .foregroundColor(AppTheme.colors.textTertiary)
             }
         }
     }

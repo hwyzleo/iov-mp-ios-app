@@ -80,11 +80,11 @@ private extension MySettingAccountChangeView {
                     .frame(height: 10)
                 VStack {
                     Text("如需申请成为其他车辆的认证车主，请通过在线服务或拨打电话进行申请。")
-                        .foregroundColor(.black)
+                        .foregroundColor(AppTheme.colors.textPrimary)
                         .font(.system(size: 12))
                         .padding(10)
                 }
-                .background(Color(hex: 0xf2eded))
+                .background(AppTheme.colors.surface2)
                 Spacer()
             }
             .onAppear {

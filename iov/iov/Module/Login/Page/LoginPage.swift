@@ -73,9 +73,9 @@ extension LoginPage {
                     Button(action: {
                         backAction()
                     }) {
-                        Image(systemName: "chevron.backward")
+                        AppIcon(systemName: "chevron.backward")
                     }
-                    .foregroundColor(.black)
+                    .foregroundColor(AppTheme.colors.textPrimary)
                     Spacer()
                 }
             }
@@ -91,12 +91,12 @@ extension LoginPage {
                 Spacer()
                 Text(text)
                     .font(AppTheme.fonts.subtext)
-                    .foregroundColor(.white)
+                    .foregroundColor(AppTheme.colors.textPrimary)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 16)
                     .padding(.vertical, 10)
-                    .background(AppTheme.colors.brandMain.opacity(0.9))
-                    .clipShape(RoundedRectangle(cornerRadius: 8))
+                    .background(AppTheme.colors.brand.opacity(0.9))
+                    .clipShape(RoundedRectangle(cornerRadius: AppTheme.layout.radiusBadge))
                     .padding(.horizontal, AppTheme.layout.margin)
                     .padding(.bottom, 40)
             }

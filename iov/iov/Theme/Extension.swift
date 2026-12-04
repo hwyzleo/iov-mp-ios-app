@@ -9,11 +9,14 @@ import SwiftUI
 
 // MARK: - 通用 UI 修饰符
 extension View {
-    /// 应用标准卡片样式：深灰色背景、大圆角、统一内边距、无投影
-    func appCardStyle(radius: CGFloat = AppTheme.layout.radiusLarge) -> some View {
-        self.padding(AppTheme.layout.cardPadding)
-            .background(AppTheme.colors.cardBackground)
-            .cornerRadius(radius)
+    /// 一级容器样式：上亮下暗材质 + 1px 受光边缘 + 圆角档 + 统一内边距 + 柔和投影
+    func appCardStyle(radius: CGFloat = AppTheme.layout.radiusCard) -> some View {
+        let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
+        return self.padding(AppTheme.layout.cardPadding)
+            .background(AppTheme.surfaces.card)
+            .clipShape(shape)
+            .overlay(shape.strokeBorder(AppTheme.colors.border, lineWidth: AppTheme.layout.borderWidth))
+            .shadow(color: AppTheme.colors.shadow, radius: 16, y: 8)
     }
 
     /// 占位符修饰符

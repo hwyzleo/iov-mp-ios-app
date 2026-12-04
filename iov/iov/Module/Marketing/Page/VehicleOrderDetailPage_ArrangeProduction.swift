@@ -29,7 +29,7 @@ extension VehicleOrderDetailPage {
                 
                 VStack(spacing: 0) {
                     // 顶部导航
-                    TopBackTitleBar(titleLocal: L10n.order_detail, color: .white)
+                    TopBackTitleBar(titleLocal: L10n.order_detail, color: AppTheme.colors.textPrimary)
                         .frame(height: 54)
                     
                     ScrollView {
@@ -39,12 +39,12 @@ extension VehicleOrderDetailPage {
                                 VStack(alignment: .leading, spacing: 4) {
                                     Text(L10n.arrange_production)
                                         .font(AppTheme.fonts.bigTitle)
-                                        .foregroundColor(AppTheme.colors.fontPrimary)
+                                        .foregroundColor(AppTheme.colors.textPrimary)
                                 }
                                 Spacer()
-                                Image(systemName: "hammer.fill")
+                                AppIcon(systemName: "hammer.fill")
                                     .font(.system(size: 40))
-                                    .foregroundColor(AppTheme.colors.brandMain)
+                                    .foregroundColor(AppTheme.colors.brand)
                             }
                             .padding(.vertical, 10)
                             
@@ -53,7 +53,7 @@ extension VehicleOrderDetailPage {
                                 HStack {
                                     Text(saleModelName)
                                         .font(AppTheme.fonts.title1)
-                                        .foregroundColor(AppTheme.colors.fontPrimary)
+                                        .foregroundColor(AppTheme.colors.textPrimary)
                                     Spacer()
                                 }
                                 
@@ -91,7 +91,7 @@ extension VehicleOrderDetailPage {
                                         label: state.orderPersonType == 2 ? L10n.enterprise_name : L10n.owner_name,
                                         value: state.orderPersonName
                                     )
-                                    Divider().background(Color.white.opacity(0.05)).padding(.vertical, 12)
+                                    Divider().background(AppTheme.colors.fillSubtle).padding(.vertical, 12)
                                     InfoField(
                                         label: state.orderPersonType == 2 ? L10n.enterprise_code : L10n.certificate_number,
                                         value: state.orderPersonIdNum
@@ -108,14 +108,14 @@ extension VehicleOrderDetailPage {
                                         value: state.selectLicenseCityName,
                                         isReadOnly: true
                                     )
-                                    Divider().background(Color.white.opacity(0.05))
+                                    Divider().background(AppTheme.colors.fillSubtle)
                                     SelectField(
                                         label: L10n.dealership,
                                         placeholder: "请选择",
                                         value: state.selectDealershipName,
                                         isReadOnly: true
                                     )
-                                    Divider().background(Color.white.opacity(0.05))
+                                    Divider().background(AppTheme.colors.fillSubtle)
                                     SelectField(
                                         label: L10n.delivery_center,
                                         placeholder: "请选择",
@@ -129,7 +129,7 @@ extension VehicleOrderDetailPage {
                             VStack(alignment: .leading, spacing: 12) {
                                 Text(L10n.price_detail)
                                     .font(AppTheme.fonts.title1)
-                                    .foregroundColor(AppTheme.colors.fontPrimary)
+                                    .foregroundColor(AppTheme.colors.textPrimary)
                                 
 VehicleOrderDetailPage.Price(
                                 saleModelPrice: saleModelPrice,
@@ -143,7 +143,7 @@ VehicleOrderDetailPage.Price(
                             VStack(alignment: .leading, spacing: 12) {
                                 Text(L10n.order_info)
                                     .font(AppTheme.fonts.title1)
-                                    .foregroundColor(AppTheme.colors.fontPrimary)
+                                    .foregroundColor(AppTheme.colors.textPrimary)
                                 
                                 VehicleOrderDetailPage.OrderInfo(
                                     orderNum: orderNum,
@@ -177,7 +177,7 @@ private struct FormSection<Content: View>: View {
         VStack(alignment: .leading, spacing: 12) {
             Text(title)
                 .font(AppTheme.fonts.title1)
-                .foregroundColor(AppTheme.colors.fontPrimary)
+                .foregroundColor(AppTheme.colors.textPrimary)
             VStack { content }
             .appCardStyle()
         }
@@ -196,11 +196,11 @@ private struct SelectField: View {
             HStack {
                 Text(label)
                     .font(AppTheme.fonts.body)
-                    .foregroundColor(AppTheme.colors.fontPrimary)
+                    .foregroundColor(AppTheme.colors.textPrimary)
                     .frame(width: 100, alignment: .leading)
                 Text(value.isEmpty ? placeholder : value)
                     .font(AppTheme.fonts.body)
-                    .foregroundColor(value.isEmpty ? AppTheme.colors.fontTertiary : AppTheme.colors.fontPrimary)
+                    .foregroundColor(value.isEmpty ? AppTheme.colors.textTertiary : AppTheme.colors.textPrimary)
                 Spacer()
             }
         } else {
@@ -208,15 +208,15 @@ private struct SelectField: View {
                 HStack {
                     Text(label)
                         .font(AppTheme.fonts.body)
-                        .foregroundColor(AppTheme.colors.fontPrimary)
+                        .foregroundColor(AppTheme.colors.textPrimary)
                         .frame(width: 100, alignment: .leading)
                     Text(value.isEmpty ? placeholder : value)
                         .font(AppTheme.fonts.body)
-                        .foregroundColor(value.isEmpty ? AppTheme.colors.fontTertiary : AppTheme.colors.fontPrimary)
+                        .foregroundColor(value.isEmpty ? AppTheme.colors.textTertiary : AppTheme.colors.textPrimary)
                     Spacer()
-                    Image(systemName: "chevron.right")
+                    AppIcon(systemName: "chevron.right")
                         .font(.system(size: 12))
-                        .foregroundColor(AppTheme.colors.fontTertiary)
+                        .foregroundColor(AppTheme.colors.textTertiary)
                 }
             }
             .buttonStyle(.plain)
@@ -235,24 +235,24 @@ private struct OptionSelector: View {
         HStack {
             Text(title)
                 .font(AppTheme.fonts.body)
-                .foregroundColor(AppTheme.colors.fontPrimary)
+                .foregroundColor(AppTheme.colors.textPrimary)
             Spacer()
             HStack(spacing: 0) {
                 ForEach(0..<options.count, id: \.self) { index in
                     Text(options[index])
                         .font(.system(size: 13, weight: selectedIndex == index ? .bold : .regular))
-                        .foregroundColor(selectedIndex == index ? .black : AppTheme.colors.fontSecondary)
+                        .foregroundColor(selectedIndex == index ? AppTheme.colors.onBrand : AppTheme.colors.textSecondary)
                         .padding(.vertical, 8)
                         .padding(.horizontal, 16)
-                        .background(selectedIndex == index ? AppTheme.colors.brandMain : Color.clear)
-                        .cornerRadius(20)
+                        .background(selectedIndex == index ? AppTheme.colors.brand : Color.clear)
+                        .cornerRadius(AppTheme.layout.radiusPanel)
                         .onTapGesture {
                             if !isReadOnly { onSelect(index) }
                         }
                 }
             }
-            .background(Color.white.opacity(0.05))
-            .cornerRadius(20)
+            .background(AppTheme.colors.fillSubtle)
+            .cornerRadius(AppTheme.layout.radiusPanel)
         }
     }
 }
@@ -265,11 +265,11 @@ private struct InfoField: View {
         HStack {
             Text(label)
                 .font(AppTheme.fonts.body)
-                .foregroundColor(AppTheme.colors.fontPrimary)
+                .foregroundColor(AppTheme.colors.textPrimary)
                 .frame(width: 100, alignment: .leading)
             Text(value.isEmpty ? "-" : value)
                 .font(AppTheme.fonts.body)
-                .foregroundColor(value.isEmpty ? AppTheme.colors.fontTertiary : AppTheme.colors.fontPrimary)
+                .foregroundColor(value.isEmpty ? AppTheme.colors.textTertiary : AppTheme.colors.textPrimary)
             Spacer()
         }
     }

@@ -21,7 +21,7 @@ struct CommunityArticleView: View {
             case .loading:
                 ProgressView()
                     .progressViewStyle(.circular)
-                    .tint(ExploreTheme.Colors.brand)
+                    .tint(AppTheme.colors.brand)
                     .scaleEffect(1.6)
             case let .content(detail):
                 content(detail)
@@ -31,7 +31,7 @@ struct CommunityArticleView: View {
                 error(failure)
             }
         }
-        .background(ExploreTheme.Colors.background)
+        .background(AppTheme.colors.background)
         .onAppear {
             intent.viewOnAppear()
         }
@@ -62,8 +62,8 @@ struct CommunityArticleView: View {
                                 }
                                 if let author = trimmed(detail.authorName) {
                                     Text(author)
-                                        .font(ExploreTheme.Fonts.secondary)
-                                        .foregroundColor(ExploreTheme.Colors.textSecondary)
+                                        .font(AppTheme.fonts.subtext)
+                                        .foregroundColor(AppTheme.colors.textSecondary)
                                 }
                                 Spacer(minLength: 0)
                             }
@@ -82,20 +82,20 @@ struct CommunityArticleView: View {
                         // 4. 文章时间（页面最下方）
                         if let date = detail.displayAt {
                             Text(ExploreArticleHTMLDocumentBuilder.formatDate(date, locale: .current))
-                                .font(ExploreTheme.Fonts.caption)
+                                .font(AppTheme.fonts.subtext)
                                 .monospacedDigit()
-                                .foregroundColor(ExploreTheme.Colors.textTertiary)
+                                .foregroundColor(AppTheme.colors.textTertiary)
                         }
 
                         Spacer()
                             .frame(height: 40)
                     }
-                    .padding(.horizontal, ExploreTheme.Layout.margin)
+                    .padding(.horizontal, AppTheme.layout.margin)
                     .padding(.top, 12)
                 }
                 .scrollIndicators(.hidden)
             }
-            .exploreScreenBackground()
+            .appScreenBackground()
         } else {
             unavailable
         }
@@ -125,7 +125,7 @@ struct CommunityArticleView: View {
                               actionTitle: L10n.explore_retry,
                               action: { intent.retry() })
         }
-        .exploreScreenBackground()
+        .appScreenBackground()
     }
 
     private func error(_ failure: ExploreFailure) -> some View {
@@ -134,9 +134,9 @@ struct CommunityArticleView: View {
             ExploreStatusView(icon: "exclamationmark.triangle",
                               message: failure.localizedKey,
                               actionTitle: L10n.explore_retry,
-                              iconColor: ExploreTheme.Colors.warning,
+                              iconColor: AppTheme.colors.warning,
                               action: { intent.retry() })
         }
-        .exploreScreenBackground()
+        .appScreenBackground()
     }
 }

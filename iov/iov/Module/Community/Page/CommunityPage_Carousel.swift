@@ -28,48 +28,45 @@ extension CommunityPage {
                                 Button(action: { action(item.target) }) {
                                     ZStack(alignment: .bottomLeading) {
                                         ExploreRemoteImage(image: item.image,
-                                                           height: ExploreTheme.Layout.heroHeight,
-                                                           cornerRadius: ExploreTheme.Radius.panel,
+                                                           height: AppTheme.layout.heroHeight,
+                                                           cornerRadius: AppTheme.layout.radiusPanel,
                                                            accessibilityLabel: item.title)
 
                                         LinearGradient(
-                                            gradient: Gradient(colors: [.clear, .black.opacity(0.78)]),
+                                            gradient: Gradient(colors: [.clear, AppTheme.colors.mask]),
                                             startPoint: .top,
                                             endPoint: .bottom
                                         )
-                                        .clipShape(RoundedRectangle(cornerRadius: ExploreTheme.Radius.panel, style: .continuous))
+                                        .clipShape(RoundedRectangle(cornerRadius: AppTheme.layout.radiusPanel, style: .continuous))
                                         .allowsHitTesting(false)
 
                                         if let title = item.title, !title.isEmpty {
                                             Text(title)
-                                                .font(ExploreTheme.Fonts.cardTitle)
-                                                .foregroundColor(ExploreTheme.Colors.textPrimary)
+                                                .font(AppTheme.fonts.title1)
+                                                .foregroundColor(AppTheme.colors.textPrimary)
                                                 .lineLimit(2)
                                                 .padding(16)
                                                 .padding(.bottom, 10)
                                         }
                                     }
                                 }
-                                .buttonStyle(ExploreCardButtonStyle())
+                                .buttonStyle(AppCardButtonStyle())
                                 .tag(index)
                                 .accessibilityLabel(Text(item.title ?? NSLocalizedString("explore_image_unavailable", comment: "")))
                             }
                         }
                         .tabViewStyle(.page(indexDisplayMode: .never))
-                        .frame(height: ExploreTheme.Layout.heroHeight)
-                        .clipShape(RoundedRectangle(cornerRadius: ExploreTheme.Radius.panel, style: .continuous))
+                        .frame(height: AppTheme.layout.heroHeight)
+                        .clipShape(RoundedRectangle(cornerRadius: AppTheme.layout.radiusPanel, style: .continuous))
                         .overlay(
-                            RoundedRectangle(cornerRadius: ExploreTheme.Radius.panel, style: .continuous)
-                                .strokeBorder(ExploreTheme.Colors.border, lineWidth: 1)
+                            RoundedRectangle(cornerRadius: AppTheme.layout.radiusPanel, style: .continuous)
+                                .strokeBorder(AppTheme.colors.border, lineWidth: AppTheme.layout.borderWidth)
                         )
 
                         if count > 1 {
                             HStack(spacing: 6) {
                                 ForEach(0..<count, id: \.self) { index in
-                                    Capsule()
-                                        .fill(currentIndex == index ? ExploreTheme.Colors.brand : Color.white.opacity(0.25))
-                                        .frame(width: currentIndex == index ? 18 : 6, height: 4)
-                                        .shadow(color: currentIndex == index ? ExploreTheme.Colors.brand.opacity(0.55) : .clear, radius: 4)
+                                    AppIndicatorBar(isActive: currentIndex == index, activeWidth: 18, glowing: true)
                                         .animation(.spring(), value: currentIndex)
                                 }
                             }

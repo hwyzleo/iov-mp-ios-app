@@ -52,7 +52,7 @@ extension VehicleOrderDetailPage {
                 
                 VStack(spacing: 0) {
                     // 顶部导航 (显式设置文字颜色为白色)
-                    TopBackTitleBar(titleLocal: L10n.book_vehicle, color: .white)
+                    TopBackTitleBar(titleLocal: L10n.book_vehicle, color: AppTheme.colors.textPrimary)
                         .frame(height: 54)
                     
                     ScrollView {
@@ -70,14 +70,14 @@ extension VehicleOrderDetailPage {
                             VStack(alignment: .leading, spacing: 12) {
                                 Text(L10n.book_method)
                                     .font(AppTheme.fonts.title1)
-                                    .foregroundColor(AppTheme.colors.fontPrimary)
+                                    .foregroundColor(AppTheme.colors.textPrimary)
                                 
                                 VStack(spacing: 12) {
                                     if downPayment {
                                         BookMethodCard(
                                             isSelected: state.selectBookMethod == "downPayment",
                                             tagText: "锁定限时权益",
-                                            tagColor: .orange,
+                                            tagColor: AppTheme.colors.warning,
                                             title: L10n.down_payment,
                                             price: downPaymentPrice,
                                             benefits: purchaseBenefitsIntro
@@ -89,7 +89,7 @@ extension VehicleOrderDetailPage {
                                         BookMethodCard(
                                             isSelected: state.selectBookMethod == "earnestMoney",
                                             tagText: "意向金随时可退",
-                                            tagColor: AppTheme.colors.fontTertiary,
+                                            tagColor: AppTheme.colors.textTertiary,
                                             title: L10n.earnest_money,
                                             price: earnestMoneyPrice,
                                             benefits: purchaseBenefitsIntro
@@ -120,7 +120,7 @@ extension VehicleOrderDetailPage {
                                 FormSection(title: L10n.owner_info) {
                                     VStack(spacing: 0) {
                                         InputField(label: orderPersonType == 2 ? L10n.enterprise_name : L10n.owner_name, placeholder: "请输入", text: $orderPersonName, hasError: showNameError)
-                                        Divider().background(Color.white.opacity(0.05)).padding(.vertical, 16)
+                                        Divider().background(AppTheme.colors.fillSubtle).padding(.vertical, 16)
                                         InputField(label: orderPersonType == 2 ? L10n.enterprise_code : L10n.certificate_number, placeholder: "请输入", text: $orderPersonIdNum, hasError: showIdNumError)
                                     }
                                 }
@@ -134,11 +134,11 @@ extension VehicleOrderDetailPage {
                                     }
                                     
                                     if state.selectBookMethod == "downPayment" {
-                                        Divider().background(Color.white.opacity(0.05)).padding(.vertical, 16)
+                                        Divider().background(AppTheme.colors.fillSubtle).padding(.vertical, 16)
                                         SelectField(label: L10n.dealership, placeholder: "请选择", value: selectDealershipName, hasError: showDealershipError) {
                                             intent.onTapDealership()
                                         }
-                                        Divider().background(Color.white.opacity(0.05)).padding(.vertical, 16)
+                                        Divider().background(AppTheme.colors.fillSubtle).padding(.vertical, 16)
                                         SelectField(label: L10n.delivery_center, placeholder: "请选择", value: selectDeliveryCenterName, hasError: showDeliveryCenterError) {
                                             intent.onTapDeliveryCenter()
                                         }
@@ -150,7 +150,7 @@ extension VehicleOrderDetailPage {
                             VStack(alignment: .leading, spacing: 12) {
                                 Text(L10n.price_detail)
                                     .font(AppTheme.fonts.title1)
-                                    .foregroundColor(AppTheme.colors.fontPrimary)
+                                    .foregroundColor(AppTheme.colors.textPrimary)
                                 
                                 VStack(spacing: 12) {
                                     PriceDetailRow(label: "官方指导价", price: saleModelPrice)
@@ -158,15 +158,15 @@ extension VehicleOrderDetailPage {
                                         let config = dynamicConfigs[index]
                                         PriceDetailRow(label: config.1, price: config.2)
                                     }
-                                    Divider().background(Color.white.opacity(0.1)).padding(.vertical, 4)
+                                    Divider().background(AppTheme.colors.fillEmphasis).padding(.vertical, 4)
                                     HStack {
                                         Text(L10n.total_price_label)
                                             .font(AppTheme.fonts.body)
-                                            .foregroundColor(AppTheme.colors.fontPrimary)
+                                            .foregroundColor(AppTheme.colors.textPrimary)
                                         Spacer()
                                         Text("￥\(totalPrice.formatted())")
                                             .font(AppTheme.fonts.title1)
-                                            .foregroundColor(AppTheme.colors.brandMain)
+                                            .foregroundColor(AppTheme.colors.brand)
                                     }
                                 }
                                 .appCardStyle()
@@ -189,17 +189,17 @@ extension VehicleOrderDetailPage {
                                 Image(systemName: state.agreementIsChecked ? "checkmark.circle.fill" : "circle")
                                     .resizable()
                                     .frame(width: 18, height: 18)
-                                    .foregroundColor(state.agreementIsChecked ? AppTheme.colors.brandMain : AppTheme.colors.fontTertiary)
+                                    .foregroundColor(state.agreementIsChecked ? AppTheme.colors.brand : AppTheme.colors.textTertiary)
                             }
                             .buttonStyle(.plain)
                             
                             Text(L10n.i_have_read_and_agree)
                                 .font(AppTheme.fonts.subtext)
-                                .foregroundColor(AppTheme.colors.fontSecondary)
+                                .foregroundColor(AppTheme.colors.textSecondary)
                             Button(action: { showAgreements = true }) {
                                 Text(L10n.order_agreement)
                                     .font(AppTheme.fonts.subtext)
-                                    .foregroundColor(AppTheme.colors.brandMain)
+                                    .foregroundColor(AppTheme.colors.brand)
                             }
                             .buttonStyle(.plain)
                             .sheet(isPresented: $showAgreements) {
@@ -209,8 +209,8 @@ extension VehicleOrderDetailPage {
                         
                         RoundedCornerButton(
                             nameLocal: state.selectBookMethod == "downPayment" ? L10n.pay_down_payment : L10n.pay_earnest_money,
-                            color: .black,
-                            bgColor: (state.agreementIsChecked && (state.selectBookMethod != "earnestMoney" || !selectLicenseCityName.isEmpty)) ? AppTheme.colors.brandMain : AppTheme.colors.brandMain.opacity(0.3)
+                            color: AppTheme.colors.onBrand,
+                            bgColor: (state.agreementIsChecked && (state.selectBookMethod != "earnestMoney" || !selectLicenseCityName.isEmpty)) ? AppTheme.colors.brand : AppTheme.colors.brand.opacity(0.3)
                         ) {
                             guard state.agreementIsChecked else { return }
                             if state.selectBookMethod == "downPayment" {
@@ -227,7 +227,7 @@ extension VehicleOrderDetailPage {
                     .padding(.horizontal, AppTheme.layout.margin)
                     .padding(.top, 20)
                     .padding(.bottom, 34) // 适配安全区域
-                    .background(AppTheme.colors.cardBackground.shadow(color: .black.opacity(0.3), radius: 10, x: 0, y: -5))
+                    .background(AppTheme.colors.surface1.shadow(color: AppTheme.colors.onBrand.opacity(0.3), radius: 10, x: 0, y: -5))
                 }
                 .ignoresSafeArea()
             }
@@ -282,7 +282,7 @@ extension VehicleOrderDetailPage {
                     if purchaseAgreements.isEmpty {
                         Text("暂无生效购车协议")
                             .font(AppTheme.fonts.body)
-                            .foregroundColor(AppTheme.colors.fontSecondary)
+                            .foregroundColor(AppTheme.colors.textSecondary)
                             .padding(24)
                     } else {
                         VStack(alignment: .leading, spacing: 20) {
@@ -290,21 +290,21 @@ extension VehicleOrderDetailPage {
                                 VStack(alignment: .leading, spacing: 8) {
                                     Text(agreement.title ?? agreement.agreementCode)
                                         .font(AppTheme.fonts.title1)
-                                        .foregroundColor(AppTheme.colors.fontPrimary)
+                                        .foregroundColor(AppTheme.colors.textPrimary)
                                     Text("版本 V\(agreement.versionNo)")
                                         .font(AppTheme.fonts.subtext)
-                                        .foregroundColor(AppTheme.colors.fontTertiary)
+                                        .foregroundColor(AppTheme.colors.textTertiary)
                                     if let intro = agreement.intro, !intro.isEmpty {
                                         Text(intro)
                                             .font(AppTheme.fonts.body)
-                                            .foregroundColor(AppTheme.colors.fontSecondary)
+                                            .foregroundColor(AppTheme.colors.textSecondary)
                                     }
                                     if let detail = agreement.detail, !detail.isEmpty {
                                         Text(detail)
                                             .font(AppTheme.fonts.subtext)
-                                            .foregroundColor(AppTheme.colors.fontSecondary)
+                                            .foregroundColor(AppTheme.colors.textSecondary)
                                     }
-                                    Divider().background(Color.white.opacity(0.1))
+                                    Divider().background(AppTheme.colors.fillEmphasis)
                                 }
                             }
                         }
@@ -317,7 +317,7 @@ extension VehicleOrderDetailPage {
                 .toolbar {
                     ToolbarItem(placement: .confirmationAction) {
                         Button("关闭") { showAgreements = false }
-                            .foregroundColor(AppTheme.colors.brandMain)
+                            .foregroundColor(AppTheme.colors.brand)
                     }
                 }
             }
@@ -334,16 +334,16 @@ private struct PriceDetailRow: View {
         HStack {
             Text(label)
                 .font(AppTheme.fonts.subtext)
-                .foregroundColor(AppTheme.colors.fontSecondary)
+                .foregroundColor(AppTheme.colors.textSecondary)
             Spacer()
             if price == 0 {
                 Text(L10n.price_included_text)
                     .font(AppTheme.fonts.subtext)
-                    .foregroundColor(AppTheme.colors.fontPrimary)
+                    .foregroundColor(AppTheme.colors.textPrimary)
             } else {
                 Text("￥\(price.formatted())")
                     .font(AppTheme.fonts.subtext)
-                    .foregroundColor(AppTheme.colors.fontPrimary)
+                    .foregroundColor(AppTheme.colors.textPrimary)
             }
         }
     }
@@ -360,7 +360,7 @@ private struct FormSection<Content: View>: View {
         VStack(alignment: .leading, spacing: 12) {
             Text(title)
                 .font(AppTheme.fonts.title1)
-                .foregroundColor(AppTheme.colors.fontPrimary)
+                .foregroundColor(AppTheme.colors.textPrimary)
             VStack { content }
             .appCardStyle()
         }
@@ -376,22 +376,22 @@ private struct OptionSelector: View {
         HStack {
             Text(title)
                 .font(AppTheme.fonts.body)
-                .foregroundColor(AppTheme.colors.fontPrimary)
+                .foregroundColor(AppTheme.colors.textPrimary)
             Spacer()
             HStack(spacing: 0) {
                 ForEach(0..<options.count, id: \.self) { index in
                     Text(options[index])
                         .font(.system(size: 13, weight: selectedIndex == index ? .bold : .regular))
-                        .foregroundColor(selectedIndex == index ? .black : AppTheme.colors.fontSecondary)
+                        .foregroundColor(selectedIndex == index ? AppTheme.colors.onBrand : AppTheme.colors.textSecondary)
                         .padding(.vertical, 8)
                         .padding(.horizontal, 16)
-                        .background(selectedIndex == index ? AppTheme.colors.brandMain : Color.clear)
-                        .cornerRadius(20)
+                        .background(selectedIndex == index ? AppTheme.colors.brand : Color.clear)
+                        .cornerRadius(AppTheme.layout.radiusPanel)
                         .onTapGesture { onSelect(index) }
                 }
             }
-            .background(Color.white.opacity(0.05))
-            .cornerRadius(20)
+            .background(AppTheme.colors.fillSubtle)
+            .cornerRadius(AppTheme.layout.radiusPanel)
         }
     }
 }
@@ -405,17 +405,17 @@ private struct InputField: View {
         HStack {
             Text(label)
                 .font(AppTheme.fonts.body)
-                .foregroundColor(AppTheme.colors.fontPrimary)
+                .foregroundColor(AppTheme.colors.textPrimary)
                 .frame(width: 100, alignment: .leading)
             TextField("", text: $text)
                 .font(AppTheme.fonts.body)
-                .foregroundColor(AppTheme.colors.fontPrimary)
+                .foregroundColor(AppTheme.colors.textPrimary)
                 .placeholder(when: text.isEmpty) {
-                    Text(placeholder).foregroundColor(AppTheme.colors.fontTertiary)
+                    Text(placeholder).foregroundColor(AppTheme.colors.textTertiary)
                 }
             if hasError {
-                Image(systemName: "exclamationmark.circle.fill")
-                    .foregroundColor(.red)
+                AppIcon(systemName: "exclamationmark.circle.fill")
+                    .foregroundColor(AppTheme.colors.warningAlt)
                     .font(.system(size: 14))
             }
         }
@@ -434,21 +434,21 @@ private struct SelectField: View {
             HStack {
                 Text(label)
                     .font(AppTheme.fonts.body)
-                    .foregroundColor(AppTheme.colors.fontPrimary)
+                    .foregroundColor(AppTheme.colors.textPrimary)
                     .frame(width: 100, alignment: .leading)
                 Text(value.isEmpty ? placeholder : value)
                     .font(AppTheme.fonts.body)
-                    .foregroundColor(value.isEmpty ? AppTheme.colors.fontTertiary : AppTheme.colors.fontPrimary)
+                    .foregroundColor(value.isEmpty ? AppTheme.colors.textTertiary : AppTheme.colors.textPrimary)
                 Spacer()
                 if hasError {
-                    Image(systemName: "exclamationmark.circle.fill")
-                        .foregroundColor(.red)
+                    AppIcon(systemName: "exclamationmark.circle.fill")
+                        .foregroundColor(AppTheme.colors.warningAlt)
                         .font(.system(size: 14))
                         .padding(.trailing, 4)
                 }
-                Image(systemName: "chevron.right")
+                AppIcon(systemName: "chevron.right")
                     .font(.system(size: 12))
-                    .foregroundColor(AppTheme.colors.fontTertiary)
+                    .foregroundColor(AppTheme.colors.textTertiary)
             }
         }
         .buttonStyle(.plain)

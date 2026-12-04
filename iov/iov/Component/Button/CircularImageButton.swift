@@ -41,9 +41,9 @@ struct CircularImageButton: View {
                     }
                 }
                 .frame(width: 45, height: 45)
-                .background(isLoading || isCountdownActive ? Color(hex: 0xCCCCCC) : Color.white)
+                .background(isLoading || isCountdownActive ? AppTheme.colors.textTertiary : AppTheme.colors.surface2)
                 .clipShape(Circle())
-                .shadow(color: Color.black, radius: 1, x: 0, y: 0)
+                .shadow(color: AppTheme.colors.shadow, radius: 1, x: 0, y: 0)
                 .buttonStyle(.plain)
             }
             Spacer()
@@ -87,7 +87,7 @@ struct CircularProgressView: View {
             .trim(from: 0, to: isActive ? progress : 1)
             .stroke(
                 isActive ?
-                    LinearGradient(gradient: Gradient(colors: [.green]), startPoint: .topLeading, endPoint: .bottomTrailing) :
+                    LinearGradient(gradient: Gradient(colors: [AppTheme.colors.electric]), startPoint: .topLeading, endPoint: .bottomTrailing) :
                     LinearGradient(gradient: Gradient(colors: [.clear]), startPoint: .topLeading, endPoint: .bottomTrailing),
                 style: StrokeStyle(lineWidth: 5, lineCap: .round)
             )

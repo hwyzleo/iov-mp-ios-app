@@ -19,7 +19,7 @@ struct AvatarImage: View {
                 .scaledToFill()
                 .frame(width: width, height: width)
                 .clipShape(Circle())
-                .overlay(Circle().stroke(Color.white, lineWidth: 2))
+                .overlay(Circle().stroke(AppTheme.colors.borderStrong, lineWidth: 2))
                 .aspectRatio(contentMode: .fit)
         } else {
             Image("MyPlaceHolder")

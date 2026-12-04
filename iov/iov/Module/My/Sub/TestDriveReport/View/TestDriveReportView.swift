@@ -25,7 +25,7 @@ struct TestDriveReportView: View {
             VStack {
                 HStack {
                     Text("试驾报告")
-                        .foregroundColor(.black)
+                        .foregroundColor(AppTheme.colors.textPrimary)
                         .font(.system(size: 18))
                         .bold()
                     Spacer()
@@ -33,7 +33,7 @@ struct TestDriveReportView: View {
                 Spacer()
                     .frame(height: /*@START_MENU_TOKEN@*/100/*@END_MENU_TOKEN@*/)
                 Text("暂无试驾记录，快去预约试驾吧")
-                    .foregroundColor(.black)
+                    .foregroundColor(AppTheme.colors.textPrimary)
                     .font(.system(size: 14))
                 Spacer()
                     .frame(height: 50)
@@ -42,9 +42,9 @@ struct TestDriveReportView: View {
                 }
                 .padding(8)
                 .frame(maxWidth: /*@START_MENU_TOKEN@*/.infinity/*@END_MENU_TOKEN@*/)
-                .foregroundColor(Color.white)
-                .background(Color.black)
-                .cornerRadius(22.5)
+                .foregroundColor(AppTheme.colors.textPrimary)
+                .background(AppTheme.colors.surface3)
+                .cornerRadius(AppTheme.layout.radiusPanel)
             }
             .padding(20)
             Spacer()
@@ -76,11 +76,11 @@ private extension TestDriveReportView {
                                     Text(name)
                                         .font(.system(size: 14, weight: .bold))
                                         .overlay(Rectangle().frame(height: 2).offset(y: 4) ,alignment: .bottom)
-                                        .foregroundColor(.black)
+                                        .foregroundColor(AppTheme.colors.textPrimary)
                                 }else{
                                     Text(name)
                                         .font(.system(size: 14))
-                                        .foregroundColor(.gray)
+                                        .foregroundColor(AppTheme.colors.textSecondary)
                                 }
                             })
                             .padding(.trailing, 10)
@@ -194,7 +194,7 @@ private extension TestDriveReportView {
                             Spacer()
                             VStack {
                                 Circle()
-                                    .foregroundColor(.gray)
+                                    .foregroundColor(AppTheme.colors.textSecondary)
                                     .frame(width: 10, height: 10)
                                     .padding(.bottom, 5)
                                 Text("试驾")
@@ -207,7 +207,7 @@ private extension TestDriveReportView {
                             Spacer()
                             VStack {
                                 Circle()
-                                    .foregroundColor(.gray)
+                                    .foregroundColor(AppTheme.colors.textSecondary)
                                     .frame(width: 10, height: 10)
                                     .padding(.bottom, 5)
                                 Text("订购")
@@ -220,7 +220,7 @@ private extension TestDriveReportView {
                             Spacer()
                             VStack {
                                 Circle()
-                                    .foregroundColor(.gray)
+                                    .foregroundColor(AppTheme.colors.textSecondary)
                                     .frame(width: 10, height: 10)
                                     .padding(.bottom, 5)
                                 Text("支付")
@@ -244,11 +244,11 @@ private extension TestDriveReportView {
                     .font(.system(size: 13))
             }
             .padding(10)
-            .foregroundColor(.black)
-            .background(Color.white)
+            .foregroundColor(AppTheme.colors.textPrimary)
+            .background(AppTheme.colors.surface2)
             .overlay(
-                RoundedRectangle(cornerRadius: 4)
-                    .stroke(Color.gray, lineWidth: 1)
+                RoundedRectangle(cornerRadius: AppTheme.layout.radiusHard)
+                    .stroke(AppTheme.colors.border, lineWidth: AppTheme.layout.borderWidth)
             )
         }
         

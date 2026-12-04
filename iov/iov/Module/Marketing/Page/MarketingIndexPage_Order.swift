@@ -30,11 +30,11 @@ extension MarketingIndexPage {
                     HStack {
                         Text(vehiclePo.displayName)
                             .font(AppTheme.fonts.title1)
-                            .foregroundColor(AppTheme.colors.fontPrimary)
+                            .foregroundColor(AppTheme.colors.textPrimary)
                         Image("icon_arrow_up_down")
                             .resizable()
                             .renderingMode(.template)
-                            .foregroundColor(AppTheme.colors.brandMain)
+                            .foregroundColor(AppTheme.colors.brand)
                             .frame(width: 20, height: 20)
                         Spacer()
                     }
@@ -49,12 +49,12 @@ extension MarketingIndexPage {
                                     Text(orderStateTitle)
                                         .font(AppTheme.fonts.title1)
                                         .bold()
-                                        .foregroundColor(AppTheme.colors.fontPrimary)
+                                        .foregroundColor(AppTheme.colors.textPrimary)
                                 } else {
                                     Text(LocalizedStringKey("my_wishlist"))
                                         .font(AppTheme.fonts.title1)
                                         .bold()
-                                        .foregroundColor(AppTheme.colors.fontPrimary)
+                                        .foregroundColor(AppTheme.colors.textPrimary)
                                 }
                                 Spacer()
                             }
@@ -76,14 +76,12 @@ extension MarketingIndexPage {
                                 }
                                 .tabViewStyle(.page(indexDisplayMode: .never))
                                 .frame(height: 200)
-                                .cornerRadius(AppTheme.layout.radiusMedium)
+                                .cornerRadius(AppTheme.layout.radiusCard)
                                 
                                 // 自定义指示器
                                 HStack(spacing: 6) {
                                     ForEach(0..<saleModelImages.count, id: \.self) { index in
-                                        Capsule()
-                                            .fill(currentIndex == index ? AppTheme.colors.brandMain : Color.white.opacity(0.3))
-                                            .frame(width: currentIndex == index ? 16 : 6, height: 4)
+                                        AppIndicatorBar(isActive: currentIndex == index)
                                             .animation(.spring(), value: currentIndex)
                                     }
                                 }
@@ -93,16 +91,16 @@ extension MarketingIndexPage {
                             HStack {
                                 Text(LocalizedStringKey("selected_config"))
                                     .font(AppTheme.fonts.body)
-                                    .foregroundColor(AppTheme.colors.fontPrimary)
+                                    .foregroundColor(AppTheme.colors.textPrimary)
                                 Spacer()
                                 Text("￥\(totalPrice.formatted())")
                                     .font(AppTheme.fonts.body)
-                                    .foregroundColor(AppTheme.colors.brandMain)
+                                    .foregroundColor(AppTheme.colors.brand)
                             }
                             
                             Text(saleModelDesc)
                                 .font(AppTheme.fonts.subtext)
-                                .foregroundColor(AppTheme.colors.fontSecondary)
+                                .foregroundColor(AppTheme.colors.textSecondary)
                                 .lineLimit(2)
                             
                             // 操作按钮区
@@ -112,8 +110,8 @@ extension MarketingIndexPage {
                                 } else {
                                     RoundedCornerButton(
                                         nameLocal: LocalizedStringKey("order_now"),
-                                        color: .black,
-                                        bgColor: AppTheme.colors.brandMain
+                                        color: AppTheme.colors.onBrand,
+                                        bgColor: AppTheme.colors.brand
                                     ) {
                                         intent.onTapOrder()
                                     }
@@ -141,45 +139,45 @@ extension MarketingIndexPage {
         private var orderActionButtons: some View {
             switch orderState {
             case .EARNEST_MONEY_UNPAID:
-                RoundedCornerButton(nameLocal: LocalizedStringKey("cancel_order"), bgColor: AppTheme.colors.fontTertiary) {
+                RoundedCornerButton(nameLocal: LocalizedStringKey("cancel_order"), bgColor: AppTheme.colors.textTertiary) {
                     intent.onTapCancelOrder()
                 }
-                RoundedCornerButton(nameLocal: LocalizedStringKey("pay_earnest_money"), color: .black, bgColor: AppTheme.colors.brandMain) {
+                RoundedCornerButton(nameLocal: LocalizedStringKey("pay_earnest_money"), color: AppTheme.colors.onBrand, bgColor: AppTheme.colors.brand) {
                     intent.onTapPayOrder(orderPaymentPhase: 1, paymentAmount: 5000, paymentChannel: "ALIPAY")
                 }
             case .EARNEST_MONEY_PAID:
-                RoundedCornerButton(nameLocal: LocalizedStringKey("request_refund"), bgColor: AppTheme.colors.fontTertiary) {
+                RoundedCornerButton(nameLocal: LocalizedStringKey("request_refund"), bgColor: AppTheme.colors.textTertiary) {
                     intent.onTapCancelOrder()
                 }
-                RoundedCornerButton(nameLocal: LocalizedStringKey("earnest_money_to_down_payment"), color: .black, bgColor: AppTheme.colors.brandMain) {
+                RoundedCornerButton(nameLocal: LocalizedStringKey("earnest_money_to_down_payment"), color: AppTheme.colors.onBrand, bgColor: AppTheme.colors.brand) {
                     intent.onTapOrderDetail(orderState: orderState)
                 }
             case .DOWN_PAYMENT_UNPAID:
-                RoundedCornerButton(nameLocal: LocalizedStringKey("cancel_order"), bgColor: AppTheme.colors.fontTertiary) {
+                RoundedCornerButton(nameLocal: LocalizedStringKey("cancel_order"), bgColor: AppTheme.colors.textTertiary) {
                     intent.onTapCancelOrder()
                 }
-                RoundedCornerButton(nameLocal: LocalizedStringKey("pay_down_payment"), color: .black, bgColor: AppTheme.colors.brandMain) {
+                RoundedCornerButton(nameLocal: LocalizedStringKey("pay_down_payment"), color: AppTheme.colors.onBrand, bgColor: AppTheme.colors.brand) {
                     intent.onTapPayOrder(orderPaymentPhase: 2, paymentAmount: 5000, paymentChannel: "ALIPAY")
                 }
             case .DOWN_PAYMENT_PAID:
-                RoundedCornerButton(nameLocal: LocalizedStringKey("lock_order"), color: .black, bgColor: AppTheme.colors.brandMain) {
+                RoundedCornerButton(nameLocal: LocalizedStringKey("lock_order"), color: AppTheme.colors.onBrand, bgColor: AppTheme.colors.brand) {
                     intent.onTapLockOrder()
                 }
             case .FINAL_PAYMENT_PAID:
-                RoundedCornerButton(nameLocal: LocalizedStringKey("final_payment_paid"), color: .black, bgColor: AppTheme.colors.fontTertiary) {
+                RoundedCornerButton(nameLocal: LocalizedStringKey("final_payment_paid"), color: AppTheme.colors.onBrand, bgColor: AppTheme.colors.textTertiary) {
                     // 已支付尾款，等待提车
                 }
             case .INVOICED:
-                RoundedCornerButton(nameLocal: LocalizedStringKey("invoiced"), color: .black, bgColor: AppTheme.colors.fontTertiary) {
+                RoundedCornerButton(nameLocal: LocalizedStringKey("invoiced"), color: AppTheme.colors.onBrand, bgColor: AppTheme.colors.textTertiary) {
                     // 已开票
                 }
             case .DELIVERED:
-                RoundedCornerButton(nameLocal: LocalizedStringKey("delivered"), color: .black, bgColor: AppTheme.colors.fontTertiary) {
+                RoundedCornerButton(nameLocal: LocalizedStringKey("delivered"), color: AppTheme.colors.onBrand, bgColor: AppTheme.colors.textTertiary) {
                     // 已提车
                 }
             case .EXPIRED:
                 // OTD-VSO-DSN-CR-005：失效订单可重新发起支付（复用原订单，云端限制最多 2 次）
-                RoundedCornerButton(nameLocal: LocalizedStringKey("reopen_payment"), color: .black, bgColor: AppTheme.colors.brandMain) {
+                RoundedCornerButton(nameLocal: LocalizedStringKey("reopen_payment"), color: AppTheme.colors.onBrand, bgColor: AppTheme.colors.brand) {
                     intent.onTapReopenPayment()
                 }
             case .CANCEL, .CLOSED:

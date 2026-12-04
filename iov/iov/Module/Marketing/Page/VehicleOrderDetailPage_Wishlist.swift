@@ -51,14 +51,12 @@ extension VehicleOrderDetailPage {
                             }
                             .tabViewStyle(.page(indexDisplayMode: .never))
                             .frame(height: 200)
-                            .cornerRadius(AppTheme.layout.radiusMedium)
+                            .cornerRadius(AppTheme.layout.radiusCard)
                             
                             // 自定义指示器
                             HStack(spacing: 6) {
                                 ForEach(0..<saleModelImages.count, id: \.self) { index in
-                                    Capsule()
-                                        .fill(currentIndex == index ? AppTheme.colors.brandMain : Color.white.opacity(0.3))
-                                        .frame(width: currentIndex == index ? 16 : 6, height: 4)
+                                    AppIndicatorBar(isActive: currentIndex == index)
                                         .animation(.spring(), value: currentIndex)
                                 }
                             }
@@ -70,24 +68,24 @@ extension VehicleOrderDetailPage {
                             HStack {
                                 Text(saleModelName)
                                     .font(AppTheme.fonts.bigTitle)
-                                    .foregroundColor(AppTheme.colors.fontPrimary)
+                                    .foregroundColor(AppTheme.colors.textPrimary)
                                 Spacer()
                                 Button(action: { intent.onTapModifySaleModel() }) {
                                     HStack(spacing: 4) {
                                         Image("icon_modify")
                                             .resizable()
                                             .renderingMode(.template)
-                                            .foregroundColor(AppTheme.colors.brandMain)
+                                            .foregroundColor(AppTheme.colors.brand)
                                             .frame(width: 14, height: 14)
                                         Text(LocalizedStringKey("modify_model_config"))
                                             .font(AppTheme.fonts.subtext)
-                                            .foregroundColor(AppTheme.colors.brandMain)
+                                            .foregroundColor(AppTheme.colors.brand)
                                     }
                                 }
                                 .buttonStyle(.plain)
                             }
                             
-                            Divider().background(Color.white.opacity(0.1))
+                            Divider().background(AppTheme.colors.fillEmphasis)
                             
                             Group {
                                 ForEach(dynamicConfigs.indices, id: \.self) { index in
@@ -96,16 +94,16 @@ extension VehicleOrderDetailPage {
                                 }
                             }
                             
-                            Divider().background(Color.white.opacity(0.1))
+                            Divider().background(AppTheme.colors.fillEmphasis)
                             
                             HStack {
                                 Text(LocalizedStringKey("total_price"))
                                     .font(AppTheme.fonts.body)
-                                    .foregroundColor(AppTheme.colors.fontPrimary)
+                                    .foregroundColor(AppTheme.colors.textPrimary)
                                 Spacer()
                                 Text("￥\(totalPrice.formatted())")
                                     .font(AppTheme.fonts.bigTitle)
-                                    .foregroundColor(AppTheme.colors.brandMain)
+                                    .foregroundColor(AppTheme.colors.brand)
                             }
                         }
                         .padding(AppTheme.layout.margin)
@@ -121,8 +119,8 @@ extension VehicleOrderDetailPage {
                     Spacer()
                     RoundedCornerButton(
                         nameLocal: LocalizedStringKey("order_now"),
-                        color: .black,
-                        bgColor: AppTheme.colors.brandMain
+                        color: AppTheme.colors.onBrand,
+                        bgColor: AppTheme.colors.brand
                     ) {
                         intent.onTapOrder()
                     }
@@ -140,7 +138,7 @@ extension VehicleOrderDetailPage {
                         Image("icon_arrow_left")
                             .resizable()
                             .renderingMode(.template)
-                            .foregroundColor(AppTheme.colors.fontPrimary)
+                            .foregroundColor(AppTheme.colors.textPrimary)
                             .frame(width: 24, height: 24)
                             .padding(12)
                             .contentShape(Rectangle())
@@ -150,7 +148,7 @@ extension VehicleOrderDetailPage {
                     
                     Text(LocalizedStringKey("wishlist"))
                         .font(AppTheme.fonts.title1)
-                        .foregroundColor(AppTheme.colors.fontPrimary)
+                        .foregroundColor(AppTheme.colors.textPrimary)
                     
                     Spacer()
                     
@@ -161,7 +159,7 @@ extension VehicleOrderDetailPage {
                             .resizable()
                             .scaledToFit()
                             .frame(width: 22, height: 22)
-                            .foregroundColor(AppTheme.colors.fontPrimary)
+                            .foregroundColor(AppTheme.colors.textPrimary)
                             .padding(12)
                             .contentShape(Rectangle())
                     }
@@ -203,16 +201,16 @@ private struct PriceRow: View {
         HStack {
             label
                 .font(AppTheme.fonts.body)
-                .foregroundColor(AppTheme.colors.fontSecondary)
+                .foregroundColor(AppTheme.colors.textSecondary)
             Spacer()
             if price == 0 {
                 Text(LocalizedStringKey("included"))
                     .font(AppTheme.fonts.body)
-                    .foregroundColor(AppTheme.colors.fontPrimary)
+                    .foregroundColor(AppTheme.colors.textPrimary)
             } else {
                 Text("￥\(price.formatted())")
                     .font(AppTheme.fonts.body)
-                    .foregroundColor(AppTheme.colors.fontPrimary)
+                    .foregroundColor(AppTheme.colors.textPrimary)
             }
         }
         .padding(.vertical, 4)

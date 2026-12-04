@@ -40,9 +40,9 @@ struct VehicleSettingPage: View {
                 Text("车辆名称")
                 Spacer()
                 Text("开源汽车")
-                    .foregroundColor(.gray)
-                Image(systemName: "chevron.right")
-                    .foregroundColor(.gray)
+                    .foregroundColor(AppTheme.colors.textSecondary)
+                AppIcon(systemName: "chevron.right")
+                    .foregroundColor(AppTheme.colors.textSecondary)
             }
             Divider()
                 .padding(.top, 20)
@@ -51,10 +51,10 @@ struct VehicleSettingPage: View {
                 Text("车架号")
                 Spacer()
                 Text("VIN00000000000000")
-                    .foregroundColor(.gray)
-                Image(systemName: "doc.on.doc")
+                    .foregroundColor(AppTheme.colors.textSecondary)
+                AppIcon(systemName: "doc.on.doc")
                     .font(.system(size: 12))
-                    .foregroundColor(.gray)
+                    .foregroundColor(AppTheme.colors.textSecondary)
             }
             Divider()
                 .padding(.top, 20)
@@ -62,8 +62,8 @@ struct VehicleSettingPage: View {
             HStack {
                 Text("实名认证")
                 Spacer()
-                Image(systemName: "chevron.right")
-                    .foregroundColor(.gray)
+                AppIcon(systemName: "chevron.right")
+                    .foregroundColor(AppTheme.colors.textSecondary)
             }
             Divider()
                 .padding(.top, 20)
@@ -71,8 +71,8 @@ struct VehicleSettingPage: View {
             HStack {
                 Text("车辆软件版本")
                 Spacer()
-                Image(systemName: "chevron.right")
-                    .foregroundColor(.gray)
+                AppIcon(systemName: "chevron.right")
+                    .foregroundColor(AppTheme.colors.textSecondary)
             }
             Divider()
                 .padding(.top, 20)
@@ -81,9 +81,9 @@ struct VehicleSettingPage: View {
                 Text("紧急联系人")
                 Spacer()
                 Text("设置")
-                    .foregroundColor(.gray)
-                Image(systemName: "chevron.right")
-                    .foregroundColor(.gray)
+                    .foregroundColor(AppTheme.colors.textSecondary)
+                AppIcon(systemName: "chevron.right")
+                    .foregroundColor(AppTheme.colors.textSecondary)
             }
             Spacer()
         }

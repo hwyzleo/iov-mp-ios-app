@@ -121,7 +121,7 @@ private extension MySettingProfileAreaView {
                         VStack(alignment: .leading, spacing: 12) {
                             Text("当前位置")
                                 .font(AppTheme.fonts.subtext)
-                                .foregroundColor(AppTheme.colors.fontSecondary)
+                                .foregroundColor(AppTheme.colors.textSecondary)
                             
                             Button(action: {
                                 if let cityCode = locationManager.cityCode {
@@ -132,16 +132,16 @@ private extension MySettingProfileAreaView {
                                 }
                             }) {
                                 HStack(spacing: 12) {
-                                    Image(systemName: "location.fill")
-                                        .foregroundColor(AppTheme.colors.brandMain)
+                                    AppIcon(systemName: "location.fill")
+                                        .foregroundColor(AppTheme.colors.brand)
                                     Text(locationManager.cityName ?? locationArea)
                                         .font(AppTheme.fonts.body)
-                                        .foregroundColor(AppTheme.colors.fontPrimary)
+                                        .foregroundColor(AppTheme.colors.textPrimary)
                                     Spacer()
                                     if locationManager.cityName != nil {
                                         Text("确认")
                                             .font(AppTheme.fonts.subtext)
-                                            .foregroundColor(AppTheme.colors.brandMain)
+                                            .foregroundColor(AppTheme.colors.brand)
                                     }
                                 }
                                 .padding(.vertical, 16)
@@ -158,7 +158,7 @@ private extension MySettingProfileAreaView {
                         VStack(alignment: .leading, spacing: 12) {
                             Text("其他区域")
                                 .font(AppTheme.fonts.subtext)
-                                .foregroundColor(AppTheme.colors.fontSecondary)
+                                .foregroundColor(AppTheme.colors.textSecondary)
                             
                             VStack(spacing: 0) {
                                 ForEach(Provinces.sorted(by: { $0.key < $1.key }), id: \.key) { province in
@@ -168,11 +168,11 @@ private extension MySettingProfileAreaView {
                                         HStack {
                                             Text(province.value)
                                                 .font(AppTheme.fonts.body)
-                                                .foregroundColor(AppTheme.colors.fontPrimary)
+                                                .foregroundColor(AppTheme.colors.textPrimary)
                                             Spacer()
-                                            Image(systemName: "chevron.right")
+                                            AppIcon(systemName: "chevron.right")
                                                 .font(.system(size: 14))
-                                                .foregroundColor(AppTheme.colors.fontTertiary)
+                                                .foregroundColor(AppTheme.colors.textTertiary)
                                         }
                                         .padding(.vertical, 16)
                                         .contentShape(Rectangle())
@@ -210,7 +210,7 @@ private extension MySettingProfileAreaView {
                     VStack(alignment: .leading, spacing: 12) {
                         Text("城市")
                             .font(AppTheme.fonts.subtext)
-                            .foregroundColor(AppTheme.colors.fontSecondary)
+                            .foregroundColor(AppTheme.colors.textSecondary)
                         
                         VStack(spacing: 0) {
                             let filteredCities = Cities.sorted(by: { $0.key < $1.key }).filter { $0.key.hasPrefix(province) }
@@ -221,7 +221,7 @@ private extension MySettingProfileAreaView {
                                     HStack {
                                         Text(city.value)
                                             .font(AppTheme.fonts.body)
-                                            .foregroundColor(AppTheme.colors.fontPrimary)
+                                            .foregroundColor(AppTheme.colors.textPrimary)
                                         Spacer()
                                     }
                                     .padding(.vertical, 16)

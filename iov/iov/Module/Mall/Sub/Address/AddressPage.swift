@@ -274,32 +274,32 @@ struct AddressPage: View {
                 HStack(spacing: 8) {
                     Text(address.receiverName)
                         .font(.system(size: 14, weight: .semibold))
-                        .foregroundColor(AppTheme.colors.fontPrimary)
+                        .foregroundColor(AppTheme.colors.textPrimary)
                     Text(address.phone)
                         .font(AppTheme.fonts.subtext)
-                        .foregroundColor(AppTheme.colors.fontSecondary)
+                        .foregroundColor(AppTheme.colors.textSecondary)
                     Spacer()
                     if address.isDefault {
                         Text(LocalizedStringKey("mall_address_default"))
                             .font(.system(size: 10, weight: .semibold))
-                            .foregroundColor(.black)
+                            .foregroundColor(AppTheme.colors.onBrand)
                             .padding(.horizontal, 6)
                             .padding(.vertical, 2)
-                            .background(AppTheme.colors.brandMain)
-                            .cornerRadius(4)
+                            .background(AppTheme.colors.brand)
+                            .cornerRadius(AppTheme.layout.radiusHard)
                     }
                     if let tag = address.displayTag {
                         Text(tag)
                             .font(.system(size: 10))
-                            .foregroundColor(AppTheme.colors.brandMain)
+                            .foregroundColor(AppTheme.colors.brand)
                             .padding(.horizontal, 6)
                             .padding(.vertical, 2)
-                            .overlay(RoundedRectangle(cornerRadius: 4).stroke(AppTheme.colors.brandMain.opacity(0.6), lineWidth: 0.5))
+                            .overlay(RoundedRectangle(cornerRadius: AppTheme.layout.radiusHard).stroke(AppTheme.colors.brand.opacity(0.6), lineWidth: 0.5))
                     }
                 }
                 Text(address.fullAddress)
                     .font(AppTheme.fonts.subtext)
-                    .foregroundColor(AppTheme.colors.fontSecondary)
+                    .foregroundColor(AppTheme.colors.textSecondary)
                     .multilineTextAlignment(.leading)
                 if onSelect == nil {
                     HStack(spacing: 16) {
@@ -309,7 +309,7 @@ struct AddressPage: View {
                             } label: {
                                 Text(LocalizedStringKey("mall_address_set_default"))
                                     .font(.system(size: 11))
-                                    .foregroundColor(AppTheme.colors.brandMain)
+                                    .foregroundColor(AppTheme.colors.brand)
                             }
                             .buttonStyle(.plain)
                         }
@@ -319,7 +319,7 @@ struct AddressPage: View {
                         } label: {
                             Text(LocalizedStringKey("mall_delete"))
                                 .font(.system(size: 11))
-                                .foregroundColor(AppTheme.colors.fontTertiary)
+                                .foregroundColor(AppTheme.colors.textTertiary)
                         }
                         .buttonStyle(.plain)
                     }
@@ -327,8 +327,8 @@ struct AddressPage: View {
                 }
             }
             .padding(12)
-            .background(AppTheme.colors.cardBackground)
-            .cornerRadius(AppTheme.layout.radiusMedium)
+            .background(AppTheme.colors.surface1)
+            .cornerRadius(AppTheme.layout.radiusCard)
         }
         .buttonStyle(.plain)
         .disabled(model.busy)

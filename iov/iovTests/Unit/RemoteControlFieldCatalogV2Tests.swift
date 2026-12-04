@@ -260,8 +260,12 @@ final class RemoteControlFieldCatalogV2Tests: XCTestCase {
         XCTAssertTrue(page.contains("window.vertical.open"), "窗全关时应显示开窗图标")
         XCTAssertTrue(page.contains("return windowAnyOpen ? \"关窗\" : \"开窗\""),
                       "车窗文案应反映可执行动作")
-        XCTAssertTrue(page.contains("UIImage(systemName: systemIcon)"),
+        // 2026-12-04（CR-019）：车控入口收敛为 VehicleControlPanel，回落逻辑随之迁移
+        let controlPanel = codeOnly(try source("Module/Vehicle/Page/VehicleControlPanel.swift"))
+        XCTAssertTrue(controlPanel.contains("UIImage(systemName: entry.icon)"),
                       "SF Symbol 不可用时必须回落到资源图")
+        XCTAssertTrue(controlPanel.contains("Image(entry.fallbackAsset)"),
+                      "SF Symbol 不可用时必须渲染资源图")
         // STALE 锁态也必须能推导动作方向（否则 MPT/车端值超 60s 后永远显示“上锁”）
         XCTAssertTrue(page.contains("field.quality == .valid || field.quality == .stale"),
                       "锁态动作方向应同时接受 VALID 与 STALE")

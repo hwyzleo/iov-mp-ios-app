@@ -66,12 +66,12 @@ struct DownPaymentPayPage: View {
         VStack(spacing: 8) {
             Text("支付金额")
                 .font(AppTheme.fonts.body)
-                .foregroundColor(AppTheme.colors.fontSecondary)
+                .foregroundColor(AppTheme.colors.textSecondary)
             
             if let amount = state.payInfo?.downPaymentAmount {
                 Text("¥\(amount.formatted())")
                     .font(.system(size: 36, weight: .bold))
-                    .foregroundColor(AppTheme.colors.brandMain)
+                    .foregroundColor(AppTheme.colors.brand)
             }
         }
         .padding(.vertical, 20)
@@ -79,21 +79,21 @@ struct DownPaymentPayPage: View {
     
     private var countdownSection: some View {
         HStack {
-            Image(systemName: "clock")
-                .foregroundColor(AppTheme.colors.fontSecondary)
+            AppIcon(systemName: "clock")
+                .foregroundColor(AppTheme.colors.textSecondary)
             Text("剩余时间")
                 .font(AppTheme.fonts.body)
-                .foregroundColor(AppTheme.colors.fontSecondary)
+                .foregroundColor(AppTheme.colors.textSecondary)
             
             Spacer()
             
             Text(formatCountdown(state.remainingSeconds))
                 .font(.system(size: 18, weight: .semibold))
-                .foregroundColor(state.remainingSeconds < 60 ? .red : AppTheme.colors.fontPrimary)
+                .foregroundColor(state.remainingSeconds < 60 ? AppTheme.colors.danger : AppTheme.colors.textPrimary)
         }
         .padding()
-        .background(AppTheme.colors.cardBackground)
-        .cornerRadius(12)
+        .background(AppTheme.colors.surface1)
+        .cornerRadius(AppTheme.layout.radiusCard)
     }
     
     private func formatCountdown(_ seconds: Int) -> String {
@@ -106,7 +106,7 @@ struct DownPaymentPayPage: View {
         VStack(alignment: .leading, spacing: 12) {
             Text("选择支付方式")
                 .font(AppTheme.fonts.title1)
-                .foregroundColor(AppTheme.colors.fontPrimary)
+                .foregroundColor(AppTheme.colors.textPrimary)
             
             if let channels = state.payInfo?.paymentChannels {
                 ForEach(channels) { channel in
@@ -120,69 +120,69 @@ struct DownPaymentPayPage: View {
             }
         }
         .padding()
-        .background(AppTheme.colors.cardBackground)
-        .cornerRadius(12)
+        .background(AppTheme.colors.surface1)
+        .cornerRadius(AppTheme.layout.radiusCard)
     }
     
     private var instructionSection: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("付款说明")
                 .font(AppTheme.fonts.title1)
-                .foregroundColor(AppTheme.colors.fontPrimary)
+                .foregroundColor(AppTheme.colors.textPrimary)
             
             Text("1. 定金支付后，订单将进入待排产状态；\n2. 支付成功后，订单状态将自动更新；\n3. 如遇支付问题，请联系客服处理。")
                 .font(AppTheme.fonts.body)
-                .foregroundColor(AppTheme.colors.fontSecondary)
+                .foregroundColor(AppTheme.colors.textSecondary)
                 .lineSpacing(5)
         }
         .padding()
-        .background(AppTheme.colors.cardBackground)
-        .cornerRadius(12)
+        .background(AppTheme.colors.surface1)
+        .cornerRadius(AppTheme.layout.radiusCard)
     }
     
     private var payingView: some View {
         VStack(spacing: 20) {
             ProgressView()
-                .progressViewStyle(CircularProgressViewStyle(tint: AppTheme.colors.brandMain))
+                .progressViewStyle(CircularProgressViewStyle(tint: AppTheme.colors.brand))
                 .scaleEffect(1.5)
             
             Text("正在支付...")
                 .font(AppTheme.fonts.title1)
-                .foregroundColor(AppTheme.colors.fontPrimary)
+                .foregroundColor(AppTheme.colors.textPrimary)
         }
         .frame(maxHeight: .infinity)
     }
     
     private var successView: some View {
         VStack(spacing: 20) {
-            Image(systemName: "checkmark.circle.fill")
+            AppIcon(systemName: "checkmark.circle.fill")
                 .font(.system(size: 60))
-                .foregroundColor(.green)
+                .foregroundColor(AppTheme.colors.electric)
             
             Text("支付成功")
                 .font(AppTheme.fonts.bigTitle)
-                .foregroundColor(AppTheme.colors.fontPrimary)
+                .foregroundColor(AppTheme.colors.textPrimary)
             
             Text("正在返回订单详情...")
                 .font(AppTheme.fonts.body)
-                .foregroundColor(AppTheme.colors.fontSecondary)
+                .foregroundColor(AppTheme.colors.textSecondary)
         }
         .frame(maxHeight: .infinity)
     }
     
     private var expiredView: some View {
         VStack(spacing: 20) {
-            Image(systemName: "xmark.circle.fill")
+            AppIcon(systemName: "xmark.circle.fill")
                 .font(.system(size: 60))
-                .foregroundColor(.red)
+                .foregroundColor(AppTheme.colors.warningAlt)
             
             Text("支付已超时")
                 .font(AppTheme.fonts.bigTitle)
-                .foregroundColor(AppTheme.colors.fontPrimary)
+                .foregroundColor(AppTheme.colors.textPrimary)
             
             Text("订单已过期，请重新下单")
                 .font(AppTheme.fonts.body)
-                .foregroundColor(AppTheme.colors.fontSecondary)
+                .foregroundColor(AppTheme.colors.textSecondary)
         }
         .frame(maxHeight: .infinity)
     }
@@ -193,8 +193,8 @@ struct DownPaymentPayPage: View {
             
             RoundedCornerButton(
                 nameLocal: "立即支付",
-                color: isDisabled ? AppTheme.colors.fontTertiary : .black,
-                bgColor: isDisabled ? AppTheme.colors.cardBackground : AppTheme.colors.brandMain
+                color: isDisabled ? AppTheme.colors.textTertiary : .black,
+                bgColor: isDisabled ? AppTheme.colors.surface1 : AppTheme.colors.brand
             ) {
                 if !isDisabled {
                     intent.onTapPay()
@@ -205,7 +205,7 @@ struct DownPaymentPayPage: View {
             .padding(.top, 20)
             .padding(.bottom, 34)
         }
-        .background(AppTheme.colors.cardBackground.shadow(color: .black.opacity(0.3), radius: 10, x: 0, y: -5))
+        .background(AppTheme.colors.surface1.shadow(color: AppTheme.colors.onBrand.opacity(0.3), radius: 10, x: 0, y: -5))
         .ignoresSafeArea()
     }
 }
@@ -223,19 +223,19 @@ private struct ChannelItem: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(channel.channelName)
                         .font(AppTheme.fonts.body)
-                        .foregroundColor(AppTheme.colors.fontPrimary)
+                        .foregroundColor(AppTheme.colors.textPrimary)
                     
                     if channel.isDefault {
                         Text("推荐")
                             .font(.system(size: 12))
-                            .foregroundColor(AppTheme.colors.brandMain)
+                            .foregroundColor(AppTheme.colors.brand)
                     }
                 }
                 
                 Spacer()
                 
-                Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
-                    .foregroundColor(isSelected ? AppTheme.colors.brandMain : AppTheme.colors.fontTertiary)
+                AppIcon(systemName: isSelected ? "checkmark.circle.fill" : "circle")
+                    .foregroundColor(isSelected ? AppTheme.colors.brand : AppTheme.colors.textTertiary)
             }
             .padding(.vertical, 12)
         }
@@ -243,7 +243,7 @@ private struct ChannelItem: View {
     }
     
     private var channelIcon: some View {
-        Image(systemName: iconForChannel(channel.channelCode))
+        AppIcon(systemName: iconForChannel(channel.channelCode))
             .font(.system(size: 24))
             .foregroundColor(iconColorForChannel(channel.channelCode))
             .frame(width: 40)
@@ -260,10 +260,10 @@ private struct ChannelItem: View {
     
     private func iconColorForChannel(_ code: String) -> Color {
         switch code {
-        case "WECHAT": return .green
-        case "ALIPAY": return .blue
-        case "UNION_PAY": return .red
-        default: return AppTheme.colors.fontSecondary
+        case "WECHAT": return AppTheme.colors.electric
+        case "ALIPAY": return AppTheme.colors.fuel
+        case "UNION_PAY": return AppTheme.colors.danger
+        default: return AppTheme.colors.textSecondary
         }
     }
 }

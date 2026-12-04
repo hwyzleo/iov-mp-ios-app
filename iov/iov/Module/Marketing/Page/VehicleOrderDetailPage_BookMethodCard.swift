@@ -23,7 +23,7 @@ struct BookMethodCard: View {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(title)
                             .font(AppTheme.fonts.title1)
-                            .foregroundColor(AppTheme.colors.fontPrimary)
+                            .foregroundColor(AppTheme.colors.textPrimary)
                         
                         Text(tagText)
                             .font(.system(size: 11))
@@ -31,7 +31,7 @@ struct BookMethodCard: View {
                             .padding(.horizontal, 6)
                             .padding(.vertical, 2)
                             .background(tagColor.opacity(0.1))
-                            .cornerRadius(4)
+                            .cornerRadius(AppTheme.layout.radiusHard)
                     }
                     
                     Spacer()
@@ -39,32 +39,32 @@ struct BookMethodCard: View {
                     VStack(alignment: .trailing, spacing: 4) {
                         Text("￥\(price.formatted())")
                             .font(.system(size: 20, weight: .bold))
-                            .foregroundColor(AppTheme.colors.brandMain)
+                            .foregroundColor(AppTheme.colors.brand)
                         
                         Text(LocalizedStringKey("view_benefits_detail"))
                             .font(AppTheme.fonts.subtext)
-                            .foregroundColor(AppTheme.colors.fontTertiary)
+                            .foregroundColor(AppTheme.colors.textTertiary)
                     }
                 }
                 
                 if !benefits.isEmpty {
-                    Divider().background(Color.white.opacity(0.05))
+                    Divider().background(AppTheme.colors.fillSubtle)
                     
                     Text(benefits)
                         .font(AppTheme.fonts.subtext)
-                        .foregroundColor(AppTheme.colors.fontSecondary)
+                        .foregroundColor(AppTheme.colors.textSecondary)
                         .lineSpacing(4)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
             .padding(AppTheme.layout.cardPadding)
-            .background(AppTheme.colors.cardBackground)
-            .cornerRadius(AppTheme.layout.radiusMedium)
+            .background(AppTheme.colors.surface1)
+            .cornerRadius(AppTheme.layout.radiusCard)
             .overlay(
-                RoundedRectangle(cornerRadius: AppTheme.layout.radiusMedium)
-                    .stroke(isSelected ? AppTheme.colors.brandMain : Color.clear, lineWidth: 2)
+                RoundedRectangle(cornerRadius: AppTheme.layout.radiusCard)
+                    .stroke(isSelected ? AppTheme.colors.brand : Color.clear, lineWidth: 2)
             )
-            .shadow(color: isSelected ? AppTheme.colors.brandMain.opacity(0.1) : Color.black.opacity(0.2), radius: 8, x: 0, y: 4)
+            .shadow(color: isSelected ? AppTheme.colors.brand.opacity(0.1) : AppTheme.colors.shadow, radius: 8, x: 0, y: 4)
         }
         .buttonStyle(.plain)
     }

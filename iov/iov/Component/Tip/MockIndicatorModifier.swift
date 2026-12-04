@@ -18,11 +18,11 @@ struct MockIndicatorModifier: ViewModifier {
             if globalState.isMock {
                 Text("MOCK")
                     .font(.system(size: 8, weight: .bold))
-                    .foregroundColor(.white)
+                    .foregroundColor(AppTheme.colors.textPrimary)
                     .padding(2)
                     .padding(.horizontal, 4)
-                    .background(Color.orange.opacity(0.8))
-                    .cornerRadius(4)
+                    .background(AppTheme.colors.warning.opacity(0.8))
+                    .cornerRadius(AppTheme.layout.radiusHard)
                     .padding(.top, 50) // 避开刘海屏/状态栏
                     .padding(.trailing, 10)
                     .allowsHitTesting(false) // 确保不影响下方按钮的点击

@@ -21,12 +21,12 @@ struct ContentView: View {
         appearance.backgroundColor = UIColor(AppTheme.colors.background)
         
         // 设置未选中项颜色
-        appearance.stackedLayoutAppearance.normal.iconColor = UIColor(AppTheme.colors.fontTertiary)
-        appearance.stackedLayoutAppearance.normal.titleTextAttributes = [.foregroundColor: UIColor(AppTheme.colors.fontTertiary)]
+        appearance.stackedLayoutAppearance.normal.iconColor = UIColor(AppTheme.colors.textTertiary)
+        appearance.stackedLayoutAppearance.normal.titleTextAttributes = [.foregroundColor: UIColor(AppTheme.colors.textTertiary)]
         
         // 设置选中项颜色
-        appearance.stackedLayoutAppearance.selected.iconColor = UIColor(AppTheme.colors.brandMain)
-        appearance.stackedLayoutAppearance.selected.titleTextAttributes = [.foregroundColor: UIColor(AppTheme.colors.brandMain)]
+        appearance.stackedLayoutAppearance.selected.iconColor = UIColor(AppTheme.colors.brand)
+        appearance.stackedLayoutAppearance.selected.titleTextAttributes = [.foregroundColor: UIColor(AppTheme.colors.brand)]
         
         UITabBar.appearance().standardAppearance = appearance
         UITabBar.appearance().scrollEdgeAppearance = appearance
@@ -90,7 +90,7 @@ struct ContentView: View {
                         }
                         .tag(4)
                 }
-                .accentColor(AppTheme.colors.brandMain)
+                .accentColor(AppTheme.colors.brand)
                 .navigationDestination(for: AppRoute.self) { route in
                     destinationView(for: route)
                 }

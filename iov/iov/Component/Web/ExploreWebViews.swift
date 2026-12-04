@@ -30,14 +30,14 @@ struct ExploreManagedWebView: View {
                 if isLoading {
                     ProgressView()
                         .progressViewStyle(.circular)
-                        .tint(ExploreTheme.Colors.brand)
+                        .tint(AppTheme.colors.brand)
                         .padding(.top, 24)
                 }
                 if failed {
                     VStack(spacing: 16) {
                         Text(L10n.explore_web_unavailable)
-                            .font(ExploreTheme.Fonts.body)
-                            .foregroundColor(ExploreTheme.Colors.textSecondary)
+                            .font(AppTheme.fonts.body)
+                            .foregroundColor(AppTheme.colors.textSecondary)
                             .multilineTextAlignment(.center)
                         Button(action: {
                             failed = false
@@ -46,14 +46,14 @@ struct ExploreManagedWebView: View {
                         }) {
                             Text(L10n.explore_retry)
                         }
-                        .buttonStyle(ExploreSecondaryButtonStyle())
+                        .buttonStyle(AppSecondaryButtonStyle())
                         .frame(maxWidth: 220)
                     }
-                    .padding(ExploreTheme.Layout.margin)
+                    .padding(AppTheme.layout.margin)
                 }
             }
         }
-        .exploreScreenBackground()
+        .appScreenBackground()
     }
 }
 
@@ -71,8 +71,8 @@ private struct ManagedH5WebView: UIViewRepresentable {
         webView.navigationDelegate = context.coordinator
         webView.allowsBackForwardNavigationGestures = false
         webView.isOpaque = false
-        webView.backgroundColor = UIColor(ExploreTheme.Colors.background)
-        webView.scrollView.backgroundColor = UIColor(ExploreTheme.Colors.background)
+        webView.backgroundColor = UIColor(AppTheme.colors.background)
+        webView.scrollView.backgroundColor = UIColor(AppTheme.colors.background)
         webView.scrollView.contentInsetAdjustmentBehavior = .never
         webView.load(URLRequest(url: url))
         return webView
@@ -150,8 +150,8 @@ struct ExploreArticleHTMLView: UIViewRepresentable {
         let webView = WKWebView(frame: .zero, configuration: configuration)
         webView.navigationDelegate = context.coordinator
         webView.isOpaque = false
-        webView.backgroundColor = UIColor(ExploreTheme.Colors.background)
-        webView.scrollView.backgroundColor = UIColor(ExploreTheme.Colors.background)
+        webView.backgroundColor = UIColor(AppTheme.colors.background)
+        webView.scrollView.backgroundColor = UIColor(AppTheme.colors.background)
         webView.scrollView.contentInsetAdjustmentBehavior = .never
         webView.scrollView.isScrollEnabled = isScrollEnabled
         context.coordinator.observeContentSize(of: webView)

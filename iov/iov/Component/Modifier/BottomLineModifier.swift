@@ -10,7 +10,7 @@ import SwiftUI
 
 /// 底部细线
 struct BottomLineModifier: ViewModifier {
-    var color: Color = .gray
+    var color: Color = AppTheme.colors.textTertiary
     var height = 0.5
     
     func body(content: Content) -> some View {

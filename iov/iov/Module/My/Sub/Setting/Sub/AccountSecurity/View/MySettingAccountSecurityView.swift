@@ -65,7 +65,7 @@ private extension MySettingAccountSecurityView {
                             .padding(.bottom, 10)
                             .contentShape(Rectangle())
                             Text("开启后可以使用面容ID替代服务密码，仅对本机生效")
-                                .foregroundColor(.gray)
+                                .foregroundColor(AppTheme.colors.textSecondary)
                                 .font(.system(size: 12))
                                 .padding(.bottom, 20)
                         }

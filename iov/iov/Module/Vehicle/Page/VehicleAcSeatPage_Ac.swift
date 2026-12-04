@@ -28,7 +28,7 @@ struct VehicleAcSeatPage_Ac: View {
                 .font(.system(size: 50))
             Text("remote_field_climate_cabin_temp")
                 .font(.system(size: 14))
-                .foregroundColor(.gray)
+                .foregroundColor(AppTheme.colors.textSecondary)
 
             HStack {
                 Spacer()
@@ -45,22 +45,22 @@ struct VehicleAcSeatPage_Ac: View {
 
             // 设定温度：只取 `CLIMATE_TARGET_TEMP`；契约内无参数控件 → 不可用（TBD-P12）
             HStack {
-                Image(systemName: "minus.circle")
+                AppIcon(systemName: "minus.circle")
                     .font(.system(size: 30))
-                    .foregroundColor(AppTheme.colors.fontTertiary)
+                    .foregroundColor(AppTheme.colors.textTertiary)
                 Spacer().frame(width: 30)
                 SnapshotFieldValueText(display: display(for: RemoteControlFieldCatalog.climateTargetTemp))
                     .font(.system(size: 35))
                     .bold()
                 Spacer().frame(width: 30)
-                Image(systemName: "plus.circle")
+                AppIcon(systemName: "plus.circle")
                     .font(.system(size: 30))
-                    .foregroundColor(AppTheme.colors.fontTertiary)
+                    .foregroundColor(AppTheme.colors.textTertiary)
             }
             .onTapGesture { onTapUnavailable() }
             Text("remote_tbd_p12_climate")
                 .font(.system(size: 11))
-                .foregroundColor(AppTheme.colors.fontTertiary)
+                .foregroundColor(AppTheme.colors.textTertiary)
 
             HStack {
                 climateButton(icon: "sun.max", title: "极速升温", action: .on)
@@ -76,9 +76,9 @@ struct VehicleAcSeatPage_Ac: View {
                 }
                 .frame(maxWidth: .infinity)
                 .frame(height: 40)
-                .background(Color.white)
-                .cornerRadius(20)
-                .shadow(color: Color.gray, radius: 1, x: 0, y: 0)
+                .background(AppTheme.colors.surface2)
+                .cornerRadius(AppTheme.layout.radiusPanel)
+                .shadow(color: AppTheme.colors.shadowSoft, radius: 1, x: 0, y: 0)
                 .buttonStyle(.plain)
             }
             .padding(20)
@@ -88,7 +88,7 @@ struct VehicleAcSeatPage_Ac: View {
     private func climateButton(icon: String, title: String, action: VehicleClimateAction) -> some View {
         Button(action: { onTapClimate(action) }) {
             VStack {
-                Image(systemName: icon)
+                AppIcon(systemName: icon)
                     .font(.system(size: 26))
                 Text(title)
                     .font(.system(size: 12))

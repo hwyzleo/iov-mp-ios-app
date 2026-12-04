@@ -36,7 +36,7 @@ struct VehicleBindingScanView: View {
                 .ignoresSafeArea()
             case .notDetermined:
                 AppTheme.colors.background.ignoresSafeArea()
-                ProgressView().tint(AppTheme.colors.brandMain)
+                ProgressView().tint(AppTheme.colors.brand)
             default:
                 permissionDenied
             }
@@ -48,12 +48,12 @@ struct VehicleBindingScanView: View {
         ZStack {
             AppTheme.colors.background.ignoresSafeArea()
             VStack(spacing: 20) {
-                Image(systemName: "camera.fill")
+                AppIcon(systemName: "camera.fill")
                     .font(.system(size: 44))
-                    .foregroundColor(AppTheme.colors.fontSecondary)
+                    .foregroundColor(AppTheme.colors.textSecondary)
                 Text("vehicle_binding_camera_denied")
                     .font(AppTheme.fonts.body)
-                    .foregroundColor(AppTheme.colors.fontPrimary)
+                    .foregroundColor(AppTheme.colors.textPrimary)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 40)
                 Button {
@@ -63,18 +63,18 @@ struct VehicleBindingScanView: View {
                 } label: {
                     Text("vehicle_binding_open_settings")
                         .font(AppTheme.fonts.title1)
-                        .foregroundColor(AppTheme.colors.brandMain)
+                        .foregroundColor(AppTheme.colors.brand)
                         .padding(.horizontal, 28)
                         .padding(.vertical, 12)
-                        .background(AppTheme.colors.cardBackground)
-                        .clipShape(Capsule())
+                        .background(AppTheme.colors.surface1)
+                        .clipShape(RoundedRectangle(cornerRadius: AppTheme.layout.radiusCard, style: .continuous))
                 }
                 Button {
                     dismiss()
                 } label: {
                     Text("vehicle_binding_back")
                         .font(AppTheme.fonts.subtext)
-                        .foregroundColor(AppTheme.colors.fontSecondary)
+                        .foregroundColor(AppTheme.colors.textSecondary)
                 }
             }
         }
@@ -103,10 +103,10 @@ struct VehicleBindingStatusBanner: View {
         case .loading:
             banner(icon: "arrow.triangle.2.circlepath") {
                 HStack(spacing: 10) {
-                    ProgressView().tint(AppTheme.colors.brandMain)
+                    ProgressView().tint(AppTheme.colors.brand)
                     Text("vehicle_binding_status_loading")
                         .font(AppTheme.fonts.subtext)
-                        .foregroundColor(AppTheme.colors.fontSecondary)
+                        .foregroundColor(AppTheme.colors.textSecondary)
                     Spacer()
                 }
             }
@@ -116,16 +116,16 @@ struct VehicleBindingStatusBanner: View {
                     VStack(alignment: .leading, spacing: 4) {
                         Text("vehicle_binding_status_unknown")
                             .font(AppTheme.fonts.subtext)
-                            .foregroundColor(AppTheme.colors.fontPrimary)
+                            .foregroundColor(AppTheme.colors.textPrimary)
                         Text("vehicle_binding_status_unknown_hint")
                             .font(.system(size: 11))
-                            .foregroundColor(AppTheme.colors.fontTertiary)
+                            .foregroundColor(AppTheme.colors.textTertiary)
                     }
                     Spacer()
                     Button(action: onRetry) {
                         Text("vehicle_binding_retry")
                             .font(AppTheme.fonts.subtext)
-                            .foregroundColor(AppTheme.colors.brandMain)
+                            .foregroundColor(AppTheme.colors.brand)
                     }
                 }
             }
@@ -139,16 +139,16 @@ struct VehicleBindingStatusBanner: View {
 
     private func banner<Content: View>(icon: String, @ViewBuilder content: () -> Content) -> some View {
         HStack(alignment: .top, spacing: 10) {
-            Image(systemName: icon)
+            AppIcon(systemName: icon)
                 .font(.system(size: 14))
-                .foregroundColor(AppTheme.colors.brandMain)
+                .foregroundColor(AppTheme.colors.brand)
                 .padding(.top, 2)
             content()
         }
         .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(AppTheme.colors.cardBackground)
-        .cornerRadius(AppTheme.layout.radiusSmall)
+        .background(AppTheme.colors.surface1)
+        .cornerRadius(AppTheme.layout.radiusBadge)
     }
 }
 
@@ -172,76 +172,76 @@ struct VehicleUnboundCard: View {
                     .scaledToFit()
                     .frame(height: 150)
             } else {
-                RoundedRectangle(cornerRadius: AppTheme.layout.radiusSmall)
-                    .fill(Color.white.opacity(0.05))
+                RoundedRectangle(cornerRadius: AppTheme.layout.radiusBadge)
+                    .fill(AppTheme.colors.fillSubtle)
                     .frame(height: 120)
                     .overlay(
-                        Image(systemName: "car.fill")
+                        AppIcon(systemName: "car.fill")
                             .font(.system(size: 36))
-                            .foregroundColor(AppTheme.colors.fontTertiary)
+                            .foregroundColor(AppTheme.colors.textTertiary)
                     )
             }
 
             VStack(spacing: 6) {
                 Text("vehicle_binding_delivered")
                     .font(.system(size: 11))
-                    .foregroundColor(AppTheme.colors.brandMain)
+                    .foregroundColor(AppTheme.colors.brand)
                     .padding(.horizontal, 10)
                     .padding(.vertical, 4)
-                    .background(AppTheme.colors.brandMain.opacity(0.12))
-                    .clipShape(Capsule())
+                    .background(AppTheme.colors.brand.opacity(0.12))
+                    .clipShape(RoundedRectangle(cornerRadius: AppTheme.layout.radiusBadge, style: .continuous))
                 if let displayName, !displayName.isEmpty {
                     Text(displayName)
                         .font(AppTheme.fonts.title1)
-                        .foregroundColor(AppTheme.colors.fontPrimary)
+                        .foregroundColor(AppTheme.colors.textPrimary)
                 }
                 if let maskedVin {
                     Text(maskedVin)
                         .font(.system(size: 12, design: .monospaced))
-                        .foregroundColor(AppTheme.colors.fontSecondary)
+                        .foregroundColor(AppTheme.colors.textSecondary)
                 }
             }
 
             VStack(spacing: 8) {
                 Text("vehicle_binding_unbound_title")
                     .font(AppTheme.fonts.title1)
-                    .foregroundColor(AppTheme.colors.fontPrimary)
+                    .foregroundColor(AppTheme.colors.textPrimary)
                 Text("vehicle_binding_unbound_desc")
                     .font(AppTheme.fonts.subtext)
-                    .foregroundColor(AppTheme.colors.fontSecondary)
+                    .foregroundColor(AppTheme.colors.textSecondary)
                     .multilineTextAlignment(.center)
             }
 
             Button(action: onScan) {
                 HStack(spacing: 8) {
-                    Image(systemName: "qrcode.viewfinder")
+                    AppIcon(systemName: "qrcode.viewfinder")
                     Text("vehicle_binding_scan")
                 }
                 .font(AppTheme.fonts.title1)
-                .foregroundColor(.black)
+                .foregroundColor(AppTheme.colors.onBrand)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 14)
-                .background(AppTheme.colors.brandMain)
-                .clipShape(Capsule())
+                .background(AppTheme.colors.brand)
+                .clipShape(RoundedRectangle(cornerRadius: AppTheme.layout.radiusCard, style: .continuous))
             }
 
             HStack(spacing: 20) {
                 Button(action: onHowToBind) {
                     Text("vehicle_binding_how_to")
                         .font(AppTheme.fonts.subtext)
-                        .foregroundColor(AppTheme.colors.brandMain)
+                        .foregroundColor(AppTheme.colors.brand)
                 }
                 Button(action: onOrderDetail) {
                     Text("vehicle_binding_order_detail")
                         .font(AppTheme.fonts.subtext)
-                        .foregroundColor(AppTheme.colors.fontSecondary)
+                        .foregroundColor(AppTheme.colors.textSecondary)
                 }
             }
         }
         .padding(20)
         .frame(maxWidth: .infinity)
-        .background(AppTheme.colors.cardBackground)
-        .cornerRadius(AppTheme.layout.radiusLarge)
+        .background(AppTheme.colors.surface1)
+        .cornerRadius(AppTheme.layout.radiusPanel)
     }
 }
 
@@ -255,18 +255,18 @@ struct VehicleHowToBindSheet: View {
             HStack {
                 Text("vehicle_binding_how_to")
                     .font(AppTheme.fonts.title1)
-                    .foregroundColor(AppTheme.colors.fontPrimary)
+                    .foregroundColor(AppTheme.colors.textPrimary)
                 Spacer()
                 Button {
                     dismiss()
                 } label: {
-                    Image(systemName: "xmark")
-                        .foregroundColor(AppTheme.colors.fontSecondary)
+                    AppIcon(systemName: "xmark")
+                        .foregroundColor(AppTheme.colors.textSecondary)
                 }
             }
             Text("vehicle_binding_how_to_content")
                 .font(AppTheme.fonts.body)
-                .foregroundColor(AppTheme.colors.fontSecondary)
+                .foregroundColor(AppTheme.colors.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
             Spacer()
         }
@@ -298,11 +298,11 @@ struct VehicleBindingConfirmSheet: View {
             HStack {
                 Text("vehicle_binding_confirm_title")
                     .font(AppTheme.fonts.title1)
-                    .foregroundColor(AppTheme.colors.fontPrimary)
+                    .foregroundColor(AppTheme.colors.textPrimary)
                 Spacer()
                 Button(action: onCancel) {
-                    Image(systemName: "xmark")
-                        .foregroundColor(AppTheme.colors.fontSecondary)
+                    AppIcon(systemName: "xmark")
+                        .foregroundColor(AppTheme.colors.textSecondary)
                 }
                 .disabled(operationState.isSubmitting)
             }
@@ -310,20 +310,20 @@ struct VehicleBindingConfirmSheet: View {
             VStack(alignment: .leading, spacing: 6) {
                 Text("vehicle_binding_confirm_vin")
                     .font(.system(size: 11))
-                    .foregroundColor(AppTheme.colors.fontTertiary)
+                    .foregroundColor(AppTheme.colors.textTertiary)
                 Text(VehicleVinMask.mask(session.vin) ?? "****")
                     .font(.system(size: 15, design: .monospaced))
-                    .foregroundColor(AppTheme.colors.fontPrimary)
+                    .foregroundColor(AppTheme.colors.textPrimary)
                 if let state = session.state {
                     Text(stateText(state))
                         .font(.system(size: 11))
-                        .foregroundColor(AppTheme.colors.fontSecondary)
+                        .foregroundColor(AppTheme.colors.textSecondary)
                 }
             }
             .padding(12)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(AppTheme.colors.cardBackground)
-            .cornerRadius(AppTheme.layout.radiusSmall)
+            .background(AppTheme.colors.surface1)
+            .cornerRadius(AppTheme.layout.radiusBadge)
 
             statusSection
 
@@ -342,7 +342,7 @@ struct VehicleBindingConfirmSheet: View {
             VStack(alignment: .leading, spacing: 10) {
                 Text(LocalizedStringKey(blockReason.localizationKey))
                     .font(AppTheme.fonts.subtext)
-                    .foregroundColor(AppTheme.colors.fontPrimary)
+                    .foregroundColor(AppTheme.colors.textPrimary)
                     .fixedSize(horizontal: false, vertical: true)
                 if case .bound = blockReason {
                     actionButton(title: "vehicle_binding_done", action: onCancel)
@@ -351,7 +351,7 @@ struct VehicleBindingConfirmSheet: View {
                     Button(action: onCancel) {
                         Text("vehicle_binding_cancel")
                             .font(AppTheme.fonts.subtext)
-                            .foregroundColor(AppTheme.colors.fontTertiary)
+                            .foregroundColor(AppTheme.colors.textTertiary)
                             .frame(maxWidth: .infinity)
                     }
                 }
@@ -369,31 +369,31 @@ struct VehicleBindingConfirmSheet: View {
             Button(action: onCancel) {
                 Text("vehicle_binding_cancel")
                     .font(AppTheme.fonts.subtext)
-                    .foregroundColor(AppTheme.colors.fontTertiary)
+                    .foregroundColor(AppTheme.colors.textTertiary)
                     .frame(maxWidth: .infinity)
             }
         case .submitting:
             HStack(spacing: 10) {
-                ProgressView().tint(AppTheme.colors.brandMain)
+                ProgressView().tint(AppTheme.colors.brand)
                 Text("vehicle_binding_submitting")
                     .font(AppTheme.fonts.subtext)
-                    .foregroundColor(AppTheme.colors.fontSecondary)
+                    .foregroundColor(AppTheme.colors.textSecondary)
             }
         case .resultUnknown:
             VStack(alignment: .leading, spacing: 10) {
                 Text("vehicle_binding_result_unknown")
                     .font(AppTheme.fonts.subtext)
-                    .foregroundColor(AppTheme.colors.fontPrimary)
+                    .foregroundColor(AppTheme.colors.textPrimary)
                 if let lastFailure {
                     Text(LocalizedStringKey(lastFailure.localizationKey))
                         .font(.system(size: 11))
-                        .foregroundColor(AppTheme.colors.fontTertiary)
+                        .foregroundColor(AppTheme.colors.textTertiary)
                 }
                 if pollingExhausted {
                     // 达到退避上限：保持结果未知并保留手动刷新，不谎报成功/失败
                     Text("vehicle_binding_polling_exhausted")
                         .font(.system(size: 11))
-                        .foregroundColor(AppTheme.colors.fontTertiary)
+                        .foregroundColor(AppTheme.colors.textTertiary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 actionButton(title: "vehicle_binding_refresh_result", action: onRefresh)
@@ -401,22 +401,22 @@ struct VehicleBindingConfirmSheet: View {
         case .succeeded:
             VStack(alignment: .leading, spacing: 10) {
                 HStack(spacing: 8) {
-                    Image(systemName: "checkmark.circle.fill")
-                        .foregroundColor(AppTheme.colors.brandMain)
+                    AppIcon(systemName: "checkmark.circle.fill")
+                        .foregroundColor(AppTheme.colors.brand)
                     Text("vehicle_binding_bound")
                         .font(AppTheme.fonts.title1)
-                        .foregroundColor(AppTheme.colors.fontPrimary)
+                        .foregroundColor(AppTheme.colors.textPrimary)
                 }
                 Text("vehicle_binding_login_guidance")
                     .font(AppTheme.fonts.subtext)
-                    .foregroundColor(AppTheme.colors.fontSecondary)
+                    .foregroundColor(AppTheme.colors.textSecondary)
                 actionButton(title: "vehicle_binding_done", action: onCancel)
             }
         case .failed(let failure):
             VStack(alignment: .leading, spacing: 10) {
                 Text(LocalizedStringKey(failure.localizationKey))
                     .font(AppTheme.fonts.subtext)
-                    .foregroundColor(AppTheme.colors.fontPrimary)
+                    .foregroundColor(AppTheme.colors.textPrimary)
                     .fixedSize(horizontal: false, vertical: true)
                 actionButton(title: "vehicle_binding_rescan", action: onRescan)
             }
@@ -427,11 +427,11 @@ struct VehicleBindingConfirmSheet: View {
         Button(action: action) {
             Text(LocalizedStringKey(title))
                 .font(AppTheme.fonts.title1)
-                .foregroundColor(.black)
+                .foregroundColor(AppTheme.colors.onBrand)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 14)
-                .background(AppTheme.colors.brandMain)
-                .clipShape(Capsule())
+                .background(AppTheme.colors.brand)
+                .clipShape(RoundedRectangle(cornerRadius: AppTheme.layout.radiusCard, style: .continuous))
         }
     }
 
@@ -464,10 +464,10 @@ struct VehicleBindingScanFailureSheet: View {
         VStack(alignment: .leading, spacing: 16) {
             Text("vehicle_binding_alert_title")
                 .font(AppTheme.fonts.title1)
-                .foregroundColor(AppTheme.colors.fontPrimary)
+                .foregroundColor(AppTheme.colors.textPrimary)
             Text(LocalizedStringKey(failure.localizationKey))
                 .font(AppTheme.fonts.subtext)
-                .foregroundColor(AppTheme.colors.fontSecondary)
+                .foregroundColor(AppTheme.colors.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
 
             if action.allowsRetry {
@@ -495,11 +495,11 @@ struct VehicleBindingScanFailureSheet: View {
         Button(action: action) {
             Text(LocalizedStringKey(title))
                 .font(AppTheme.fonts.title1)
-                .foregroundColor(.black)
+                .foregroundColor(AppTheme.colors.onBrand)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 14)
-                .background(AppTheme.colors.brandMain)
-                .clipShape(Capsule())
+                .background(AppTheme.colors.brand)
+                .clipShape(RoundedRectangle(cornerRadius: AppTheme.layout.radiusCard, style: .continuous))
         }
     }
 
@@ -507,7 +507,7 @@ struct VehicleBindingScanFailureSheet: View {
         Button(action: action) {
             Text(LocalizedStringKey(title))
                 .font(AppTheme.fonts.subtext)
-                .foregroundColor(AppTheme.colors.fontTertiary)
+                .foregroundColor(AppTheme.colors.textTertiary)
                 .frame(maxWidth: .infinity)
         }
     }

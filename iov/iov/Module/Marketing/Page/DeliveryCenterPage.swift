@@ -36,10 +36,10 @@ struct DeliveryCenterPage: View {
                                         Text(deliveryCenter.name)
                                             .font(AppTheme.fonts.body)
                                             .bold()
-                                            .foregroundColor(AppTheme.colors.fontPrimary)
+                                            .foregroundColor(AppTheme.colors.textPrimary)
                                         Text(deliveryCenter.address)
                                             .font(AppTheme.fonts.subtext)
-                                            .foregroundColor(AppTheme.colors.fontSecondary)
+                                            .foregroundColor(AppTheme.colors.textSecondary)
                                             .multilineTextAlignment(.leading)
                                     }
                                     .padding(.vertical, 20)
@@ -49,7 +49,7 @@ struct DeliveryCenterPage: View {
                                 .buttonStyle(.plain)
                                 
                                 if index < state.deliveryCenterList.count - 1 {
-                                    Divider().background(Color.white.opacity(0.05))
+                                    Divider().background(AppTheme.colors.fillSubtle)
                                 }
                             }
                         }

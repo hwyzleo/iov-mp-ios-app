@@ -17,9 +17,9 @@ struct InfoTip: View {
             HStack {
                 Text(text)
                     .padding(10)
-                    .foregroundColor(.white)
-                    .background(Color.gray)
-                    .clipShape(RoundedRectangle(cornerRadius: 5))
+                    .foregroundColor(AppTheme.colors.textPrimary)
+                    .background(AppTheme.colors.surface2)
+                    .clipShape(RoundedRectangle(cornerRadius: AppTheme.layout.radiusHard))
                     .transition(.opacity)
                     .opacity(time == duration ? 0 : 1)
             }

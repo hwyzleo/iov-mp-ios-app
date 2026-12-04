@@ -36,7 +36,7 @@ struct MyAccountQrcodeView: View {
                                     VStack(alignment: .leading, spacing: 4) {
                                         Text(user.nickname)
                                             .font(AppTheme.fonts.title1)
-                                            .foregroundColor(AppTheme.colors.fontPrimary)
+                                            .foregroundColor(AppTheme.colors.textPrimary)
                                     }
                                     Spacer()
                                 }
@@ -53,30 +53,30 @@ struct MyAccountQrcodeView: View {
                                         .foregroundColor(.black) // 确保前景色为黑色
                                         .frame(width: 250, height: 250)
                                         .padding(10)
-                                        .background(Color.white)
-                                        .cornerRadius(12)
+                                        .background(AppTheme.colors.surfaceLight) // 二维码画布必须白底以保证可扫描
+                                        .cornerRadius(AppTheme.layout.radiusCard)
                                 } else {
                                     Rectangle()
-                                        .fill(Color.gray.opacity(0.1))
+                                        .fill(AppTheme.colors.fillSubtle)
                                         .frame(width: 250, height: 250)
                                         .overlay(Text("二维码生成失败"))
                                 }
                             } else {
                                 Rectangle()
-                                    .fill(Color.gray.opacity(0.1))
+                                    .fill(AppTheme.colors.fillSubtle)
                                     .frame(width: 250, height: 250)
                                     .overlay(Text("二维码生成中..."))
                             }
                             
                             Text("扫一扫上面的二维码，加我好友")
                                 .font(AppTheme.fonts.subtext)
-                                .foregroundColor(AppTheme.colors.fontSecondary)
+                                .foregroundColor(AppTheme.colors.textSecondary)
                                 .padding(.bottom, 30)
                         }
-                        .background(AppTheme.colors.cardBackground)
-                        .cornerRadius(20)
+                        .background(AppTheme.colors.surface1)
+                        .cornerRadius(AppTheme.layout.radiusPanel)
                         .padding(.horizontal, 40)
-                        .shadow(color: Color.black.opacity(0.05), radius: 10, x: 0, y: 5)
+                        .shadow(color: AppTheme.colors.shadowSoft, radius: 10, x: 0, y: 5)
                         
                         Spacer()
                         Spacer()

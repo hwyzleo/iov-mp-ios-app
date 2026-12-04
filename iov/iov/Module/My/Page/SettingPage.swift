@@ -94,14 +94,14 @@ extension SettingPage {
                                 VStack {
                                     HStack {
                                         Text(LocalizedStringKey("clear_cache"))
-                                            .foregroundStyle(AppTheme.colors.fontPrimary)
+                                            .foregroundStyle(AppTheme.colors.textPrimary)
                                             .font(AppTheme.fonts.body)
                                         Spacer()
                                         Text(cacheSizeDisplay)
-                                            .foregroundStyle(AppTheme.colors.fontSecondary)
+                                            .foregroundStyle(AppTheme.colors.textSecondary)
                                             .font(AppTheme.fonts.body)
-                                        Image(systemName: "chevron.right")
-                                            .foregroundColor(AppTheme.colors.fontSecondary)
+                                        AppIcon(systemName: "chevron.right")
+                                            .foregroundColor(AppTheme.colors.textSecondary)
                                             .font(AppTheme.fonts.body)
                                     }
                                     .padding(.top, 20)
@@ -118,19 +118,19 @@ extension SettingPage {
                             }) {
                                 HStack {
                                     Text(LocalizedStringKey("about_us"))
-                                        .foregroundStyle(AppTheme.colors.fontPrimary)
+                                        .foregroundStyle(AppTheme.colors.textPrimary)
                                         .font(AppTheme.fonts.body)
                                     Spacer()
                                     Text("\(appVersion)")
-                                        .foregroundStyle(AppTheme.colors.fontSecondary)
+                                        .foregroundStyle(AppTheme.colors.textSecondary)
                                         .font(AppTheme.fonts.body)
                                     if(isMock) {
                                         Text("(Mock)")
-                                            .foregroundStyle(AppTheme.colors.fontSecondary)
+                                            .foregroundStyle(AppTheme.colors.textSecondary)
                                             .font(AppTheme.fonts.body)
                                     }
-                                    Image(systemName: "chevron.right")
-                                        .foregroundColor(AppTheme.colors.fontSecondary)
+                                    AppIcon(systemName: "chevron.right")
+                                        .foregroundColor(AppTheme.colors.textSecondary)
                                         .font(AppTheme.fonts.body)
                                 }
                                 .padding(.vertical, 20)
@@ -144,14 +144,14 @@ extension SettingPage {
                             TextField("", text: $apiUrl)
                                 .frame(height: 35)
                                 .textFieldStyle(.plain)
-                                .foregroundColor(AppTheme.colors.fontPrimary)
+                                .foregroundColor(AppTheme.colors.textPrimary)
                                 .padding()
-                                .background(AppTheme.colors.cardBackground)
-                                .cornerRadius(AppTheme.layout.radiusMedium)
+                                .background(AppTheme.colors.surface1)
+                                .cornerRadius(AppTheme.layout.radiusCard)
                         }
                         
                         if(AppGlobalState.shared.isLogin) {
-                            RoundedCornerButton(nameLocal: LocalizedStringKey("logout"), color: .black, bgColor: AppTheme.colors.brandMain) {
+                            RoundedCornerButton(nameLocal: LocalizedStringKey("logout"), color: AppTheme.colors.onBrand, bgColor: AppTheme.colors.brand) {
                                 showAlert = true
                             }
                             .padding(.top, 20)
@@ -225,10 +225,10 @@ struct PermissionManagementView: View {
                     VStack(alignment: .leading, spacing: 10) {
                         Text(LocalizedStringKey("permission_description_title"))
                             .font(AppTheme.fonts.title1)
-                            .foregroundColor(AppTheme.colors.fontPrimary)
+                            .foregroundColor(AppTheme.colors.textPrimary)
                         Text(LocalizedStringKey("permission_description_content"))
                             .font(AppTheme.fonts.body)
-                            .foregroundColor(AppTheme.colors.fontSecondary)
+                            .foregroundColor(AppTheme.colors.textSecondary)
                             .lineSpacing(4)
                     }
                     .padding(.vertical, 20)
@@ -366,18 +366,18 @@ struct PermissionItem: View {
         Button(action: action) {
             VStack(spacing: 0) {
                 HStack {
-                    Image(systemName: icon)
-                        .foregroundColor(AppTheme.colors.brandMain)
+                    AppIcon(systemName: icon)
+                        .foregroundColor(AppTheme.colors.brand)
                         .frame(width: 30)
                     Text(LocalizedStringKey(title))
                         .font(AppTheme.fonts.body)
-                        .foregroundColor(AppTheme.colors.fontPrimary)
+                        .foregroundColor(AppTheme.colors.textPrimary)
                     Spacer()
                     Text(LocalizedStringKey(status))
                         .font(AppTheme.fonts.subtext)
-                        .foregroundColor(AppTheme.colors.fontSecondary)
-                    Image(systemName: "chevron.right")
-                        .foregroundColor(AppTheme.colors.fontSecondary)
+                        .foregroundColor(AppTheme.colors.textSecondary)
+                    AppIcon(systemName: "chevron.right")
+                        .foregroundColor(AppTheme.colors.textSecondary)
                         .font(AppTheme.fonts.body)
                 }
                 .padding(.vertical, 20)
@@ -408,15 +408,15 @@ struct AboutUsView: View {
                             .resizable()
                             .aspectRatio(contentMode: .fit)
                             .frame(width: 80, height: 80)
-                            .cornerRadius(16)
+                            .cornerRadius(AppTheme.layout.radiusCard)
 
                         VStack(spacing: 5) {
                             Text("Open IOV")
                                 .font(AppTheme.fonts.title1)
-                                .foregroundColor(AppTheme.colors.fontPrimary)
+                                .foregroundColor(AppTheme.colors.textPrimary)
                             Text("Version \(appVersion)")
                                 .font(AppTheme.fonts.subtext)
-                                .foregroundColor(AppTheme.colors.fontSecondary)
+                                .foregroundColor(AppTheme.colors.textSecondary)
                         }
                     }
                     .padding(.top, 40)
@@ -450,11 +450,11 @@ struct AboutUsItem: View {
             HStack {
                 Text(LocalizedStringKey(title))
                     .font(AppTheme.fonts.body)
-                    .foregroundColor(AppTheme.colors.fontPrimary)
+                    .foregroundColor(AppTheme.colors.textPrimary)
                 Spacer()
                 Text(content)
                     .font(AppTheme.fonts.body)
-                    .foregroundColor(AppTheme.colors.fontSecondary)
+                    .foregroundColor(AppTheme.colors.textSecondary)
             }
             .padding(.vertical, 20)
             if !isLast {

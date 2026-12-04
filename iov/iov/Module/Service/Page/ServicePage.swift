@@ -55,7 +55,7 @@ extension ServicePage {
                                 Text(LocalizedStringKey("convenient_service"))
                                     .font(AppTheme.fonts.title1)
                                     .bold()
-                                    .foregroundColor(AppTheme.colors.fontPrimary)
+                                    .foregroundColor(AppTheme.colors.textPrimary)
                                 Spacer()
                             }
                             
@@ -76,22 +76,22 @@ extension ServicePage {
                                 // 地图组件区域
                                 ZStack {
                                     Rectangle()
-                                        .fill(Color.white.opacity(0.05))
+                                        .fill(AppTheme.colors.fillSubtle)
                                         .frame(height: 140)
                                     
-                                    Image(systemName: "map.fill")
+                                    AppIcon(systemName: "map.fill")
                                         .font(.system(size: 40))
-                                        .foregroundColor(AppTheme.colors.brandMain.opacity(0.2))
+                                        .foregroundColor(AppTheme.colors.brand.opacity(0.2))
                                     
                                     // 模拟车辆位置
                                     VStack {
-                                        Image(systemName: "location.north.fill")
-                                            .foregroundColor(AppTheme.colors.brandMain)
+                                        AppIcon(systemName: "location.north.fill")
+                                            .foregroundColor(AppTheme.colors.brand)
                                             .font(.system(size: 20))
-                                            .shadow(color: AppTheme.colors.brandMain, radius: 5)
+                                            .shadow(color: AppTheme.colors.brand, radius: 5)
                                     }
                                 }
-                                .cornerRadius(AppTheme.layout.radiusMedium, corners: [.topLeft, .topRight])
+                                .cornerRadius(AppTheme.layout.radiusCard, corners: [.topLeft, .topRight])
                                 
                                 // 最近站点信息
                                 VStack(alignment: .leading, spacing: 12) {
@@ -99,29 +99,29 @@ extension ServicePage {
                                         VStack(alignment: .leading, spacing: 4) {
                                             Text("特来电上海静安中心站")
                                                 .font(.system(size: 16, weight: .bold))
-                                                .foregroundColor(AppTheme.colors.fontPrimary)
+                                                .foregroundColor(AppTheme.colors.textPrimary)
                                             Text("上海市静安区南京西路1266号B3层")
                                                 .font(.system(size: 12))
-                                                .foregroundColor(AppTheme.colors.fontSecondary)
+                                                .foregroundColor(AppTheme.colors.textSecondary)
                                         }
                                         Spacer()
                                         VStack(alignment: .trailing, spacing: 4) {
                                             Text("1.2 km")
                                                 .font(.system(size: 14, weight: .medium))
-                                                .foregroundColor(AppTheme.colors.brandMain)
+                                                .foregroundColor(AppTheme.colors.brand)
                                             Text("离车距离")
                                                 .font(.system(size: 10))
-                                                .foregroundColor(AppTheme.colors.fontTertiary)
+                                                .foregroundColor(AppTheme.colors.textTertiary)
                                         }
                                     }
                                     
-                                    Divider().background(Color.white.opacity(0.05))
+                                    Divider().background(AppTheme.colors.fillSubtle)
                                     
                                     HStack {
                                         // 充电枪状态
                                         HStack(spacing: 8) {
-                                            StatusTag(label: "闲 8", color: .green)
-                                            StatusTag(label: "忙 4", color: .orange)
+                                            StatusTag(label: "闲 8", color: AppTheme.colors.electric)
+                                            StatusTag(label: "忙 4", color: AppTheme.colors.warning)
                                         }
                                         
                                         Spacer()
@@ -135,25 +135,25 @@ extension ServicePage {
                                             Text("/度")
                                                 .font(.system(size: 10))
                                         }
-                                        .foregroundColor(AppTheme.colors.fontPrimary)
+                                        .foregroundColor(AppTheme.colors.textPrimary)
                                     }
                                 }
                                 .padding(16)
-                                .background(Color.white.opacity(0.02))
-                                .cornerRadius(AppTheme.layout.radiusMedium, corners: [.bottomLeft, .bottomRight])
+                                .background(AppTheme.colors.fillGhost)
+                                .cornerRadius(AppTheme.layout.radiusCard, corners: [.bottomLeft, .bottomRight])
                             }
                             
                             // 附近站点汇总
                             HStack {
-                                Image(systemName: "bolt.car.fill")
-                                    .foregroundColor(AppTheme.colors.brandMain)
+                                AppIcon(systemName: "bolt.car.fill")
+                                    .foregroundColor(AppTheme.colors.brand)
                                 Text("发现附近共有 24 个充电站")
                                     .font(.system(size: 13))
-                                    .foregroundColor(AppTheme.colors.fontSecondary)
+                                    .foregroundColor(AppTheme.colors.textSecondary)
                                 Spacer()
-                                Image(systemName: "chevron.right")
+                                AppIcon(systemName: "chevron.right")
                                     .font(.system(size: 12))
-                                    .foregroundColor(AppTheme.colors.fontTertiary)
+                                    .foregroundColor(AppTheme.colors.textTertiary)
                             }
                             .padding(.horizontal, 4)
                         }
@@ -169,18 +169,18 @@ extension ServicePage {
                                     .resizable()
                                     .aspectRatio(contentMode: .fill)
                                     .frame(height: 140)
-                                    .cornerRadius(AppTheme.layout.radiusMedium, corners: [.topLeft, .topRight])
+                                    .cornerRadius(AppTheme.layout.radiusCard, corners: [.topLeft, .topRight])
                                     .clipped()
                                 
                                 LinearGradient(gradient: Gradient(colors: [.clear, .black.opacity(0.6)]), startPoint: .top, endPoint: .bottom)
-                                    .cornerRadius(AppTheme.layout.radiusMedium, corners: [.topLeft, .topRight])
+                                    .cornerRadius(AppTheme.layout.radiusCard, corners: [.topLeft, .topRight])
                                 
                                 HStack {
-                                    Image(systemName: "house.fill")
-                                        .foregroundColor(AppTheme.colors.brandMain)
+                                    AppIcon(systemName: "house.fill")
+                                        .foregroundColor(AppTheme.colors.brand)
                                     Text("全国共有 128 家售后服务中心")
                                         .font(.system(size: 14, weight: .medium))
-                                        .foregroundColor(.white)
+                                        .foregroundColor(AppTheme.colors.textPrimary)
                                 }
                                 .padding(16)
                             }
@@ -189,26 +189,26 @@ extension ServicePage {
                             VStack(alignment: .leading, spacing: 12) {
                                 Text("最近服务网点")
                                     .font(.system(size: 12))
-                                    .foregroundColor(AppTheme.colors.fontTertiary)
+                                    .foregroundColor(AppTheme.colors.textTertiary)
                                     .padding(.bottom, 4)
                                 
                                 HStack(alignment: .top) {
                                     VStack(alignment: .leading, spacing: 6) {
                                         Text("开源汽车上海虹桥维修中心")
                                             .font(.system(size: 16, weight: .bold))
-                                            .foregroundColor(AppTheme.colors.fontPrimary)
+                                            .foregroundColor(AppTheme.colors.textPrimary)
                                         Text("上海市闵行区申昆路1500号")
                                             .font(.system(size: 13))
-                                            .foregroundColor(AppTheme.colors.fontSecondary)
+                                            .foregroundColor(AppTheme.colors.textSecondary)
                                     }
                                     Spacer()
                                     VStack(alignment: .trailing, spacing: 4) {
                                         Text("3.5 km")
                                             .font(.system(size: 14, weight: .medium))
-                                            .foregroundColor(AppTheme.colors.brandMain)
+                                            .foregroundColor(AppTheme.colors.brand)
                                         Text("离车距离")
                                             .font(.system(size: 10))
-                                            .foregroundColor(AppTheme.colors.fontTertiary)
+                                            .foregroundColor(AppTheme.colors.textTertiary)
                                     }
                                 }
                                 
@@ -220,15 +220,15 @@ extension ServicePage {
                                         Spacer()
                                     }
                                     .padding(.vertical, 10)
-                                    .background(AppTheme.colors.brandMain.opacity(0.1))
-                                    .foregroundColor(AppTheme.colors.brandMain)
-                                    .cornerRadius(AppTheme.layout.radiusSmall)
+                                    .background(AppTheme.colors.brand.opacity(0.1))
+                                    .foregroundColor(AppTheme.colors.brand)
+                                    .cornerRadius(AppTheme.layout.radiusBadge)
                                 }
                                 .padding(.top, 8)
                             }
                             .padding(16)
-                            .background(Color.white.opacity(0.02))
-                            .cornerRadius(AppTheme.layout.radiusMedium, corners: [.bottomLeft, .bottomRight])
+                            .background(AppTheme.colors.fillGhost)
+                            .cornerRadius(AppTheme.layout.radiusCard, corners: [.bottomLeft, .bottomRight])
                         }
                         .appCardStyle()
                         
@@ -294,7 +294,7 @@ private struct SectionTitle: View {
         Text(LocalizedStringKey(titleKey))
             .font(AppTheme.fonts.title1)
             .bold()
-            .foregroundColor(AppTheme.colors.fontPrimary)
+            .foregroundColor(AppTheme.colors.textPrimary)
     }
 }
 
@@ -308,13 +308,13 @@ private struct ServiceIconItem: View {
         VStack(spacing: 12) {
             ZStack {
                 Circle()
-                    .fill(Color.white.opacity(0.05))
+                    .fill(AppTheme.colors.fillSubtle)
                     .frame(width: 48, height: 48)
                 
                 if useSystemIcon {
-                    Image(systemName: icon)
+                    AppIcon(systemName: icon)
                         .font(.system(size: 20))
-                        .foregroundColor(isAction ? AppTheme.colors.brandMain : AppTheme.colors.fontPrimary)
+                        .foregroundColor(isAction ? AppTheme.colors.brand : AppTheme.colors.textPrimary)
                 } else {
                     Image(icon)
                         .resizable()
@@ -324,7 +324,7 @@ private struct ServiceIconItem: View {
             
             Text(LocalizedStringKey(nameKey))
                 .font(.system(size: 12))
-                .foregroundColor(AppTheme.colors.fontSecondary)
+                .foregroundColor(AppTheme.colors.textSecondary)
         }
         .frame(maxWidth: .infinity)
     }
@@ -342,11 +342,11 @@ private struct ImageCard: View {
                 .aspectRatio(contentMode: .fill)
                 .frame(maxWidth: .infinity)
                 .frame(height: 100)
-                .cornerRadius(AppTheme.layout.radiusSmall)
+                .cornerRadius(AppTheme.layout.radiusBadge)
                 .clipped()
             
             LinearGradient(gradient: Gradient(colors: [.clear, .black.opacity(0.4)]), startPoint: .top, endPoint: .bottom)
-                .cornerRadius(AppTheme.layout.radiusSmall)
+                .cornerRadius(AppTheme.layout.radiusBadge)
             
             Text(title)
                 .font(.system(size: 14, weight: .bold))
@@ -364,21 +364,21 @@ private struct AfterSalesItem: View {
     var body: some View {
         HStack(spacing: 16) {
             ZStack {
-                RoundedRectangle(cornerRadius: 12)
-                    .fill(AppTheme.colors.brandMain.opacity(0.1))
+                RoundedRectangle(cornerRadius: AppTheme.layout.radiusCard)
+                    .fill(AppTheme.colors.brand.opacity(0.1))
                     .frame(width: 48, height: 48)
-                Image(systemName: icon)
+                AppIcon(systemName: icon)
                     .font(.system(size: 20))
-                    .foregroundColor(AppTheme.colors.brandMain)
+                    .foregroundColor(AppTheme.colors.brand)
             }
             
             VStack(alignment: .leading, spacing: 4) {
                 Text(title)
                     .font(.system(size: 16, weight: .bold))
-                    .foregroundColor(AppTheme.colors.fontPrimary)
+                    .foregroundColor(AppTheme.colors.textPrimary)
                 Text(subTitle)
                     .font(.system(size: 12))
-                    .foregroundColor(AppTheme.colors.fontSecondary)
+                    .foregroundColor(AppTheme.colors.textSecondary)
             }
             Spacer()
         }
@@ -395,7 +395,7 @@ private struct StatusTag: View {
             .padding(.horizontal, 8)
             .padding(.vertical, 4)
             .background(color.opacity(0.1))
-            .cornerRadius(4)
+            .cornerRadius(AppTheme.layout.radiusHard)
     }
 }
 

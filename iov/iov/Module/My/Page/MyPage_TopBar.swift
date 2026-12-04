@@ -24,7 +24,7 @@ extension MyPage {
                     Image("icon_scan_qrcode")
                         .resizable()
                         .renderingMode(.template)
-                        .foregroundColor(AppTheme.colors.fontPrimary)
+                        .foregroundColor(AppTheme.colors.textPrimary)
                         .frame(width: 24, height: 24)
                 }
                 .buttonStyle(.plain)
@@ -34,7 +34,7 @@ extension MyPage {
                     Image("qrCode")
                         .resizable()
                         .renderingMode(.template)
-                        .foregroundColor(AppTheme.colors.fontPrimary)
+                        .foregroundColor(AppTheme.colors.textPrimary)
                         .frame(width: 24, height: 24)
                 }
                 .buttonStyle(.plain)
@@ -47,7 +47,7 @@ extension MyPage {
                     Image("icon_setting")
                         .resizable()
                         .renderingMode(.template)
-                        .foregroundColor(AppTheme.colors.fontPrimary)
+                        .foregroundColor(AppTheme.colors.textPrimary)
                         .frame(width: 24, height: 24)
                 }
                 .buttonStyle(.plain)

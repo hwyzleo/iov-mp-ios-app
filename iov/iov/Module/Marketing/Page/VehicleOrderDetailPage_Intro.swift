@@ -37,14 +37,12 @@ extension VehicleOrderDetailPage {
                     }
                     .tabViewStyle(.page(indexDisplayMode: .never))
                     .frame(height: 200)
-                    .cornerRadius(AppTheme.layout.radiusMedium)
+                    .cornerRadius(AppTheme.layout.radiusCard)
                     
                     // 自定义指示器
                     HStack(spacing: 6) {
                         ForEach(0..<saleModelImages.count, id: \.self) { index in
-                            Capsule()
-                                .fill(currentIndex == index ? AppTheme.colors.brandMain : Color.white.opacity(0.3))
-                                .frame(width: currentIndex == index ? 16 : 6, height: 4)
+                            AppIndicatorBar(isActive: currentIndex == index)
                                 .animation(.spring(), value: currentIndex)
                         }
                     }
@@ -54,11 +52,11 @@ extension VehicleOrderDetailPage {
                 VStack(alignment: .leading, spacing: 12) {
                     Text(saleModelName)
                         .font(AppTheme.fonts.bigTitle)
-                        .foregroundColor(AppTheme.colors.fontPrimary)
+                        .foregroundColor(AppTheme.colors.textPrimary)
                     
                     Text(saleModelDesc)
                         .font(AppTheme.fonts.subtext)
-                        .foregroundColor(AppTheme.colors.fontSecondary)
+                        .foregroundColor(AppTheme.colors.textSecondary)
                         .lineSpacing(4)
                 }
                 .padding(.top, 20)

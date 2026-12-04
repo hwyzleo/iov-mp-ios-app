@@ -15,12 +15,12 @@ struct MallEmptyStateView: View {
 
     var body: some View {
         VStack(spacing: 12) {
-            Image(systemName: "bag")
+            AppIcon(systemName: "bag")
                 .font(.system(size: 34))
-                .foregroundColor(AppTheme.colors.fontTertiary)
+                .foregroundColor(AppTheme.colors.textTertiary)
             Text(LocalizedStringKey(textKey))
                 .font(AppTheme.fonts.body)
-                .foregroundColor(AppTheme.colors.fontSecondary)
+                .foregroundColor(AppTheme.colors.textSecondary)
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 48)
@@ -31,7 +31,7 @@ struct MallLoadingView: View {
     var body: some View {
         ProgressView()
             .progressViewStyle(.circular)
-            .tint(AppTheme.colors.brandMain)
+            .tint(AppTheme.colors.brand)
             .scaleEffect(1.6)
             .frame(maxWidth: .infinity)
             .padding(.vertical, 48)
@@ -47,18 +47,18 @@ struct MallErrorStateView: View {
         VStack(spacing: 14) {
             Text(LocalizedStringKey(failure.messageKey))
                 .font(AppTheme.fonts.body)
-                .foregroundColor(AppTheme.colors.fontSecondary)
+                .foregroundColor(AppTheme.colors.textSecondary)
                 .multilineTextAlignment(.center)
             if let retry = retry, failure.isRetryable {
                 Button(action: retry) {
                     Text(LocalizedStringKey("mall_retry"))
                         .font(AppTheme.fonts.body)
-                        .foregroundColor(AppTheme.colors.brandMain)
+                        .foregroundColor(AppTheme.colors.brand)
                         .padding(.horizontal, 20)
                         .padding(.vertical, 8)
                         .overlay(
-                            RoundedRectangle(cornerRadius: 16)
-                                .stroke(AppTheme.colors.brandMain, lineWidth: 1)
+                            RoundedRectangle(cornerRadius: AppTheme.layout.radiusCard)
+                                .stroke(AppTheme.colors.brand, lineWidth: 1)
                         )
                 }
                 .buttonStyle(.plain)
@@ -77,24 +77,24 @@ struct MallErrorBanner: View {
 
     var body: some View {
         HStack(spacing: 8) {
-            Image(systemName: "exclamationmark.circle")
-                .foregroundColor(AppTheme.colors.brandMain)
+            AppIcon(systemName: "exclamationmark.circle")
+                .foregroundColor(AppTheme.colors.brand)
             Text(LocalizedStringKey(failure.messageKey))
                 .font(AppTheme.fonts.subtext)
-                .foregroundColor(AppTheme.colors.fontSecondary)
+                .foregroundColor(AppTheme.colors.textSecondary)
                 .lineLimit(2)
             Spacer(minLength: 0)
             Button(action: dismiss) {
-                Image(systemName: "xmark")
+                AppIcon(systemName: "xmark")
                     .font(.system(size: 11, weight: .bold))
-                    .foregroundColor(AppTheme.colors.fontTertiary)
+                    .foregroundColor(AppTheme.colors.textTertiary)
             }
             .buttonStyle(.plain)
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 8)
-        .background(AppTheme.colors.cardBackground)
-        .cornerRadius(AppTheme.layout.radiusSmall)
+        .background(AppTheme.colors.surface1)
+        .cornerRadius(AppTheme.layout.radiusBadge)
         .padding(.horizontal, AppTheme.layout.margin)
     }
 }
@@ -104,7 +104,7 @@ struct MallErrorBanner: View {
 struct MallCoverImage: View {
     let url: URL?
     var height: CGFloat?
-    var cornerRadius: CGFloat = AppTheme.layout.radiusMedium
+    var cornerRadius: CGFloat = AppTheme.layout.radiusCard
 
     var body: some View {
         // 用 `Color.clear` 占位 + overlay 放图片：
@@ -129,10 +129,10 @@ struct MallCoverImage: View {
 
     private var placeholder: some View {
         ZStack {
-            AppTheme.colors.cardBackground
-            Image(systemName: "photo")
+            AppTheme.colors.surface1
+            AppIcon(systemName: "photo")
                 .font(.system(size: 22))
-                .foregroundColor(AppTheme.colors.fontTertiary)
+                .foregroundColor(AppTheme.colors.textTertiary)
         }
     }
 }
@@ -146,15 +146,15 @@ struct MallPriceLabel: View {
             if let price = product.priceText {
                 Text(price)
                     .font(priceFont)
-                    .foregroundColor(AppTheme.colors.brandMain)
+                    .foregroundColor(AppTheme.colors.brand)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
             }
             if product.showsOriginalPrice, let original = product.originalPriceText {
                 Text(original)
                     .font(.system(size: 11))
-                    .foregroundColor(AppTheme.colors.fontTertiary)
-                    .strikethrough(true, color: AppTheme.colors.fontTertiary)
+                    .foregroundColor(AppTheme.colors.textTertiary)
+                    .strikethrough(true, color: AppTheme.colors.textTertiary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
             }
@@ -176,7 +176,7 @@ struct MallProductCard: View {
                 MallCoverImage(url: product.coverURL, height: 124)
                 Text(product.title)
                     .font(.system(size: 13, weight: .medium))
-                    .foregroundColor(AppTheme.colors.fontPrimary)
+                    .foregroundColor(AppTheme.colors.textPrimary)
                     .lineLimit(2)
                     .multilineTextAlignment(.leading)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -185,8 +185,8 @@ struct MallProductCard: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(8)
-            .background(AppTheme.colors.cardBackground)
-            .cornerRadius(AppTheme.layout.radiusMedium)
+            .background(AppTheme.colors.surface1)
+            .cornerRadius(AppTheme.layout.radiusCard)
         }
         .buttonStyle(.plain)
     }
@@ -200,12 +200,12 @@ struct MallProductRow: View {
     var body: some View {
         Button(action: action) {
             HStack(spacing: 10) {
-                MallCoverImage(url: product.coverURL, height: 76, cornerRadius: AppTheme.layout.radiusSmall)
+                MallCoverImage(url: product.coverURL, height: 76, cornerRadius: AppTheme.layout.radiusBadge)
                     .frame(width: 76)
                 VStack(alignment: .leading, spacing: 6) {
                     Text(product.title)
                         .font(.system(size: 13, weight: .medium))
-                        .foregroundColor(AppTheme.colors.fontPrimary)
+                        .foregroundColor(AppTheme.colors.textPrimary)
                         .lineLimit(2)
                         .multilineTextAlignment(.leading)
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -216,8 +216,8 @@ struct MallProductRow: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(8)
-            .background(AppTheme.colors.cardBackground)
-            .cornerRadius(AppTheme.layout.radiusMedium)
+            .background(AppTheme.colors.surface1)
+            .cornerRadius(AppTheme.layout.radiusCard)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -277,7 +277,7 @@ struct MallSectionHeader: View {
         HStack {
             Text(LocalizedStringKey(titleKey))
                 .font(AppTheme.fonts.title1)
-                .foregroundColor(AppTheme.colors.fontPrimary)
+                .foregroundColor(AppTheme.colors.textPrimary)
             Spacer()
             if let trailingTextKey = trailingTextKey {
                 Button {
@@ -286,10 +286,10 @@ struct MallSectionHeader: View {
                     HStack(spacing: 2) {
                         Text(LocalizedStringKey(trailingTextKey))
                             .font(AppTheme.fonts.subtext)
-                        Image(systemName: "chevron.right")
+                        AppIcon(systemName: "chevron.right")
                             .font(.system(size: 10))
                     }
-                    .foregroundColor(AppTheme.colors.fontSecondary)
+                    .foregroundColor(AppTheme.colors.textSecondary)
                 }
                 .buttonStyle(.plain)
             }
@@ -308,11 +308,11 @@ struct MallPrimaryButton: View {
         Button(action: action) {
             Text(LocalizedStringKey(titleKey))
                 .font(.system(size: 15, weight: .semibold))
-                .foregroundColor(enabled ? .black : AppTheme.colors.fontTertiary)
+                .foregroundColor(enabled ? AppTheme.colors.onBrand : AppTheme.colors.textTertiary)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 12)
-                .background(enabled ? AppTheme.colors.brandMain : AppTheme.colors.cardBackground)
-                .cornerRadius(22)
+                .background(enabled ? AppTheme.colors.brand : AppTheme.colors.surface1)
+                .cornerRadius(AppTheme.layout.radiusPanel)
         }
         .buttonStyle(.plain)
         .disabled(!enabled)

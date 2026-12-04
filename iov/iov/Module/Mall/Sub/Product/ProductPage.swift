@@ -185,11 +185,11 @@ struct ProductPage: View {
             if let toast = model.toastKey {
                 Text(LocalizedStringKey(toast))
                     .font(AppTheme.fonts.body)
-                    .foregroundColor(.white)
+                    .foregroundColor(AppTheme.colors.textPrimary)
                     .padding(.horizontal, 16)
                     .padding(.vertical, 10)
-                    .background(Color.black.opacity(0.75))
-                    .cornerRadius(18)
+                    .background(AppTheme.colors.maskOpaque)
+                    .cornerRadius(AppTheme.layout.radiusCard)
                     .padding(.bottom, 90)
                     .onAppear {
                         DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
@@ -218,31 +218,31 @@ struct ProductPage: View {
                 VStack(alignment: .leading, spacing: 8) {
                     Text(detail.title)
                         .font(.system(size: 18, weight: .bold))
-                        .foregroundColor(AppTheme.colors.fontPrimary)
+                        .foregroundColor(AppTheme.colors.textPrimary)
 
                     if let summary = detail.summary, !summary.isEmpty {
                         Text(summary)
                             .font(AppTheme.fonts.subtext)
-                            .foregroundColor(AppTheme.colors.fontSecondary)
+                            .foregroundColor(AppTheme.colors.textSecondary)
                     }
 
                     HStack(alignment: .firstTextBaseline, spacing: 8) {
                         if let price = detail.priceText {
                             Text(price)
                                 .font(.system(size: 22, weight: .bold, design: .rounded))
-                                .foregroundColor(AppTheme.colors.brandMain)
+                                .foregroundColor(AppTheme.colors.brand)
                         }
                         if detail.showsOriginalPrice, let original = detail.originalPriceText {
                             Text(original)
                                 .font(.system(size: 12))
-                                .foregroundColor(AppTheme.colors.fontTertiary)
-                                .strikethrough(true, color: AppTheme.colors.fontTertiary)
+                                .foregroundColor(AppTheme.colors.textTertiary)
+                                .strikethrough(true, color: AppTheme.colors.textTertiary)
                         }
                     }
                 }
                 .padding(.horizontal, AppTheme.layout.margin)
 
-                Divider().background(Color.white.opacity(0.06))
+                Divider().background(AppTheme.colors.borderSubtle)
 
                 ProductBodyView(detail: detail)
                     .padding(.horizontal, AppTheme.layout.margin)
@@ -266,12 +266,12 @@ struct ProductPage: View {
             } label: {
                 Text(LocalizedStringKey("mall_add_to_cart"))
                     .font(.system(size: 14, weight: .semibold))
-                    .foregroundColor(AppTheme.colors.brandMain)
+                    .foregroundColor(AppTheme.colors.brand)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 12)
                     .overlay(
-                        RoundedRectangle(cornerRadius: 22)
-                            .stroke(AppTheme.colors.brandMain, lineWidth: 1)
+                        RoundedRectangle(cornerRadius: AppTheme.layout.radiusPanel)
+                            .stroke(AppTheme.colors.brand, lineWidth: 1)
                     )
             }
             .buttonStyle(.plain)
@@ -286,11 +286,11 @@ struct ProductPage: View {
             } label: {
                 Text(LocalizedStringKey("mall_buy_now"))
                     .font(.system(size: 14, weight: .semibold))
-                    .foregroundColor(.black)
+                    .foregroundColor(AppTheme.colors.onBrand)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 12)
-                    .background(AppTheme.colors.brandMain)
-                    .cornerRadius(22)
+                    .background(AppTheme.colors.brand)
+                    .cornerRadius(AppTheme.layout.radiusPanel)
             }
             .buttonStyle(.plain)
             .disabled(model.busy)
@@ -305,7 +305,7 @@ struct ProductPage: View {
             Button {
                 intent.onDecreaseQuantity()
             } label: {
-                Image(systemName: "minus")
+                AppIcon(systemName: "minus")
                     .font(.system(size: 11, weight: .bold))
                     .frame(width: 24, height: 24)
             }
@@ -313,23 +313,23 @@ struct ProductPage: View {
 
             Text("\(model.quantity)")
                 .font(.system(size: 14, weight: .medium))
-                .foregroundColor(AppTheme.colors.fontPrimary)
+                .foregroundColor(AppTheme.colors.textPrimary)
                 .frame(minWidth: 20)
 
             Button {
                 intent.onIncreaseQuantity()
             } label: {
-                Image(systemName: "plus")
+                AppIcon(systemName: "plus")
                     .font(.system(size: 11, weight: .bold))
                     .frame(width: 24, height: 24)
             }
             .buttonStyle(.plain)
         }
-        .foregroundColor(AppTheme.colors.fontPrimary)
+        .foregroundColor(AppTheme.colors.textPrimary)
         .padding(.horizontal, 6)
         .padding(.vertical, 4)
-        .background(AppTheme.colors.cardBackground)
-        .cornerRadius(16)
+        .background(AppTheme.colors.surface1)
+        .cornerRadius(AppTheme.layout.radiusCard)
     }
 }
 
@@ -382,12 +382,12 @@ struct ProductBodyView: View {
             } else if let text = detail.bodyText, !text.isEmpty {
                 Text(text)
                     .font(AppTheme.fonts.body)
-                    .foregroundColor(AppTheme.colors.fontSecondary)
+                    .foregroundColor(AppTheme.colors.textSecondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
             } else {
                 Text(LocalizedStringKey("mall_product_no_detail"))
                     .font(AppTheme.fonts.subtext)
-                    .foregroundColor(AppTheme.colors.fontTertiary)
+                    .foregroundColor(AppTheme.colors.textTertiary)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
         }

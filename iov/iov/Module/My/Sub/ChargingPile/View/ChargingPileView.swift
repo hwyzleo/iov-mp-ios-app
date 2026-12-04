@@ -23,11 +23,11 @@ struct ChargingPileView: View {
                 Image("ChargingPileBanner1")
                     .resizable()
                     .scaledToFit()
-                    .cornerRadius(5)
+                    .cornerRadius(AppTheme.layout.radiusHard)
                 VStack {
                     HStack {
                         Text("全面防护")
-                            .foregroundColor(.black)
+                            .foregroundColor(AppTheme.colors.textPrimary)
                             .font(.system(size: 18))
                             .bold()
                         Spacer()
@@ -35,55 +35,55 @@ struct ChargingPileView: View {
                     HStack {
                         Rectangle()
                             .frame(width: 40, height: 1)
-                            .foregroundColor(.red)
+                            .foregroundColor(AppTheme.colors.warningAlt)
                         Spacer()
                     }
                     HStack(alignment: .top) {
                         VStack(alignment: .leading) {
                             Text("· 过压/过欠保护")
-                                .foregroundColor(.black)
+                                .foregroundColor(AppTheme.colors.textPrimary)
                                 .font(.system(size: 14))
                                 .padding(.bottom, 1)
                             Text("· 漏电/短路保护")
-                                .foregroundColor(.black)
+                                .foregroundColor(AppTheme.colors.textPrimary)
                                 .font(.system(size: 14))
                                 .padding(.bottom, 1)
                             Text("· 过流/过温保护")
-                                .foregroundColor(.black)
+                                .foregroundColor(AppTheme.colors.textPrimary)
                                 .font(.system(size: 14))
                                 .padding(.bottom, 1)
                             Text("· 继电器黏连保护")
-                                .foregroundColor(.black)
+                                .foregroundColor(AppTheme.colors.textPrimary)
                                 .font(.system(size: 14))
                                 .padding(.bottom, 1)
                         }
                         Spacer()
                         VStack(alignment: .leading) {
                             Text("· 接地连续性保护")
-                                .foregroundColor(.black)
+                                .foregroundColor(AppTheme.colors.textPrimary)
                                 .font(.system(size: 14))
                                 .padding(.bottom, 1)
                             Text("· IP55防尘防水")
-                                .foregroundColor(.black)
+                                .foregroundColor(AppTheme.colors.textPrimary)
                                 .font(.system(size: 14))
                                 .padding(.bottom, 1)
                             Text("· UL94V-0阻燃保护")
-                                .foregroundColor(.black)
+                                .foregroundColor(AppTheme.colors.textPrimary)
                                 .font(.system(size: 14))
                                 .padding(.bottom, 1)
                         }
                     }
                 }
                 .padding(20)
-                .background(Color(hex: 0xf5f7f6))
+                .background(AppTheme.colors.surface1)
                 Image("ChargingPileBanner2")
                     .resizable()
                     .scaledToFit()
-                    .cornerRadius(5)
+                    .cornerRadius(AppTheme.layout.radiusHard)
                 VStack {
                     HStack {
                         Text("美学灯语设计，心动“呼吸”灯效")
-                            .foregroundColor(.black)
+                            .foregroundColor(AppTheme.colors.textPrimary)
                             .font(.system(size: 18))
                             .bold()
                         Spacer()
@@ -91,22 +91,22 @@ struct ChargingPileView: View {
                     HStack {
                         Rectangle()
                             .frame(width: 40, height: 1)
-                            .foregroundColor(.red)
+                            .foregroundColor(AppTheme.colors.warningAlt)
                         Spacer()
                     }
                     HStack(alignment: .top) {
                         Text("白色")
-                            .foregroundColor(.black)
+                            .foregroundColor(AppTheme.colors.textPrimary)
                             .font(.system(size: 14))
                             .padding(.trailing, 40)
                         VStack(alignment: .leading) {
                             HStack {
                                 Text("常亮")
-                                    .foregroundColor(.black)
+                                    .foregroundColor(AppTheme.colors.textPrimary)
                                     .font(.system(size: 14))
                                     .padding(.trailing, 40)
                                 Text("准备就绪，待机状态")
-                                    .foregroundColor(.black)
+                                    .foregroundColor(AppTheme.colors.textPrimary)
                                     .font(.system(size: 14))
                             }
                         }
@@ -115,17 +115,17 @@ struct ChargingPileView: View {
                     .padding(.bottom, 1)
                     HStack(alignment: .top) {
                         Text("蓝色")
-                            .foregroundColor(.black)
+                            .foregroundColor(AppTheme.colors.textPrimary)
                             .font(.system(size: 14))
                             .padding(.trailing, 40)
                         VStack(alignment: .leading) {
                             HStack {
                                 Text("常亮")
-                                    .foregroundColor(.black)
+                                    .foregroundColor(AppTheme.colors.textPrimary)
                                     .font(.system(size: 14))
                                     .padding(.trailing, 40)
                                 Text("车桩连接状态")
-                                    .foregroundColor(.black)
+                                    .foregroundColor(AppTheme.colors.textPrimary)
                                     .font(.system(size: 14))
                             }
                         }
@@ -134,27 +134,27 @@ struct ChargingPileView: View {
                     .padding(.bottom, 1)
                     HStack(alignment: .top) {
                         Text("绿色")
-                            .foregroundColor(.black)
+                            .foregroundColor(AppTheme.colors.textPrimary)
                             .font(.system(size: 14))
                             .padding(.trailing, 40)
                         VStack(alignment: .leading) {
                             HStack {
                                 Text("常亮")
-                                    .foregroundColor(.black)
+                                    .foregroundColor(AppTheme.colors.textPrimary)
                                     .font(.system(size: 14))
                                     .padding(.trailing, 40)
                                 Text("充电已完成")
-                                    .foregroundColor(.black)
+                                    .foregroundColor(AppTheme.colors.textPrimary)
                                     .font(.system(size: 14))
                             }
                             .padding(.bottom, 1)
                             HStack {
                                 Text("呼吸")
-                                    .foregroundColor(.black)
+                                    .foregroundColor(AppTheme.colors.textPrimary)
                                     .font(.system(size: 14))
                                     .padding(.trailing, 40)
                                 Text("努力充电中")
-                                    .foregroundColor(.black)
+                                    .foregroundColor(AppTheme.colors.textPrimary)
                                     .font(.system(size: 14))
                             }
                         }
@@ -163,37 +163,37 @@ struct ChargingPileView: View {
                     .padding(.bottom, 1)
                     HStack(alignment: .top) {
                         Text("红色")
-                            .foregroundColor(.black)
+                            .foregroundColor(AppTheme.colors.textPrimary)
                             .font(.system(size: 14))
                             .padding(.trailing, 40)
                         VStack(alignment: .leading) {
                             HStack {
                                 Text("常亮")
-                                    .foregroundColor(.black)
+                                    .foregroundColor(AppTheme.colors.textPrimary)
                                     .font(.system(size: 14))
                                     .padding(.trailing, 40)
                                 Text("设备故障")
-                                    .foregroundColor(.black)
+                                    .foregroundColor(AppTheme.colors.textPrimary)
                                     .font(.system(size: 14))
                             }
                             .padding(.bottom, 1)
                             HStack {
                                 Text("呼吸")
-                                    .foregroundColor(.black)
+                                    .foregroundColor(AppTheme.colors.textPrimary)
                                     .font(.system(size: 14))
                                     .padding(.trailing, 40)
                                 Text("OTA远程升级中")
-                                    .foregroundColor(.black)
+                                    .foregroundColor(AppTheme.colors.textPrimary)
                                     .font(.system(size: 14))
                             }
                             .padding(.bottom, 1)
                             HStack {
                                 Text("闪烁3次")
-                                    .foregroundColor(.black)
+                                    .foregroundColor(AppTheme.colors.textPrimary)
                                     .font(.system(size: 14))
                                     .padding(.trailing, 17)
                                 Text("急停动作")
-                                    .foregroundColor(.black)
+                                    .foregroundColor(AppTheme.colors.textPrimary)
                                     .font(.system(size: 14))
                             }
                         }
@@ -201,7 +201,7 @@ struct ChargingPileView: View {
                     }
                 }
                 .padding(20)
-                .background(Color(hex: 0xf5f7f6))
+                .background(AppTheme.colors.surface1)
                 Spacer()
             }
             .padding(20)
@@ -233,11 +233,11 @@ private extension ChargingPileView {
                                     Text(name)
                                         .font(.system(size: 14, weight: .bold))
                                         .overlay(Rectangle().frame(height: 2).offset(y: 4) ,alignment: .bottom)
-                                        .foregroundColor(.black)
+                                        .foregroundColor(AppTheme.colors.textPrimary)
                                 }else{
                                     Text(name)
                                         .font(.system(size: 14))
-                                        .foregroundColor(.gray)
+                                        .foregroundColor(AppTheme.colors.textSecondary)
                                 }
                             })
                             .padding(.trailing, 10)
@@ -351,7 +351,7 @@ private extension ChargingPileView {
                             Spacer()
                             VStack {
                                 Circle()
-                                    .foregroundColor(.gray)
+                                    .foregroundColor(AppTheme.colors.textSecondary)
                                     .frame(width: 10, height: 10)
                                     .padding(.bottom, 5)
                                 Text("试驾")
@@ -364,7 +364,7 @@ private extension ChargingPileView {
                             Spacer()
                             VStack {
                                 Circle()
-                                    .foregroundColor(.gray)
+                                    .foregroundColor(AppTheme.colors.textSecondary)
                                     .frame(width: 10, height: 10)
                                     .padding(.bottom, 5)
                                 Text("订购")
@@ -377,7 +377,7 @@ private extension ChargingPileView {
                             Spacer()
                             VStack {
                                 Circle()
-                                    .foregroundColor(.gray)
+                                    .foregroundColor(AppTheme.colors.textSecondary)
                                     .frame(width: 10, height: 10)
                                     .padding(.bottom, 5)
                                 Text("支付")
@@ -401,11 +401,11 @@ private extension ChargingPileView {
                     .font(.system(size: 13))
             }
             .padding(10)
-            .foregroundColor(.black)
-            .background(Color.white)
+            .foregroundColor(AppTheme.colors.textPrimary)
+            .background(AppTheme.colors.surface2)
             .overlay(
-                RoundedRectangle(cornerRadius: 4)
-                    .stroke(Color.gray, lineWidth: 1)
+                RoundedRectangle(cornerRadius: AppTheme.layout.radiusHard)
+                    .stroke(AppTheme.colors.border, lineWidth: AppTheme.layout.borderWidth)
             )
         }
         

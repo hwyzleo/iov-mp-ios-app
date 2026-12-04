@@ -17,14 +17,14 @@ extension MySettingProfileView {
                 HStack {
                     Text(title)
                         .font(AppTheme.fonts.body)
-                        .foregroundColor(AppTheme.colors.fontPrimary)
+                        .foregroundColor(AppTheme.colors.textPrimary)
                     Spacer()
                     Text(value)
                         .font(AppTheme.fonts.body)
-                        .foregroundColor(AppTheme.colors.fontSecondary)
-                    Image(systemName: "chevron.right")
+                        .foregroundColor(AppTheme.colors.textSecondary)
+                    AppIcon(systemName: "chevron.right")
                         .font(AppTheme.fonts.body)
-                        .foregroundColor(AppTheme.colors.fontTertiary)
+                        .foregroundColor(AppTheme.colors.textTertiary)
                 }
                 .padding(.vertical, 20)
                 Divider()

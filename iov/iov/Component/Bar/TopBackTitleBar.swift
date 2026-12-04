@@ -13,7 +13,7 @@ struct TopBackTitleBar: View {
     @Environment(\.dismiss) private var dismiss
     var title: String?
     var titleLocal: LocalizedStringKey?
-    var color: Color = AppTheme.colors.fontPrimary
+    var color: Color = AppTheme.colors.textPrimary
     var action: (() -> Void)?
     var body: some View {
         ZStack {

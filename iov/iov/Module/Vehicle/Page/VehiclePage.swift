@@ -28,7 +28,7 @@ struct VehiclePage: View {
             case .loading:
                 ProgressView()
                     .progressViewStyle(.circular)
-                    .tint(AppTheme.colors.brandMain)
+                    .tint(AppTheme.colors.brand)
                     .scaleEffect(1.5)
             case .content:
                 contentView
@@ -209,28 +209,29 @@ extension VehiclePage {
             .appBackground()
         }
 
+        /// 走查用：无 ScrollView 的直排内容（页面内部同样调用此方法）
         @ViewBuilder
-        private func vehicleContent() -> some View {
+        func vehicleContent() -> some View {
             // 车况摘要：车锁**只**取快照字段（无值为「未知」，严禁默认值 / mock 冒充）
             HStack(spacing: 12) {
-                Image(systemName: "car.front.waves.up")
-                Image(systemName: "key.radiowaves.forward")
+                AppIcon(systemName: "car.front.waves.up")
+                AppIcon(systemName: "key.radiowaves.forward")
                 SnapshotFieldValueText(display: lockStateDisplay)
                     .font(AppTheme.fonts.subtext)
                     .bold()
                 if lockStateIsStale {
                     Text("remote_field_quality_stale")
                         .font(.system(size: 10))
-                        .foregroundColor(AppTheme.colors.brandMain)
+                        .foregroundColor(AppTheme.colors.brand)
                 }
-                Divider().frame(height: 12).background(Color.white.opacity(0.2))
+                Divider().frame(height: 12).background(AppTheme.colors.borderStrong)
                 Text("remote_snapshot_not_realtime_short")
                     .font(AppTheme.fonts.subtext)
                 Spacer()
-                Image(systemName: "chevron.right")
+                AppIcon(systemName: "chevron.right")
                     .font(.system(size: 14))
             }
-            .foregroundColor(AppTheme.colors.fontSecondary)
+            .foregroundColor(AppTheme.colors.textSecondary)
             .padding(.horizontal, 4)
 
             // 综合续航：**只取快照 `TOTAL_RANGE`**（无值即未知，不推算、不回落 mock）
@@ -238,14 +239,14 @@ extension VehiclePage {
                 HStack(alignment: .lastTextBaseline, spacing: 4) {
                     Text(totalRangeText)
                         .font(.system(size: 64, weight: .bold, design: .rounded))
-                        .foregroundColor(AppTheme.colors.fontPrimary)
+                        .foregroundColor(AppTheme.colors.textPrimary)
                     Text("km")
                         .font(AppTheme.fonts.title1)
-                        .foregroundColor(AppTheme.colors.fontSecondary)
+                        .foregroundColor(AppTheme.colors.textSecondary)
                 }
                 Text("remote_field_total_range")
                     .font(AppTheme.fonts.subtext)
-                    .foregroundColor(AppTheme.colors.fontTertiary)
+                    .foregroundColor(AppTheme.colors.textTertiary)
             }
             .padding(.vertical, 10)
 
@@ -255,24 +256,24 @@ extension VehiclePage {
                     EnergyProgress(icon: "bolt.fill",
                                    value: evRange,
                                    percentage: batterySoc,
-                                   color: Color(hex: "#00E676"))
+                                   color: AppTheme.colors.electric)
                     EnergyProgress(icon: "drop.fill",
                                    value: fuelRange,
                                    percentage: fuelLevel,
-                                   color: AppTheme.colors.brandMain)
+                                   color: AppTheme.colors.brand)
                 }
                 if energyDataExpired {
                     // STALE：值来自云端但已超 TTL，必须标注已过期（不得当作有效）
                     Text("remote_field_reason_stale_beyond_ttl")
                         .font(.system(size: 10))
-                        .foregroundColor(AppTheme.colors.brandMain)
+                        .foregroundColor(AppTheme.colors.brand)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 if fuelRangeIsDerived {
                     // 派生口径必须明示：燃油续航 = 总续航 − 纯电续航
                     Text("remote_energy_fuel_range_derived")
                         .font(.system(size: 10))
-                        .foregroundColor(AppTheme.colors.fontTertiary)
+                        .foregroundColor(AppTheme.colors.textTertiary)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
@@ -287,35 +288,36 @@ extension VehiclePage {
                     .padding(.vertical, 10)
             }
 
-            // 快捷控车入口（锁 / 车窗 / 寻车）
-            HStack {
+            // 快捷控车面板（锁 / 车窗 / 寻车）：硬朗档切角动作键，同一容器内分组
+            VehicleControlPanel(entries: [
                 // 图标反映“当前可执行的动作”：已落锁 → 解锁图标；未上锁 → 上锁图标
-                ControlButton(icon: "icon_lock",
-                              systemIcon: isLocked ? "lock.open.fill" : "lock.fill",
-                              name: isLocked ? "解锁" : "上锁",
-                              loading: actionBusy[.lock] ?? false,
-                              enabled: isEntryEnabled(.lock)) {
+                VehicleControlEntry(id: "lock",
+                                    icon: isLocked ? "lock.open.fill" : "lock.fill",
+                                    fallbackAsset: "icon_lock",
+                                    title: isLocked ? "解锁" : "上锁",
+                                    isPrimary: true,
+                                    loading: actionBusy[.lock] ?? false,
+                                    enabled: isEntryEnabled(.lock)) {
                     isLocked ? intent.onTapUnlock() : intent.onTapLock()
-                }
-                Spacer()
+                },
                 // P1/P2 · TBD-P12：车窗入口保留，参数交互不可用（不调接口）
-                // 图标反映“当前可执行的动作”：有窗未关 → 关窗图标；全关 → 开窗图标
-                ControlButton(icon: "icon_window",
-                              systemIcon: windowSystemIcon,
-                              name: windowActionName,
-                              loading: actionBusy[.window] ?? false,
-                              enabled: isEntryEnabled(.window)) {
+                VehicleControlEntry(id: "window",
+                                    icon: windowSystemIcon ?? "window.vertical.open",
+                                    fallbackAsset: "icon_window",
+                                    title: windowActionName,
+                                    loading: actionBusy[.window] ?? false,
+                                    enabled: isEntryEnabled(.window)) {
                     intent.onTapWindow(action: windowAnyOpen ? .close : .open)
-                }
-                Spacer()
-                ControlButton(icon: "icon_vehicle_search",
-                              name: "寻车",
-                              loading: actionBusy[.find] ?? false,
-                              enabled: isEntryEnabled(.find)) {
+                },
+                VehicleControlEntry(id: "find",
+                                    icon: "dot.radiowaves.left.and.right",
+                                    fallbackAsset: "icon_vehicle_search",
+                                    title: "寻车",
+                                    loading: actionBusy[.find] ?? false,
+                                    enabled: isEntryEnabled(.find)) {
                     intent.onTapFind()
                 }
-            }
-            .padding(.horizontal, 10)
+            ])
 
             // 操作结果区（九态渲染唯一出口）
             if let operation {
@@ -334,9 +336,14 @@ extension VehiclePage {
                 FeatureSection(title: "车内环境", detailText: "调节") {
                     VStack(spacing: 20) {
                         HStack(alignment: .firstTextBaseline, spacing: 2) {
+                            // 缺值 / 暂不支持时不得沿用读数级字号，避免「大字报」式占位文案
                             SnapshotFieldValueText(display: cabinTemperatureDisplay)
-                                .font(.system(size: 36, weight: .medium, design: .rounded))
-                                .foregroundColor(AppTheme.colors.fontPrimary)
+                                .font(cabinTemperatureIsValue
+                                      ? .system(size: 36, weight: .semibold, design: .rounded)
+                                      : .system(size: 15, weight: .medium))
+                                .foregroundColor(cabinTemperatureIsValue
+                                                 ? AppTheme.colors.textPrimary
+                                                 : AppTheme.colors.textSecondary)
                         }
 
                         HStack(spacing: 12) {
@@ -412,6 +419,12 @@ extension VehiclePage {
                 .contains { $0.quality == .stale || $0.isExpired }
         }
 
+        /// 车内温度为真实读数（而非「暂不支持 / 未知」占位）才使用读数级排版
+        private var cabinTemperatureIsValue: Bool {
+            if case .text = cabinTemperatureDisplay { return true }
+            return false
+        }
+
         private var cabinTemperatureDisplay: FieldValueDisplay {
             guard let field = snapshot.fields.first(where: { $0.fieldCode == RemoteControlFieldCatalog.climateCabinTemp }) else {
                 // P2 字段本期末启用：缺失按「暂不支持」，不得显示为「未知/数据异常」
@@ -483,16 +496,12 @@ private struct EnergyProgress: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 4) {
-                Image(systemName: icon).font(.system(size: 10)).foregroundColor(color)
-                Text(valueText).font(.system(size: 14, weight: .bold)).foregroundColor(AppTheme.colors.fontPrimary)
+                AppIcon(systemName: icon).font(.system(size: 10)).foregroundColor(color)
+                Text(valueText).font(.system(size: 14, weight: .bold)).foregroundColor(AppTheme.colors.textPrimary)
                 Spacer()
-                Text(percentageText).font(.system(size: 10)).foregroundColor(AppTheme.colors.fontSecondary)
+                Text(percentageText).font(.system(size: 10)).foregroundColor(AppTheme.colors.textSecondary)
             }
-            ZStack(alignment: .leading) {
-                Capsule().fill(Color.white.opacity(0.05)).frame(height: 4)
-                Capsule().fill(color).frame(width: 60 * CGFloat(percentage ?? 0) / 100, height: 4)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
+            AppProgressBar(percentage: Double(percentage ?? 0), tint: color, height: 4)
         }
     }
 
@@ -510,42 +519,6 @@ private struct EnergyProgress: View {
     }
 }
 
-private struct ControlButton: View {
-    var icon: String
-    /// 状态相关图标（SF Symbols）；不可用时回落到 `icon` 资源图
-    var systemIcon: String? = nil
-    var name: String
-    var loading: Bool
-    /// 能力门禁 / 限流 / busy 期间不可点（不可点即不得渲染 loading 之外的活性）
-    var enabled: Bool = true
-    var action: () -> Void
-
-    var body: some View {
-        VStack(spacing: 8) {
-            Button(action: action) {
-                ZStack {
-                    Circle().fill(AppTheme.colors.cardBackground).frame(width: 60, height: 60)
-                    if loading {
-                        ProgressView().tint(AppTheme.colors.brandMain)
-                    } else if let systemIcon, UIImage(systemName: systemIcon) != nil {
-                        Image(systemName: systemIcon)
-                            .font(.system(size: 22, weight: .medium))
-                            .foregroundColor(enabled ? AppTheme.colors.fontPrimary : AppTheme.colors.fontTertiary)
-                    } else {
-                        Image(icon)
-                            .resizable()
-                            .renderingMode(.template)
-                            .foregroundColor(enabled ? AppTheme.colors.fontPrimary : AppTheme.colors.fontTertiary)
-                            .frame(width: 24, height: 24)
-                    }
-                }
-            }
-            .disabled(!enabled || loading)
-            Text(name).font(AppTheme.fonts.subtext).foregroundColor(AppTheme.colors.fontSecondary)
-        }
-    }
-}
-
 private struct FeatureSection<Content: View>: View {
     var title: String
     var detailText: String
@@ -558,10 +531,10 @@ private struct FeatureSection<Content: View>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             HStack {
-                Text(title).font(AppTheme.fonts.title1).foregroundColor(AppTheme.colors.fontPrimary)
+                Text(title).font(AppTheme.fonts.title1).foregroundColor(AppTheme.colors.textPrimary)
                 Spacer()
-                Text(detailText).font(AppTheme.fonts.subtext).foregroundColor(AppTheme.colors.fontSecondary)
-                Image(systemName: "chevron.right").font(.system(size: 10)).foregroundColor(AppTheme.colors.fontTertiary)
+                Text(detailText).font(AppTheme.fonts.subtext).foregroundColor(AppTheme.colors.textSecondary)
+                AppIcon(systemName: "chevron.right").font(.system(size: 10)).foregroundColor(AppTheme.colors.textTertiary)
             }
             content
         }
@@ -581,10 +554,10 @@ private struct FeatureGridSection<Content: View>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             HStack {
-                Text(title).font(AppTheme.fonts.title1).foregroundColor(AppTheme.colors.fontPrimary)
+                Text(title).font(AppTheme.fonts.title1).foregroundColor(AppTheme.colors.textPrimary)
                 Spacer()
-                Text(detailText).font(AppTheme.fonts.subtext).foregroundColor(AppTheme.colors.fontSecondary)
-                Image(systemName: "chevron.right").font(.system(size: 10)).foregroundColor(AppTheme.colors.fontTertiary)
+                Text(detailText).font(AppTheme.fonts.subtext).foregroundColor(AppTheme.colors.textSecondary)
+                AppIcon(systemName: "chevron.right").font(.system(size: 10)).foregroundColor(AppTheme.colors.textTertiary)
             }
             HStack(spacing: 0) { content }
         }
@@ -597,8 +570,8 @@ private struct FeatureItem: View {
     var name: String
     var body: some View {
         VStack(spacing: 12) {
-            Image(systemName: icon).font(.system(size: 22)).foregroundColor(AppTheme.colors.brandMain)
-            Text(name).font(.system(size: 12)).foregroundColor(AppTheme.colors.fontPrimary)
+            AppIcon(systemName: icon, size: AppTheme.layout.iconSize, tint: AppTheme.colors.brand)
+            Text(name).font(.system(size: 12)).foregroundColor(AppTheme.colors.textPrimary)
         }
         .frame(maxWidth: .infinity)
     }
@@ -613,14 +586,15 @@ private struct QuickActionBtn: View {
     var body: some View {
         Button(action: action) {
             VStack(spacing: 4) {
-                Image(systemName: icon).font(.system(size: 18)).foregroundColor(AppTheme.colors.fontPrimary)
-                Text(label).font(.system(size: 11)).foregroundColor(AppTheme.colors.fontPrimary)
-                Text(sub).font(.system(size: 10)).foregroundColor(AppTheme.colors.fontSecondary)
+                AppIcon(systemName: icon, size: AppTheme.layout.iconSize, tier: .vehicle, tint: AppTheme.colors.textPrimary)
+                Text(label).font(.system(size: 11)).foregroundColor(AppTheme.colors.textPrimary)
+                Text(sub).font(.system(size: 10)).foregroundColor(AppTheme.colors.textSecondary)
             }
             .frame(maxWidth: .infinity)
-            .padding(.vertical, 12)
-            .background(Color.white.opacity(0.05))
-            .cornerRadius(AppTheme.layout.radiusSmall)
+            .padding(.vertical, 14)
+            .background(AppTheme.surfaces.key)
+            .background(AppTheme.surfaces.keySheen, alignment: .top)
+            .clipShape(RoundedRectangle(cornerRadius: AppTheme.layout.radiusCard, style: .continuous))
         }
         .buttonStyle(.plain)
     }

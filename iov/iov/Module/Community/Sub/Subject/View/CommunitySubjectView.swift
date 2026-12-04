@@ -82,7 +82,7 @@ extension CommunitySubjectView {
                                 .frame(height: 300)
                                 .scaledToFit()
                         }
-                        TopBackTitleBar(title: "话题", color: .white)
+                        TopBackTitleBar(title: "话题", color: AppTheme.colors.textPrimary)
                             .padding(.top, 60)
                         VStack {
                             VStack(alignment: .leading) {
@@ -114,7 +114,7 @@ extension CommunitySubjectView {
                                     }
                                     Text("\(subject.userCount)人参与 | \(subject.articleCount)条内容")
                                         .font(.system(size: 14))
-                                        .foregroundColor(.gray)
+                                        .foregroundColor(AppTheme.colors.textSecondary)
                                     Spacer()
                                 }
                                 .padding(10)
@@ -128,13 +128,13 @@ extension CommunitySubjectView {
                                 }
                                 .padding(10)
                                 .font(.system(size: 15))
-                                .foregroundColor(Color(hex: 0x5c2123))
-                                .background(Color(hex: 0xf2eceb))
+                                .foregroundColor(AppTheme.colors.warningAlt)
+                                .background(AppTheme.colors.fillEmphasis)
                             }
                             .frame(maxWidth: .infinity)
-                            .background(.white)
-                            .cornerRadius(5)
-                            .shadow(color: Color.gray, radius: 0.5, x: 0, y: 0)
+                            .background(AppTheme.colors.surface2)
+                            .cornerRadius(AppTheme.layout.radiusHard)
+                            .shadow(color: AppTheme.colors.shadowSoft, radius: 0.5, x: 0, y: 0)
                         }
                         .padding(20)
                         .padding(.top, 200)

@@ -23,7 +23,7 @@ extension VehicleModelConfigPage {
             VStack(spacing: 0) {
                 ZStack(alignment: .bottom) {
                     Ellipse()
-                        .fill(RadialGradient(colors: [Color.white.opacity(0.1), Color.clear], center: .center, startRadius: 0, endRadius: 150))
+                        .fill(RadialGradient(colors: [AppTheme.colors.fillEmphasis, Color.clear], center: .center, startRadius: 0, endRadius: 150))
                         .frame(width: 300, height: 60)
                         .blur(radius: 20)
                         .offset(y: 20)
@@ -42,7 +42,7 @@ extension VehicleModelConfigPage {
                                         .resizable()
                                         .aspectRatio(contentMode: .fit)
                                         .frame(maxWidth: .infinity)
-                                        .foregroundColor(.gray)
+                                        .foregroundColor(AppTheme.colors.textSecondary)
                                         .tag(index)
                                 }
                             }
@@ -57,16 +57,16 @@ extension VehicleModelConfigPage {
                     VStack(spacing: 8) {
                         Text(currentFeature.featureName)
                             .font(.system(size: 20, weight: .bold))
-                            .foregroundColor(AppTheme.colors.fontPrimary)
+                            .foregroundColor(AppTheme.colors.textPrimary)
                         
                         Text(currentFeature.featurePrice == 0 ? LocalizedStringKey("included") : "￥\(currentFeature.featurePrice.formatted())")
                             .font(AppTheme.fonts.body)
-                            .foregroundColor(AppTheme.colors.brandMain)
+                            .foregroundColor(AppTheme.colors.brand)
                         
                         if let desc = currentFeature.featureDesc, !desc.isEmpty {
                             Text(desc)
                                 .font(AppTheme.fonts.subtext)
-                                .foregroundColor(AppTheme.colors.fontSecondary)
+                                .foregroundColor(AppTheme.colors.textSecondary)
                                 .multilineTextAlignment(.center)
                                 .padding(.horizontal, 40)
                                 .padding(.top, 4)
@@ -94,15 +94,15 @@ extension VehicleModelConfigPage {
                                     
                                     Text(feature.featureName)
                                         .font(.system(size: 14, weight: selectedFeature?.featureCode == feature.featureCode ? .bold : .regular))
-                                        .foregroundColor(selectedFeature?.featureCode == feature.featureCode ? .white : AppTheme.colors.fontPrimary)
+                                        .foregroundColor(selectedFeature?.featureCode == feature.featureCode ? AppTheme.colors.textPrimary : AppTheme.colors.textPrimary)
                                 }
                                 .padding(.horizontal, 20)
                                 .padding(.vertical, 10)
-                                .background(selectedFeature?.featureCode == feature.featureCode ? AppTheme.colors.brandMain : AppTheme.colors.cardBackground)
-                                .cornerRadius(20)
+                                .background(selectedFeature?.featureCode == feature.featureCode ? AppTheme.colors.brand : AppTheme.colors.surface1)
+                                .cornerRadius(AppTheme.layout.radiusPanel)
                                 .overlay(
-                                    RoundedRectangle(cornerRadius: 20)
-                                        .stroke(AppTheme.colors.brandMain.opacity(0.3), lineWidth: selectedFeature?.featureCode == feature.featureCode ? 0 : 1)
+                                    RoundedRectangle(cornerRadius: AppTheme.layout.radiusPanel)
+                                        .stroke(AppTheme.colors.brand.opacity(0.3), lineWidth: selectedFeature?.featureCode == feature.featureCode ? 0 : 1)
                                 )
                             }
                             .buttonStyle(.plain)

@@ -111,7 +111,7 @@ struct CustomScannerView: View {
                             dismiss()
                         }
                     }) {
-                        Image(systemName: "chevron.left")
+                        AppIcon(systemName: "chevron.left")
                             .padding(40)
                             .contentShape(Rectangle())
                     }
@@ -131,13 +131,13 @@ struct CustomScannerView: View {
                     Spacer()
                     VStack {
                         Button(action: { toggleTorch() }) {
-                            Image(systemName: "flashlight.off.fill")
+                            AppIcon(systemName: "flashlight.off.fill")
                                 .font(.system(size: 20))
                         }
                         .frame(width: 45, height: 45)
-                        .background(.gray)
+                        .background(AppTheme.colors.surface3)
                         .clipShape(Circle())
-                        .shadow(color: Color.gray, radius: 1, x: 0, y: 0)
+                        .shadow(color: AppTheme.colors.shadowSoft, radius: 1, x: 0, y: 0)
                         .buttonStyle(.plain)
                         Spacer()
                             .frame(height: 15)
@@ -149,7 +149,7 @@ struct CustomScannerView: View {
                 .padding(20)
                 Spacer()
             }
-            .foregroundColor(.white)
+            .foregroundColor(AppTheme.colors.textPrimary)
         }
     }
 }

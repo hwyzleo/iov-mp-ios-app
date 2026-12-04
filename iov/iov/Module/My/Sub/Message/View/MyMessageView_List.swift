@@ -18,13 +18,13 @@ extension MyMessageView {
                 VStack {
                     HStack {
                         HStack {
-                            Image(systemName: icon)
+                            AppIcon(systemName: icon)
                                 .font(.system(size: 20))
                         }
                         .frame(width: 60, height: 60)
-                        .background(Color.white)
+                        .background(AppTheme.colors.surface2)
                         .clipShape(Circle())
-                        .shadow(color: Color.gray, radius: 1, x: 0, y: 0)
+                        .shadow(color: AppTheme.colors.shadowSoft, radius: 1, x: 0, y: 0)
                         .buttonStyle(.plain)
                         VStack(alignment: .leading) {
                             Text(title)

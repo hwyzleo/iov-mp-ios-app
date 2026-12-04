@@ -300,11 +300,11 @@ struct CartPage: View {
                 intent.onToggleSelectAll()
             } label: {
                 HStack(spacing: 6) {
-                    Image(systemName: model.isAllSelected ? "checkmark.circle.fill" : "circle")
-                        .foregroundColor(model.isAllSelected ? AppTheme.colors.brandMain : AppTheme.colors.fontTertiary)
+                    AppIcon(systemName: model.isAllSelected ? "checkmark.circle.fill" : "circle")
+                        .foregroundColor(model.isAllSelected ? AppTheme.colors.brand : AppTheme.colors.textTertiary)
                     Text(LocalizedStringKey("mall_select_all"))
                         .font(AppTheme.fonts.subtext)
-                        .foregroundColor(AppTheme.colors.fontSecondary)
+                        .foregroundColor(AppTheme.colors.textSecondary)
                 }
             }
             .buttonStyle(.plain)
@@ -314,10 +314,10 @@ struct CartPage: View {
             VStack(alignment: .trailing, spacing: 2) {
                 Text(LocalizedStringKey("mall_total"))
                     .font(.system(size: 10))
-                    .foregroundColor(AppTheme.colors.fontTertiary)
+                    .foregroundColor(AppTheme.colors.textTertiary)
                 Text(MallMoney.display(fen: model.selectedTotalFen) ?? MallMoney.display(fen: 0)!)
                     .font(.system(size: 16, weight: .bold, design: .rounded))
-                    .foregroundColor(AppTheme.colors.brandMain)
+                    .foregroundColor(AppTheme.colors.brand)
             }
 
             Button {
@@ -325,11 +325,11 @@ struct CartPage: View {
             } label: {
                 Text(LocalizedStringKey("mall_checkout"))
                     .font(.system(size: 14, weight: .semibold))
-                    .foregroundColor(model.selectedItemIds.isEmpty ? AppTheme.colors.fontTertiary : .black)
+                    .foregroundColor(model.selectedItemIds.isEmpty ? AppTheme.colors.textTertiary : .black)
                     .padding(.horizontal, 22)
                     .padding(.vertical, 10)
-                    .background(model.selectedItemIds.isEmpty ? AppTheme.colors.cardBackground : AppTheme.colors.brandMain)
-                    .cornerRadius(20)
+                    .background(model.selectedItemIds.isEmpty ? AppTheme.colors.surface1 : AppTheme.colors.brand)
+                    .cornerRadius(AppTheme.layout.radiusPanel)
             }
             .buttonStyle(.plain)
             .disabled(model.selectedItemIds.isEmpty || model.busy)
@@ -353,31 +353,31 @@ private struct CartRow: View {
     var body: some View {
         HStack(alignment: .top, spacing: 10) {
             Button(action: onToggle) {
-                Image(systemName: selected ? "checkmark.circle.fill" : "circle")
-                    .foregroundColor(selected ? AppTheme.colors.brandMain : AppTheme.colors.fontTertiary)
+                AppIcon(systemName: selected ? "checkmark.circle.fill" : "circle")
+                    .foregroundColor(selected ? AppTheme.colors.brand : AppTheme.colors.textTertiary)
             }
             .buttonStyle(.plain)
             .padding(.top, 2)
 
-            MallCoverImage(url: item.coverURL, height: 76, cornerRadius: AppTheme.layout.radiusSmall)
+            MallCoverImage(url: item.coverURL, height: 76, cornerRadius: AppTheme.layout.radiusBadge)
                 .frame(width: 76)
 
             VStack(alignment: .leading, spacing: 6) {
                 Text(item.title)
                     .font(.system(size: 14, weight: .medium))
-                    .foregroundColor(AppTheme.colors.fontPrimary)
+                    .foregroundColor(AppTheme.colors.textPrimary)
                     .lineLimit(2)
 
                 if !item.isOnSale {
                     Text(LocalizedStringKey("mall_product_off_sale"))
                         .font(.system(size: 10))
-                        .foregroundColor(AppTheme.colors.fontTertiary)
+                        .foregroundColor(AppTheme.colors.textTertiary)
                 }
 
                 HStack {
                     Text(item.priceText ?? "")
                         .font(.system(size: 14, weight: .bold, design: .rounded))
-                        .foregroundColor(AppTheme.colors.brandMain)
+                        .foregroundColor(AppTheme.colors.brand)
                     Spacer()
                     quantityControl
                 }
@@ -385,46 +385,46 @@ private struct CartRow: View {
                 HStack {
                     Spacer()
                     Button(action: onRemove) {
-                        Image(systemName: "trash")
+                        AppIcon(systemName: "trash")
                             .font(.system(size: 12))
-                            .foregroundColor(AppTheme.colors.fontTertiary)
+                            .foregroundColor(AppTheme.colors.textTertiary)
                     }
                     .buttonStyle(.plain)
                 }
             }
         }
         .padding(10)
-        .background(AppTheme.colors.cardBackground)
-        .cornerRadius(AppTheme.layout.radiusMedium)
+        .background(AppTheme.colors.surface1)
+        .cornerRadius(AppTheme.layout.radiusCard)
     }
 
     private var quantityControl: some View {
         HStack(spacing: 8) {
             Button(action: onDecrease) {
-                Image(systemName: "minus")
+                AppIcon(systemName: "minus")
                     .font(.system(size: 10, weight: .bold))
                     .frame(width: 20, height: 20)
                     .background(AppTheme.colors.background)
-                    .cornerRadius(10)
+                    .cornerRadius(AppTheme.layout.radiusBadge)
             }
             .buttonStyle(.plain)
             .disabled(item.quantity <= 1)
 
             Text("\(item.quantity)")
                 .font(.system(size: 13, weight: .medium))
-                .foregroundColor(AppTheme.colors.fontPrimary)
+                .foregroundColor(AppTheme.colors.textPrimary)
                 .frame(minWidth: 18)
 
             Button(action: onIncrease) {
-                Image(systemName: "plus")
+                AppIcon(systemName: "plus")
                     .font(.system(size: 10, weight: .bold))
                     .frame(width: 20, height: 20)
                     .background(AppTheme.colors.background)
-                    .cornerRadius(10)
+                    .cornerRadius(AppTheme.layout.radiusBadge)
             }
             .buttonStyle(.plain)
         }
-        .foregroundColor(AppTheme.colors.fontPrimary)
+        .foregroundColor(AppTheme.colors.textPrimary)
     }
 }
 

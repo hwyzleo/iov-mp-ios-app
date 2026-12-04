@@ -268,41 +268,41 @@ struct CheckoutPage: View {
             showAddressPicker = true
         } label: {
             HStack(alignment: .top, spacing: 10) {
-                Image(systemName: "mappin.and.ellipse")
-                    .foregroundColor(AppTheme.colors.brandMain)
+                AppIcon(systemName: "mappin.and.ellipse")
+                    .foregroundColor(AppTheme.colors.brand)
                 if let address = selectedAddress {
                     VStack(alignment: .leading, spacing: 4) {
                         HStack(spacing: 8) {
                             Text(address.receiverName)
                                 .font(.system(size: 14, weight: .semibold))
-                                .foregroundColor(AppTheme.colors.fontPrimary)
+                                .foregroundColor(AppTheme.colors.textPrimary)
                             Text(address.phone)
                                 .font(AppTheme.fonts.subtext)
-                                .foregroundColor(AppTheme.colors.fontSecondary)
+                                .foregroundColor(AppTheme.colors.textSecondary)
                         }
                         Text(address.fullAddress)
                             .font(AppTheme.fonts.subtext)
-                            .foregroundColor(AppTheme.colors.fontSecondary)
+                            .foregroundColor(AppTheme.colors.textSecondary)
                             .multilineTextAlignment(.leading)
                     }
                 } else {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(LocalizedStringKey("mall_select_address"))
                             .font(AppTheme.fonts.body)
-                            .foregroundColor(AppTheme.colors.fontPrimary)
+                            .foregroundColor(AppTheme.colors.textPrimary)
                         Text(LocalizedStringKey("mall_address_optional_hint"))
                             .font(AppTheme.fonts.subtext)
-                            .foregroundColor(AppTheme.colors.fontTertiary)
+                            .foregroundColor(AppTheme.colors.textTertiary)
                     }
                 }
                 Spacer()
-                Image(systemName: "chevron.right")
+                AppIcon(systemName: "chevron.right")
                     .font(.system(size: 12))
-                    .foregroundColor(AppTheme.colors.fontTertiary)
+                    .foregroundColor(AppTheme.colors.textTertiary)
             }
             .padding(12)
-            .background(AppTheme.colors.cardBackground)
-            .cornerRadius(AppTheme.layout.radiusMedium)
+            .background(AppTheme.colors.surface1)
+            .cornerRadius(AppTheme.layout.radiusCard)
         }
         .buttonStyle(.plain)
     }
@@ -311,49 +311,49 @@ struct CheckoutPage: View {
         VStack(spacing: 0) {
             ForEach(model.items) { item in
                 HStack(spacing: 10) {
-                    MallCoverImage(url: item.coverURL, height: 56, cornerRadius: 6)
+                    MallCoverImage(url: item.coverURL, height: 56, cornerRadius: AppTheme.layout.radiusHard)
                         .frame(width: 56)
                     VStack(alignment: .leading, spacing: 4) {
                         Text(item.title)
                             .font(.system(size: 13))
-                            .foregroundColor(AppTheme.colors.fontPrimary)
+                            .foregroundColor(AppTheme.colors.textPrimary)
                             .lineLimit(2)
                         Text("×\(item.quantity)")
                             .font(AppTheme.fonts.subtext)
-                            .foregroundColor(AppTheme.colors.fontSecondary)
+                            .foregroundColor(AppTheme.colors.textSecondary)
                     }
                     Spacer()
                     Text(item.amountText ?? item.priceText ?? "")
                         .font(.system(size: 13, weight: .medium))
-                        .foregroundColor(AppTheme.colors.fontPrimary)
+                        .foregroundColor(AppTheme.colors.textPrimary)
                 }
                 .padding(.vertical, 10)
                 if item.id != model.items.last?.id {
-                    Divider().background(Color.white.opacity(0.06))
+                    Divider().background(AppTheme.colors.borderSubtle)
                 }
             }
-            Divider().background(Color.white.opacity(0.06))
+            Divider().background(AppTheme.colors.borderSubtle)
             HStack {
                 Text(LocalizedStringKey("mall_total"))
                     .font(AppTheme.fonts.body)
-                    .foregroundColor(AppTheme.colors.fontSecondary)
+                    .foregroundColor(AppTheme.colors.textSecondary)
                 Spacer()
                 Text(MallMoney.display(fen: model.totalFen) ?? "")
                     .font(.system(size: 18, weight: .bold, design: .rounded))
-                    .foregroundColor(AppTheme.colors.brandMain)
+                    .foregroundColor(AppTheme.colors.brand)
             }
             .padding(.vertical, 12)
         }
         .padding(.horizontal, 12)
-        .background(AppTheme.colors.cardBackground)
-        .cornerRadius(AppTheme.layout.radiusMedium)
+        .background(AppTheme.colors.surface1)
+        .cornerRadius(AppTheme.layout.radiusCard)
     }
 
     private var submitBar: some View {
         VStack(spacing: 8) {
             Text(LocalizedStringKey("mall_mock_pay_hint"))
                 .font(.system(size: 10))
-                .foregroundColor(AppTheme.colors.fontTertiary)
+                .foregroundColor(AppTheme.colors.textTertiary)
             MallPrimaryButton(titleKey: model.submitting ? "mall_submitting" : "mall_submit_and_pay",
                               enabled: !model.submitting && !model.items.isEmpty) {
                 intent.onSubmit()
@@ -366,19 +366,19 @@ struct CheckoutPage: View {
     private func result(_ order: MallOrderViewState) -> some View {
         VStack(spacing: 16) {
             Spacer()
-            Image(systemName: order.status == .paid || order.status == .finished ? "checkmark.circle.fill" : "clock.badge.exclamationmark")
+            AppIcon(systemName: order.status == .paid || order.status == .finished ? "checkmark.circle.fill" : "clock.badge.exclamationmark")
                 .font(.system(size: 54))
-                .foregroundColor(order.status == .paid || order.status == .finished ? AppTheme.colors.brandMain : AppTheme.colors.fontSecondary)
+                .foregroundColor(order.status == .paid || order.status == .finished ? AppTheme.colors.brand : AppTheme.colors.textSecondary)
             Text(LocalizedStringKey(order.status.titleKey))
                 .font(AppTheme.fonts.title1)
-                .foregroundColor(AppTheme.colors.fontPrimary)
+                .foregroundColor(AppTheme.colors.textPrimary)
             Text(order.orderNo)
                 .font(AppTheme.fonts.subtext)
-                .foregroundColor(AppTheme.colors.fontSecondary)
+                .foregroundColor(AppTheme.colors.textSecondary)
             if let total = order.totalAmountText {
                 Text(total)
                     .font(.system(size: 20, weight: .bold, design: .rounded))
-                    .foregroundColor(AppTheme.colors.brandMain)
+                    .foregroundColor(AppTheme.colors.brand)
             }
             Spacer()
             HStack(spacing: 12) {
@@ -387,11 +387,11 @@ struct CheckoutPage: View {
                 } label: {
                     Text(LocalizedStringKey("mall_back_to_mall"))
                         .font(.system(size: 14, weight: .semibold))
-                        .foregroundColor(AppTheme.colors.fontPrimary)
+                        .foregroundColor(AppTheme.colors.textPrimary)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 12)
-                        .background(AppTheme.colors.cardBackground)
-                        .cornerRadius(22)
+                        .background(AppTheme.colors.surface1)
+                        .cornerRadius(AppTheme.layout.radiusPanel)
                 }
                 .buttonStyle(.plain)
 
@@ -400,11 +400,11 @@ struct CheckoutPage: View {
                 } label: {
                     Text(LocalizedStringKey("mall_view_orders"))
                         .font(.system(size: 14, weight: .semibold))
-                        .foregroundColor(.black)
+                        .foregroundColor(AppTheme.colors.onBrand)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 12)
-                        .background(AppTheme.colors.brandMain)
-                        .cornerRadius(22)
+                        .background(AppTheme.colors.brand)
+                        .cornerRadius(AppTheme.layout.radiusPanel)
                 }
                 .buttonStyle(.plain)
             }

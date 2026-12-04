@@ -68,12 +68,12 @@ extension ModelVariantSelectionPage {
                 HStack(spacing: 8) {
                     Text(model.modelName)
                         .font(AppTheme.fonts.title1)
-                        .foregroundColor(AppTheme.colors.fontPrimary)
+                        .foregroundColor(AppTheme.colors.textPrimary)
                     
                     if let marketingCopy = model.marketingCopy, !marketingCopy.isEmpty {
                         Text(marketingCopy)
                             .font(AppTheme.fonts.subtext)
-                            .foregroundColor(AppTheme.colors.fontTertiary)
+                            .foregroundColor(AppTheme.colors.textTertiary)
                     }
                 }
                 
@@ -99,41 +99,41 @@ extension ModelVariantSelectionPage {
                             .resizable()
                             .scaledToFit()
                             .frame(width: 120, height: 80)
-                            .cornerRadius(8)
+                            .cornerRadius(AppTheme.layout.radiusBadge)
                     }
                     
                     VStack(alignment: .leading, spacing: 6) {
                         Text(variant.variantName)
                             .font(AppTheme.fonts.body)
                             .fontWeight(.semibold)
-                            .foregroundColor(AppTheme.colors.fontPrimary)
+                            .foregroundColor(AppTheme.colors.textPrimary)
                         
                         HStack(alignment: .firstTextBaseline, spacing: 2) {
                             Text("￥")
                                 .font(AppTheme.fonts.subtext)
-                                .foregroundColor(AppTheme.colors.brandMain)
+                                .foregroundColor(AppTheme.colors.brand)
                             Text(variant.variantPrice.formatted())
                                 .font(.system(size: 20, weight: .bold, design: .rounded))
-                                .foregroundColor(AppTheme.colors.brandMain)
+                                .foregroundColor(AppTheme.colors.brand)
                         }
                         
                         if let marketingCopy = variant.marketingCopy, !marketingCopy.isEmpty {
                             Text(marketingCopy)
                                 .font(AppTheme.fonts.subtext)
-                                .foregroundColor(AppTheme.colors.fontSecondary)
+                                .foregroundColor(AppTheme.colors.textSecondary)
                                 .lineLimit(2)
                         }
                     }
                     
                     Spacer()
                     
-                    Image(systemName: "chevron.right")
+                    AppIcon(systemName: "chevron.right")
                         .font(.system(size: 14, weight: .medium))
-                        .foregroundColor(AppTheme.colors.fontTertiary)
+                        .foregroundColor(AppTheme.colors.textTertiary)
                 }
                 .padding(16)
-                .background(AppTheme.colors.cardBackground)
-                .cornerRadius(AppTheme.layout.radiusMedium)
+                .background(AppTheme.colors.surface1)
+                .cornerRadius(AppTheme.layout.radiusCard)
             }
             .buttonStyle(.plain)
         }

@@ -84,15 +84,15 @@ struct BannerCarousel: View {
                     onTap(banner.target)
                 } label: {
                     ZStack(alignment: .bottomLeading) {
-                        MallCoverImage(url: banner.imageURL, height: nil, cornerRadius: AppTheme.layout.radiusLarge)
+                        MallCoverImage(url: banner.imageURL, height: nil, cornerRadius: AppTheme.layout.radiusPanel)
                         if let title = banner.title, !title.isEmpty {
                             Text(title)
                                 .font(.system(size: 13, weight: .semibold))
-                                .foregroundColor(.white)
+                                .foregroundColor(AppTheme.colors.textPrimary)
                                 .padding(.horizontal, 10)
                                 .padding(.vertical, 6)
-                                .background(Color.black.opacity(0.35))
-                                .cornerRadius(8)
+                                .background(AppTheme.colors.overlay)
+                                .cornerRadius(AppTheme.layout.radiusBadge)
                                 .padding(12)
                         }
                     }
@@ -122,13 +122,13 @@ struct TopicCard: View {
             ZStack(alignment: .bottomLeading) {
                 MallCoverImage(url: topic.imageURL, height: cardHeight, cornerRadius: 0)
                 // 遮罩保证专题名/文案在任意图片上可读
-                LinearGradient(colors: [.clear, .black.opacity(0.78)],
+                LinearGradient(colors: [.clear, AppTheme.colors.mask],
                                startPoint: .center,
                                endPoint: .bottom)
                 VStack(alignment: .leading, spacing: 3) {
                     Text(topic.name)
                         .font(.system(size: 14, weight: .semibold))
-                        .foregroundColor(.white)
+                        .foregroundColor(AppTheme.colors.textPrimary)
                         .lineLimit(1)
                     if let summary = topic.summary, !summary.isEmpty {
                         Text(summary)
@@ -142,7 +142,7 @@ struct TopicCard: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
             .frame(width: cardWidth, height: cardHeight)
-            .clipShape(RoundedRectangle(cornerRadius: AppTheme.layout.radiusMedium))
+            .clipShape(RoundedRectangle(cornerRadius: AppTheme.layout.radiusCard))
         }
         .buttonStyle(.plain)
     }
@@ -158,11 +158,11 @@ struct MallLoadMoreFooter: View {
             Spacer()
             if isLoading {
                 ProgressView()
-                    .tint(AppTheme.colors.brandMain)
+                    .tint(AppTheme.colors.brand)
             } else {
                 Text(LocalizedStringKey("mall_load_more"))
                     .font(AppTheme.fonts.subtext)
-                    .foregroundColor(AppTheme.colors.fontTertiary)
+                    .foregroundColor(AppTheme.colors.textTertiary)
             }
             Spacer()
         }

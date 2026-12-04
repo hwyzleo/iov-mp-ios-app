@@ -2,64 +2,296 @@
 //  Theme.swift
 //  iov
 //
-//  Created by Gemini on 2026/3/14.
+//  单一主题系统（IOS-APP-DSN-CR-019）
+//  对齐《手机端配色与组件设计规范》修订版：
+//  - 暗夜机能表面阶梯 #0B0E14 / #141923 / #1C2331 / #242D3D
+//  - 品牌荧光青 #00F0FF（按下 #00D5D8）
+//  - 户外强光高对比文字阶梯 #FFFFFF / #B0B8C6 / #6C768A
+//  - 1px 光泽边框 rgba(255,255,255,0.08)
+//  - 圆角节奏 8 / 16 / 24 与硬朗档（2~4px 小圆角 / 切角）
+//  - 能源、工况与远控语义色
+//  页面不得写死色值与圆角，一律经 AppTheme 取 token。
 //
 
 import SwiftUI
 
-// MARK: - 颜色协议增强
+// MARK: - 颜色 token
+
 public protocol AppColorsProtocol {
-    var background: Color { get }      // 基础底色：深青黑色 (#0D1117)
-    var cardBackground: Color { get }  // 卡片背景：深灰色 (#1C212B)
-    var brandMain: Color { get }       // 品牌主色：极光蓝
-    var fontPrimary: Color { get }     // 一级标题：纯白 (#FFFFFF)
-    var fontSecondary: Color { get }   // 二级正文：浅灰 (#A0A0A0)
-    var fontTertiary: Color { get }    // 弱辅助字：深灰 (#666666)
+    // MARK: 表面阶梯（Surface Elevation）
+    /// 背景底色：深度冷黑 #0B0E14
+    var background: Color { get }
+    /// 一级容器：主卡片与板块底色 #141923（带 1px 光泽边框）
+    var surface1: Color { get }
+    /// 二级容器 / 可点按控件 #1C2331
+    var surface2: Color { get }
+    /// 按下态 / 更高一级容器 #242D3D
+    var surface3: Color { get }
+    /// 白底豁免：仅二维码画布、富文本 / H5 正文等必须白底渲染的场景
+    var surfaceLight: Color { get }
+
+    // MARK: 边框与填充阶梯
+    /// 1px 光泽边框 rgba(255,255,255,0.08)
+    var border: Color { get }
+    /// 次级分隔线 rgba(255,255,255,0.06)
+    var borderSubtle: Color { get }
+    /// 强调边框（选中 / 聚焦）rgba(255,255,255,0.20)
+    var borderStrong: Color { get }
+    /// 弱填充（行背景 / 未激活槽）rgba(255,255,255,0.05)
+    var fillSubtle: Color { get }
+    /// 强填充（选中药丸底 / 进度槽）rgba(255,255,255,0.10)
+    var fillEmphasis: Color { get }
+    /// 幽灵填充（极弱分层）rgba(255,255,255,0.02)
+    var fillGhost: Color { get }
+
+    // MARK: 品牌
+    /// 品牌荧光青 #00F0FF
+    var brand: Color { get }
+    /// 品牌按下态 #00D5D8
+    var brandPressed: Color { get }
+    /// 品牌色上的文字 / 图标（深色，保证对比度）#0B0E14
+    var onBrand: Color { get }
+
+    // MARK: 文字阶梯（Sunlight-Safe Typography）
+    /// 核心读数 / 主标题 #FFFFFF
+    var textPrimary: Color { get }
+    /// 次级参数与标签 #B0B8C6
+    var textSecondary: Color { get }
+    /// 辅助说明 #6C768A
+    var textTertiary: Color { get }
+
+    // MARK: 能源与工况语义色
+    /// 纯电 / 充电绿 #10E599
+    var electric: Color { get }
+    /// 综合 / 燃油蓝 #38BDF8
+    var fuel: Color { get }
+    /// 告警与占用橙 #F59E0B
+    var warning: Color { get }
+    /// 告警替代橙 #FF7849
+    var warningAlt: Color { get }
+    /// 紧急危险红 #EF4444
+    var danger: Color { get }
+
+    // MARK: 远控与车况质量语义色（IOS-APP-DSN-CR-014 / SPEC §22）
+    /// state = SUCCEEDED / overallQuality = FRESH
+    var remoteSuccess: Color { get }
+    /// state = PARTIAL / TIMED_OUT / 字段 STALE / overallQuality = PARTIAL
+    var remoteWarning: Color { get }
+    /// state = FAILED / 字段 INVALID
+    var remoteDanger: Color { get }
+    /// 中间态（已提交 / 已下发 / 执行中）
+    var remoteNeutral: Color { get }
+    /// 未知弱化（UNSUPPORTED / UNKNOWN）
+    var remoteMuted: Color { get }
+    /// 核心读数（字段 VALID）
+    var remoteValue: Color { get }
+
+    // MARK: 体积与材质（卡片渐变、内倒角高光、辉光）
+    /// 一级容器渐变顶色（略亮，制造上亮下暗的机能质感）
+    var surfaceCardTop: Color { get }
+    /// 一级容器渐变底色
+    var surfaceCardBottom: Color { get }
+    /// 硬朗档动作键渐变顶色
+    var keyTop: Color { get }
+    /// 硬朗档动作键渐变底色
+    var keyBottom: Color { get }
+    /// 主行动键渐变顶色（深色 + 品牌倾向）
+    var keyPrimaryTop: Color { get }
+    /// 主行动键渐变底色
+    var keyPrimaryBottom: Color { get }
+    /// 品牌辉光
+    var glowBrand: Color { get }
+
+    // MARK: 遮罩与投影（非主题色，随主题统一出口）
+    var shadowSoft: Color { get }
+    var shadow: Color { get }
+    var overlay: Color { get }
+    var maskSoft: Color { get }
+    var mask: Color { get }
+    var maskOpaque: Color { get }
 }
 
-// MARK: - 布局规范协议
+// MARK: - 布局与圆角 token
+
 public protocol AppLayoutProtocol {
-    var margin: CGFloat { get }        // 页面外边距 (32pt)
-    var spacing: CGFloat { get }       // 组件垂直间距 (24pt)
-    var cardPadding: CGFloat { get }   // 卡片内部 Padding (32pt)
-    
-    var radiusLarge: CGFloat { get }   // 大容器圆角 (40pt)
-    var radiusMedium: CGFloat { get }  // 中型构件圆角 (24pt)
-    var radiusSmall: CGFloat { get }   // 小构件圆角 (12pt)
+    /// 页面外边距
+    var margin: CGFloat { get }
+    /// 组件垂直间距
+    var spacing: CGFloat { get }
+    /// 卡片内部 Padding
+    var cardPadding: CGFloat { get }
+    /// 紧凑内边距（小标签 / 多图小格）
+    var compactPadding: CGFloat { get }
+    /// 顶部媒体面板高度
+    var heroHeight: CGFloat { get }
+
+    // MARK: 圆角节奏
+    /// Badge / 小标签 / 多图小格 8px
+    var radiusBadge: CGFloat { get }
+    /// 功能按键 / 卡片 16px
+    var radiusCard: CGFloat { get }
+    /// 顶层面板 24px
+    var radiusPanel: CGFloat { get }
+
+    // MARK: 硬朗档（车控与越野结构件）
+    /// 结构件小圆角 2px
+    var radiusHardSmall: CGFloat { get }
+    /// 结构件小圆角 4px（与切角二选一，不叠加）
+    var radiusHard: CGFloat { get }
+
+    // MARK: 切角（chamfer）
+    /// 小标签切角 4px
+    var chamferSmall: CGFloat { get }
+    /// 车控 / 越野动作键切角 6px
+    var chamferControl: CGFloat { get }
+    /// 面板切角 8px
+    var chamferPanel: CGFloat { get }
+
+    // MARK: 线与触控
+    /// 光泽边框线宽 1px
+    var borderWidth: CGFloat { get }
+    /// 车控盲操最小触控热区 56px（上限 64px）
+    var minTouchTarget: CGFloat { get }
+    /// 功能图标标准尺寸 24px
+    var iconSize: CGFloat { get }
 }
 
 // MARK: - 字体规范协议
+
 public protocol AppFontsProtocol {
-    var bigTitle: Font { get }         // 大标题 (32pt Bold)
-    var title1: Font { get }           // 一级标题 (28pt Medium)
-    var body: Font { get }             // 正文内容 (24pt Regular)
-    var subtext: Font { get }          // 辅助标签 (20pt Regular)
+    var bigTitle: Font { get }
+    var title1: Font { get }
+    var body: Font { get }
+    var subtext: Font { get }
 }
 
 // MARK: - 默认实现
-public struct AppTheme {
-    public static var colors: AppColorsProtocol = DefaultColors()
-    public static var layout: AppLayoutProtocol = DefaultLayout()
-    public static var fonts: AppFontsProtocol = DefaultFonts()
+
+struct AppTheme {
+    /// 单一 token 源：不可变、无协议装箱（避免 SwiftUI 渲染期拷贝协议存在体）
+    static let colors = DefaultColors()
+    static let layout = DefaultLayout()
+    static let fonts = DefaultFonts()
+}
+
+/// 材质与体积：渐变与描边只在这里定义，页面与组件不得自行拼接
+struct AppSurfaceStyles {
+    /// 一级容器：上亮下暗
+    var card: LinearGradient {
+        LinearGradient(colors: [AppTheme.colors.surfaceCardTop, AppTheme.colors.surfaceCardBottom],
+                       startPoint: .top, endPoint: .bottom)
+    }
+
+    /// 硬朗档动作键（中性）
+    var key: LinearGradient {
+        LinearGradient(colors: [AppTheme.colors.keyTop, AppTheme.colors.keyBottom],
+                       startPoint: .top, endPoint: .bottom)
+    }
+
+    /// 主行动键（品牌背光）：深色渐变 + 品牌色图标，避免大面积荧光填充
+    var keyPrimary: LinearGradient {
+        LinearGradient(colors: [AppTheme.colors.keyPrimaryTop, AppTheme.colors.keyPrimaryBottom],
+                       startPoint: .top, endPoint: .bottom)
+    }
+
+    /// 顶部内高光：柔和受光面，替代硬描边
+    var keySheen: LinearGradient {
+        LinearGradient(colors: [Color.white.opacity(0.10), Color.white.opacity(0)],
+                       startPoint: .top,
+                       endPoint: .center)
+    }
+
+    /// 品牌辉光（仅用于主行动键 / 聚焦态）
+    var brandGlow: RadialGradient {
+        RadialGradient(colors: [AppTheme.colors.glowBrand, .clear],
+                       center: .top, startRadius: 1, endRadius: 90)
+    }
+}
+
+extension AppTheme {
+    static let surfaces = AppSurfaceStyles()
 }
 
 struct DefaultColors: AppColorsProtocol {
-    let background = Color(hex: "#0D1117")
-    let cardBackground = Color(hex: "#1C212B")
-    let brandMain = Color(hex: "#00E5FF") // 极光蓝/冷青色
-    let fontPrimary = Color(hex: "#FFFFFF")
-    let fontSecondary = Color(hex: "#A0A0A0")
-    let fontTertiary = Color(hex: "#666666")
+    // 表面阶梯
+    let background = Color(hex: "#0B0E14")
+    let surface1 = Color(hex: "#141923")
+    let surface2 = Color(hex: "#1C2331")
+    let surface3 = Color(hex: "#242D3D")
+    let surfaceLight = Color(hex: "#F7F9FA")
+
+    // 边框与填充
+    let border = Color.white.opacity(0.08)
+    let borderSubtle = Color.white.opacity(0.06)
+    let borderStrong = Color.white.opacity(0.20)
+    let fillSubtle = Color.white.opacity(0.05)
+    let fillEmphasis = Color.white.opacity(0.10)
+    let fillGhost = Color.white.opacity(0.02)
+
+    // 品牌
+    let brand = Color(hex: "#00F0FF")
+    let brandPressed = Color(hex: "#00D5D8")
+    let onBrand = Color(hex: "#0B0E14")
+
+    // 文字阶梯
+    let textPrimary = Color(hex: "#FFFFFF")
+    let textSecondary = Color(hex: "#B0B8C6")
+    let textTertiary = Color(hex: "#6C768A")
+
+    // 能源与工况
+    let electric = Color(hex: "#10E599")
+    let fuel = Color(hex: "#38BDF8")
+    let warning = Color(hex: "#F59E0B")
+    let warningAlt = Color(hex: "#FF7849")
+    let danger = Color(hex: "#EF4444")
+
+    // 远控与车况质量
+    let remoteSuccess = Color(hex: "#10E599")
+    let remoteWarning = Color(hex: "#F59E0B")
+    let remoteDanger = Color(hex: "#EF4444")
+    let remoteNeutral = Color(hex: "#B0B8C6")
+    let remoteMuted = Color(hex: "#6C768A")
+    let remoteValue = Color(hex: "#FFFFFF")
+
+    // 体积与材质（暗夜机能：上亮下暗 + 边缘高光，避免大面积纯色平面）
+    let surfaceCardTop = Color(hex: "#1A2230")
+    let surfaceCardBottom = Color(hex: "#10151F")
+    let keyTop = Color(hex: "#242E3E")
+    let keyBottom = Color(hex: "#141A24")
+    let keyPrimaryTop = Color(hex: "#123441")
+    let keyPrimaryBottom = Color(hex: "#0A1A21")
+    let glowBrand = Color(hex: "#00F0FF").opacity(0.24)
+
+    // 遮罩与投影
+    let shadowSoft = Color.black.opacity(0.05)
+    let shadow = Color.black.opacity(0.20)
+    let overlay = Color.black.opacity(0.35)
+    let maskSoft = Color.black.opacity(0.45)
+    let mask = Color.black.opacity(0.60)
+    let maskOpaque = Color.black.opacity(0.75)
 }
 
 struct DefaultLayout: AppLayoutProtocol {
     let margin: CGFloat = 16
     let spacing: CGFloat = 16
     let cardPadding: CGFloat = 16
-    
-    let radiusLarge: CGFloat = 20
-    let radiusMedium: CGFloat = 12
-    let radiusSmall: CGFloat = 8
+    let compactPadding: CGFloat = 8
+    let heroHeight: CGFloat = 200
+
+    let radiusBadge: CGFloat = 8
+    let radiusCard: CGFloat = 16
+    let radiusPanel: CGFloat = 24
+
+    let radiusHardSmall: CGFloat = 2
+    let radiusHard: CGFloat = 4
+
+    let chamferSmall: CGFloat = 4
+    let chamferControl: CGFloat = 6
+    let chamferPanel: CGFloat = 8
+
+    let borderWidth: CGFloat = 1
+    let minTouchTarget: CGFloat = 56
+    let iconSize: CGFloat = 24
 }
 
 struct DefaultFonts: AppFontsProtocol {
@@ -93,5 +325,16 @@ extension Color {
             blue: Double(b) / 255,
             opacity: Double(a) / 255
         )
+    }
+
+    /// 供测试读取的整数色值（ARGB）
+    var themeArgb: UInt32 {
+        let ui = UIColor(self)
+        var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+        ui.getRed(&r, green: &g, blue: &b, alpha: &a)
+        return (UInt32(a * 255) << 24)
+            | (UInt32(r * 255) << 16)
+            | (UInt32(g * 255) << 8)
+            | UInt32(b * 255)
     }
 }

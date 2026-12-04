@@ -16,13 +16,13 @@ extension MyPage {
             Button(action: { action?() }) {
                 VStack {
                     HStack {
-                        Image(systemName: icon)
+                        AppIcon(systemName: icon)
                             .font(.system(size: 18))
                             .padding(.trailing, 20)
                         Text(title)
                             .font(.system(size: 18))
                         Spacer()
-                        Image(systemName: "chevron.right")
+                        AppIcon(systemName: "chevron.right")
                             .font(.system(size: 18))
                     }
                     .padding(.top, 25)

@@ -25,7 +25,7 @@ extension VehicleOrderDetailPage {
                 AppTheme.colors.background.ignoresSafeArea()
 
                 VStack(spacing: 0) {
-                    TopBackTitleBar(titleLocal: L10n.order_detail, color: .white)
+                    TopBackTitleBar(titleLocal: L10n.order_detail, color: AppTheme.colors.textPrimary)
                         .frame(height: 54)
 
                     ScrollView {
@@ -34,12 +34,12 @@ extension VehicleOrderDetailPage {
                                 Text(state.invalidTitle)
                                     .font(AppTheme.fonts.title1)
                                     .bold()
-                                    .foregroundColor(AppTheme.colors.fontPrimary)
+                                    .foregroundColor(AppTheme.colors.textPrimary)
                                 Text(state.canReopenPayment
                                      ? LocalizedStringKey("order_expired_desc")
                                      : LocalizedStringKey("order_terminal_desc"))
                                     .font(AppTheme.fonts.body)
-                                    .foregroundColor(AppTheme.colors.fontSecondary)
+                                    .foregroundColor(AppTheme.colors.textSecondary)
                             }
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .appCardStyle()
@@ -47,18 +47,18 @@ extension VehicleOrderDetailPage {
                             VStack(alignment: .leading, spacing: 12) {
                                 Text(saleModelName)
                                     .font(AppTheme.fonts.title1)
-                                    .foregroundColor(AppTheme.colors.fontPrimary)
+                                    .foregroundColor(AppTheme.colors.textPrimary)
                                 Text(saleModelDesc)
                                     .font(AppTheme.fonts.body)
-                                    .foregroundColor(AppTheme.colors.fontSecondary)
+                                    .foregroundColor(AppTheme.colors.textSecondary)
                                 HStack {
                                     Text(LocalizedStringKey("total_price"))
                                         .font(AppTheme.fonts.body)
-                                        .foregroundColor(AppTheme.colors.fontSecondary)
+                                        .foregroundColor(AppTheme.colors.textSecondary)
                                     Spacer()
                                     Text("¥\(NSDecimalNumber(decimal: totalPrice).stringValue)")
                                         .font(AppTheme.fonts.title1)
-                                        .foregroundColor(AppTheme.colors.brandMain)
+                                        .foregroundColor(AppTheme.colors.brand)
                                 }
                             }
                             .frame(maxWidth: .infinity, alignment: .leading)
@@ -66,8 +66,8 @@ extension VehicleOrderDetailPage {
 
                             if state.canReopenPayment {
                                 RoundedCornerButton(nameLocal: LocalizedStringKey("reopen_payment"),
-                                                   color: .black,
-                                                   bgColor: AppTheme.colors.brandMain) {
+                                                   color: AppTheme.colors.onBrand,
+                                                   bgColor: AppTheme.colors.brand) {
                                     intent.onTapReopenPayment()
                                 }
                             }

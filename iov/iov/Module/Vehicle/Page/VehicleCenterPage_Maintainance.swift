@@ -20,7 +20,7 @@ struct VehicleCenterPage_Maintainance: View {
                             .padding(.top, 10)
                         Text("1年/10000公里")
                             .font(.system(size: 14))
-                            .foregroundColor(.gray)
+                            .foregroundColor(AppTheme.colors.textSecondary)
                             .padding(.bottom, 10)
                     }
                     Spacer()
@@ -35,7 +35,7 @@ struct VehicleCenterPage_Maintainance: View {
                             .padding(.top, 10)
                         Text("1年/20000公里")
                             .font(.system(size: 14))
-                            .foregroundColor(.gray)
+                            .foregroundColor(AppTheme.colors.textSecondary)
                             .padding(.bottom, 10)
                     }
                     Spacer()
@@ -50,7 +50,7 @@ struct VehicleCenterPage_Maintainance: View {
                             .padding(.top, 10)
                         Text("1年/20000公里")
                             .font(.system(size: 14))
-                            .foregroundColor(.gray)
+                            .foregroundColor(AppTheme.colors.textSecondary)
                             .padding(.bottom, 10)
                     }
                     Spacer()
@@ -65,7 +65,7 @@ struct VehicleCenterPage_Maintainance: View {
                             .padding(.top, 10)
                         Text("30000公里")
                             .font(.system(size: 14))
-                            .foregroundColor(.gray)
+                            .foregroundColor(AppTheme.colors.textSecondary)
                             .padding(.bottom, 10)
                     }
                     Spacer()
@@ -80,7 +80,7 @@ struct VehicleCenterPage_Maintainance: View {
                             .padding(.top, 10)
                         Text("4年/80000公里")
                             .font(.system(size: 14))
-                            .foregroundColor(.gray)
+                            .foregroundColor(AppTheme.colors.textSecondary)
                             .padding(.bottom, 10)
                     }
                     Spacer()
@@ -95,7 +95,7 @@ struct VehicleCenterPage_Maintainance: View {
                             .padding(.top, 10)
                         Text("6年/120000公里")
                             .font(.system(size: 14))
-                            .foregroundColor(.gray)
+                            .foregroundColor(AppTheme.colors.textSecondary)
                             .padding(.bottom, 10)
                     }
                     Spacer()
@@ -110,10 +110,10 @@ struct VehicleCenterPage_Maintainance: View {
             }
             .frame(maxWidth: .infinity)
             .frame(height: 40)
-            .foregroundColor(.white)
-            .background(Color.black)
-            .cornerRadius(20)
-            .shadow(color: Color.gray, radius: 1, x: 0, y: 0)
+            .foregroundColor(AppTheme.colors.textPrimary)
+            .background(AppTheme.colors.surface3)
+            .cornerRadius(AppTheme.layout.radiusPanel)
+            .shadow(color: AppTheme.colors.shadowSoft, radius: 1, x: 0, y: 0)
             .buttonStyle(.plain)
         }
         .padding(20)

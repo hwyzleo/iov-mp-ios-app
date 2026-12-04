@@ -19,16 +19,16 @@ extension SettingPage {
                     HStack {
                         if let local = titleLocal {
                             Text(local)
-                                .foregroundStyle(AppTheme.colors.fontPrimary)
+                                .foregroundStyle(AppTheme.colors.textPrimary)
                                 .font(AppTheme.fonts.body)
                         } else {
                             Text(title)
-                                .foregroundStyle(AppTheme.colors.fontPrimary)
+                                .foregroundStyle(AppTheme.colors.textPrimary)
                                 .font(AppTheme.fonts.body)
                         }
                         Spacer()
-                        Image(systemName: "chevron.right")
-                            .foregroundColor(AppTheme.colors.fontSecondary)
+                        AppIcon(systemName: "chevron.right")
+                            .foregroundColor(AppTheme.colors.textSecondary)
                             .font(AppTheme.fonts.body)
                     }
                     .padding(.top, 20)

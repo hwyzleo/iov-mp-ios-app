@@ -32,7 +32,7 @@ extension VehicleOrderDetailPage {
                 
                 VStack(spacing: 0) {
                     // 顶部导航
-                    TopBackTitleBar(titleLocal: L10n.order_detail, color: .white)
+                    TopBackTitleBar(titleLocal: L10n.order_detail, color: AppTheme.colors.textPrimary)
                         .frame(height: 54)
                     
                     ScrollView {
@@ -42,12 +42,12 @@ extension VehicleOrderDetailPage {
                                 VStack(alignment: .leading, spacing: 4) {
                                     Text(L10n.earnest_money_to_be_paid)
                                         .font(AppTheme.fonts.bigTitle)
-                                        .foregroundColor(AppTheme.colors.fontPrimary)
+                                        .foregroundColor(AppTheme.colors.textPrimary)
                                 }
                                 Spacer()
-                                Image(systemName: "creditcard.fill")
+                                AppIcon(systemName: "creditcard.fill")
                                     .font(.system(size: 40))
-                                    .foregroundColor(AppTheme.colors.brandMain)
+                                    .foregroundColor(AppTheme.colors.brand)
                             }
                             .padding(.vertical, 10)
                             
@@ -70,7 +70,7 @@ extension VehicleOrderDetailPage {
                             VStack(alignment: .leading, spacing: 12) {
                                 Text(L10n.price_detail)
                                     .font(AppTheme.fonts.title1)
-                                    .foregroundColor(AppTheme.colors.fontPrimary)
+                                    .foregroundColor(AppTheme.colors.textPrimary)
                                 
                                 VehicleOrderDetailPage.Price(
                                     saleModelPrice: saleModelPrice,
@@ -84,7 +84,7 @@ extension VehicleOrderDetailPage {
                             VStack(alignment: .leading, spacing: 12) {
                                 Text(L10n.order_info)
                                     .font(AppTheme.fonts.title1)
-                                    .foregroundColor(AppTheme.colors.fontPrimary)
+                                    .foregroundColor(AppTheme.colors.textPrimary)
                                 
                                 VehicleOrderDetailPage.OrderInfo(
                                     orderNum: orderNum,
@@ -105,16 +105,16 @@ extension VehicleOrderDetailPage {
                     HStack(spacing: 16) {
                         RoundedCornerButton(
                             nameLocal: L10n.cancel_order,
-                            color: .white,
-                            bgColor: Color.white.opacity(0.1)
+                            color: AppTheme.colors.textPrimary,
+                            bgColor: AppTheme.colors.fillEmphasis
                         ) {
                             intent.onTapCancelOrder()
                         }
                         
                         RoundedCornerButton(
                             nameLocal: L10n.pay_earnest_money,
-                            color: .black,
-                            bgColor: AppTheme.colors.brandMain
+                            color: AppTheme.colors.onBrand,
+                            bgColor: AppTheme.colors.brand
                         ) {
                             intent.onTapPayEarnestMoney()
                         }
@@ -122,7 +122,7 @@ extension VehicleOrderDetailPage {
                     .padding(.horizontal, AppTheme.layout.margin)
                     .padding(.top, 20)
                     .padding(.bottom, 34)
-                    .background(AppTheme.colors.cardBackground.shadow(color: .black.opacity(0.3), radius: 10, x: 0, y: -5))
+                    .background(AppTheme.colors.surface1.shadow(color: AppTheme.colors.onBrand.opacity(0.3), radius: 10, x: 0, y: -5))
                 }
                 .ignoresSafeArea()
             }
@@ -159,7 +159,7 @@ private struct FormSection<Content: View>: View {
         VStack(alignment: .leading, spacing: 12) {
             Text(title)
                 .font(AppTheme.fonts.title1)
-                .foregroundColor(AppTheme.colors.fontPrimary)
+                .foregroundColor(AppTheme.colors.textPrimary)
             VStack { content }
             .appCardStyle()
         }
@@ -176,15 +176,15 @@ private struct SelectField: View {
             HStack {
                 Text(label)
                     .font(AppTheme.fonts.body)
-                    .foregroundColor(AppTheme.colors.fontPrimary)
+                    .foregroundColor(AppTheme.colors.textPrimary)
                     .frame(width: 100, alignment: .leading)
                 Text(value.isEmpty ? placeholder : value)
                     .font(AppTheme.fonts.body)
-                    .foregroundColor(value.isEmpty ? AppTheme.colors.fontTertiary : AppTheme.colors.fontPrimary)
+                    .foregroundColor(value.isEmpty ? AppTheme.colors.textTertiary : AppTheme.colors.textPrimary)
                 Spacer()
-                Image(systemName: "chevron.right")
+                AppIcon(systemName: "chevron.right")
                     .font(.system(size: 12))
-                    .foregroundColor(AppTheme.colors.fontTertiary)
+                    .foregroundColor(AppTheme.colors.textTertiary)
             }
         }
         .buttonStyle(.plain)

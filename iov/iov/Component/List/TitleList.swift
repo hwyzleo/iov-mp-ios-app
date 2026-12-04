@@ -26,8 +26,8 @@ struct TitleList: View {
                     }
                     Text(title)
                     Spacer()
-                    Image(systemName: "chevron.right")
-                        .foregroundColor(.gray)
+                    AppIcon(systemName: "chevron.right")
+                        .foregroundColor(AppTheme.colors.textSecondary)
                 }
                 .padding(.top, 20)
                 .padding(.bottom, 20)

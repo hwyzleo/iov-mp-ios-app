@@ -16,13 +16,13 @@ struct ExploreRemoteImage: View {
     var height: CGFloat? = 160
     /// 自适应比例（例如 1 表示正方形），用于网格布局
     var aspectRatio: CGFloat?
-    var cornerRadius: CGFloat = ExploreTheme.Radius.card
+    var cornerRadius: CGFloat = AppTheme.layout.radiusCard
     var accessibilityLabel: String?
 
     init(image: ExploreImageViewState?,
          height: CGFloat? = 160,
          aspectRatio: CGFloat? = nil,
-         cornerRadius: CGFloat = ExploreTheme.Radius.card,
+         cornerRadius: CGFloat = AppTheme.layout.radiusCard,
          accessibilityLabel: String? = nil) {
         self.image = image
         self.height = height
@@ -67,10 +67,10 @@ struct ExploreRemoteImage: View {
 
     private var placeholder: some View {
         ZStack {
-            ExploreTheme.Colors.surface2
-            Image(systemName: "photo")
-                .font(.system(size: ExploreTheme.Layout.iconSize, weight: .medium))
-                .foregroundColor(ExploreTheme.Colors.textTertiary)
+            AppTheme.colors.surface2
+            AppIcon(systemName: "photo")
+                .font(.system(size: AppTheme.layout.iconSize, weight: .medium))
+                .foregroundColor(AppTheme.colors.textTertiary)
         }
     }
 }
@@ -84,20 +84,20 @@ struct ExploreAvatarView: View {
     var body: some View {
         ZStack {
             Circle()
-                .fill(ExploreTheme.Colors.surface2)
+                .fill(AppTheme.colors.surface2)
             if let url = url {
                 KFImage(url)
                     .resizable()
                     .scaledToFill()
             } else {
-                Image(systemName: "person.fill")
+                AppIcon(systemName: "person.fill")
                     .font(.system(size: size * 0.45, weight: .medium))
-                    .foregroundColor(ExploreTheme.Colors.textTertiary)
+                    .foregroundColor(AppTheme.colors.textTertiary)
             }
         }
         .frame(width: size, height: size)
         .clipShape(Circle())
-        .overlay(Circle().strokeBorder(ExploreTheme.Colors.border, lineWidth: 1))
+        .overlay(Circle().strokeBorder(AppTheme.colors.border, lineWidth: AppTheme.layout.borderWidth))
     }
 }
 
@@ -124,19 +124,19 @@ struct ExploreMediaGrid: View {
         } else {
             switch layout {
             case .single:
-                cell(images[0], height: 200, cornerRadius: ExploreTheme.Radius.card)
+                cell(images[0], height: 200, cornerRadius: AppTheme.layout.radiusCard)
             case .twoColumns:
                 HStack(spacing: spacing) {
                     ForEach(Array(images.prefix(2).enumerated()), id: \.offset) { _, image in
-                        cell(image, height: 120, cornerRadius: ExploreTheme.Radius.card)
+                        cell(image, height: 120, cornerRadius: AppTheme.layout.radiusCard)
                     }
                 }
             case .oneLargeTwoSmall:
                 HStack(spacing: spacing) {
-                    cell(images[0], height: 180, cornerRadius: ExploreTheme.Radius.card)
+                    cell(images[0], height: 180, cornerRadius: AppTheme.layout.radiusCard)
                     VStack(spacing: spacing) {
                         ForEach(Array(images.dropFirst().prefix(2).enumerated()), id: \.offset) { _, image in
-                            cell(image, height: 88, cornerRadius: ExploreTheme.Radius.card)
+                            cell(image, height: 88, cornerRadius: AppTheme.layout.radiusCard)
                         }
                     }
                     .frame(maxWidth: .infinity)
@@ -159,12 +159,12 @@ struct ExploreMediaGrid: View {
                 ZStack {
                     cell(image, height: height, aspectRatio: aspectRatio)
                     if let overlayTotal = overlayTotal, index == maxCount - 1 {
-                        RoundedRectangle(cornerRadius: ExploreTheme.Radius.badge, style: .continuous)
-                            .fill(Color.black.opacity(0.6))
+                        RoundedRectangle(cornerRadius: AppTheme.layout.radiusBadge, style: .continuous)
+                            .fill(AppTheme.colors.mask)
                         Text("\(overlayTotal)")
                             .font(.headline.weight(.bold))
                             .monospacedDigit()
-                            .foregroundColor(.white)
+                            .foregroundColor(AppTheme.colors.textPrimary)
                     }
                 }
             }
@@ -174,7 +174,7 @@ struct ExploreMediaGrid: View {
     private func cell(_ image: ExploreImageViewState,
                       height: CGFloat? = nil,
                       aspectRatio: CGFloat? = nil,
-                      cornerRadius: CGFloat = ExploreTheme.Radius.badge) -> some View {
+                      cornerRadius: CGFloat = AppTheme.layout.radiusBadge) -> some View {
         ExploreRemoteImage(image: image,
                            height: height,
                            aspectRatio: aspectRatio,
@@ -191,12 +191,12 @@ struct ExploreComponentHeader: View {
     var body: some View {
         if let title = title, !title.isEmpty {
             HStack(spacing: 8) {
-                RoundedRectangle(cornerRadius: 1.5, style: .continuous)
-                    .fill(ExploreTheme.Colors.brand)
+                RoundedRectangle(cornerRadius: AppTheme.layout.radiusHardSmall, style: .continuous)
+                    .fill(AppTheme.colors.brand)
                     .frame(width: 3, height: 16)
                 Text(title)
-                    .font(ExploreTheme.Fonts.sectionTitle)
-                    .foregroundColor(ExploreTheme.Colors.textPrimary)
+                    .font(AppTheme.fonts.title1)
+                    .foregroundColor(AppTheme.colors.textPrimary)
                 Spacer()
             }
             .accessibilityElement(children: .combine)
@@ -215,16 +215,16 @@ struct ExploreArticleCardView: View {
             VStack(alignment: .leading, spacing: 12) {
                 if let title = item.title, !title.isEmpty {
                     Text(title)
-                        .font(ExploreTheme.Fonts.cardTitle)
-                        .foregroundColor(ExploreTheme.Colors.textPrimary)
+                        .font(AppTheme.fonts.title1)
+                        .foregroundColor(AppTheme.colors.textPrimary)
                         .multilineTextAlignment(.leading)
                         .fixedSize(horizontal: false, vertical: true)
                 }
 
                 if let summary = item.summary, !summary.isEmpty {
                     Text(summary)
-                        .font(ExploreTheme.Fonts.body)
-                        .foregroundColor(ExploreTheme.Colors.textSecondary)
+                        .font(AppTheme.fonts.body)
+                        .foregroundColor(AppTheme.colors.textSecondary)
                         .lineLimit(3)
                         .multilineTextAlignment(.leading)
                 }
@@ -236,15 +236,15 @@ struct ExploreArticleCardView: View {
                         }
                         if let author = item.authorName, !author.isEmpty {
                             Text(author)
-                                .font(ExploreTheme.Fonts.secondary)
-                                .foregroundColor(ExploreTheme.Colors.textSecondary)
+                                .font(AppTheme.fonts.subtext)
+                                .foregroundColor(AppTheme.colors.textSecondary)
                         }
                         Spacer()
                         if let displayAt = item.displayAt {
                             Text(displayDate(displayAt))
-                                .font(ExploreTheme.Fonts.caption)
+                                .font(AppTheme.fonts.subtext)
                                 .monospacedDigit()
-                                .foregroundColor(ExploreTheme.Colors.textTertiary)
+                                .foregroundColor(AppTheme.colors.textTertiary)
                         }
                     }
                 }
@@ -258,8 +258,8 @@ struct ExploreArticleCardView: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .buttonStyle(ExploreCardButtonStyle())
-        .exploreSurface()
+        .buttonStyle(AppCardButtonStyle())
+        .appSurface()
         .accessibilityElement(children: .contain)
         .accessibilityHint(Text(L10n.explore_open_content))
     }
@@ -336,7 +336,7 @@ struct ExploreTopicArticleRow: View {
                 if let thumbnail = model.thumbnail {
                     ExploreRemoteImage(image: thumbnail,
                                        height: Self.thumbnailHeight,
-                                       cornerRadius: ExploreTheme.Radius.badge,
+                                       cornerRadius: AppTheme.layout.radiusBadge,
                                        accessibilityLabel: model.title)
                         .frame(width: Self.thumbnailWidth, height: Self.thumbnailHeight)
                         .clipped()
@@ -345,16 +345,16 @@ struct ExploreTopicArticleRow: View {
                 VStack(alignment: .leading, spacing: 4) {
                     if let title = model.title {
                         Text(title)
-                            .font(ExploreTheme.Fonts.body.weight(.semibold))
-                            .foregroundColor(ExploreTheme.Colors.textPrimary)
+                            .font(AppTheme.fonts.body.weight(.semibold))
+                            .foregroundColor(AppTheme.colors.textPrimary)
                             .lineLimit(1)
                             .multilineTextAlignment(.leading)
                     }
 
                     if let summary = model.summary {
                         Text(summary)
-                            .font(ExploreTheme.Fonts.secondary)
-                            .foregroundColor(ExploreTheme.Colors.textSecondary)
+                            .font(AppTheme.fonts.subtext)
+                            .foregroundColor(AppTheme.colors.textSecondary)
                             .lineLimit(2)
                             .multilineTextAlignment(.leading)
                     }
@@ -369,8 +369,8 @@ struct ExploreTopicArticleRow: View {
                             }
                             if let author = model.authorName {
                                 Text(author)
-                                    .font(ExploreTheme.Fonts.caption)
-                                    .foregroundColor(ExploreTheme.Colors.textSecondary)
+                                    .font(AppTheme.fonts.subtext)
+                                    .foregroundColor(AppTheme.colors.textSecondary)
                                     .lineLimit(1)
                             }
                             Spacer(minLength: 0)
@@ -384,8 +384,8 @@ struct ExploreTopicArticleRow: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .buttonStyle(ExploreCardButtonStyle())
-        .exploreSurface()
+        .buttonStyle(AppCardButtonStyle())
+        .appSurface()
         .accessibilityElement(children: .contain)
         .accessibilityHint(Text(L10n.explore_open_content))
     }
@@ -413,11 +413,11 @@ struct ExploreMediaCarousel: View {
                     }
                 }
                 .tabViewStyle(.page(indexDisplayMode: .never))
-                .frame(height: ExploreTheme.Layout.heroHeight)
-                .clipShape(RoundedRectangle(cornerRadius: ExploreTheme.Radius.panel, style: .continuous))
+                .frame(height: AppTheme.layout.heroHeight)
+                .clipShape(RoundedRectangle(cornerRadius: AppTheme.layout.radiusPanel, style: .continuous))
                 .overlay(
-                    RoundedRectangle(cornerRadius: ExploreTheme.Radius.panel, style: .continuous)
-                        .strokeBorder(ExploreTheme.Colors.border, lineWidth: 1)
+                    RoundedRectangle(cornerRadius: AppTheme.layout.radiusPanel, style: .continuous)
+                        .strokeBorder(AppTheme.colors.border, lineWidth: AppTheme.layout.borderWidth)
                 )
 
                 indicators
@@ -445,21 +445,19 @@ struct ExploreMediaCarousel: View {
     @ViewBuilder
     private func slide(_ image: ExploreImageViewState) -> some View {
         ExploreRemoteImage(image: image,
-                           height: ExploreTheme.Layout.heroHeight,
-                           cornerRadius: ExploreTheme.Radius.panel,
+                           height: AppTheme.layout.heroHeight,
+                           cornerRadius: AppTheme.layout.radiusPanel,
                            accessibilityLabel: accessibilityLabel)
             .overlay(
-                RoundedRectangle(cornerRadius: ExploreTheme.Radius.panel, style: .continuous)
-                    .strokeBorder(ExploreTheme.Colors.border, lineWidth: 1)
+                RoundedRectangle(cornerRadius: AppTheme.layout.radiusPanel, style: .continuous)
+                    .strokeBorder(AppTheme.colors.border, lineWidth: AppTheme.layout.borderWidth)
             )
     }
 
     private var indicators: some View {
         HStack(spacing: 6) {
             ForEach(0..<images.count, id: \.self) { index in
-                Capsule()
-                    .fill(index == currentIndex ? ExploreTheme.Colors.brand : Color.white.opacity(0.35))
-                    .frame(width: index == currentIndex ? 18 : 6, height: 4)
+                AppIndicatorBar(isActive: index == currentIndex, activeWidth: 18)
                     .animation(.spring(), value: currentIndex)
             }
         }
@@ -540,7 +538,7 @@ struct ExploreCardViews_Previews: PreviewProvider {
             }
             .padding()
         }
-        .background(ExploreTheme.Colors.background)
+        .background(AppTheme.colors.background)
         .preferredColorScheme(.dark)
         .environment(\.sizeCategory, .accessibilityExtraLarge)
     }

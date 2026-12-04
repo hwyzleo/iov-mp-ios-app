@@ -12,7 +12,7 @@ struct LoadingTip: View {
     
     var body: some View {
         ZStack {
-            Color.white
+            AppTheme.colors.surface1
             Text(text)
         }
     }

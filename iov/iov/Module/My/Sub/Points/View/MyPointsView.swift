@@ -21,11 +21,11 @@ struct MyPointsView: View {
                 Spacer()
                     .frame(height: 50)
                 Text("我的积分")
-                    .foregroundColor(.gray)
+                    .foregroundColor(AppTheme.colors.textSecondary)
                     .font(.system(size: 14))
                     .padding(10)
                 Text("57")
-                    .foregroundColor(.black)
+                    .foregroundColor(AppTheme.colors.textPrimary)
                     .font(.system(size: 36))
                     .padding(.bottom, 30)
                 Button("查看明细") {
@@ -34,20 +34,20 @@ struct MyPointsView: View {
                 .font(.system(size: 14))
                 .padding(8)
                 .frame(width: 100)
-                .foregroundColor(Color.black)
-                .background(Color.white)
+                .foregroundColor(AppTheme.colors.textPrimary)
+                .background(AppTheme.colors.surface2)
                 .overlay(
-                    RoundedRectangle(cornerRadius: 20)
-                        .stroke(Color.gray, lineWidth: 1)
+                    RoundedRectangle(cornerRadius: AppTheme.layout.radiusPanel)
+                        .stroke(AppTheme.colors.border, lineWidth: AppTheme.layout.borderWidth)
                 )
-                .clipShape(RoundedRectangle(cornerRadius: 20))
+                .clipShape(RoundedRectangle(cornerRadius: AppTheme.layout.radiusPanel))
                 .scaleEffect(1)
             }
             VStack {
                 ZStack {
                     HStack {
                         Text(" ")
-                            .foregroundColor(.black)
+                            .foregroundColor(AppTheme.colors.textPrimary)
                             .padding(.bottom, 10)
                             .font(.system(size: 14))
                         Spacer()
@@ -55,9 +55,9 @@ struct MyPointsView: View {
                     .modifier(BottomLineModifier())
                     HStack {
                         Text("积分任务")
-                            .foregroundColor(.black)
+                            .foregroundColor(AppTheme.colors.textPrimary)
                             .padding(.bottom, 10)
-                            .modifier(BottomLineModifier(color: .black, height: 1))
+                            .modifier(BottomLineModifier(color: AppTheme.colors.onBrand, height: 1))
                             .font(.system(size: 15))
                         Spacer()
                     }
@@ -66,14 +66,14 @@ struct MyPointsView: View {
                     HStack {
                         VStack(alignment: .leading) {
                             Text("分享内容")
-                                .foregroundColor(.black)
+                                .foregroundColor(AppTheme.colors.textPrimary)
                                 .font(.system(size: 15))
                             Text("分享社区文章（笔记）给微信好友，微信好友要阅读才会加分")
-                                .foregroundColor(.gray)
+                                .foregroundColor(AppTheme.colors.textSecondary)
                                 .padding(.top, 1)
                                 .font(.system(size: 12))
                             Text("积分 +1")
-                                .foregroundColor(.black)
+                                .foregroundColor(AppTheme.colors.textPrimary)
                                 .padding(.top, 1)
                                 .font(.system(size: 12))
                         }
@@ -83,9 +83,9 @@ struct MyPointsView: View {
                         }
                         .padding(8)
                         .frame(width: 80)
-                        .foregroundColor(Color.white)
-                        .background(Color.black)
-                        .cornerRadius(22.5)
+                        .foregroundColor(AppTheme.colors.textPrimary)
+                        .background(AppTheme.colors.surface3)
+                        .cornerRadius(AppTheme.layout.radiusPanel)
                     }
                 }
                 .padding(.top, 20)
@@ -95,14 +95,14 @@ struct MyPointsView: View {
                     HStack {
                         VStack(alignment: .leading) {
                             Text("首次阅读内容")
-                                .foregroundColor(.black)
+                                .foregroundColor(AppTheme.colors.textPrimary)
                                 .font(.system(size: 15))
                             Text("完成阅读内容并浏览至末尾")
-                                .foregroundColor(.gray)
+                                .foregroundColor(AppTheme.colors.textSecondary)
                                 .padding(.top, 1)
                                 .font(.system(size: 12))
                             Text("积分 +5")
-                                .foregroundColor(.black)
+                                .foregroundColor(AppTheme.colors.textPrimary)
                                 .padding(.top, 1)
                                 .font(.system(size: 12))
                         }
@@ -112,9 +112,9 @@ struct MyPointsView: View {
                         }
                         .padding(8)
                         .frame(width: 80)
-                        .foregroundColor(Color.white)
-                        .background(Color.gray)
-                        .cornerRadius(22.5)
+                        .foregroundColor(AppTheme.colors.textPrimary)
+                        .background(AppTheme.colors.surface2)
+                        .cornerRadius(AppTheme.layout.radiusPanel)
                     }
                 }
                 .padding(.top, 20)
@@ -124,14 +124,14 @@ struct MyPointsView: View {
                     HStack {
                         VStack(alignment: .leading) {
                             Text("绑定微信")
-                                .foregroundColor(.black)
+                                .foregroundColor(AppTheme.colors.textPrimary)
                                 .font(.system(size: 15))
                             Text("首次绑定微信账号")
-                                .foregroundColor(.gray)
+                                .foregroundColor(AppTheme.colors.textSecondary)
                                 .padding(.top, 1)
                                 .font(.system(size: 12))
                             Text("积分 +10")
-                                .foregroundColor(.black)
+                                .foregroundColor(AppTheme.colors.textPrimary)
                                 .padding(.top, 1)
                                 .font(.system(size: 12))
                         }
@@ -141,9 +141,9 @@ struct MyPointsView: View {
                         }
                         .padding(8)
                         .frame(width: 80)
-                        .foregroundColor(Color.white)
-                        .background(Color.gray)
-                        .cornerRadius(22.5)
+                        .foregroundColor(AppTheme.colors.textPrimary)
+                        .background(AppTheme.colors.surface2)
+                        .cornerRadius(AppTheme.layout.radiusPanel)
                     }
                 }
                 .padding(.top, 20)

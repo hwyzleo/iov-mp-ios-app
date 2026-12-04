@@ -42,20 +42,20 @@ struct AddressEditView: View {
                         HStack {
                             Text(LocalizedStringKey("mall_address_region"))
                                 .font(AppTheme.fonts.body)
-                                .foregroundColor(AppTheme.colors.fontSecondary)
+                                .foregroundColor(AppTheme.colors.textSecondary)
                             Spacer()
                             Text(draft.province.isEmpty || draft.city.isEmpty
                                  ? NSLocalizedString("mall_address_select_region", comment: "")
                                  : "\(draft.province) \(draft.city)")
                                 .font(AppTheme.fonts.body)
-                                .foregroundColor(draft.province.isEmpty ? AppTheme.colors.fontTertiary : AppTheme.colors.fontPrimary)
-                            Image(systemName: "chevron.right")
+                                .foregroundColor(draft.province.isEmpty ? AppTheme.colors.textTertiary : AppTheme.colors.textPrimary)
+                            AppIcon(systemName: "chevron.right")
                                 .font(.system(size: 11))
-                                .foregroundColor(AppTheme.colors.fontTertiary)
+                                .foregroundColor(AppTheme.colors.textTertiary)
                         }
                         .padding(12)
-                        .background(AppTheme.colors.cardBackground)
-                        .cornerRadius(AppTheme.layout.radiusMedium)
+                        .background(AppTheme.colors.surface1)
+                        .cornerRadius(AppTheme.layout.radiusCard)
                     }
                     .buttonStyle(.plain)
 
@@ -66,17 +66,17 @@ struct AddressEditView: View {
                     Toggle(isOn: $draft.isDefault) {
                         Text(LocalizedStringKey("mall_address_default_toggle"))
                             .font(AppTheme.fonts.body)
-                            .foregroundColor(AppTheme.colors.fontPrimary)
+                            .foregroundColor(AppTheme.colors.textPrimary)
                     }
-                    .tint(AppTheme.colors.brandMain)
+                    .tint(AppTheme.colors.brand)
                     .padding(12)
-                    .background(AppTheme.colors.cardBackground)
-                    .cornerRadius(AppTheme.layout.radiusMedium)
+                    .background(AppTheme.colors.surface1)
+                    .cornerRadius(AppTheme.layout.radiusCard)
 
                     if let key = validationKey {
                         Text(LocalizedStringKey(key))
                             .font(AppTheme.fonts.subtext)
-                            .foregroundColor(Color(hex: "#EF4444"))
+                            .foregroundColor(AppTheme.colors.danger)
                             .frame(maxWidth: .infinity, alignment: .leading)
                     }
 
@@ -126,16 +126,16 @@ struct AddressEditView: View {
         HStack(spacing: 12) {
             Text(LocalizedStringKey(titleKey))
                 .font(AppTheme.fonts.body)
-                .foregroundColor(AppTheme.colors.fontSecondary)
+                .foregroundColor(AppTheme.colors.textSecondary)
             TextField("", text: text)
                 .font(AppTheme.fonts.body)
-                .foregroundColor(AppTheme.colors.fontPrimary)
+                .foregroundColor(AppTheme.colors.textPrimary)
                 .keyboardType(keyboard)
                 .multilineTextAlignment(.trailing)
         }
         .padding(12)
-        .background(AppTheme.colors.cardBackground)
-        .cornerRadius(AppTheme.layout.radiusMedium)
+        .background(AppTheme.colors.surface1)
+        .cornerRadius(AppTheme.layout.radiusCard)
     }
 }
 
@@ -162,21 +162,21 @@ struct MallRegionPicker: View {
                         dismiss()
                     }
                 } label: {
-                    Image(systemName: "chevron.left")
-                        .foregroundColor(AppTheme.colors.fontPrimary)
+                    AppIcon(systemName: "chevron.left")
+                        .foregroundColor(AppTheme.colors.textPrimary)
                 }
                 .buttonStyle(.plain)
                 Spacer()
                 Text(LocalizedStringKey(stage == .province ? "mall_address_province" : "mall_address_city"))
                     .font(AppTheme.fonts.title1)
-                    .foregroundColor(AppTheme.colors.fontPrimary)
+                    .foregroundColor(AppTheme.colors.textPrimary)
                 Spacer()
                 Button {
                     dismiss()
                 } label: {
                     Text(LocalizedStringKey("mall_cancel"))
                         .font(AppTheme.fonts.subtext)
-                        .foregroundColor(AppTheme.colors.fontSecondary)
+                        .foregroundColor(AppTheme.colors.textSecondary)
                 }
                 .buttonStyle(.plain)
             }
@@ -220,11 +220,11 @@ struct MallRegionPicker: View {
             HStack {
                 Text(title)
                     .font(AppTheme.fonts.body)
-                    .foregroundColor(AppTheme.colors.fontPrimary)
+                    .foregroundColor(AppTheme.colors.textPrimary)
                 Spacer()
                 if title == city || title == province {
-                    Image(systemName: "checkmark")
-                        .foregroundColor(AppTheme.colors.brandMain)
+                    AppIcon(systemName: "checkmark")
+                        .foregroundColor(AppTheme.colors.brand)
                 }
             }
             .contentShape(Rectangle())

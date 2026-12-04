@@ -23,7 +23,7 @@ struct ClearButton: ViewModifier {
                     self.text = ""
                 })
                 {
-                    Image(systemName: "delete.left")
+                    AppIcon(systemName: "delete.left")
                         .foregroundColor(Color(UIColor.opaqueSeparator))
                 }
                 .padding(.trailing, 8)

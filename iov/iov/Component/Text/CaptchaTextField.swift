@@ -51,7 +51,7 @@ struct CaptchaTextField: View {
                         .font(.system(size: 24).weight(.bold))
                         .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: 50, alignment: .center)
                         .padding(EdgeInsets(top: 7, leading: 0, bottom: 7, trailing: 0))
-                        .border((index == self.pin.count) ? Color.black : Color.gray, width: 0.5)
+                        .border((index == self.pin.count) ? AppTheme.colors.borderStrong : AppTheme.colors.border, width: AppTheme.layout.borderWidth)
                 }
             }
         }

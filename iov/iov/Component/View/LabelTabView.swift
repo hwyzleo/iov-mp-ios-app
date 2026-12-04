@@ -33,11 +33,11 @@ struct LabelTabView: View {
                                 Text(name)
                                     .font(.system(size: tabSize, weight: .bold))
                                     .overlay(Rectangle().frame(height: 3).offset(y: 4) ,alignment: .bottom)
-                                    .foregroundColor(.black)
+                                    .foregroundColor(AppTheme.colors.textPrimary)
                             }else{
                                 Text(name)
                                     .font(.system(size: tabSize))
-                                    .foregroundColor(.gray)
+                                    .foregroundColor(AppTheme.colors.textSecondary)
                             }
                         })
                         .padding(.trailing, 10)

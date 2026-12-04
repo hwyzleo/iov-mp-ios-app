@@ -37,21 +37,21 @@ extension CommunityPage {
                             ExploreRemoteImage(image: item.cover,
                                                height: nil,
                                                aspectRatio: 1,
-                                               cornerRadius: ExploreTheme.Radius.badge,
+                                               cornerRadius: AppTheme.layout.radiusBadge,
                                                accessibilityLabel: item.name)
                             if let name = item.name, !name.isEmpty {
                                 Text(name)
-                                    .font(ExploreTheme.Fonts.secondary.weight(.medium))
-                                    .foregroundColor(ExploreTheme.Colors.textPrimary)
+                                    .font(AppTheme.fonts.subtext.weight(.medium))
+                                    .foregroundColor(AppTheme.colors.textPrimary)
                                     .multilineTextAlignment(.center)
                                     .lineLimit(2)
                                     .frame(maxWidth: .infinity)
                             }
                         }
                     }
-                    .buttonStyle(ExploreCardButtonStyle())
-                    .exploreSurface(radius: ExploreTheme.Radius.card,
-                                    padding: ExploreTheme.Layout.compactPadding)
+                    .buttonStyle(AppCardButtonStyle())
+                    .appSurface(radius: AppTheme.layout.radiusCard,
+                                    padding: AppTheme.layout.compactPadding)
                 }
             }
         }
@@ -64,13 +64,13 @@ extension CommunityPage {
                             VStack(alignment: .center, spacing: 8) {
                                 ExploreRemoteImage(image: item.cover,
                                                    height: 120,
-                                                   cornerRadius: ExploreTheme.Radius.badge,
+                                                   cornerRadius: AppTheme.layout.radiusBadge,
                                                    accessibilityLabel: item.name)
                                     .frame(width: 134)
                                 if let name = item.name, !name.isEmpty {
                                     Text(name)
-                                        .font(ExploreTheme.Fonts.secondary.weight(.medium))
-                                        .foregroundColor(ExploreTheme.Colors.textPrimary)
+                                        .font(AppTheme.fonts.subtext.weight(.medium))
+                                        .foregroundColor(AppTheme.colors.textPrimary)
                                         .multilineTextAlignment(.center)
                                         .lineLimit(2)
                                         .frame(maxWidth: .infinity)
@@ -78,9 +78,9 @@ extension CommunityPage {
                             }
                             .frame(width: 134)
                         }
-                        .buttonStyle(ExploreCardButtonStyle())
-                        .exploreSurface(radius: ExploreTheme.Radius.card,
-                                        padding: ExploreTheme.Layout.compactPadding)
+                        .buttonStyle(AppCardButtonStyle())
+                        .appSurface(radius: AppTheme.layout.radiusCard,
+                                        padding: AppTheme.layout.compactPadding)
                     }
                 }
             }
@@ -94,31 +94,31 @@ extension CommunityPage {
                             ExploreRemoteImage(image: item.cover,
                                                height: nil,
                                                aspectRatio: 1,
-                                               cornerRadius: ExploreTheme.Radius.badge,
+                                               cornerRadius: AppTheme.layout.radiusBadge,
                                                accessibilityLabel: item.name)
                                 .frame(width: 80)
                             VStack(alignment: .leading, spacing: 6) {
                                 if let name = item.name, !name.isEmpty {
                                     Text(name)
-                                        .font(ExploreTheme.Fonts.secondary.weight(.medium))
-                                        .foregroundColor(ExploreTheme.Colors.textPrimary)
+                                        .font(AppTheme.fonts.subtext.weight(.medium))
+                                        .foregroundColor(AppTheme.colors.textPrimary)
                                         .lineLimit(2)
                                 }
                                 if let summary = item.summary, !summary.isEmpty {
                                     Text(summary)
-                                        .font(ExploreTheme.Fonts.caption)
-                                        .foregroundColor(ExploreTheme.Colors.textSecondary)
+                                        .font(AppTheme.fonts.subtext)
+                                        .foregroundColor(AppTheme.colors.textSecondary)
                                         .lineLimit(2)
                                 }
                             }
                             Spacer(minLength: 0)
-                            Image(systemName: "chevron.right")
+                            AppIcon(systemName: "chevron.right")
                                 .font(.system(size: 12, weight: .semibold))
-                                .foregroundColor(ExploreTheme.Colors.textTertiary)
+                                .foregroundColor(AppTheme.colors.textTertiary)
                         }
                     }
-                    .buttonStyle(ExploreCardButtonStyle())
-                    .exploreSurface(radius: ExploreTheme.Radius.card, padding: 12)
+                    .buttonStyle(AppCardButtonStyle())
+                    .appSurface(radius: AppTheme.layout.radiusCard, padding: 12)
                 }
             }
         }
@@ -166,7 +166,7 @@ struct CommunityPage_TopicGrid_Previews: PreviewProvider {
             }
             .padding()
         }
-        .background(ExploreTheme.Colors.background)
+        .background(AppTheme.colors.background)
         .preferredColorScheme(.dark)
         .environment(\.sizeCategory, .accessibilityExtraLarge)
     }

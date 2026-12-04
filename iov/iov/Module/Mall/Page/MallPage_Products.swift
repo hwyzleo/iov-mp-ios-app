@@ -50,7 +50,7 @@ extension MallPage {
                 } else {
                     Text(String(format: NSLocalizedString("mall_search_results", comment: ""), state.keyword))
                         .font(AppTheme.fonts.title1)
-                        .foregroundColor(AppTheme.colors.fontPrimary)
+                        .foregroundColor(AppTheme.colors.textPrimary)
                 }
             }
             .padding(.horizontal, AppTheme.layout.margin)
@@ -65,11 +65,11 @@ extension MallPage {
                         } label: {
                             Text(LocalizedStringKey(sort.titleKey))
                                 .font(.system(size: 12))
-                                .foregroundColor(state.sort == sort ? Color.black : AppTheme.colors.fontSecondary)
+                                .foregroundColor(state.sort == sort ? AppTheme.colors.onBrand : AppTheme.colors.textSecondary)
                                 .padding(.horizontal, 12)
                                 .padding(.vertical, 6)
-                                .background(state.sort == sort ? AppTheme.colors.brandMain : AppTheme.colors.cardBackground)
-                                .cornerRadius(14)
+                                .background(state.sort == sort ? AppTheme.colors.brand : AppTheme.colors.surface1)
+                                .cornerRadius(AppTheme.layout.radiusCard)
                         }
                         .buttonStyle(.plain)
                     }

@@ -25,18 +25,18 @@ struct MyInviteView: View {
                         .scaledToFit()
                     VStack(alignment: .leading) {
                         TopBackTitleBar(title: "")
-                            .foregroundColor(.white)
+                            .foregroundColor(AppTheme.colors.textPrimary)
                             .padding(.top, 60)
                         Spacer()
                             .frame(height: 110)
                         VStack(alignment: .leading) {
                             Text("邀请好友")
-                                .foregroundColor(.white)
+                                .foregroundColor(AppTheme.colors.textPrimary)
                                 .font(.system(size: 24))
                                 .bold()
                                 .padding(.bottom, 30)
                             Text("邀请好友购买开源汽车\n赢取积分好礼，同享幸福里程")
-                                .foregroundColor(.black)
+                                .foregroundColor(AppTheme.colors.textPrimary)
                                 .font(.system(size: 14))
                                 .lineSpacing(5)
                         }
@@ -61,10 +61,10 @@ struct MyInviteView: View {
                                     }
                                     .padding(10)
                                     .frame(width: 140, height: 50)
-                                    .foregroundColor(.black)
-                                    .background(Color.white)
-                                    .cornerRadius(5)
-                                    .shadow(color: Color.gray, radius: 1, x: 0, y: 0)
+                                    .foregroundColor(AppTheme.colors.textPrimary)
+                                    .background(AppTheme.colors.surface2)
+                                    .cornerRadius(AppTheme.layout.radiusHard)
+                                    .shadow(color: AppTheme.colors.shadowSoft, radius: 1, x: 0, y: 0)
                                 }
                                 .buttonStyle(.plain)
                                 Spacer()
@@ -79,10 +79,10 @@ struct MyInviteView: View {
                                     }
                                     .padding(10)
                                     .frame(width: 140, height: 50)
-                                    .foregroundColor(.black)
-                                    .background(Color.white)
-                                    .cornerRadius(5)
-                                    .shadow(color: Color.gray, radius: 1, x: 0, y: 0)
+                                    .foregroundColor(AppTheme.colors.textPrimary)
+                                    .background(AppTheme.colors.surface2)
+                                    .cornerRadius(AppTheme.layout.radiusHard)
+                                    .shadow(color: AppTheme.colors.shadowSoft, radius: 1, x: 0, y: 0)
                                 }
                                 .buttonStyle(.plain)
                                 Spacer()
@@ -90,7 +90,7 @@ struct MyInviteView: View {
                         }
                         VStack(alignment: .leading) {
                             Text("我的邀请")
-                                .foregroundColor(.black)
+                                .foregroundColor(AppTheme.colors.textPrimary)
                                 .font(.system(size: 24))
                                 .bold()
                                 .padding(.bottom, 20)
@@ -129,7 +129,7 @@ struct MyInviteView: View {
                     }
                     .frame(height: 40)
                 }
-                .background(Color.white)
+                .background(AppTheme.colors.surface2)
             }
         }
     }
@@ -185,7 +185,7 @@ private extension MyInviteView {
                             Spacer()
                             VStack {
                                 Circle()
-                                    .foregroundColor(.gray)
+                                    .foregroundColor(AppTheme.colors.textSecondary)
                                     .frame(width: 10, height: 10)
                                     .padding(.bottom, 5)
                                 Text("试驾")
@@ -198,7 +198,7 @@ private extension MyInviteView {
                             Spacer()
                             VStack {
                                 Circle()
-                                    .foregroundColor(.gray)
+                                    .foregroundColor(AppTheme.colors.textSecondary)
                                     .frame(width: 10, height: 10)
                                     .padding(.bottom, 5)
                                 Text("订购")
@@ -211,7 +211,7 @@ private extension MyInviteView {
                             Spacer()
                             VStack {
                                 Circle()
-                                    .foregroundColor(.gray)
+                                    .foregroundColor(AppTheme.colors.textSecondary)
                                     .frame(width: 10, height: 10)
                                     .padding(.bottom, 5)
                                 Text("支付")
@@ -235,11 +235,11 @@ private extension MyInviteView {
                     .font(.system(size: 13))
             }
             .padding(10)
-            .foregroundColor(.black)
-            .background(Color.white)
+            .foregroundColor(AppTheme.colors.textPrimary)
+            .background(AppTheme.colors.surface2)
             .overlay(
-                RoundedRectangle(cornerRadius: 4)
-                    .stroke(Color.gray, lineWidth: 1)
+                RoundedRectangle(cornerRadius: AppTheme.layout.radiusHard)
+                    .stroke(AppTheme.colors.border, lineWidth: AppTheme.layout.borderWidth)
             )
         }
         

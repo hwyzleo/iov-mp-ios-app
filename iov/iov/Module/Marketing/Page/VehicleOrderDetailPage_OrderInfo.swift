@@ -29,11 +29,11 @@ private struct InfoRow: View {
         HStack {
             Text(label)
                 .font(AppTheme.fonts.subtext)
-                .foregroundColor(AppTheme.colors.fontSecondary)
+                .foregroundColor(AppTheme.colors.textSecondary)
             Spacer()
             Text(value)
                 .font(AppTheme.fonts.subtext)
-                .foregroundColor(AppTheme.colors.fontPrimary)
+                .foregroundColor(AppTheme.colors.textPrimary)
         }
     }
 }

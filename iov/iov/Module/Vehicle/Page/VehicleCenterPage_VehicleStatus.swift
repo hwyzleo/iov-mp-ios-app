@@ -26,18 +26,18 @@ struct VehicleCenterPage_VehicleStatus: View {
             if snapshot.isEmpty {
                 Text("remote_snapshot_empty")
                     .font(AppTheme.fonts.subtext)
-                    .foregroundColor(AppTheme.colors.fontSecondary)
+                    .foregroundColor(AppTheme.colors.textSecondary)
                 Button(action: onRetry) {
                     Text("remote_snapshot_retry")
                         .font(AppTheme.fonts.subtext)
-                        .foregroundColor(AppTheme.colors.brandMain)
+                        .foregroundColor(AppTheme.colors.brand)
                 }
                 .buttonStyle(.plain)
             } else {
                 VStack(alignment: .leading, spacing: 4) {
                     ForEach(snapshot.fields) { field in
                         SnapshotFieldRow(field: field)
-                        Divider().background(Color.white.opacity(0.08))
+                        Divider().background(AppTheme.colors.border)
                     }
                 }
                 .padding(.horizontal, 8)

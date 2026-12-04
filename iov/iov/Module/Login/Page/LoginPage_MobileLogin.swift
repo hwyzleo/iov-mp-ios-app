@@ -45,16 +45,16 @@ extension LoginPage {
                     // 标题
                     Text(L10n.login_register)
                         .font(AppTheme.fonts.bigTitle)
-                        .foregroundColor(AppTheme.colors.fontPrimary)
+                        .foregroundColor(AppTheme.colors.textPrimary)
 
                     // 手机号输入（行高固定，避免被父容器拉伸）
                     HStack(spacing: 12) {
                         Text(countryRegionCode)
                             .font(.system(size: 17, weight: .medium))
-                            .foregroundColor(AppTheme.colors.fontPrimary)
+                            .foregroundColor(AppTheme.colors.textPrimary)
 
                         Rectangle()
-                            .fill(AppTheme.colors.fontTertiary.opacity(0.4))
+                            .fill(AppTheme.colors.textTertiary.opacity(0.4))
                             .frame(width: 1, height: 18)
 
                         MobileTextField(
@@ -69,17 +69,17 @@ extension LoginPage {
                     .padding(.top, 40)
 
                     Rectangle()
-                        .fill(AppTheme.colors.brandMain.opacity(0.6))
+                        .fill(AppTheme.colors.brand.opacity(0.6))
                         .frame(height: 1)
                         .padding(.top, 10)
 
                     // 主按钮
                     RoundedCornerButton(
                         nameLocal: LocalizedStringKey("get_verify_code"),
-                        color: .black,
+                        color: AppTheme.colors.onBrand,
                         bgColor: isMobileValid && agree
-                            ? AppTheme.colors.brandMain
-                            : AppTheme.colors.brandMain.opacity(0.3)
+                            ? AppTheme.colors.brand
+                            : AppTheme.colors.brand.opacity(0.3)
                     ) {
                         // 校验与重复提交拦截由 LoginIntent 统一负责
                         intent.onTapSendVerifyCodeButton(
@@ -93,7 +93,7 @@ extension LoginPage {
                     if isSendingCode {
                         ProgressView()
                             .progressViewStyle(.circular)
-                            .tint(AppTheme.colors.brandMain)
+                            .tint(AppTheme.colors.brand)
                             .frame(maxWidth: .infinity)
                             .padding(.top, 16)
                     }
@@ -103,12 +103,12 @@ extension LoginPage {
                         Image(systemName: agree ? "checkmark.circle.fill" : "circle")
                             .resizable()
                             .frame(width: 16, height: 16)
-                            .foregroundColor(agree ? AppTheme.colors.brandMain : AppTheme.colors.fontTertiary)
+                            .foregroundColor(agree ? AppTheme.colors.brand : AppTheme.colors.textTertiary)
                             .padding(.top, 1)
 
                         Text(L10n.login_confirm_tip)
                             .font(AppTheme.fonts.subtext)
-                            .foregroundColor(AppTheme.colors.fontSecondary)
+                            .foregroundColor(AppTheme.colors.textSecondary)
                             .lineSpacing(4)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)

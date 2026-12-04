@@ -39,11 +39,11 @@ struct LicenseAreaPage: View {
                                     HStack {
                                         Text(area.displayName)
                                             .font(AppTheme.fonts.body)
-                                            .foregroundColor(AppTheme.colors.fontPrimary)
+                                            .foregroundColor(AppTheme.colors.textPrimary)
                                         Spacer()
-                                        Image(systemName: "chevron.right")
+                                        AppIcon(systemName: "chevron.right")
                                             .font(.system(size: 12))
-                                            .foregroundColor(AppTheme.colors.fontTertiary)
+                                            .foregroundColor(AppTheme.colors.textTertiary)
                                     }
                                     .padding(.vertical, 20)
                                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -52,7 +52,7 @@ struct LicenseAreaPage: View {
                                 .buttonStyle(.plain)
                                 
                                 if index < state.displayLicenseAreaList.count - 1 {
-                                    Divider().background(Color.white.opacity(0.05))
+                                    Divider().background(AppTheme.colors.fillSubtle)
                                 }
                             }
                         }

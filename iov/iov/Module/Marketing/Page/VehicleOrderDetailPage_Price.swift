@@ -24,16 +24,16 @@ extension VehicleOrderDetailPage {
                     PriceRow(label: config.1, price: config.2)
                 }
                 
-                Divider().background(Color.white.opacity(0.1)).padding(.vertical, 4)
+                Divider().background(AppTheme.colors.fillEmphasis).padding(.vertical, 4)
                 
                 HStack {
                     Text("总价")
                         .font(AppTheme.fonts.body)
-                        .foregroundColor(AppTheme.colors.fontPrimary)
+                        .foregroundColor(AppTheme.colors.textPrimary)
                     Spacer()
                     Text("￥\(totalPrice.formatted())")
                         .font(AppTheme.fonts.title1)
-                        .foregroundColor(AppTheme.colors.brandMain)
+                        .foregroundColor(AppTheme.colors.brand)
                 }
             }
         }
@@ -47,16 +47,16 @@ private struct PriceRow: View {
         HStack {
             Text(label)
                 .font(AppTheme.fonts.subtext)
-                .foregroundColor(AppTheme.colors.fontSecondary)
+                .foregroundColor(AppTheme.colors.textSecondary)
             Spacer()
             if price == 0 {
                 Text("包含")
                     .font(AppTheme.fonts.subtext)
-                    .foregroundColor(AppTheme.colors.fontPrimary)
+                    .foregroundColor(AppTheme.colors.textPrimary)
             } else {
                 Text("￥\(price.formatted())")
                     .font(AppTheme.fonts.subtext)
-                    .foregroundColor(AppTheme.colors.fontPrimary)
+                    .foregroundColor(AppTheme.colors.textPrimary)
             }
         }
     }

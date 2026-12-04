@@ -30,7 +30,7 @@ extension VehicleOrderDetailPage {
                 
                 VStack(spacing: 0) {
                     // 顶部导航
-                    TopBackTitleBar(titleLocal: L10n.order_detail, color: .white)
+                    TopBackTitleBar(titleLocal: L10n.order_detail, color: AppTheme.colors.textPrimary)
                         .frame(height: 54)
                     
                     ScrollView {
@@ -40,12 +40,12 @@ extension VehicleOrderDetailPage {
                                 VStack(alignment: .leading, spacing: 4) {
                                     Text(L10n.invoiced)
                                         .font(AppTheme.fonts.bigTitle)
-                                        .foregroundColor(AppTheme.colors.fontPrimary)
+                                        .foregroundColor(AppTheme.colors.textPrimary)
                                 }
                                 Spacer()
-                                Image(systemName: "doc.text.fill")
+                                AppIcon(systemName: "doc.text.fill")
                                     .font(.system(size: 40))
-                                    .foregroundColor(AppTheme.colors.brandMain)
+                                    .foregroundColor(AppTheme.colors.brand)
                             }
                             .padding(.vertical, 10)
                             
@@ -61,7 +61,7 @@ extension VehicleOrderDetailPage {
                             VStack(alignment: .leading, spacing: 12) {
                                 Text(L10n.price_detail)
                                     .font(AppTheme.fonts.title1)
-                                    .foregroundColor(AppTheme.colors.fontPrimary)
+                                    .foregroundColor(AppTheme.colors.textPrimary)
                                 
 VehicleOrderDetailPage.Price(
                             saleModelPrice: saleModelPrice,
@@ -75,7 +75,7 @@ VehicleOrderDetailPage.Price(
                             VStack(alignment: .leading, spacing: 12) {
                                 Text(L10n.order_info)
                                     .font(AppTheme.fonts.title1)
-                                    .foregroundColor(AppTheme.colors.fontPrimary)
+                                    .foregroundColor(AppTheme.colors.textPrimary)
                                 
                                 VehicleOrderDetailPage.OrderInfo(
                                     orderNum: orderNum,
@@ -96,11 +96,11 @@ VehicleOrderDetailPage.Price(
                     VStack(spacing: 0) {
                         Text("车辆发票已开具，请等待提车通知")
                             .font(AppTheme.fonts.subtext)
-                            .foregroundColor(AppTheme.colors.fontSecondary)
+                            .foregroundColor(AppTheme.colors.textSecondary)
                             .padding(.vertical, 20)
                     }
                     .frame(maxWidth: .infinity)
-                    .background(AppTheme.colors.cardBackground.shadow(color: .black.opacity(0.3), radius: 10, x: 0, y: -5))
+                    .background(AppTheme.colors.surface1.shadow(color: AppTheme.colors.onBrand.opacity(0.3), radius: 10, x: 0, y: -5))
                 }
                 .ignoresSafeArea()
             }

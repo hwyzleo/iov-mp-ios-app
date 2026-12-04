@@ -21,7 +21,7 @@ struct CommunityPage: View {
             case .loading:
                 ProgressView()
                     .progressViewStyle(.circular)
-                    .tint(ExploreTheme.Colors.brand)
+                    .tint(AppTheme.colors.brand)
                     .scaleEffect(1.6)
             case .content:
                 ContentView(intent: intent, state: state, isRefreshing: $isRefreshing)
@@ -36,13 +36,13 @@ struct CommunityPage: View {
                                          canRetry: error.canRetry,
                                          onRetry: { intent.retryPresentationError() },
                                          onDismiss: { intent.dismissPresentationError() })
-                    .padding(.horizontal, ExploreTheme.Layout.margin)
+                    .padding(.horizontal, AppTheme.layout.margin)
                     .padding(.top, 8)
                     .transition(.move(edge: .top).combined(with: .opacity))
             }
         }
         .animation(.easeInOut(duration: 0.2), value: state.presentationError)
-        .background(ExploreTheme.Colors.background)
+        .background(AppTheme.colors.background)
         .onChange(of: state.isRefreshing) { refreshing in
             isRefreshing = refreshing
         }
@@ -72,36 +72,36 @@ extension CommunityPage {
                 // 顶部搜索区（搜索执行不在本 CR 范围）
                 HStack(spacing: 12) {
                     HStack(spacing: 8) {
-                        Image(systemName: "magnifyingglass")
+                        AppIcon(systemName: "magnifyingglass")
                             .font(.system(size: 16, weight: .medium))
-                            .foregroundColor(ExploreTheme.Colors.textTertiary)
+                            .foregroundColor(AppTheme.colors.textTertiary)
                         TextField(LocalizedStringKey("search_explore_placeholder"), text: $searchText)
-                            .font(ExploreTheme.Fonts.secondary)
-                            .foregroundColor(ExploreTheme.Colors.textPrimary)
-                            .tint(ExploreTheme.Colors.brand)
+                            .font(AppTheme.fonts.subtext)
+                            .foregroundColor(AppTheme.colors.textPrimary)
+                            .tint(AppTheme.colors.brand)
                     }
                     .padding(.horizontal, 14)
                     .frame(minHeight: 44)
-                    .background(ExploreTheme.Colors.surface2)
-                    .clipShape(RoundedRectangle(cornerRadius: ExploreTheme.Radius.card, style: .continuous))
+                    .background(AppTheme.colors.surface2)
+                    .clipShape(RoundedRectangle(cornerRadius: AppTheme.layout.radiusCard, style: .continuous))
                     .overlay(
-                        RoundedRectangle(cornerRadius: ExploreTheme.Radius.card, style: .continuous)
-                            .strokeBorder(ExploreTheme.Colors.border, lineWidth: 1)
+                        RoundedRectangle(cornerRadius: AppTheme.layout.radiusCard, style: .continuous)
+                            .strokeBorder(AppTheme.colors.border, lineWidth: AppTheme.layout.borderWidth)
                     )
 
                     Button(action: { /* 发布逻辑不在本 CR 范围 */ }) {
-                        Image(systemName: "plus")
+                        AppIcon(systemName: "plus")
                             .font(.system(size: 18, weight: .semibold))
-                            .foregroundColor(ExploreTheme.Colors.brand)
+                            .foregroundColor(AppTheme.colors.brand)
                             .frame(width: 44, height: 44)
-                            .background(ExploreTheme.Colors.surface2)
+                            .background(AppTheme.colors.surface2)
                             .clipShape(Circle())
-                            .overlay(Circle().strokeBorder(ExploreTheme.Colors.border, lineWidth: 1))
-                            .shadow(color: ExploreTheme.Colors.brand.opacity(0.22), radius: 6)
+                            .overlay(Circle().strokeBorder(AppTheme.colors.border, lineWidth: AppTheme.layout.borderWidth))
+                            .shadow(color: AppTheme.colors.brand.opacity(0.22), radius: 6)
                     }
                     .buttonStyle(.plain)
                 }
-                .padding(.horizontal, ExploreTheme.Layout.margin)
+                .padding(.horizontal, AppTheme.layout.margin)
                 .padding(.top, 8)
                 .padding(.bottom, 12)
 
@@ -120,7 +120,7 @@ extension CommunityPage {
                 }
                 .scrollIndicators(.hidden)
             }
-            .background(ExploreTheme.Colors.background)
+            .background(AppTheme.colors.background)
         }
     }
 
@@ -138,18 +138,19 @@ extension CommunityPage {
                             VStack(spacing: 6) {
                                 Text(channel.name)
                                     .font(selected ? .headline : .body)
-                                    .foregroundColor(selected ? ExploreTheme.Colors.textPrimary : ExploreTheme.Colors.textSecondary)
-                                Capsule()
-                                    .fill(selected ? ExploreTheme.Colors.brand : Color.clear)
-                                    .frame(width: 18, height: 3)
-                                    .shadow(color: selected ? ExploreTheme.Colors.brand.opacity(0.55) : .clear, radius: 4)
+                                    .foregroundColor(selected ? AppTheme.colors.textPrimary : AppTheme.colors.textSecondary)
+                                AppIndicatorBar(isActive: selected,
+                                                activeWidth: 18,
+                                                height: 3,
+                                                inactiveColor: .clear,
+                                                glowing: true)
                             }
                         }
                         .buttonStyle(.plain)
                         .accessibilityAddTraits(selected ? .isSelected : [])
                     }
                 }
-                .padding(.horizontal, ExploreTheme.Layout.margin)
+                .padding(.horizontal, AppTheme.layout.margin)
                 .padding(.bottom, 10)
                 .animation(.easeInOut(duration: 0.18), value: selectedChannelCode)
             }
@@ -161,7 +162,7 @@ extension CommunityPage {
         let state: CommunityModelStateProtocol
 
         var body: some View {
-            VStack(spacing: ExploreTheme.Layout.spacing) {
+            VStack(spacing: AppTheme.layout.spacing) {
                 if let page = state.page {
                     ForEach(page.components) { component in
                         VStack(alignment: .leading, spacing: 12) {
@@ -186,7 +187,7 @@ extension CommunityPage {
                                 EmptyView()
                             }
                         }
-                        .padding(.horizontal, ExploreTheme.Layout.margin)
+                        .padding(.horizontal, AppTheme.layout.margin)
                     }
                 }
 
@@ -221,7 +222,7 @@ extension CommunityPage {
             ExploreStatusView(icon: "exclamationmark.triangle",
                               message: failure.localizedKey,
                               actionTitle: L10n.explore_retry,
-                              iconColor: ExploreTheme.Colors.warning,
+                              iconColor: AppTheme.colors.warning,
                               action: onRetry)
         }
     }
@@ -285,7 +286,7 @@ struct CommunityView_Previews: PreviewProvider {
         )
         let state = PreviewCommunityState(page: page)
         CommunityPage.Content(intent: PreviewCommunityIntent(), state: state)
-            .background(ExploreTheme.Colors.background)
+            .background(AppTheme.colors.background)
             .previewLayout(.sizeThatFits)
             .preferredColorScheme(.dark)
     }

@@ -56,7 +56,7 @@ struct SaleModelTabBar: View {
             ForEach(0..<saleModelList.count, id: \.self) { index in
                 Text(saleModelList[index].modelName)
                     .font(selectedIndex == index ? AppTheme.fonts.title1 : AppTheme.fonts.body)
-                    .foregroundColor(selectedIndex == index ? AppTheme.colors.brandMain : AppTheme.colors.fontSecondary)
+                    .foregroundColor(selectedIndex == index ? AppTheme.colors.brand : AppTheme.colors.textSecondary)
                     .onTapGesture { onTap(index) }
             }
         }

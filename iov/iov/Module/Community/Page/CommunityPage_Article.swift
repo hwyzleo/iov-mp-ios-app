@@ -26,13 +26,13 @@ extension CommunityPage {
                     if isLoadingMore {
                         ProgressView()
                             .progressViewStyle(.circular)
-                            .tint(ExploreTheme.Colors.brand)
+                            .tint(AppTheme.colors.brand)
                             .padding(.vertical, 12)
                     } else {
                         Button(action: loadMore) {
                             Text(L10n.explore_load_more)
                         }
-                        .buttonStyle(ExploreSecondaryButtonStyle())
+                        .buttonStyle(AppSecondaryButtonStyle())
                     }
                 }
             }

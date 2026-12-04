@@ -35,7 +35,7 @@ extension MyPage {
                             HStack {
                                 Text(LocalizedStringKey("not_login_welcome"))
                                     .font(AppTheme.fonts.title1)
-                                    .foregroundColor(AppTheme.colors.fontPrimary)
+                                    .foregroundColor(AppTheme.colors.textPrimary)
                                     .lineLimit(2)
                                     .frame(height: 80)
                                 Spacer()
@@ -48,8 +48,8 @@ extension MyPage {
                             
                             RoundedCornerButton(
                                 nameLocal: LocalizedStringKey("login_register"),
-                                color: .black,
-                                bgColor: AppTheme.colors.brandMain
+                                color: AppTheme.colors.onBrand,
+                                bgColor: AppTheme.colors.brand
                             ) {
                                 tapLoginAction?()
                             }

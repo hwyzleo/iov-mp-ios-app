@@ -24,7 +24,7 @@ extension MallPage {
                 } else {
                     HStack(alignment: .top, spacing: 0) {
                         primaryList
-                        Divider().background(Color.white.opacity(0.06))
+                        Divider().background(AppTheme.colors.borderSubtle)
                         secondaryContent
                             // HStack 会按子视图理想宽度布局；不显式撑满时商品区会被挤成一条窄列
                             .frame(maxWidth: .infinity, alignment: .leading)
@@ -45,11 +45,11 @@ extension MallPage {
                         } label: {
                             HStack(spacing: 0) {
                                 Rectangle()
-                                    .fill(isSelected(category) ? AppTheme.colors.brandMain : Color.clear)
+                                    .fill(isSelected(category) ? AppTheme.colors.brand : Color.clear)
                                     .frame(width: 3, height: 18)
                                 Text(category.name)
                                     .font(.system(size: 13, weight: isSelected(category) ? .semibold : .regular))
-                                    .foregroundColor(isSelected(category) ? AppTheme.colors.fontPrimary : AppTheme.colors.fontSecondary)
+                                    .foregroundColor(isSelected(category) ? AppTheme.colors.textPrimary : AppTheme.colors.textSecondary)
                                     .lineLimit(1)
                                     .padding(.vertical, 14)
                                     .padding(.leading, 12)
@@ -135,11 +135,11 @@ extension MallPage {
             Button(action: action) {
                 Text(title)
                     .font(.system(size: 12))
-                    .foregroundColor(selected ? Color.black : AppTheme.colors.fontSecondary)
+                    .foregroundColor(selected ? AppTheme.colors.onBrand : AppTheme.colors.textSecondary)
                     .padding(.horizontal, 12)
                     .padding(.vertical, 6)
-                    .background(selected ? AppTheme.colors.brandMain : AppTheme.colors.cardBackground)
-                    .cornerRadius(14)
+                    .background(selected ? AppTheme.colors.brand : AppTheme.colors.surface1)
+                    .cornerRadius(AppTheme.layout.radiusCard)
             }
             .buttonStyle(.plain)
         }

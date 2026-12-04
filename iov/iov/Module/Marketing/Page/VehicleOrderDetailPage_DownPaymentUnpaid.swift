@@ -39,7 +39,7 @@ extension VehicleOrderDetailPage {
                 
                 VStack(spacing: 0) {
                     // 顶部导航
-                    TopBackTitleBar(titleLocal: L10n.order_detail, color: .white)
+                    TopBackTitleBar(titleLocal: L10n.order_detail, color: AppTheme.colors.textPrimary)
                         .frame(height: 54)
                     
                     ScrollView {
@@ -49,12 +49,12 @@ extension VehicleOrderDetailPage {
                                 VStack(alignment: .leading, spacing: 4) {
                                     Text(L10n.down_payment_to_be_paid)
                                         .font(AppTheme.fonts.bigTitle)
-                                        .foregroundColor(AppTheme.colors.fontPrimary)
+                                        .foregroundColor(AppTheme.colors.textPrimary)
                                 }
                                 Spacer()
-                                Image(systemName: "creditcard.fill")
+                                AppIcon(systemName: "creditcard.fill")
                                     .font(.system(size: 40))
-                                    .foregroundColor(AppTheme.colors.brandMain)
+                                    .foregroundColor(AppTheme.colors.brand)
                             }
                             .padding(.vertical, 10)
                             
@@ -90,7 +90,7 @@ extension VehicleOrderDetailPage {
                                         text: Binding(get: { state.orderPersonName }, set: { intent.onUpdateOrderPersonName(name: $0) }),
                                         hasError: showNameError
                                     )
-                                    Divider().background(Color.white.opacity(0.05)).padding(.vertical, 12)
+                                    Divider().background(AppTheme.colors.fillSubtle).padding(.vertical, 12)
                                     InputField(
                                         label: orderPersonType == 2 ? L10n.enterprise_code : L10n.certificate_number,
                                         placeholder: "请输入",
@@ -106,11 +106,11 @@ extension VehicleOrderDetailPage {
                                     SelectField(label: L10n.license_city, placeholder: "请选择", value: state.selectLicenseCityName, hasError: showLicenseCityError) {
                                         intent.onTapLicenseCity()
                                     }
-                                    Divider().background(Color.white.opacity(0.05))
+                                    Divider().background(AppTheme.colors.fillSubtle)
                                     SelectField(label: L10n.dealership, placeholder: "请选择", value: state.selectDealershipName, hasError: showDealershipError) {
                                         intent.onTapDealership()
                                     }
-                                    Divider().background(Color.white.opacity(0.05))
+                                    Divider().background(AppTheme.colors.fillSubtle)
                                     SelectField(label: L10n.delivery_center, placeholder: "请选择", value: state.selectDeliveryCenterName, hasError: showDeliveryCenterError) {
                                         intent.onTapDeliveryCenter()
                                     }
@@ -121,7 +121,7 @@ extension VehicleOrderDetailPage {
                             VStack(alignment: .leading, spacing: 12) {
                                 Text(L10n.price_detail)
                                     .font(AppTheme.fonts.title1)
-                                    .foregroundColor(AppTheme.colors.fontPrimary)
+                                    .foregroundColor(AppTheme.colors.textPrimary)
                                 
                                 VehicleOrderDetailPage.Price(
                                     saleModelPrice: saleModelPrice,
@@ -135,7 +135,7 @@ extension VehicleOrderDetailPage {
                             VStack(alignment: .leading, spacing: 12) {
                                 Text(L10n.order_info)
                                     .font(AppTheme.fonts.title1)
-                                    .foregroundColor(AppTheme.colors.fontPrimary)
+                                    .foregroundColor(AppTheme.colors.textPrimary)
                                 
                                 VehicleOrderDetailPage.OrderInfo(
                                     orderNum: orderNum,
@@ -156,16 +156,16 @@ extension VehicleOrderDetailPage {
                     HStack(spacing: 16) {
                         RoundedCornerButton(
                             nameLocal: L10n.cancel_order,
-                            color: .white,
-                            bgColor: Color.white.opacity(0.1)
+                            color: AppTheme.colors.textPrimary,
+                            bgColor: AppTheme.colors.fillEmphasis
                         ) {
                             intent.onTapCancelOrder()
                         }
                         
                         RoundedCornerButton(
                             nameLocal: state.isFromEarnestMoneyConversion ? L10n.convert_to_down_payment : L10n.pay_down_payment,
-                            color: .black,
-                            bgColor: AppTheme.colors.brandMain
+                            color: AppTheme.colors.onBrand,
+                            bgColor: AppTheme.colors.brand
                         ) {
                             validateAndPay()
                         }
@@ -173,7 +173,7 @@ extension VehicleOrderDetailPage {
                     .padding(.horizontal, AppTheme.layout.margin)
                     .padding(.top, 20)
                     .padding(.bottom, 34)
-                    .background(AppTheme.colors.cardBackground.shadow(color: .black.opacity(0.3), radius: 10, x: 0, y: -5))
+                    .background(AppTheme.colors.surface1.shadow(color: AppTheme.colors.onBrand.opacity(0.3), radius: 10, x: 0, y: -5))
                 }
                 .ignoresSafeArea()
             }
@@ -243,7 +243,7 @@ private struct FormSection<Content: View>: View {
         VStack(alignment: .leading, spacing: 12) {
             Text(title)
                 .font(AppTheme.fonts.title1)
-                .foregroundColor(AppTheme.colors.fontPrimary)
+                .foregroundColor(AppTheme.colors.textPrimary)
             VStack { content }
             .appCardStyle()
         }
@@ -259,20 +259,20 @@ private struct InputField: View {
         HStack {
             Text(label)
                 .font(AppTheme.fonts.body)
-                .foregroundColor(AppTheme.colors.fontPrimary)
+                .foregroundColor(AppTheme.colors.textPrimary)
                 .frame(width: 100, alignment: .leading)
             TextField("", text: $text)
                 .font(AppTheme.fonts.body)
-                .foregroundColor(AppTheme.colors.fontPrimary)
+                .foregroundColor(AppTheme.colors.textPrimary)
                 .placeholder(when: text.isEmpty) {
-                    Text(placeholder).foregroundColor(AppTheme.colors.fontTertiary)
+                    Text(placeholder).foregroundColor(AppTheme.colors.textTertiary)
                 }
                 .multilineTextAlignment(.trailing)
                 .disableAutocorrection(true)
                 .autocapitalization(.none)
             if hasError {
-                Image(systemName: "exclamationmark.circle.fill")
-                    .foregroundColor(.red)
+                AppIcon(systemName: "exclamationmark.circle.fill")
+                    .foregroundColor(AppTheme.colors.warningAlt)
                     .font(.system(size: 14))
             }
         }
@@ -288,22 +288,22 @@ private struct OptionSelector: View {
         HStack {
             Text(title)
                 .font(AppTheme.fonts.body)
-                .foregroundColor(AppTheme.colors.fontPrimary)
+                .foregroundColor(AppTheme.colors.textPrimary)
             Spacer()
             HStack(spacing: 0) {
                 ForEach(0..<options.count, id: \.self) { index in
                     Text(options[index])
                         .font(.system(size: 13, weight: selectedIndex == index ? .bold : .regular))
-                        .foregroundColor(selectedIndex == index ? .black : AppTheme.colors.fontSecondary)
+                        .foregroundColor(selectedIndex == index ? AppTheme.colors.onBrand : AppTheme.colors.textSecondary)
                         .padding(.vertical, 8)
                         .padding(.horizontal, 16)
-                        .background(selectedIndex == index ? AppTheme.colors.brandMain : Color.clear)
-                        .cornerRadius(20)
+                        .background(selectedIndex == index ? AppTheme.colors.brand : Color.clear)
+                        .cornerRadius(AppTheme.layout.radiusPanel)
                         .onTapGesture { onSelect(index) }
                 }
             }
-            .background(Color.white.opacity(0.05))
-            .cornerRadius(20)
+            .background(AppTheme.colors.fillSubtle)
+            .cornerRadius(AppTheme.layout.radiusPanel)
         }
     }
 }
@@ -319,21 +319,21 @@ private struct SelectField: View {
             HStack {
                 Text(label)
                     .font(AppTheme.fonts.body)
-                    .foregroundColor(AppTheme.colors.fontPrimary)
+                    .foregroundColor(AppTheme.colors.textPrimary)
                     .frame(width: 100, alignment: .leading)
                 Text(value.isEmpty ? placeholder : value)
                     .font(AppTheme.fonts.body)
-                    .foregroundColor(value.isEmpty ? AppTheme.colors.fontTertiary : AppTheme.colors.fontPrimary)
+                    .foregroundColor(value.isEmpty ? AppTheme.colors.textTertiary : AppTheme.colors.textPrimary)
                 Spacer()
                 if hasError {
-                    Image(systemName: "exclamationmark.circle.fill")
-                        .foregroundColor(.red)
+                    AppIcon(systemName: "exclamationmark.circle.fill")
+                        .foregroundColor(AppTheme.colors.warningAlt)
                         .font(.system(size: 14))
                         .padding(.trailing, 4)
                 }
-                Image(systemName: "chevron.right")
+                AppIcon(systemName: "chevron.right")
                     .font(.system(size: 12))
-                    .foregroundColor(AppTheme.colors.fontTertiary)
+                    .foregroundColor(AppTheme.colors.textTertiary)
             }
         }
         .buttonStyle(.plain)

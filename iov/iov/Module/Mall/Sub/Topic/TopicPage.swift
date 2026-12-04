@@ -132,17 +132,17 @@ struct TopicPage: View {
     private func content(_ detail: MallTopicDetailViewState) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
-                MallCoverImage(url: detail.imageURL, height: 160, cornerRadius: AppTheme.layout.radiusLarge)
+                MallCoverImage(url: detail.imageURL, height: 160, cornerRadius: AppTheme.layout.radiusPanel)
                     .padding(.horizontal, AppTheme.layout.margin)
 
                 VStack(alignment: .leading, spacing: 6) {
                     Text(detail.name)
                         .font(AppTheme.fonts.title1)
-                        .foregroundColor(AppTheme.colors.fontPrimary)
+                        .foregroundColor(AppTheme.colors.textPrimary)
                     if let summary = detail.summary, !summary.isEmpty {
                         Text(summary)
                             .font(AppTheme.fonts.subtext)
-                            .foregroundColor(AppTheme.colors.fontSecondary)
+                            .foregroundColor(AppTheme.colors.textSecondary)
                     }
                 }
                 .padding(.horizontal, AppTheme.layout.margin)

@@ -20,29 +20,29 @@ struct VehicleServicePage: View {
             }
             HStack {
                 VStack {
-                    Image(systemName: "car.top.lane.dashed.badge.steeringwheel")
+                    AppIcon(systemName: "car.top.lane.dashed.badge.steeringwheel")
                         .font(.system(size: 34))
                     Text("智驾学习")
                         .font(.system(size: 14))
                 }
                 Spacer()
                 VStack {
-                    Image(systemName: "key")
+                    AppIcon(systemName: "key")
                         .font(.system(size: 30))
                     Text("蓝牙钥匙")
                         .font(.system(size: 14))
                 }
                 Spacer()
                 VStack {
-                    Image(systemName: "figure.child.and.lock")
+                    AppIcon(systemName: "figure.child.and.lock")
                         .font(.system(size: 34))
                     Text("车辆授权")
                         .font(.system(size: 14))
                 }
             }
             .padding(30)
-            .background(Color(hex: 0xf8f8f8))
-            .cornerRadius(5)
+            .background(AppTheme.colors.surface1)
+            .cornerRadius(AppTheme.layout.radiusHard)
             Spacer()
                 .frame(height: 30)
             HStack {
@@ -54,21 +54,21 @@ struct VehicleServicePage: View {
             VStack {
                 HStack {
                     VStack {
-                        Image(systemName: "car.top.lane.dashed.badge.steeringwheel")
+                        AppIcon(systemName: "car.top.lane.dashed.badge.steeringwheel")
                             .font(.system(size: 34))
                         Text("智驾学习")
                             .font(.system(size: 14))
                     }
                     Spacer()
                     VStack {
-                        Image(systemName: "key")
+                        AppIcon(systemName: "key")
                             .font(.system(size: 30))
                         Text("蓝牙钥匙")
                             .font(.system(size: 14))
                     }
                     Spacer()
                     VStack {
-                        Image(systemName: "figure.child.and.lock")
+                        AppIcon(systemName: "figure.child.and.lock")
                             .font(.system(size: 34))
                         Text("车辆授权")
                             .font(.system(size: 14))
@@ -78,21 +78,21 @@ struct VehicleServicePage: View {
                     .frame(height: 30)
                 HStack {
                     VStack {
-                        Image(systemName: "pawprint")
+                        AppIcon(systemName: "pawprint")
                             .font(.system(size: 34))
                         Text("宠物模式")
                             .font(.system(size: 14))
                     }
                     Spacer()
                     VStack {
-                        Image(systemName: "key")
+                        AppIcon(systemName: "key")
                             .font(.system(size: 30))
                         Text("蓝牙钥匙")
                             .font(.system(size: 14))
                     }
                     Spacer()
                     VStack {
-                        Image(systemName: "figure.child.and.lock")
+                        AppIcon(systemName: "figure.child.and.lock")
                             .font(.system(size: 34))
                         Text("车辆授权")
                             .font(.system(size: 14))
@@ -100,8 +100,8 @@ struct VehicleServicePage: View {
                 }
             }
             .padding(30)
-            .background(Color(hex: 0xf8f8f8))
-            .cornerRadius(5)
+            .background(AppTheme.colors.surface1)
+            .cornerRadius(AppTheme.layout.radiusHard)
             Spacer()
                 .frame(height: 30)
             Spacer()

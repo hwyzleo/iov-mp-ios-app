@@ -22,10 +22,10 @@ struct ContentList: View {
                         .padding(.leading, 10)
                     Spacer()
                     Text(content)
-                        .foregroundColor(.gray)
-                    Image(systemName: "chevron.right")
+                        .foregroundColor(AppTheme.colors.textSecondary)
+                    AppIcon(systemName: "chevron.right")
                         .padding(.trailing, 10)
-                        .foregroundColor(.gray)
+                        .foregroundColor(AppTheme.colors.textSecondary)
                 }
                 .padding(.bottom, 30)
                 .modifier(BottomLineModifier())

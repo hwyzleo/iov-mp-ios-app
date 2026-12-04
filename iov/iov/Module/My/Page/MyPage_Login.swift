@@ -43,13 +43,13 @@ extension MyPage {
                                     VStack(alignment: .leading, spacing: 8) {
                                         Text(user.nickname)
                                             .font(AppTheme.fonts.bigTitle)
-                                            .foregroundColor(AppTheme.colors.fontPrimary)
+                                            .foregroundColor(AppTheme.colors.textPrimary)
                                         HStack(spacing: 4) {
                                             Text(LocalizedStringKey("edit_profile"))
                                             Text(">")
                                         }
                                         .font(AppTheme.fonts.subtext)
-                                        .foregroundColor(AppTheme.colors.fontSecondary)
+                                        .foregroundColor(AppTheme.colors.textSecondary)
                                     }
                                 }
                                 .buttonStyle(.plain)
@@ -77,15 +77,15 @@ extension MyPage {
                                     Image("icon_bell")
                                         .resizable()
                                         .renderingMode(.template)
-                                        .foregroundColor(AppTheme.colors.brandMain)
+                                        .foregroundColor(AppTheme.colors.brand)
                                         .frame(width: 24, height: 24)
                                     
                                     if user.unreadMsgCount > 0 {
                                         Text("\(user.unreadMsgCount)")
                                             .font(.system(size: 10, weight: .bold))
-                                            .foregroundColor(.black)
+                                            .foregroundColor(AppTheme.colors.onBrand)
                                             .frame(width: 16, height: 16)
-                                            .background(AppTheme.colors.brandMain)
+                                            .background(AppTheme.colors.brand)
                                             .clipShape(Circle())
                                             .offset(x: 10, y: -10)
                                     }
@@ -93,15 +93,15 @@ extension MyPage {
                                 VStack(alignment: .leading, spacing: 4) {
                                     Text(LocalizedStringKey("message_center"))
                                         .font(AppTheme.fonts.body)
-                                        .foregroundColor(AppTheme.colors.fontPrimary)
+                                        .foregroundColor(AppTheme.colors.textPrimary)
                                     Text(user.latestMsgTitle.isEmpty ? LocalizedStringKey("no_new_messages") : LocalizedStringKey(user.latestMsgTitle))
                                         .font(AppTheme.fonts.subtext)
-                                        .foregroundColor(AppTheme.colors.fontSecondary)
+                                        .foregroundColor(AppTheme.colors.textSecondary)
                                 }
                                 Spacer()
-                                Image(systemName: "chevron.right")
+                                AppIcon(systemName: "chevron.right")
                                     .font(.system(size: 12))
-                                    .foregroundColor(AppTheme.colors.fontTertiary)
+                                    .foregroundColor(AppTheme.colors.textTertiary)
                             }
                         }
                         .buttonStyle(.plain)
@@ -111,7 +111,7 @@ extension MyPage {
                         VStack(alignment: .leading, spacing: 16) {
                             Text(LocalizedStringKey("common_features"))
                                 .font(AppTheme.fonts.title1)
-                                .foregroundColor(AppTheme.colors.fontPrimary)
+                                .foregroundColor(AppTheme.colors.textPrimary)
                             
                             LazyVGrid(columns: gridItems, spacing: 24) {
                                 FeatureItem(icon: "diamond", labelKey: "my_points")
@@ -133,7 +133,7 @@ extension MyPage {
                         // 第5块：服务支持
                         VStack(spacing: 0) {
                             ListRowItem(icon: "icon_modify", labelKey: "feedback")
-                            Divider().background(Color.white.opacity(0.05)).padding(.leading, 50)
+                            Divider().background(AppTheme.colors.fillSubtle).padding(.leading, 50)
                             ListRowItem(icon: "phone", labelKey: "contact_customer_service")
                         }
                         .appCardStyle()
@@ -159,10 +159,10 @@ private struct StatItem: View {
         VStack(spacing: 4) {
             Text("\(count)")
                 .font(.system(size: 18, weight: .bold))
-                .foregroundColor(AppTheme.colors.fontPrimary)
+                .foregroundColor(AppTheme.colors.textPrimary)
             Text(LocalizedStringKey(labelKey))
                 .font(AppTheme.fonts.subtext)
-                .foregroundColor(AppTheme.colors.fontSecondary)
+                .foregroundColor(AppTheme.colors.textSecondary)
         }
         .frame(maxWidth: .infinity)
     }
@@ -176,11 +176,11 @@ private struct FeatureItem: View {
             Image(icon)
                 .resizable()
                 .renderingMode(.template)
-                .foregroundColor(AppTheme.colors.brandMain)
+                .foregroundColor(AppTheme.colors.brand)
                 .frame(width: 26, height: 26)
             Text(LocalizedStringKey(labelKey))
                 .font(.system(size: 12))
-                .foregroundColor(AppTheme.colors.fontPrimary)
+                .foregroundColor(AppTheme.colors.textPrimary)
         }
         .frame(maxWidth: .infinity)
     }
@@ -194,15 +194,15 @@ private struct ListRowItem: View {
             Image(icon)
                 .resizable()
                 .renderingMode(.template)
-                .foregroundColor(AppTheme.colors.fontSecondary)
+                .foregroundColor(AppTheme.colors.textSecondary)
                 .frame(width: 20, height: 20)
             Text(LocalizedStringKey(labelKey))
                 .font(AppTheme.fonts.body)
-                .foregroundColor(AppTheme.colors.fontPrimary)
+                .foregroundColor(AppTheme.colors.textPrimary)
             Spacer()
-            Image(systemName: "chevron.right")
+            AppIcon(systemName: "chevron.right")
                 .font(.system(size: 12))
-                .foregroundColor(AppTheme.colors.fontTertiary)
+                .foregroundColor(AppTheme.colors.textTertiary)
         }
         .padding(.vertical, 16)
         .padding(.horizontal, 4)

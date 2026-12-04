@@ -36,9 +36,9 @@ struct GenderPicker: View {
                 }
                 .frame(maxWidth: .infinity)
                 .frame(height: 35)
-                .foregroundColor(Color.white)
-                .background(Color.gray)
-                .cornerRadius(5)
+                .foregroundColor(AppTheme.colors.textPrimary)
+                .background(AppTheme.colors.surface2)
+                .cornerRadius(AppTheme.layout.radiusHard)
             }.padding(.horizontal, 20)
             Spacer()
         }

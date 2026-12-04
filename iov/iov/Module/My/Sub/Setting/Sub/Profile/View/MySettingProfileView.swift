@@ -72,7 +72,7 @@ private extension MySettingProfileView {
                                     AvatarImage(avatar: state.avatar, width: 80)
                                     if state.avatarOperation == .uploading {
                                         Circle()
-                                            .fill(Color.black.opacity(0.45))
+                                            .fill(AppTheme.colors.maskSoft)
                                             .frame(width: 80, height: 80)
                                         ProgressView()
                                             .progressViewStyle(.circular)
@@ -134,7 +134,7 @@ private extension MySettingProfileView {
                             .colorScheme(.dark) // 强制深色模式以匹配主题
                             .environment(\.locale, Locale(identifier: "zh_CN"))
                         
-                        RoundedCornerButton(nameLocal: LocalizedStringKey("confirm"), color: .black, bgColor: AppTheme.colors.brandMain) {
+                        RoundedCornerButton(nameLocal: LocalizedStringKey("confirm"), color: AppTheme.colors.onBrand, bgColor: AppTheme.colors.brand) {
                             intent.onTapBirthdaySaveButton(date: selectedDate)
                             showBirthday = false
                         }

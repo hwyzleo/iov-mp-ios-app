@@ -80,11 +80,11 @@ private extension MallPage {
     var header: some View {
         HStack(spacing: 12) {
             HStack(spacing: 8) {
-                Image(systemName: "magnifyingglass")
-                    .foregroundColor(AppTheme.colors.fontTertiary)
+                AppIcon(systemName: "magnifyingglass")
+                    .foregroundColor(AppTheme.colors.textTertiary)
                 TextField(LocalizedStringKey("search_mall_placeholder"), text: $searchText)
                     .font(.system(size: 14))
-                    .foregroundColor(AppTheme.colors.fontPrimary)
+                    .foregroundColor(AppTheme.colors.textPrimary)
                     .submitLabel(.search)
                     .onSubmit {
                         intent.onSubmitSearch(text: searchText)
@@ -94,25 +94,25 @@ private extension MallPage {
                         searchText = ""
                         intent.onClearSearch()
                     } label: {
-                        Image(systemName: "xmark.circle.fill")
-                            .foregroundColor(AppTheme.colors.fontTertiary)
+                        AppIcon(systemName: "xmark.circle.fill")
+                            .foregroundColor(AppTheme.colors.textTertiary)
                     }
                     .buttonStyle(.plain)
                 }
             }
             .padding(.horizontal, 12)
             .padding(.vertical, 8)
-            .background(AppTheme.colors.cardBackground)
-            .cornerRadius(AppTheme.layout.radiusSmall)
+            .background(AppTheme.colors.surface1)
+            .cornerRadius(AppTheme.layout.radiusBadge)
 
             Button {
                 login.requireLogin {
                     intent.onTapCart()
                 }
             } label: {
-                Image(systemName: "cart")
+                AppIcon(systemName: "cart")
                     .font(.system(size: 18))
-                    .foregroundColor(AppTheme.colors.fontPrimary)
+                    .foregroundColor(AppTheme.colors.textPrimary)
             }
             .buttonStyle(.plain)
             .accessibilityLabel(LocalizedStringKey("mall_cart"))
@@ -122,9 +122,9 @@ private extension MallPage {
                     intent.onTapOrders()
                 }
             } label: {
-                Image(systemName: "list.bullet.rectangle")
+                AppIcon(systemName: "list.bullet.rectangle")
                     .font(.system(size: 18))
-                    .foregroundColor(AppTheme.colors.fontPrimary)
+                    .foregroundColor(AppTheme.colors.textPrimary)
             }
             .buttonStyle(.plain)
             .accessibilityLabel(LocalizedStringKey("mall_orders"))
@@ -143,10 +143,11 @@ private extension MallPage {
                         VStack(spacing: 6) {
                             Text(channel.name)
                                 .font(.system(size: 15, weight: state.selectedChannelCode == channel.code ? .bold : .regular))
-                                .foregroundColor(state.selectedChannelCode == channel.code ? AppTheme.colors.fontPrimary : AppTheme.colors.fontSecondary)
-                            Capsule()
-                                .fill(state.selectedChannelCode == channel.code ? AppTheme.colors.brandMain : Color.clear)
-                                .frame(width: 12, height: 3)
+                                .foregroundColor(state.selectedChannelCode == channel.code ? AppTheme.colors.textPrimary : AppTheme.colors.textSecondary)
+                            AppIndicatorBar(isActive: state.selectedChannelCode == channel.code,
+                                                activeWidth: 12,
+                                                height: 3,
+                                                inactiveColor: .clear)
                         }
                     }
                     .buttonStyle(.plain)

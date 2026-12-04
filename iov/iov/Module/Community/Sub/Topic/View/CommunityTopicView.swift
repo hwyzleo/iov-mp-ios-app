@@ -18,7 +18,7 @@ struct CommunityTopicView: View {
             case .loading:
                 ProgressView()
                     .progressViewStyle(.circular)
-                    .tint(ExploreTheme.Colors.brand)
+                    .tint(AppTheme.colors.brand)
                     .scaleEffect(1.6)
             case .content:
                 if let topic = state.topic {
@@ -39,13 +39,13 @@ struct CommunityTopicView: View {
                                              }
                                          },
                                          onDismiss: { intent.dismissPresentationError() })
-                    .padding(.horizontal, ExploreTheme.Layout.margin)
+                    .padding(.horizontal, AppTheme.layout.margin)
                     .padding(.top, 56)
                     .transition(.move(edge: .top).combined(with: .opacity))
             }
         }
         .animation(.easeInOut(duration: 0.2), value: state.presentationError)
-        .background(ExploreTheme.Colors.background)
+        .background(AppTheme.colors.background)
         .onAppear {
             intent.viewOnAppear()
         }
@@ -75,14 +75,14 @@ struct CommunityTopicView: View {
                     let summary = topic.summary?.trimmingCharacters(in: .whitespacesAndNewlines)
                     if let summary = summary, !summary.isEmpty {
                         Text(summary)
-                            .font(ExploreTheme.Fonts.body)
-                            .foregroundColor(ExploreTheme.Colors.textSecondary)
+                            .font(AppTheme.fonts.body)
+                            .foregroundColor(AppTheme.colors.textSecondary)
                     }
 
                     // 摘要与文章列表之间增加行间距与分割线
                     if let summary = summary, !summary.isEmpty, !topic.items.isEmpty {
                         Rectangle()
-                            .fill(ExploreTheme.Colors.border)
+                            .fill(AppTheme.colors.border)
                             .frame(height: 1)
                             .padding(.top, 4)
                     }
@@ -96,26 +96,26 @@ struct CommunityTopicView: View {
                         if state.isLoadingMore {
                             ProgressView()
                                 .progressViewStyle(.circular)
-                                .tint(ExploreTheme.Colors.brand)
+                                .tint(AppTheme.colors.brand)
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 12)
                         } else {
                             Button(action: { intent.loadMore() }) {
                                 Text(L10n.explore_load_more)
                             }
-                            .buttonStyle(ExploreSecondaryButtonStyle())
+                            .buttonStyle(AppSecondaryButtonStyle())
                         }
                     }
 
                     Spacer()
                         .frame(height: 40)
                 }
-                .padding(.horizontal, ExploreTheme.Layout.margin)
+                .padding(.horizontal, AppTheme.layout.margin)
                 .padding(.top, 12)
             }
             .scrollIndicators(.hidden)
         }
-        .exploreScreenBackground()
+        .appScreenBackground()
     }
 
     private func error(_ failure: ExploreFailure) -> some View {
@@ -124,9 +124,9 @@ struct CommunityTopicView: View {
             ExploreStatusView(icon: "square.stack.3d.up",
                               message: failure.localizedKey,
                               actionTitle: L10n.explore_retry,
-                              iconColor: ExploreTheme.Colors.warning,
+                              iconColor: AppTheme.colors.warning,
                               action: { intent.retry() })
         }
-        .exploreScreenBackground()
+        .appScreenBackground()
     }
 }

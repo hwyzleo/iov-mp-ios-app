@@ -21,7 +21,7 @@ struct MySettingProfileBioView: View {
                     TextField("请输入签名", text: $bio)
                         .frame(height: 50)
                         .textFieldStyle(.plain)
-                        .foregroundColor(AppTheme.colors.fontPrimary)
+                        .foregroundColor(AppTheme.colors.textPrimary)
                         .font(AppTheme.fonts.body)
                         .onChange(of: bio) { newBio in
                             if(newBio.count > 30) {
@@ -29,16 +29,16 @@ struct MySettingProfileBioView: View {
                             }
                         }
                     Rectangle()
-                        .foregroundColor(AppTheme.colors.fontTertiary.opacity(0.3))
+                        .foregroundColor(AppTheme.colors.textTertiary.opacity(0.3))
                         .frame(height: 1)
                 }
                 
                 Text("签名最多30个字符")
-                    .foregroundColor(AppTheme.colors.fontSecondary)
+                    .foregroundColor(AppTheme.colors.textSecondary)
                     .font(AppTheme.fonts.subtext)
                     .padding(.top, 12)
                 
-                RoundedCornerButton(nameLocal: LocalizedStringKey("confirm"), color: .black, bgColor: AppTheme.colors.brandMain) {
+                RoundedCornerButton(nameLocal: LocalizedStringKey("confirm"), color: AppTheme.colors.onBrand, bgColor: AppTheme.colors.brand) {
                     action?(bio)
                     dismiss()
                 }

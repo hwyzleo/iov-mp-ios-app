@@ -42,13 +42,13 @@ struct AvatarCropView: View {
 
             Text("拖动调整位置，双指缩放")
                 .font(AppTheme.fonts.subtext)
-                .foregroundColor(AppTheme.colors.fontSecondary)
+                .foregroundColor(AppTheme.colors.textSecondary)
                 .padding(.top, 16)
 
             if let errorText = errorText {
                 Text(errorText)
                     .font(AppTheme.fonts.subtext)
-                    .foregroundColor(AppTheme.colors.brandMain)
+                    .foregroundColor(AppTheme.colors.brand)
                     .padding(.top, 8)
             }
 
@@ -57,9 +57,9 @@ struct AvatarCropView: View {
                     Text("重置")
                         .frame(maxWidth: .infinity)
                         .frame(height: 44)
-                        .foregroundColor(AppTheme.colors.fontPrimary)
-                        .background(AppTheme.colors.cardBackground)
-                        .cornerRadius(22)
+                        .foregroundColor(AppTheme.colors.textPrimary)
+                        .background(AppTheme.colors.surface1)
+                        .cornerRadius(AppTheme.layout.radiusPanel)
                 }
                 .buttonStyle(.plain)
 
@@ -67,9 +67,9 @@ struct AvatarCropView: View {
                     Text("确定")
                         .frame(maxWidth: .infinity)
                         .frame(height: 44)
-                        .foregroundColor(.black)
-                        .background(AppTheme.colors.brandMain)
-                        .cornerRadius(22)
+                        .foregroundColor(AppTheme.colors.onBrand)
+                        .background(AppTheme.colors.brand)
+                        .cornerRadius(AppTheme.layout.radiusPanel)
                 }
                 .buttonStyle(.plain)
             }
@@ -84,7 +84,7 @@ struct AvatarCropView: View {
 
     private var cropArea: some View {
         ZStack {
-            Color.black
+            AppTheme.colors.background
             Image(uiImage: image)
                 .resizable()
                 .frame(width: imageSize.width * effectiveScale, height: imageSize.height * effectiveScale)
@@ -94,7 +94,7 @@ struct AvatarCropView: View {
         .clipped()
         .overlay(
             Rectangle()
-                .stroke(Color.white, lineWidth: 2)
+                .stroke(AppTheme.colors.borderStrong, lineWidth: 2)
         )
         .overlay(cropGrid)
         .contentShape(Rectangle())
@@ -114,7 +114,7 @@ struct AvatarCropView: View {
                     path.addLine(to: CGPoint(x: cropSide, y: position))
                 }
             }
-            .stroke(Color.white.opacity(0.3), lineWidth: 0.5)
+            .stroke(AppTheme.colors.borderStrong, lineWidth: 0.5)
         }
     }
 

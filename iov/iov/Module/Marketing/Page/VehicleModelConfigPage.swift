@@ -75,12 +75,12 @@ extension VehicleModelConfigPage {
                             if !state.modelMarketingName.isEmpty {
                                 Text(state.modelMarketingName)
                                     .font(AppTheme.fonts.body)
-                                    .foregroundColor(AppTheme.colors.fontPrimary)
+                                    .foregroundColor(AppTheme.colors.textPrimary)
                             }
                             if !state.variantMarketingName.isEmpty {
                                 Text(state.variantMarketingName)
                                     .font(AppTheme.fonts.subtext)
-                                    .foregroundColor(AppTheme.colors.fontSecondary)
+                                    .foregroundColor(AppTheme.colors.textSecondary)
                             }
                         }
                         Spacer()
@@ -89,11 +89,11 @@ extension VehicleModelConfigPage {
                         }) {
                             Text("重新选择")
                                 .font(AppTheme.fonts.subtext)
-                                .foregroundColor(AppTheme.colors.brandMain)
+                                .foregroundColor(AppTheme.colors.brand)
                                 .padding(.horizontal, 12)
                                 .padding(.vertical, 6)
-                                .background(AppTheme.colors.brandMain.opacity(0.1))
-                                .cornerRadius(16)
+                                .background(AppTheme.colors.brand.opacity(0.1))
+                                .cornerRadius(AppTheme.layout.radiusCard)
                         }
                     }
                     .padding(.horizontal, AppTheme.layout.margin)
@@ -118,17 +118,17 @@ extension VehicleModelConfigPage {
                                         .background(
                                             ZStack {
                                                 if selectedTabId == tab.id {
-                                                    Capsule()
-                                                        .fill(AppTheme.colors.brandMain.opacity(0.15))
-                                                    Capsule()
-                                                        .stroke(AppTheme.colors.brandMain, lineWidth: 1)
+                                                    RoundedRectangle(cornerRadius: AppTheme.layout.radiusBadge, style: .continuous)
+                                                        .fill(AppTheme.colors.brand.opacity(0.15))
+                                                    RoundedRectangle(cornerRadius: AppTheme.layout.radiusBadge, style: .continuous)
+                                                        .stroke(AppTheme.colors.brand, lineWidth: AppTheme.layout.borderWidth)
                                                 } else {
-                                                    Capsule()
-                                                        .fill(Color.white.opacity(0.05))
+                                                    RoundedRectangle(cornerRadius: AppTheme.layout.radiusBadge, style: .continuous)
+                                                        .fill(AppTheme.colors.fillSubtle)
                                                 }
                                             }
                                         )
-                                        .foregroundColor(selectedTabId == tab.id ? AppTheme.colors.brandMain : AppTheme.colors.fontSecondary)
+                                        .foregroundColor(selectedTabId == tab.id ? AppTheme.colors.brand : AppTheme.colors.textSecondary)
                                 }
                                 .id(tab.id)
                             }
@@ -143,7 +143,7 @@ extension VehicleModelConfigPage {
                 
                 ZStack {
                     Circle()
-                        .fill(AppTheme.colors.brandMain.opacity(0.05))
+                        .fill(AppTheme.colors.brand.opacity(0.05))
                         .frame(width: 400, height: 400)
                         .blur(radius: 60)
                         .offset(y: -100)
@@ -168,12 +168,12 @@ extension VehicleModelConfigPage {
                         VStack(alignment: .leading, spacing: 2) {
                             Text("￥\(state.totalPrice.formatted())")
                                 .font(.system(size: 24, weight: .bold, design: .rounded))
-                                .foregroundColor(AppTheme.colors.fontPrimary)
+                                .foregroundColor(AppTheme.colors.textPrimary)
                                 .lineLimit(1)
                                 .minimumScaleFactor(0.6)
                             Text(LocalizedStringKey("total_price"))
                                 .font(AppTheme.fonts.subtext)
-                                .foregroundColor(AppTheme.colors.fontTertiary)
+                                .foregroundColor(AppTheme.colors.textTertiary)
                                 .lineLimit(1)
                         }
                         
@@ -189,11 +189,11 @@ HStack(spacing: 12) {
                                      Text(LocalizedStringKey("save_config"))
                                          .font(AppTheme.fonts.body)
                                          .fontWeight(.bold)
-                                         .foregroundColor(.black)
+                                         .foregroundColor(AppTheme.colors.onBrand)
                                          .frame(width: 220, height: 48)
-                                         .background(AppTheme.colors.brandMain)
-                                         .cornerRadius(AppTheme.layout.radiusMedium)
-                                         .shadow(color: AppTheme.colors.brandMain.opacity(0.3), radius: 10, x: 0, y: 5)
+                                         .background(AppTheme.colors.brand)
+                                         .cornerRadius(AppTheme.layout.radiusCard)
+                                         .shadow(color: AppTheme.colors.brand.opacity(0.3), radius: 10, x: 0, y: 5)
                                  }
                              } else {
                                  Button(action: {
@@ -204,10 +204,10 @@ HStack(spacing: 12) {
                                      Text(LocalizedStringKey("save_wishlist"))
                                          .font(AppTheme.fonts.body)
                                          .fontWeight(.medium)
-                                         .foregroundColor(AppTheme.colors.fontPrimary)
+                                         .foregroundColor(AppTheme.colors.textPrimary)
                                          .frame(width: 100, height: 48)
-                                         .background(Color.white.opacity(0.1))
-                                         .cornerRadius(AppTheme.layout.radiusMedium)
+                                         .background(AppTheme.colors.fillEmphasis)
+                                         .cornerRadius(AppTheme.layout.radiusCard)
                                  }
                                  
                                  Button(action: {
@@ -218,11 +218,11 @@ HStack(spacing: 12) {
                                      Text(LocalizedStringKey("order_now"))
                                          .font(AppTheme.fonts.body)
                                          .fontWeight(.bold)
-                                         .foregroundColor(.black)
+                                         .foregroundColor(AppTheme.colors.onBrand)
                                          .frame(width: 100, height: 48)
-                                         .background(AppTheme.colors.brandMain)
-                                         .cornerRadius(AppTheme.layout.radiusMedium)
-                                         .shadow(color: AppTheme.colors.brandMain.opacity(0.3), radius: 10, x: 0, y: 5)
+                                         .background(AppTheme.colors.brand)
+                                         .cornerRadius(AppTheme.layout.radiusCard)
+                                         .shadow(color: AppTheme.colors.brand.opacity(0.3), radius: 10, x: 0, y: 5)
                                  }
                              }
                          }

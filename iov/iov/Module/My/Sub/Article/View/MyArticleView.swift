@@ -22,7 +22,7 @@ struct MyArticleView: View {
                     Spacer()
                         .frame(height: 300)
                     Text("您还没有发布过作品")
-                        .foregroundColor(.gray)
+                        .foregroundColor(AppTheme.colors.textSecondary)
                         .font(.system(size: 14))
                         .padding(10)
                     Button("马上发布") {
@@ -31,13 +31,13 @@ struct MyArticleView: View {
                     .font(.system(size: 15))
                     .padding(10)
                     .frame(width: 120)
-                    .foregroundColor(Color.black)
-                    .background(Color.white)
+                    .foregroundColor(AppTheme.colors.textPrimary)
+                    .background(AppTheme.colors.surface2)
                     .overlay(
-                        RoundedRectangle(cornerRadius: 20)
-                            .stroke(Color.gray, lineWidth: 1)
+                        RoundedRectangle(cornerRadius: AppTheme.layout.radiusPanel)
+                            .stroke(AppTheme.colors.border, lineWidth: AppTheme.layout.borderWidth)
                     )
-                    .clipShape(RoundedRectangle(cornerRadius: 20))
+                    .clipShape(RoundedRectangle(cornerRadius: AppTheme.layout.radiusPanel))
                     .scaleEffect(1)
                 }
                 Spacer()

@@ -43,11 +43,11 @@ private struct MobileNumberField: UIViewRepresentable {
         textField.autocapitalizationType = .none
         textField.spellCheckingType = .no
         textField.font = .systemFont(ofSize: 18)
-        textField.textColor = UIColor(AppTheme.colors.fontPrimary)
-        textField.tintColor = UIColor(AppTheme.colors.brandMain)
+        textField.textColor = UIColor(AppTheme.colors.textPrimary)
+        textField.tintColor = UIColor(AppTheme.colors.brand)
         textField.attributedPlaceholder = NSAttributedString(
             string: NSLocalizedString("input_mobile", comment: ""),
-            attributes: [.foregroundColor: UIColor(AppTheme.colors.fontSecondary).withAlphaComponent(0.6)]
+            attributes: [.foregroundColor: UIColor(AppTheme.colors.textSecondary).withAlphaComponent(0.6)]
         )
         textField.text = MobileNumber.formatted(mobile)
         textField.setContentHuggingPriority(.defaultLow, for: .horizontal)

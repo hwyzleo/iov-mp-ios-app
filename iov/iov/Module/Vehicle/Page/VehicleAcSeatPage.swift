@@ -12,14 +12,14 @@ struct VehicleAcSeatPage: View {
         VStack {
             ZStack {
                 HStack {
-                    Image(systemName: "chevron.backward")
+                    AppIcon(systemName: "chevron.backward")
                     Spacer()
                 }
                 HStack {
                     Spacer()
                     Text("更多设置")
                         .font(.system(size: 14))
-                        .foregroundColor(.orange)
+                        .foregroundColor(AppTheme.colors.warning)
                 }
                 HStack {
                     Spacer()

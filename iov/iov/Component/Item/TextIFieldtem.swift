@@ -20,7 +20,7 @@ struct TextFieldItem: View {
             TextField("", text: $value)
                 .padding(EdgeInsets(top: 8, leading: 12, bottom: 8, trailing: 12))
                 .frame(height: 35)
-                .border(.gray)
+                .border(AppTheme.colors.border)
                 .padding(.leading, 20)
                 .padding(.trailing, 20)
             HStack {
@@ -31,9 +31,9 @@ struct TextFieldItem: View {
                 }
                 .frame(maxWidth: .infinity)
                 .frame(height: 35)
-                .foregroundColor(Color.white)
-                .background(Color.gray)
-                .cornerRadius(5)
+                .foregroundColor(AppTheme.colors.textPrimary)
+                .background(AppTheme.colors.surface2)
+                .cornerRadius(AppTheme.layout.radiusHard)
             }.padding(.horizontal, 20)
         }
         Spacer()

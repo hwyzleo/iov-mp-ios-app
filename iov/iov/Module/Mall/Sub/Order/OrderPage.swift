@@ -308,7 +308,7 @@ private struct OrderRow: View {
                 HStack {
                     Text(order.orderNo)
                         .font(AppTheme.fonts.subtext)
-                        .foregroundColor(AppTheme.colors.fontSecondary)
+                        .foregroundColor(AppTheme.colors.textSecondary)
                     Spacer()
                     Text(LocalizedStringKey(order.status.titleKey))
                         .font(.system(size: 12, weight: .semibold))
@@ -318,37 +318,37 @@ private struct OrderRow: View {
                     HStack {
                         Text(item.title)
                             .font(.system(size: 13))
-                            .foregroundColor(AppTheme.colors.fontPrimary)
+                            .foregroundColor(AppTheme.colors.textPrimary)
                             .lineLimit(1)
                         Spacer()
                         Text("×\(item.quantity)")
                             .font(AppTheme.fonts.subtext)
-                            .foregroundColor(AppTheme.colors.fontSecondary)
+                            .foregroundColor(AppTheme.colors.textSecondary)
                     }
                 }
                 HStack {
                     Text(String(format: NSLocalizedString("mall_items_count", comment: ""), order.itemQuantity))
                         .font(.system(size: 11))
-                        .foregroundColor(AppTheme.colors.fontTertiary)
+                        .foregroundColor(AppTheme.colors.textTertiary)
                     Spacer()
                     Text(order.totalAmountText ?? "")
                         .font(.system(size: 15, weight: .bold, design: .rounded))
-                        .foregroundColor(AppTheme.colors.brandMain)
+                        .foregroundColor(AppTheme.colors.brand)
                 }
             }
             .padding(12)
-            .background(AppTheme.colors.cardBackground)
-            .cornerRadius(AppTheme.layout.radiusMedium)
+            .background(AppTheme.colors.surface1)
+            .cornerRadius(AppTheme.layout.radiusCard)
         }
         .buttonStyle(.plain)
     }
 
     private var statusColor: Color {
         switch order.status {
-        case .pendingPayment: return AppTheme.colors.brandMain
-        case .paid, .finished: return Color(hex: "#10E599")
-        case .cancelled: return AppTheme.colors.fontTertiary
-        case .unknown: return AppTheme.colors.fontSecondary
+        case .pendingPayment: return AppTheme.colors.brand
+        case .paid, .finished: return AppTheme.colors.electric
+        case .cancelled: return AppTheme.colors.textTertiary
+        case .unknown: return AppTheme.colors.textSecondary
         }
     }
 }
@@ -386,20 +386,20 @@ struct OrderDetailView: View {
         VStack(alignment: .leading, spacing: 6) {
             Text(LocalizedStringKey(order.status.titleKey))
                 .font(AppTheme.fonts.title1)
-                .foregroundColor(AppTheme.colors.fontPrimary)
+                .foregroundColor(AppTheme.colors.textPrimary)
             Text(order.orderNo)
                 .font(AppTheme.fonts.subtext)
-                .foregroundColor(AppTheme.colors.fontSecondary)
+                .foregroundColor(AppTheme.colors.textSecondary)
             if let created = order.createdAt, let date = Self.date(ms: created) {
                 Text(String(format: NSLocalizedString("mall_order_created_at", comment: ""), Self.format(date)))
                     .font(AppTheme.fonts.subtext)
-                    .foregroundColor(AppTheme.colors.fontTertiary)
+                    .foregroundColor(AppTheme.colors.textTertiary)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(12)
-        .background(AppTheme.colors.cardBackground)
-        .cornerRadius(AppTheme.layout.radiusMedium)
+        .background(AppTheme.colors.surface1)
+        .cornerRadius(AppTheme.layout.radiusCard)
     }
 
     private var addressCard: some View {
@@ -407,19 +407,19 @@ struct OrderDetailView: View {
             HStack(spacing: 8) {
                 Text(order.receiverName ?? "")
                     .font(.system(size: 14, weight: .semibold))
-                    .foregroundColor(AppTheme.colors.fontPrimary)
+                    .foregroundColor(AppTheme.colors.textPrimary)
                 Text(order.receiverPhone ?? "")
                     .font(AppTheme.fonts.subtext)
-                    .foregroundColor(AppTheme.colors.fontSecondary)
+                    .foregroundColor(AppTheme.colors.textSecondary)
             }
             Text(order.receiverAddress ?? "")
                 .font(AppTheme.fonts.subtext)
-                .foregroundColor(AppTheme.colors.fontSecondary)
+                .foregroundColor(AppTheme.colors.textSecondary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(12)
-        .background(AppTheme.colors.cardBackground)
-        .cornerRadius(AppTheme.layout.radiusMedium)
+        .background(AppTheme.colors.surface1)
+        .cornerRadius(AppTheme.layout.radiusCard)
     }
 
     private var itemsCard: some View {
@@ -429,36 +429,36 @@ struct OrderDetailView: View {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(item.title)
                             .font(.system(size: 13))
-                            .foregroundColor(AppTheme.colors.fontPrimary)
+                            .foregroundColor(AppTheme.colors.textPrimary)
                         Text("\(item.priceText ?? "") ×\(item.quantity)")
                             .font(AppTheme.fonts.subtext)
-                            .foregroundColor(AppTheme.colors.fontSecondary)
+                            .foregroundColor(AppTheme.colors.textSecondary)
                     }
                     Spacer()
                     Text(item.amountText ?? "")
                         .font(.system(size: 13, weight: .medium))
-                        .foregroundColor(AppTheme.colors.fontPrimary)
+                        .foregroundColor(AppTheme.colors.textPrimary)
                 }
                 .padding(.vertical, 10)
                 if item.id != order.items.last?.id {
-                    Divider().background(Color.white.opacity(0.06))
+                    Divider().background(AppTheme.colors.borderSubtle)
                 }
             }
-            Divider().background(Color.white.opacity(0.06))
+            Divider().background(AppTheme.colors.borderSubtle)
             HStack {
                 Text(LocalizedStringKey("mall_total"))
                     .font(AppTheme.fonts.body)
-                    .foregroundColor(AppTheme.colors.fontSecondary)
+                    .foregroundColor(AppTheme.colors.textSecondary)
                 Spacer()
                 Text(order.totalAmountText ?? "")
                     .font(.system(size: 18, weight: .bold, design: .rounded))
-                    .foregroundColor(AppTheme.colors.brandMain)
+                    .foregroundColor(AppTheme.colors.brand)
             }
             .padding(.vertical, 12)
         }
         .padding(.horizontal, 12)
-        .background(AppTheme.colors.cardBackground)
-        .cornerRadius(AppTheme.layout.radiusMedium)
+        .background(AppTheme.colors.surface1)
+        .cornerRadius(AppTheme.layout.radiusCard)
     }
 
     private var actions: some View {
@@ -467,11 +467,11 @@ struct OrderDetailView: View {
                 Button(action: onCancel) {
                     Text(LocalizedStringKey("mall_cancel_order"))
                         .font(.system(size: 14, weight: .semibold))
-                        .foregroundColor(AppTheme.colors.fontPrimary)
+                        .foregroundColor(AppTheme.colors.textPrimary)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 12)
-                        .background(AppTheme.colors.cardBackground)
-                        .cornerRadius(22)
+                        .background(AppTheme.colors.surface1)
+                        .cornerRadius(AppTheme.layout.radiusPanel)
                 }
                 .buttonStyle(.plain)
                 .disabled(busy)
@@ -480,11 +480,11 @@ struct OrderDetailView: View {
                 Button(action: onPay) {
                     Text(LocalizedStringKey("mall_pay_now"))
                         .font(.system(size: 14, weight: .semibold))
-                        .foregroundColor(.black)
+                        .foregroundColor(AppTheme.colors.onBrand)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 12)
-                        .background(AppTheme.colors.brandMain)
-                        .cornerRadius(22)
+                        .background(AppTheme.colors.brand)
+                        .cornerRadius(AppTheme.layout.radiusPanel)
                 }
                 .buttonStyle(.plain)
                 .disabled(busy)

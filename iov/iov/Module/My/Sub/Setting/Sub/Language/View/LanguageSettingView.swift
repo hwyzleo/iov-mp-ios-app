@@ -56,11 +56,11 @@ struct LanguageItem: View {
                 HStack {
                     Text(LocalizedStringKey(title))
                         .font(AppTheme.fonts.body)
-                        .foregroundColor(AppTheme.colors.fontPrimary)
+                        .foregroundColor(AppTheme.colors.textPrimary)
                     Spacer()
                     if isSelected {
-                        Image(systemName: "checkmark")
-                            .foregroundColor(AppTheme.colors.brandMain)
+                        AppIcon(systemName: "checkmark")
+                            .foregroundColor(AppTheme.colors.brand)
                             .font(.system(size: 14, weight: .bold))
                     }
                 }

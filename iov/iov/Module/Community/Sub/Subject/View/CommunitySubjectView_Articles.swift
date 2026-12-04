@@ -21,11 +21,11 @@ extension CommunitySubjectView {
                         VStack(alignment: .leading, spacing: 10) {
                             Text(baseContent.title)
                                 .font(AppTheme.fonts.title1)
-                                .foregroundColor(AppTheme.colors.fontPrimary)
+                                .foregroundColor(AppTheme.colors.textPrimary)
                             if let intro = baseContent.intro, !intro.isEmpty {
                                 Text(intro)
                                     .font(AppTheme.fonts.body)
-                                    .foregroundColor(AppTheme.colors.fontSecondary)
+                                    .foregroundColor(AppTheme.colors.textSecondary)
                                     .lineLimit(3)
                             }
                             if let first = baseContent.images.first, let url = URL(string: first) {
@@ -34,7 +34,7 @@ extension CommunitySubjectView {
                                     .scaledToFill()
                                     .frame(height: 160)
                                     .clipped()
-                                    .cornerRadius(AppTheme.layout.radiusMedium)
+                                    .cornerRadius(AppTheme.layout.radiusCard)
                             }
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)

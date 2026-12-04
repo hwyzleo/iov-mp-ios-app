@@ -46,14 +46,14 @@ extension LoginPage {
                     // 标题
                     Text(LocalizedStringKey("input_verify_code"))
                         .font(AppTheme.fonts.bigTitle)
-                        .foregroundColor(AppTheme.colors.fontPrimary)
+                        .foregroundColor(AppTheme.colors.textPrimary)
 
                     HStack(spacing: 4) {
                         Text(LocalizedStringKey("verify_code_has_sent"))
                         Text(mobile)
                     }
                     .font(AppTheme.fonts.body)
-                    .foregroundColor(AppTheme.colors.fontSecondary)
+                    .foregroundColor(AppTheme.colors.textSecondary)
                     .padding(.top, 8)
 
                     // 验证码输入
@@ -74,7 +74,7 @@ extension LoginPage {
                     if isLoggingIn {
                         ProgressView()
                             .progressViewStyle(.circular)
-                            .tint(AppTheme.colors.brandMain)
+                            .tint(AppTheme.colors.brand)
                             .frame(maxWidth: .infinity)
                             .padding(.top, 16)
                     }
@@ -86,10 +86,10 @@ extension LoginPage {
                             HStack(spacing: 4) {
                                 Text(LocalizedStringKey("reget_verigy_code"))
                                 Text("\(remaining)s")
-                                    .foregroundColor(AppTheme.colors.brandMain)
+                                    .foregroundColor(AppTheme.colors.brand)
                             }
                             .font(AppTheme.fonts.body)
-                            .foregroundColor(AppTheme.colors.fontSecondary)
+                            .foregroundColor(AppTheme.colors.textSecondary)
                             .frame(maxWidth: .infinity)
                             .padding(.top, 24)
                         } else {
@@ -102,18 +102,18 @@ extension LoginPage {
                                 }) {
                                     Text(LocalizedStringKey("reget_verigy_code"))
                                         .font(AppTheme.fonts.body)
-                                        .foregroundColor(AppTheme.colors.brandMain)
+                                        .foregroundColor(AppTheme.colors.brand)
                                         .padding(.horizontal, 16)
                                         .padding(.vertical, 8)
-                                        .background(AppTheme.colors.brandMain.opacity(0.1))
-                                        .cornerRadius(AppTheme.layout.radiusSmall)
+                                        .background(AppTheme.colors.brand.opacity(0.1))
+                                        .cornerRadius(AppTheme.layout.radiusBadge)
                                 }
                                 .disabled(operation != .idle)
 
                                 if isResending {
                                     ProgressView()
                                         .progressViewStyle(.circular)
-                                        .tint(AppTheme.colors.brandMain)
+                                        .tint(AppTheme.colors.brand)
                                 }
                             }
                             .frame(maxWidth: .infinity)

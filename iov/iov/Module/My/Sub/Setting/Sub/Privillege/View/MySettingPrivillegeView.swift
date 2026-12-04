@@ -63,11 +63,11 @@ private extension MySettingPrivillegeView {
                     .frame(height: 20)
                 VStack {
                     Text("为了更好的使用体验，在特定场景会向您申请以下手机系统权限。")
-                        .foregroundColor(.black)
+                        .foregroundColor(AppTheme.colors.textPrimary)
                         .font(.system(size: 12))
                         .padding(10)
                 }
-                .background(Color(hex: 0xf2eded))
+                .background(AppTheme.colors.surface2)
                 VStack {
                     List(title: "网络", value: networkState) {
                         showNetwork = true
@@ -161,14 +161,14 @@ private extension MySettingPrivillegeView {
                     HStack {
                         Text(title)
                             .font(.system(size: 18))
-                            .foregroundColor(.black)
+                            .foregroundColor(AppTheme.colors.textPrimary)
                         Spacer()
                         Text(value)
                             .font(.system(size: 18))
-                            .foregroundColor(.black)
-                        Image(systemName: "chevron.right")
+                            .foregroundColor(AppTheme.colors.textPrimary)
+                        AppIcon(systemName: "chevron.right")
                             .font(.system(size: 18))
-                            .foregroundColor(.black)
+                            .foregroundColor(AppTheme.colors.textPrimary)
                     }
                     .padding(.top, 25)
                     Divider()
@@ -191,7 +191,7 @@ private extension MySettingPrivillegeView {
                         .bold()
                     Spacer()
                     Button(action: {showNetwork = false}) {
-                        Image(systemName: "xmark")
+                        AppIcon(systemName: "xmark")
                     }
                     .buttonStyle(.plain)
                 }
@@ -205,7 +205,7 @@ private extension MySettingPrivillegeView {
                 HStack {
                     Text("网络权限用于与服务器进行连接，发起网络请求。")
                         .font(.system(size: 14))
-                        .foregroundColor(.gray)
+                        .foregroundColor(AppTheme.colors.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer()
@@ -221,9 +221,9 @@ private extension MySettingPrivillegeView {
                     Text("去系统设置")
                         .padding(10)
                         .frame(maxWidth: .infinity)
-                        .background(.black)
-                        .foregroundColor(.white)
-                        .cornerRadius(25)
+                        .background(AppTheme.colors.surface3)
+                        .foregroundColor(AppTheme.colors.textPrimary)
+                        .cornerRadius(AppTheme.layout.radiusPanel)
                 }
             }
         }
@@ -239,7 +239,7 @@ private extension MySettingPrivillegeView {
                         .bold()
                     Spacer()
                     Button(action: {showLocation = false}) {
-                        Image(systemName: "xmark")
+                        AppIcon(systemName: "xmark")
                     }
                     .buttonStyle(.plain)
                 }
@@ -253,7 +253,7 @@ private extension MySettingPrivillegeView {
                 HStack {
                     Text("位置权限用于帮助您订购上牌城市时自动选择您的位置。")
                         .font(.system(size: 14))
-                        .foregroundColor(.gray)
+                        .foregroundColor(AppTheme.colors.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer()
@@ -269,9 +269,9 @@ private extension MySettingPrivillegeView {
                     Text("去系统设置")
                         .padding(10)
                         .frame(maxWidth: .infinity)
-                        .background(.black)
-                        .foregroundColor(.white)
-                        .cornerRadius(25)
+                        .background(AppTheme.colors.surface3)
+                        .foregroundColor(AppTheme.colors.textPrimary)
+                        .cornerRadius(AppTheme.layout.radiusPanel)
                 }
             }
         }
@@ -287,7 +287,7 @@ private extension MySettingPrivillegeView {
                         .bold()
                     Spacer()
                     Button(action: {showPhoto = false}) {
-                        Image(systemName: "xmark")
+                        AppIcon(systemName: "xmark")
                     }
                     .buttonStyle(.plain)
                 }
@@ -301,7 +301,7 @@ private extension MySettingPrivillegeView {
                 HStack {
                     Text("相册权限用于修改头像需要上传照片的功能。")
                         .font(.system(size: 14))
-                        .foregroundColor(.gray)
+                        .foregroundColor(AppTheme.colors.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer()
@@ -317,9 +317,9 @@ private extension MySettingPrivillegeView {
                     Text("去系统设置")
                         .padding(10)
                         .frame(maxWidth: .infinity)
-                        .background(.black)
-                        .foregroundColor(.white)
-                        .cornerRadius(25)
+                        .background(AppTheme.colors.surface3)
+                        .foregroundColor(AppTheme.colors.textPrimary)
+                        .cornerRadius(AppTheme.layout.radiusPanel)
                 }
             }
         }
@@ -335,7 +335,7 @@ private extension MySettingPrivillegeView {
                         .bold()
                     Spacer()
                     Button(action: {showVideo = false}) {
-                        Image(systemName: "xmark")
+                        AppIcon(systemName: "xmark")
                     }
                     .buttonStyle(.plain)
                 }
@@ -350,7 +350,7 @@ private extension MySettingPrivillegeView {
                     Text("相机权限用于修改头像时实现拍照上传照片的功能。")
                         .lineLimit(2)
                         .font(.system(size: 14))
-                        .foregroundColor(.gray)
+                        .foregroundColor(AppTheme.colors.textSecondary)
                     Spacer()
                 }
                 Spacer()
@@ -366,9 +366,9 @@ private extension MySettingPrivillegeView {
                     Text("去系统设置")
                         .padding(10)
                         .frame(maxWidth: .infinity)
-                        .background(.black)
-                        .foregroundColor(.white)
-                        .cornerRadius(25)
+                        .background(AppTheme.colors.surface3)
+                        .foregroundColor(AppTheme.colors.textPrimary)
+                        .cornerRadius(AppTheme.layout.radiusPanel)
                 }
             }
         }
@@ -384,7 +384,7 @@ private extension MySettingPrivillegeView {
                         .bold()
                     Spacer()
                     Button(action: {showNotification = false}) {
-                        Image(systemName: "xmark")
+                        AppIcon(systemName: "xmark")
                     }
                     .buttonStyle(.plain)
                 }
@@ -399,7 +399,7 @@ private extension MySettingPrivillegeView {
                     Text("通知权限用于推送您的订单状态信息的功能。")
                         .lineLimit(2)
                         .font(.system(size: 14))
-                        .foregroundColor(.gray)
+                        .foregroundColor(AppTheme.colors.textSecondary)
                     Spacer()
                 }
                 Spacer()
@@ -415,9 +415,9 @@ private extension MySettingPrivillegeView {
                     Text("去系统设置")
                         .padding(10)
                         .frame(maxWidth: .infinity)
-                        .background(.black)
-                        .foregroundColor(.white)
-                        .cornerRadius(25)
+                        .background(AppTheme.colors.surface3)
+                        .foregroundColor(AppTheme.colors.textPrimary)
+                        .cornerRadius(AppTheme.layout.radiusPanel)
                 }
             }
         }
@@ -433,7 +433,7 @@ private extension MySettingPrivillegeView {
                         .bold()
                     Spacer()
                     Button(action: {showBluetooth = false}) {
-                        Image(systemName: "xmark")
+                        AppIcon(systemName: "xmark")
                     }
                     .buttonStyle(.plain)
                 }
@@ -448,7 +448,7 @@ private extension MySettingPrivillegeView {
                     Text("蓝牙权限用于为您进行蓝牙车控的功能。")
                         .lineLimit(2)
                         .font(.system(size: 14))
-                        .foregroundColor(.gray)
+                        .foregroundColor(AppTheme.colors.textSecondary)
                     Spacer()
                 }
                 Spacer()
@@ -464,9 +464,9 @@ private extension MySettingPrivillegeView {
                     Text("去系统设置")
                         .padding(10)
                         .frame(maxWidth: .infinity)
-                        .background(.black)
-                        .foregroundColor(.white)
-                        .cornerRadius(25)
+                        .background(AppTheme.colors.surface3)
+                        .foregroundColor(AppTheme.colors.textPrimary)
+                        .cornerRadius(AppTheme.layout.radiusPanel)
                 }
             }
         }

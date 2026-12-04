@@ -21,7 +21,7 @@ struct MyRightsView: View {
                 Spacer()
                     .frame(height: 300)
                 Text("暂无权益")
-                    .foregroundColor(.gray)
+                    .foregroundColor(AppTheme.colors.textSecondary)
                     .font(.system(size: 14))
                     .padding(10)
             }

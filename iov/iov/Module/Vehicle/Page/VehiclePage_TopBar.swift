@@ -15,10 +15,10 @@ struct VehiclePage_TopBar: View {
             HStack(spacing: 4) {
                 Text("开源汽车")
                     .font(AppTheme.fonts.title1)
-                    .foregroundColor(AppTheme.colors.fontPrimary)
-                Image(systemName: "chevron.up.chevron.down")
+                    .foregroundColor(AppTheme.colors.textPrimary)
+                AppIcon(systemName: "chevron.up.chevron.down")
                     .font(.system(size: 12, weight: .bold))
-                    .foregroundColor(AppTheme.colors.brandMain)
+                    .foregroundColor(AppTheme.colors.brand)
             }
             
             Spacer()
@@ -31,7 +31,7 @@ struct VehiclePage_TopBar: View {
                     Image("icon_scan_qrcode")
                         .resizable()
                         .renderingMode(.template)
-                        .foregroundColor(AppTheme.colors.fontPrimary)
+                        .foregroundColor(AppTheme.colors.textPrimary)
                         .frame(width: 24, height: 24)
                 }
                 .buttonStyle(.plain)
@@ -41,7 +41,7 @@ struct VehiclePage_TopBar: View {
                     Image("icon_setting")
                         .resizable()
                         .renderingMode(.template)
-                        .foregroundColor(AppTheme.colors.fontPrimary)
+                        .foregroundColor(AppTheme.colors.textPrimary)
                         .frame(width: 24, height: 24)
                 }
                 .buttonStyle(.plain)

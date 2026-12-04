@@ -21,7 +21,7 @@ struct MySettingProfileNicknameView: View {
                     TextField("", text: $nickname)
                         .frame(height: 50)
                         .textFieldStyle(.plain)
-                        .foregroundColor(AppTheme.colors.fontPrimary)
+                        .foregroundColor(AppTheme.colors.textPrimary)
                         .font(AppTheme.fonts.body)
                         .onChange(of: nickname) { newNickname in
                             if(newNickname.count > 15) {
@@ -29,16 +29,16 @@ struct MySettingProfileNicknameView: View {
                             }
                         }
                     Rectangle()
-                        .foregroundColor(AppTheme.colors.fontTertiary.opacity(0.3))
+                        .foregroundColor(AppTheme.colors.textTertiary.opacity(0.3))
                         .frame(height: 1)
                 }
                 
                 Text("昵称最多15个字符")
-                    .foregroundColor(AppTheme.colors.fontSecondary)
+                    .foregroundColor(AppTheme.colors.textSecondary)
                     .font(AppTheme.fonts.subtext)
                     .padding(.top, 12)
                 
-                RoundedCornerButton(nameLocal: LocalizedStringKey("confirm"), color: .black, bgColor: AppTheme.colors.brandMain) {
+                RoundedCornerButton(nameLocal: LocalizedStringKey("confirm"), color: AppTheme.colors.onBrand, bgColor: AppTheme.colors.brand) {
                     action?(nickname)
                     dismiss()
                 }
