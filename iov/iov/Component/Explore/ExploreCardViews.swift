@@ -17,26 +17,42 @@ struct ExploreRemoteImage: View {
     /// 自适应比例（例如 1 表示正方形），用于网格布局
     var aspectRatio: CGFloat?
     var cornerRadius: CGFloat = AppTheme.layout.radiusCard
+    /// 逐角圆角：多图拼接（宫格）时只给外侧角上圆角，接缝处保持直角
+    var cornerRadii: RectangleCornerRadii?
     var accessibilityLabel: String?
 
     init(image: ExploreImageViewState?,
          height: CGFloat? = 160,
          aspectRatio: CGFloat? = nil,
          cornerRadius: CGFloat = AppTheme.layout.radiusCard,
+         cornerRadii: RectangleCornerRadii? = nil,
          accessibilityLabel: String? = nil) {
         self.image = image
         self.height = height
         self.aspectRatio = aspectRatio
         self.cornerRadius = cornerRadius
+        self.cornerRadii = cornerRadii
         self.accessibilityLabel = accessibilityLabel
     }
 
     var body: some View {
-        sizedContent
-            .frame(maxWidth: .infinity)
-            .clipped()
-            .cornerRadius(cornerRadius)
+        roundedContent
             .accessibilityLabel(Text(accessibilityLabel ?? NSLocalizedString("explore_image_unavailable", comment: "")))
+    }
+
+    @ViewBuilder
+    private var roundedContent: some View {
+        if let cornerRadii = cornerRadii {
+            sizedContent
+                .frame(maxWidth: .infinity)
+                .clipped()
+                .clipShape(UnevenRoundedRectangle(cornerRadii: cornerRadii, style: .continuous))
+        } else {
+            sizedContent
+                .frame(maxWidth: .infinity)
+                .clipped()
+                .cornerRadius(cornerRadius)
+        }
     }
 
     @ViewBuilder
@@ -156,13 +172,18 @@ struct ExploreMediaGrid: View {
 
     private func grid(columns: Int, maxCount: Int, height: CGFloat? = nil, aspectRatio: CGFloat? = nil, overlayTotal: Int? = nil) -> some View {
         let displayImages = Array(images.prefix(maxCount))
+        let radius = AppTheme.layout.radiusBadge
         return LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: spacing), count: columns),
                          spacing: spacing) {
             ForEach(Array(displayImages.enumerated()), id: \.offset) { index, image in
+                let cornerRadii = gridCornerRadii(index: index,
+                                                 count: displayImages.count,
+                                                 columns: columns,
+                                                 radius: radius)
                 ZStack {
-                    cell(image, height: height, aspectRatio: aspectRatio)
-                    if let overlayTotal = overlayTotal, index == maxCount - 1 {
-                        RoundedRectangle(cornerRadius: AppTheme.layout.radiusBadge, style: .continuous)
+                    cell(image, height: height, aspectRatio: aspectRatio, cornerRadii: cornerRadii)
+                    if let overlayTotal = overlayTotal, index == displayImages.count - 1 {
+                        UnevenRoundedRectangle(cornerRadii: cornerRadii, style: .continuous)
                             .fill(AppTheme.colors.mask)
                         Text("\(overlayTotal)")
                             .font(.headline.weight(.bold))
@@ -174,14 +195,31 @@ struct ExploreMediaGrid: View {
         }
     }
 
+    /// 宫格仅保留拼接块外侧的圆角：某个角两侧（上/下、左/右）都没有相邻图时才上圆角，
+    /// 图片与图片相接的接缝保持直角，避免出现「一颗颗小圆角方块」的碎片感。
+    private func gridCornerRadii(index: Int, count: Int, columns: Int, radius: CGFloat) -> RectangleCornerRadii {
+        let row = index / columns
+        let column = index % columns
+        let hasAbove = row > 0
+        let hasBelow = index + columns < count
+        let hasLeft = column > 0
+        let hasRight = column + 1 < columns && index + 1 < count
+        return RectangleCornerRadii(topLeading: (!hasAbove && !hasLeft) ? radius : 0,
+                                    bottomLeading: (!hasBelow && !hasLeft) ? radius : 0,
+                                    bottomTrailing: (!hasBelow && !hasRight) ? radius : 0,
+                                    topTrailing: (!hasAbove && !hasRight) ? radius : 0)
+    }
+
     private func cell(_ image: ExploreImageViewState,
                       height: CGFloat? = nil,
                       aspectRatio: CGFloat? = nil,
-                      cornerRadius: CGFloat = AppTheme.layout.radiusBadge) -> some View {
+                      cornerRadius: CGFloat = AppTheme.layout.radiusBadge,
+                      cornerRadii: RectangleCornerRadii? = nil) -> some View {
         ExploreRemoteImage(image: image,
                            height: height,
                            aspectRatio: aspectRatio,
                            cornerRadius: cornerRadius,
+                           cornerRadii: cornerRadii,
                            accessibilityLabel: accessibilityLabel)
     }
 }
