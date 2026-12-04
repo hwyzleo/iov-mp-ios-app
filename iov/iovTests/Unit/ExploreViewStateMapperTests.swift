@@ -83,6 +83,80 @@ final class ExploreViewStateMapperTests: XCTestCase {
         XCTAssertTrue(banner.items.isEmpty)
     }
 
+    // MARK: - 焦点大图副标题 / 卡片互动指标（CR-020）
+
+    func testBannerSubtitleComesFromItemSummary() throws {
+        let payload = explorePage(channelCode: "recommend", components: [
+            exploreBannerComponent("b1", items: [
+                exploreBannerItem("i1", title: "尽享雪地之美", summary: "全地形雪地模式深度体验"),
+                exploreBannerItem("i2", title: "无副标题", summary: "  ")
+            ])
+        ])
+        let page = try mapExplorePage(payload)
+        guard case let .banner(banner) = page.components[0].content else {
+            return XCTFail("expected banner")
+        }
+        XCTAssertEqual(banner.items[0].subtitle, "全地形雪地模式深度体验")
+        // 空白副标题按缺失处理，焦点卡不再残留空行
+        XCTAssertNil(banner.items[1].subtitle)
+    }
+
+    func testArticleCardMapsAuthorBadgeAndInteractionMetrics() throws {
+        let payload = explorePage(channelCode: "recommend", components: [
+            exploreFeedComponent("f1", items: [
+                exploreArticleItem("a1",
+                                   authorName: "hwyz_leo",
+                                   authorBadge: "车主",
+                                   likeCount: 128,
+                                   commentCount: 34)
+            ])
+        ])
+        let page = try mapExplorePage(payload)
+        guard case let .articleFeed(feed) = page.components[0].content else {
+            return XCTFail("expected feed")
+        }
+        XCTAssertEqual(feed.items[0].authorBadge, "车主")
+        XCTAssertEqual(feed.items[0].likeCount, 128)
+        XCTAssertEqual(feed.items[0].commentCount, 34)
+        XCTAssertTrue(feed.items[0].hasInteractionMetrics)
+    }
+
+    func testArticleCardDropsNegativeCountsAndBadge() throws {
+        let payload = explorePage(channelCode: "recommend", components: [
+            exploreFeedComponent("f1", items: [
+                exploreArticleItem("a1",
+                                   authorBadge: "  ",
+                                   likeCount: -1,
+                                   commentCount: nil)
+            ])
+        ])
+        let page = try mapExplorePage(payload)
+        guard case let .articleFeed(feed) = page.components[0].content else {
+            return XCTFail("expected feed")
+        }
+        // 负数是脏数据：按缺失处理，不得渲染出不可能的读数
+        XCTAssertNil(feed.items[0].authorBadge)
+        XCTAssertNil(feed.items[0].likeCount)
+        XCTAssertNil(feed.items[0].commentCount)
+        XCTAssertFalse(feed.items[0].hasInteractionMetrics)
+    }
+
+    func testArticleCardZeroCountsAreRenderedAsZero() throws {
+        let payload = explorePage(channelCode: "recommend", components: [
+            exploreFeedComponent("f1", items: [
+                exploreArticleItem("a1", likeCount: 0, commentCount: 0)
+            ])
+        ])
+        let page = try mapExplorePage(payload)
+        guard case let .articleFeed(feed) = page.components[0].content else {
+            return XCTFail("expected feed")
+        }
+        // 0 是 CMS 明确给出的读数，与「缺失」不同
+        XCTAssertEqual(feed.items[0].likeCount, 0)
+        XCTAssertEqual(feed.items[0].commentCount, 0)
+        XCTAssertTrue(feed.items[0].hasInteractionMetrics)
+    }
+
     // MARK: - 专题样式
 
     func testTopicGridStylesAndColumnFallbacks() throws {
@@ -476,10 +550,13 @@ final class ExploreViewStateMapperTests: XCTestCase {
                                            summary: summary,
                                            authorName: authorName,
                                            authorAvatarURL: avatar,
+                                           authorBadge: nil,
                                            displayAt: Date(timeIntervalSince1970: 0),
                                            images: images,
                                            imageCount: images.count,
                                            imageLayout: images.isEmpty ? nil : .single,
+                                           likeCount: nil,
+                                           commentCount: nil,
                                            target: .invalid)
     }
 

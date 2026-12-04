@@ -2,9 +2,9 @@
 //  Theme.swift
 //  iov
 //
-//  单一主题系统（IOS-APP-DSN-CR-019）
+//  单一主题系统（IOS-APP-DSN-CR-019 / IOS-APP-DSN-CR-020）
 //  对齐《手机端配色与组件设计规范》修订版：
-//  - 暗夜机能表面阶梯 #0B0E14 / #141923 / #1C2331 / #242D3D
+//  - 中性石墨表面阶梯 #10131A / #191C22 / #1D2026 / #272A31（CR-020 去蓝偏）
 //  - 品牌荧光青 #00F0FF（按下 #00D5D8）
 //  - 户外强光高对比文字阶梯 #FFFFFF / #B0B8C6 / #6C768A
 //  - 1px 光泽边框 rgba(255,255,255,0.08)
@@ -19,13 +19,13 @@ import SwiftUI
 
 public protocol AppColorsProtocol {
     // MARK: 表面阶梯（Surface Elevation）
-    /// 背景底色：深度冷黑 #0B0E14
+    /// 背景底色：中性石墨黑 #10131A
     var background: Color { get }
-    /// 一级容器：主卡片与板块底色 #141923（带 1px 光泽边框）
+    /// 一级容器：主卡片与板块底色 #191C22（带 1px 光泽边框）
     var surface1: Color { get }
-    /// 二级容器 / 可点按控件 #1C2331
+    /// 二级容器 / 可点按控件 #1D2026
     var surface2: Color { get }
-    /// 按下态 / 更高一级容器 #242D3D
+    /// 按下态 / 更高一级容器 #272A31
     var surface3: Color { get }
     /// 白底豁免：仅二维码画布、富文本 / H5 正文等必须白底渲染的场景
     var surfaceLight: Color { get }
@@ -118,12 +118,16 @@ public protocol AppLayoutProtocol {
     var margin: CGFloat { get }
     /// 组件垂直间距
     var spacing: CGFloat { get }
+    /// 页面板块间距（焦点大图 / 功能宫格 / 信息流之间）
+    var sectionSpacing: CGFloat { get }
     /// 卡片内部 Padding
     var cardPadding: CGFloat { get }
     /// 紧凑内边距（小标签 / 多图小格）
     var compactPadding: CGFloat { get }
     /// 顶部媒体面板高度
     var heroHeight: CGFloat { get }
+    /// 焦点大图高度（探索页首屏焦点卡）
+    var heroHeightLarge: CGFloat { get }
 
     // MARK: 圆角节奏
     /// Badge / 小标签 / 多图小格 8px
@@ -213,11 +217,11 @@ extension AppTheme {
 }
 
 struct DefaultColors: AppColorsProtocol {
-    // 表面阶梯
-    let background = Color(hex: "#0B0E14")
-    let surface1 = Color(hex: "#141923")
-    let surface2 = Color(hex: "#1C2331")
-    let surface3 = Color(hex: "#242D3D")
+    // 表面阶梯（中性石墨：R→B 蓝偏 +6~10，避免整屏读作深蓝）
+    let background = Color(hex: "#10131A")
+    let surface1 = Color(hex: "#191C22")
+    let surface2 = Color(hex: "#1D2026")
+    let surface3 = Color(hex: "#272A31")
     let surfaceLight = Color(hex: "#F7F9FA")
 
     // 边框与填充
@@ -253,11 +257,11 @@ struct DefaultColors: AppColorsProtocol {
     let remoteMuted = Color(hex: "#6C768A")
     let remoteValue = Color(hex: "#FFFFFF")
 
-    // 体积与材质（暗夜机能：上亮下暗 + 边缘高光，避免大面积纯色平面）
-    let surfaceCardTop = Color(hex: "#1A2230")
-    let surfaceCardBottom = Color(hex: "#10151F")
-    let keyTop = Color(hex: "#242E3E")
-    let keyBottom = Color(hex: "#141A24")
+    // 体积与材质（中性石墨：上亮下暗 + 边缘高光，避免大面积纯色平面）
+    let surfaceCardTop = Color(hex: "#1D2026")
+    let surfaceCardBottom = Color(hex: "#191C22")
+    let keyTop = Color(hex: "#272A31")
+    let keyBottom = Color(hex: "#191C22")
     let keyPrimaryTop = Color(hex: "#123441")
     let keyPrimaryBottom = Color(hex: "#0A1A21")
     let glowBrand = Color(hex: "#00F0FF").opacity(0.24)
@@ -274,9 +278,11 @@ struct DefaultColors: AppColorsProtocol {
 struct DefaultLayout: AppLayoutProtocol {
     let margin: CGFloat = 16
     let spacing: CGFloat = 16
+    let sectionSpacing: CGFloat = 24
     let cardPadding: CGFloat = 16
     let compactPadding: CGFloat = 8
     let heroHeight: CGFloat = 200
+    let heroHeightLarge: CGFloat = 220
 
     let radiusBadge: CGFloat = 8
     let radiusCard: CGFloat = 16

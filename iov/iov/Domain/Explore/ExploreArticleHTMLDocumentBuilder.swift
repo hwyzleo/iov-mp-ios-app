@@ -28,7 +28,7 @@ enum ExploreArticleHTMLDocumentBuilder {
         <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src https:; style-src 'unsafe-inline';"/>
         <style>
         :root { color-scheme: dark; }
-        html, body { margin: 0; padding: 0; background: #0B0E14; }
+        html, body { margin: 0; padding: 0; background: #10131A; }
         body {
           padding: 0;
           color: #FFFFFF;
@@ -63,6 +63,14 @@ enum ExploreArticleHTMLDocumentBuilder {
         formatter.locale = locale
         formatter.dateStyle = .medium
         formatter.timeStyle = .short
+        return formatter.string(from: date)
+    }
+
+    /// 信息流卡片作者行时间：固定 `yyyy-MM-dd HH:mm`，与设计走查稿一致且便于 end-to-end 比对
+    static func formatCardDate(_ date: Date, locale: Locale) -> String {
+        let formatter = DateFormatter()
+        formatter.locale = locale
+        formatter.dateFormat = "yyyy-MM-dd HH:mm"
         return formatter.string(from: date)
     }
 }

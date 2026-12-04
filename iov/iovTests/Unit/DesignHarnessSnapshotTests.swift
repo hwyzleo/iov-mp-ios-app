@@ -43,6 +43,126 @@ final class DesignHarnessSnapshotTests: XCTestCase {
         XCTAssertGreaterThan(data.count, 10_000)
     }
 
+    // MARK: - 探索页走查（CR-020）
+
+    func testRenderExplorePageContent() throws {
+        let state = StubCommunityState(page: Self.sampleExplorePage())
+        let root = CommunityPage.ContentView(intent: StubCommunityIntent(),
+                                            state: state,
+                                            isRefreshing: .constant(false))
+            .frame(width: 390, height: 1180, alignment: .top)
+            .preferredColorScheme(.dark)
+
+        // ScrollView / TextField 在 ImageRenderer 下不参与布局，这里走 UIHostingController 真实层级
+        let host = UIHostingController(rootView: root)
+        host.view.frame = CGRect(x: 0, y: 0, width: 390, height: 1180)
+        host.view.backgroundColor = UIColor(AppTheme.colors.background)
+
+        let window = UIWindow(frame: host.view.frame)
+        window.rootViewController = host
+        window.makeKeyAndVisible()
+        host.view.setNeedsLayout()
+        host.view.layoutIfNeeded()
+        RunLoop.main.run(until: Date().addingTimeInterval(0.5))
+
+        let renderer = UIGraphicsImageRenderer(bounds: host.view.bounds)
+        let image = renderer.image { context in
+            host.view.layer.render(in: context.cgContext)
+        }
+        guard let data = image.pngData() else {
+            return XCTFail("render failed")
+        }
+        try data.write(to: URL(fileURLWithPath: "/tmp/cr020-explore-page.png"))
+        XCTAssertGreaterThan(data.count, 10_000)
+    }
+
+    private static func sampleExplorePage() -> ExplorePageViewState {
+        func image(_ index: Int) -> ExploreImageViewState {
+            ExploreImageViewState(url: URL(string: "https://example.com/\(index).png"),
+                                  width: 1200,
+                                  height: 800,
+                                  mime: "image/png",
+                                  size: 1024)
+        }
+        return ExplorePageViewState(
+            schemaVersion: 1,
+            channelCode: "recommend",
+            channelName: "推荐",
+            releaseId: "release-1",
+            publishedAt: Date(),
+            components: [
+                ExploreComponentViewState(
+                    id: "banner-1",
+                    sortNo: 1,
+                    title: "专题 · 冰雪试驾",
+                    content: .banner(ExploreBannerComponentViewState(
+                        intervalSeconds: 5,
+                        items: [
+                            ExploreBannerItemViewState(id: "b1",
+                                                       title: "尽享雪地之美",
+                                                       subtitle: "全地形雪地模式深度体验",
+                                                       image: image(1),
+                                                       target: .invalid),
+                            ExploreBannerItemViewState(id: "b2",
+                                                       title: "高原穿越",
+                                                       subtitle: "电驱扭矩高海拔依旧从容",
+                                                       image: image(4),
+                                                       target: .invalid),
+                            ExploreBannerItemViewState(id: "b3",
+                                                       title: "戈壁远征",
+                                                       subtitle: "全地形模式解锁无人区",
+                                                       image: image(5),
+                                                       target: .invalid)
+                        ]
+                    ))
+                ),
+                ExploreComponentViewState(
+                    id: "topic-1",
+                    sortNo: 2,
+                    title: nil,
+                    content: .topicGrid(ExploreTopicGridComponentViewState(
+                        style: .adaptiveGrid(columns: 4),
+                        items: ["产品解读", "订购新车", "试驾有礼", "附近门店"].enumerated().map { index, name in
+                            ExploreTopicItemViewState(id: "t\(index)",
+                                                      topicId: "t\(index)",
+                                                      name: name,
+                                                      summary: nil,
+                                                      cover: image(10 + index),
+                                                      target: .invalid)
+                        }
+                    ))
+                ),
+                ExploreComponentViewState(
+                    id: "feed-1",
+                    sortNo: 3,
+                    title: nil,
+                    content: .articleFeed(ExploreArticleFeedComponentViewState(
+                        items: [
+                            ExploreArticleCardViewState(
+                                id: "a1",
+                                sortNo: 1,
+                                title: "旅途的最佳伴侣",
+                                summary: "穿越川西雪山与高原峡谷，全地形模式从容应对每一段未知路况，电驱扭矩在海拔四千米依然澎湃稳定。",
+                                authorName: "hwyz_leo",
+                                authorAvatarURL: nil,
+                                authorBadge: "车主",
+                                displayAt: Date(timeIntervalSince1970: 1_795_000_000),
+                                images: [image(2), image(3)],
+                                imageCount: 2,
+                                imageLayout: .twoColumns,
+                                likeCount: 128,
+                                commentCount: 34,
+                                target: .invalid
+                            )
+                        ],
+                        hasMore: false,
+                        nextCursor: nil
+                    ))
+                )
+            ]
+        )
+    }
+
     private static func sampleSnapshot() -> VehicleStatusSnapshotDTO {
         let nowMs = Int64(Date().timeIntervalSince1970 * 1000)
         func field(_ code: String, _ value: Any?, _ type: String, _ unit: String?, _ quality: String = "VALID") -> VehicleSnapshotFieldDTO {
@@ -110,4 +230,36 @@ struct StubVehicleIntent: VehicleIntentProtocol {
     func onAppBecomeActive() {}
     func onConfirmRemoteControl() {}
     func onCancelRemoteControl() {}
+}
+
+// MARK: - 探索页走查用空意图 / 空状态
+
+final class StubCommunityState: CommunityModelStateProtocol {
+    let channels: [ExploreChannelViewState] = [
+        ExploreChannelViewState(code: "recommend", name: "推荐", sortNo: 1),
+        ExploreChannelViewState(code: "activity", name: "活动", sortNo: 2),
+        ExploreChannelViewState(code: "place", name: "此地", sortNo: 3)
+    ]
+    let selectedChannelCode: String? = "recommend"
+    let contentState: ExploreContentState = .content
+    let isRefreshing = false
+    let page: ExplorePageViewState?
+    let presentationError: ExplorePresentationError? = nil
+    let loadingMoreComponentIds: Set<String> = []
+    let routerSubject = CommunityRouter.Subjects()
+
+    init(page: ExplorePageViewState?) {
+        self.page = page
+    }
+}
+
+struct StubCommunityIntent: CommunityIntentProtocol {
+    func viewOnAppear() {}
+    func refresh() {}
+    func retry() {}
+    func selectChannel(code: String) {}
+    func loadMore(componentId: String) {}
+    func onTapItem(target: ExploreTargetViewState) {}
+    func retryPresentationError() {}
+    func dismissPresentationError() {}
 }

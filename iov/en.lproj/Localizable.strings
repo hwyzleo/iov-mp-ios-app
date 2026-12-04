@@ -293,6 +293,9 @@
 "explore_error_unauthorized" = "Your sign-in has expired, please sign in again";
 "explore_error_unknown" = "Something went wrong, please try again";
 "explore_image_total" = "%d photos";
+"explore_publish" = "Publish";
+"explore_like" = "Likes";
+"explore_comment" = "Comments";
 
 "explore_web_title" = "Details";
 

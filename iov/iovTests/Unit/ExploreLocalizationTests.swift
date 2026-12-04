@@ -62,7 +62,10 @@ final class ExploreLocalizationTests: XCTestCase {
             "explore_error_invalid_response",
             "explore_error_invalid_target",
             "explore_error_unauthorized",
-            "explore_error_unknown"
+            "explore_error_unknown",
+            "explore_publish",
+            "explore_like",
+            "explore_comment"
         ]
         for key in required {
             XCTAssertFalse((en[key] ?? "").isEmpty, "en 缺失: \(key)")

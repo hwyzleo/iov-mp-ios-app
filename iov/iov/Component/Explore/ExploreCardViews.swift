@@ -80,6 +80,8 @@ struct ExploreRemoteImage: View {
 struct ExploreAvatarView: View {
     let url: URL?
     var size: CGFloat = 28
+    /// 描边色：默认取 1px 光泽边框，信息流作者行传品牌淡染
+    var borderColor: Color = AppTheme.colors.border
 
     var body: some View {
         ZStack {
@@ -97,7 +99,7 @@ struct ExploreAvatarView: View {
         }
         .frame(width: size, height: size)
         .clipShape(Circle())
-        .overlay(Circle().strokeBorder(AppTheme.colors.border, lineWidth: AppTheme.layout.borderWidth))
+        .overlay(Circle().strokeBorder(borderColor, lineWidth: AppTheme.layout.borderWidth))
     }
 }
 
@@ -126,9 +128,10 @@ struct ExploreMediaGrid: View {
             case .single:
                 cell(images[0], height: 200, cornerRadius: AppTheme.layout.radiusCard)
             case .twoColumns:
+                // 双图并排：统一 4:3，不再用固定高度造成行高跳动
                 HStack(spacing: spacing) {
                     ForEach(Array(images.prefix(2).enumerated()), id: \.offset) { _, image in
-                        cell(image, height: 120, cornerRadius: AppTheme.layout.radiusCard)
+                        cell(image, aspectRatio: 4.0 / 3.0, cornerRadius: AppTheme.layout.radiusBadge)
                     }
                 }
             case .oneLargeTwoSmall:
@@ -206,70 +209,155 @@ struct ExploreComponentHeader: View {
 
 // MARK: - 文章卡片
 
+/// 信息流卡片：作者行（头像 / 昵称 / 身份徽标 / 时间）+ 标题摘要 + 图集 + 只读互动指标。
+/// 作者徽标、点赞与评论数均为 CMS 可选字段，缺失时整段不渲染，不用 0 或推测文案冒充。
 struct ExploreArticleCardView: View {
     let item: ExploreArticleCardViewState
     let action: (ExploreTargetViewState) -> Void
 
     var body: some View {
-        Button(action: { action(item.target) }) {
-            VStack(alignment: .leading, spacing: 12) {
-                if let title = item.title, !title.isEmpty {
-                    Text(title)
-                        .font(AppTheme.fonts.title1)
-                        .foregroundColor(AppTheme.colors.textPrimary)
-                        .multilineTextAlignment(.leading)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
+        VStack(alignment: .leading, spacing: AppTheme.layout.spacing) {
+            if showsAuthorRow {
+                authorRow
+            }
 
-                if let summary = item.summary, !summary.isEmpty {
-                    Text(summary)
-                        .font(AppTheme.fonts.body)
-                        .foregroundColor(AppTheme.colors.textSecondary)
-                        .lineLimit(3)
-                        .multilineTextAlignment(.leading)
-                }
+            Button(action: { action(item.target) }) {
+                VStack(alignment: .leading, spacing: 10) {
+                    titleAndSummary
 
-                if hasAuthorRow {
-                    HStack(spacing: 8) {
-                        if let avatar = item.authorAvatarURL {
-                            ExploreAvatarView(url: avatar, size: 28)
-                        }
-                        if let author = item.authorName, !author.isEmpty {
-                            Text(author)
-                                .font(AppTheme.fonts.subtext)
-                                .foregroundColor(AppTheme.colors.textSecondary)
-                        }
-                        Spacer()
-                        if let displayAt = item.displayAt {
-                            Text(displayDate(displayAt))
-                                .font(AppTheme.fonts.subtext)
-                                .monospacedDigit()
-                                .foregroundColor(AppTheme.colors.textTertiary)
-                        }
+                    if let layout = item.imageLayout, !item.images.isEmpty {
+                        ExploreMediaGrid(images: item.images,
+                                         imageCount: item.imageCount,
+                                         layout: layout,
+                                         accessibilityLabel: item.title)
                     }
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .buttonStyle(AppCardButtonStyle())
+            .accessibilityElement(children: .contain)
+            .accessibilityHint(Text(L10n.explore_open_content))
 
-                if let layout = item.imageLayout, !item.images.isEmpty {
-                    ExploreMediaGrid(images: item.images,
-                                     imageCount: item.imageCount,
-                                     layout: layout,
-                                     accessibilityLabel: item.title)
+            if item.hasInteractionMetrics {
+                ExploreCardMetricsBar(likeCount: item.likeCount, commentCount: item.commentCount)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .appCardStyle(radius: AppTheme.layout.radiusCard)
+    }
+
+    // MARK: 作者行
+
+    private var showsAuthorRow: Bool {
+        return item.authorName != nil
+            || item.authorAvatarURL != nil
+            || item.authorBadge != nil
+            || item.displayAt != nil
+    }
+
+    private var authorRow: some View {
+        HStack(spacing: 10) {
+            ExploreAvatarView(url: item.authorAvatarURL,
+                              size: 36,
+                              borderColor: AppTheme.colors.brand.opacity(0.45))
+
+            HStack(spacing: 6) {
+                if let author = item.authorName {
+                    Text(author)
+                        .font(AppTheme.fonts.body.weight(.semibold))
+                        .foregroundColor(AppTheme.colors.textPrimary)
+                        .lineLimit(1)
+                }
+
+                if let badge = item.authorBadge {
+                    authorBadge(badge)
                 }
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
+
+            Spacer(minLength: AppTheme.layout.compactPadding)
+
+            if let displayAt = item.displayAt {
+                Text(ExploreArticleHTMLDocumentBuilder.formatCardDate(displayAt, locale: .current))
+                    .font(AppTheme.fonts.subtext)
+                    .monospacedDigit()
+                    .foregroundColor(AppTheme.colors.textTertiary)
+                    .lineLimit(1)
+            }
         }
-        .buttonStyle(AppCardButtonStyle())
-        .appSurface()
+    }
+
+    private func authorBadge(_ text: String) -> some View {
+        HStack(spacing: 3) {
+            AppIcon(systemName: "checkmark.seal.fill", size: 10)
+            Text(text)
+                .font(AppTheme.fonts.subtext.weight(.semibold))
+        }
+        .foregroundColor(AppTheme.colors.brand)
+        .padding(.horizontal, 6)
+        .padding(.vertical, 2)
+        .background(AppTheme.colors.brand.opacity(0.12))
+        .clipShape(RoundedRectangle(cornerRadius: AppTheme.layout.radiusHardSmall, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: AppTheme.layout.radiusHardSmall, style: .continuous)
+                .strokeBorder(AppTheme.colors.brand.opacity(0.30), lineWidth: AppTheme.layout.borderWidth)
+        )
+    }
+
+    // MARK: 正文
+
+    private var titleAndSummary: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            if let title = item.title, !title.isEmpty {
+                Text(title)
+                    .font(AppTheme.fonts.title1)
+                    .foregroundColor(AppTheme.colors.textPrimary)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
+            if let summary = item.summary, !summary.isEmpty {
+                Text(summary)
+                    .font(AppTheme.fonts.body)
+                    .foregroundColor(AppTheme.colors.textSecondary)
+                    .lineLimit(3)
+                    .multilineTextAlignment(.leading)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+// MARK: - 只读互动指标
+
+/// 信息流卡片底部指标：点赞 / 评论。仅只读展示 CMS 提供的计数，不提供本地写入。
+struct ExploreCardMetricsBar: View {
+    let likeCount: Int?
+    let commentCount: Int?
+
+    var body: some View {
+        HStack(spacing: AppTheme.layout.sectionSpacing) {
+            if let likeCount = likeCount {
+                metric(icon: "heart", count: likeCount, label: L10n.explore_like)
+            }
+            if let commentCount = commentCount {
+                metric(icon: "bubble.left", count: commentCount, label: L10n.explore_comment)
+            }
+            Spacer(minLength: 0)
+        }
         .accessibilityElement(children: .contain)
-        .accessibilityHint(Text(L10n.explore_open_content))
     }
 
-    private var hasAuthorRow: Bool {
-        return item.authorName != nil || item.authorAvatarURL != nil || item.displayAt != nil
-    }
-
-    private func displayDate(_ date: Date) -> String {
-        return ExploreArticleHTMLDocumentBuilder.formatDate(date, locale: .current)
+    private func metric(icon: String, count: Int, label: LocalizedStringKey) -> some View {
+        HStack(spacing: 6) {
+            AppIcon(systemName: icon, size: 15)
+            Text("\(count)")
+                .font(AppTheme.fonts.subtext)
+                .monospacedDigit()
+        }
+        .foregroundColor(AppTheme.colors.textSecondary)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(label))
+        .accessibilityValue(Text("\(count)"))
     }
 }
 
@@ -510,10 +598,13 @@ struct ExploreCardViews_Previews: PreviewProvider {
                         summary: "趁春节假期，一家四口回了趟四川老家，沿途体验了智能驾驶与户外露营装备的实际表现。",
                         authorName: "hwyz_leo",
                         authorAvatarURL: nil,
+                        authorBadge: nil,
                         displayAt: Date(),
                         images: [image(1), image(2)],
                         imageCount: 2,
                         imageLayout: .twoColumns,
+                        likeCount: nil,
+                        commentCount: nil,
                         target: .invalid
                     ),
                     action: { _ in }
@@ -527,10 +618,13 @@ struct ExploreCardViews_Previews: PreviewProvider {
                         summary: "趁春节假期，一家四口回了趟四川老家。",
                         authorName: "hwyz_leo",
                         authorAvatarURL: nil,
+                        authorBadge: "车主",
                         displayAt: Date(),
-                        images: [image(1), image(2), image(3), image(4)],
-                        imageCount: 4,
-                        imageLayout: .twoByTwo,
+                        images: [image(1), image(2)],
+                        imageCount: 2,
+                        imageLayout: .twoColumns,
+                        likeCount: 128,
+                        commentCount: 34,
                         target: .invalid
                     ),
                     action: { _ in }

@@ -293,6 +293,9 @@
 "explore_error_unauthorized" = "登录已失效，请重新登录";
 "explore_error_unknown" = "操作失败，请稍后重试";
 "explore_image_total" = "共 %d 张";
+"explore_publish" = "发布内容";
+"explore_like" = "点赞";
+"explore_comment" = "评论";
 
 "explore_web_title" = "详情";
 

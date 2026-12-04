@@ -69,37 +69,39 @@ extension CommunityPage {
 
         var body: some View {
             VStack(spacing: 0) {
-                // 顶部搜索区（搜索执行不在本 CR 范围）
+                // 顶部搜索区（搜索执行不在本 CR 范围）：胶囊输入框 + 发光圆形发布键
                 HStack(spacing: 12) {
-                    HStack(spacing: 8) {
-                        AppIcon(systemName: "magnifyingglass")
-                            .font(.system(size: 16, weight: .medium))
-                            .foregroundColor(AppTheme.colors.textTertiary)
+                    HStack(spacing: 10) {
+                        AppIcon(systemName: "magnifyingglass",
+                                size: 18,
+                                tint: AppTheme.colors.textSecondary)
                         TextField(LocalizedStringKey("search_explore_placeholder"), text: $searchText)
-                            .font(AppTheme.fonts.subtext)
+                            .font(AppTheme.fonts.body)
                             .foregroundColor(AppTheme.colors.textPrimary)
                             .tint(AppTheme.colors.brand)
                     }
-                    .padding(.horizontal, 14)
+                    .padding(.horizontal, AppTheme.layout.margin)
                     .frame(minHeight: 44)
                     .background(AppTheme.colors.surface2)
-                    .clipShape(RoundedRectangle(cornerRadius: AppTheme.layout.radiusCard, style: .continuous))
+                    .clipShape(RoundedRectangle(cornerRadius: AppTheme.layout.radiusPanel, style: .continuous))
                     .overlay(
-                        RoundedRectangle(cornerRadius: AppTheme.layout.radiusCard, style: .continuous)
+                        RoundedRectangle(cornerRadius: AppTheme.layout.radiusPanel, style: .continuous)
                             .strokeBorder(AppTheme.colors.border, lineWidth: AppTheme.layout.borderWidth)
                     )
 
                     Button(action: { /* 发布逻辑不在本 CR 范围 */ }) {
-                        AppIcon(systemName: "plus")
-                            .font(.system(size: 18, weight: .semibold))
-                            .foregroundColor(AppTheme.colors.brand)
+                        AppIcon(systemName: "plus", size: 20, tint: AppTheme.colors.brand)
                             .frame(width: 44, height: 44)
                             .background(AppTheme.colors.surface2)
                             .clipShape(Circle())
-                            .overlay(Circle().strokeBorder(AppTheme.colors.border, lineWidth: AppTheme.layout.borderWidth))
-                            .shadow(color: AppTheme.colors.brand.opacity(0.22), radius: 6)
+                            .overlay(
+                                Circle().strokeBorder(AppTheme.colors.brand.opacity(0.50),
+                                                      lineWidth: AppTheme.layout.borderWidth)
+                            )
+                            .shadow(color: AppTheme.colors.brand.opacity(0.22), radius: 8)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(AppCardButtonStyle())
+                    .accessibilityLabel(Text(L10n.explore_publish))
                 }
                 .padding(.horizontal, AppTheme.layout.margin)
                 .padding(.top, 8)
@@ -131,17 +133,17 @@ extension CommunityPage {
 
         var body: some View {
             ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 24) {
+                HStack(spacing: AppTheme.layout.sectionSpacing) {
                     ForEach(channels) { channel in
                         let selected = channel.code == selectedChannelCode
                         Button(action: { onSelect(channel.code) }) {
                             VStack(spacing: 6) {
                                 Text(channel.name)
-                                    .font(selected ? .headline : .body)
+                                    .font(selected ? AppTheme.fonts.title1 : AppTheme.fonts.body)
                                     .foregroundColor(selected ? AppTheme.colors.textPrimary : AppTheme.colors.textSecondary)
                                 AppIndicatorBar(isActive: selected,
-                                                activeWidth: 18,
-                                                height: 3,
+                                                activeWidth: 20,
+                                                height: 4,
                                                 inactiveColor: .clear,
                                                 glowing: true)
                             }
@@ -151,6 +153,7 @@ extension CommunityPage {
                     }
                 }
                 .padding(.horizontal, AppTheme.layout.margin)
+                .padding(.top, 4)
                 .padding(.bottom, 10)
                 .animation(.easeInOut(duration: 0.18), value: selectedChannelCode)
             }
@@ -162,39 +165,37 @@ extension CommunityPage {
         let state: CommunityModelStateProtocol
 
         var body: some View {
-            VStack(spacing: AppTheme.layout.spacing) {
+            VStack(spacing: AppTheme.layout.sectionSpacing) {
                 if let page = state.page {
                     ForEach(page.components) { component in
-                        VStack(alignment: .leading, spacing: 12) {
-                            ExploreComponentHeader(title: component.title)
-
-                            switch component.content {
-                            case let .banner(banner):
-                                CommunityPage.BannerCarousel(state: banner,
-                                                             action: { intent.onTapItem(target: $0) })
-                            case let .topicGrid(grid):
-                                CommunityPage.TopicGrid(state: grid,
-                                                        action: { intent.onTapItem(target: $0) })
-                            case let .articleFeed(feed):
-                                CommunityPage.ArticleFeed(
-                                    componentId: component.id,
-                                    state: feed,
-                                    isLoadingMore: state.loadingMoreComponentIds.contains(component.id),
-                                    action: { intent.onTapItem(target: $0) },
-                                    loadMore: { intent.loadMore(componentId: component.id) }
-                                )
-                            case .unknown:
-                                EmptyView()
-                            }
+                        switch component.content {
+                        case let .banner(banner):
+                            // 组件标题作为焦点卡徽标，避免再单独占一行板块标题
+                            CommunityPage.BannerCarousel(badgeText: component.title,
+                                                         state: banner,
+                                                         action: { intent.onTapItem(target: $0) })
+                        case let .topicGrid(grid):
+                            CommunityPage.TopicGrid(state: grid,
+                                                    action: { intent.onTapItem(target: $0) })
+                        case let .articleFeed(feed):
+                            CommunityPage.ArticleFeed(
+                                componentId: component.id,
+                                state: feed,
+                                isLoadingMore: state.loadingMoreComponentIds.contains(component.id),
+                                action: { intent.onTapItem(target: $0) },
+                                loadMore: { intent.loadMore(componentId: component.id) }
+                            )
+                        case .unknown:
+                            EmptyView()
                         }
-                        .padding(.horizontal, AppTheme.layout.margin)
                     }
                 }
 
                 Spacer()
                     .frame(height: 120)
             }
-            .padding(.top, 16)
+            .padding(.horizontal, AppTheme.layout.margin)
+            .padding(.top, AppTheme.layout.compactPadding)
         }
     }
 }
@@ -249,6 +250,7 @@ struct CommunityView_Previews: PreviewProvider {
                         items: [
                             ExploreBannerItemViewState(id: "b1",
                                                        title: "尽享雪地之美",
+                                                       subtitle: "全地形雪地模式深度体验",
                                                        image: ExploreImageViewState(url: nil,
                                                                                    width: nil,
                                                                                    height: nil,
@@ -271,10 +273,13 @@ struct CommunityView_Previews: PreviewProvider {
                                 summary: "趁春节假期，一家四口回了趟四川老家。",
                                 authorName: "hwyz_leo",
                                 authorAvatarURL: nil,
+                                authorBadge: "车主",
                                 displayAt: Date(),
                                 images: [],
                                 imageCount: 0,
                                 imageLayout: nil,
+                                likeCount: 128,
+                                commentCount: 34,
                                 target: .invalid
                             )
                         ],

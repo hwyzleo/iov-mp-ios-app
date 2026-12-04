@@ -41,10 +41,11 @@ final class ThemeTokenTests: XCTestCase {
     // MARK: - TC-019-1 配色 token 与规范一致
 
     func testSurfaceLadderMatchesSpec() {
-        assertHex(AppTheme.colors.background, 0x0B0E14)
-        assertHex(AppTheme.colors.surface1, 0x141923)
-        assertHex(AppTheme.colors.surface2, 0x1C2331)
-        assertHex(AppTheme.colors.surface3, 0x242D3D)
+        // CR-020：中性石墨阶梯（对齐探索页视觉走查稿）
+        assertHex(AppTheme.colors.background, 0x10131A)
+        assertHex(AppTheme.colors.surface1, 0x191C22)
+        assertHex(AppTheme.colors.surface2, 0x1D2026)
+        assertHex(AppTheme.colors.surface3, 0x272A31)
     }
 
     func testBrandTokensMatchSpec() {
@@ -82,6 +83,40 @@ final class ThemeTokenTests: XCTestCase {
         assertHex(AppTheme.colors.remoteNeutral, 0xB0B8C6)
         assertHex(AppTheme.colors.remoteMuted, 0x6C768A)
         assertHex(AppTheme.colors.remoteValue, 0xFFFFFF)
+    }
+
+    // MARK: - CR-020 表面阶梯去蓝偏
+
+    /// 表面阶梯必须是中性石墨：保留冷色倾向但不允许整屏读作深蓝（蓝偏 R→B ≤ 12）
+    func testSurfaceLadderStaysNeutralGraphite() {
+        func blueBias(_ color: Color) -> CGFloat {
+            let value = rgba(color)
+            return value.b * 255 - value.r * 255
+        }
+        func brightness(_ color: Color) -> CGFloat {
+            let value = rgba(color)
+            return 0.2126 * value.r + 0.7152 * value.g + 0.0722 * value.b
+        }
+
+        let ladder: [(String, Color)] = [
+            ("background", AppTheme.colors.background),
+            ("surface1", AppTheme.colors.surface1),
+            ("surface2", AppTheme.colors.surface2),
+            ("surface3", AppTheme.colors.surface3),
+            ("surfaceCardTop", AppTheme.colors.surfaceCardTop),
+            ("surfaceCardBottom", AppTheme.colors.surfaceCardBottom),
+            ("keyTop", AppTheme.colors.keyTop),
+            ("keyBottom", AppTheme.colors.keyBottom)
+        ]
+        for (name, color) in ladder {
+            XCTAssertLessThanOrEqual(blueBias(color), 12, "\(name) 蓝偏过大，观感会回到深蓝")
+            XCTAssertGreaterThan(blueBias(color), 0, "\(name) 必须保留冷色倾向，不得变成纯灰")
+        }
+
+        // 层级必须单调抬升，否则卡片与底色糊在一起
+        XCTAssertLessThan(brightness(AppTheme.colors.background), brightness(AppTheme.colors.surface1))
+        XCTAssertLessThan(brightness(AppTheme.colors.surface1), brightness(AppTheme.colors.surface2))
+        XCTAssertLessThan(brightness(AppTheme.colors.surface2), brightness(AppTheme.colors.surface3))
     }
 
     func testSurfaceLightTokenExistsOnlyForExplicitLightForms() {

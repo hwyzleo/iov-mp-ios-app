@@ -213,10 +213,13 @@ enum ExploreViewStateMapper {
             summary: nonEmpty(dto.summary),
             authorName: nonEmpty(dto.authorName),
             authorAvatarURL: validRemoteURL(dto.authorAvatarUrl),
+            authorBadge: nonEmpty(dto.authorBadge),
             displayAt: parseDate(dto.displayAt),
             images: images,
             imageCount: imageCount,
             imageLayout: resolveImageLayout(declared: dto.imageLayout, count: imageCount),
+            likeCount: nonNegative(dto.likeCount),
+            commentCount: nonNegative(dto.commentCount),
             target: mapTarget(dto.target)
         )
     }
@@ -247,6 +250,7 @@ enum ExploreViewStateMapper {
             return ExploreBannerItemViewState(
                 id: itemId,
                 title: nonEmpty(item.title),
+                subtitle: nonEmpty(item.summary),
                 image: mapImage(item.image),
                 target: mapTarget(item.target)
             )
@@ -400,6 +404,12 @@ enum ExploreViewStateMapper {
             return nil
         }
         return url
+    }
+
+    /// 计数只接受非负值：负数视为脏数据，按缺失处理，避免渲染出不可能的读数
+    static func nonNegative(_ value: Int?) -> Int? {
+        guard let value = value, value >= 0 else { return nil }
+        return value
     }
 
     static func nonEmpty(_ text: String?) -> String? {

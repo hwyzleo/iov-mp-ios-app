@@ -64,6 +64,8 @@ enum ExploreTargetViewState: Equatable {
 struct ExploreBannerItemViewState: Identifiable, Equatable {
     let id: String
     let title: String?
+    /// 焦点大图副标题：CMS `summary` 有值时才渲染，缺失不占位
+    let subtitle: String?
     let image: ExploreImageViewState?
     let target: ExploreTargetViewState
 }
@@ -84,11 +86,21 @@ struct ExploreArticleCardViewState: Identifiable, Equatable {
     let summary: String?
     let authorName: String?
     let authorAvatarURL: URL?
+    /// 作者身份徽标（如「车主」）；为空时不渲染，不得由客户端推测
+    let authorBadge: String?
     let displayAt: Date?
     let images: [ExploreImageViewState]
     let imageCount: Int
     let imageLayout: ExploreImageLayout?
+    /// 点赞数 / 评论数：CMS 可选字段，缺失时不渲染，禁止用 0 冒充
+    let likeCount: Int?
+    let commentCount: Int?
     let target: ExploreTargetViewState
+
+    /// 是否具备可展示的只读互动指标
+    var hasInteractionMetrics: Bool {
+        return likeCount != nil || commentCount != nil
+    }
 }
 
 // MARK: - 组件

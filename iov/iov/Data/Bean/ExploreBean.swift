@@ -85,6 +85,11 @@ struct ExploreItemDTO: Codable {
     var authorName: String?
     var authorAvatarUrl: String?
     var displayAt: String?
+    /// 作者身份徽标（如「车主」）；CMS 未提供时卡片不渲染徽标
+    var authorBadge: String?
+    /// 点赞数 / 评论数：只做只读展示，缺失时不渲染，不得用 0 冒充
+    var likeCount: Int?
+    var commentCount: Int?
 
     // BANNER
     var bannerId: String?
@@ -98,6 +103,7 @@ struct ExploreItemDTO: Codable {
         case schemaVersion, itemType, itemId, sortNo, target
         case articleId, revisionId, sourceType, title, summary, cover, images
         case imageCount, imageLayout, authorName, authorAvatarUrl, displayAt
+        case authorBadge, likeCount, commentCount
         case bannerId, image
         case topicId, name
     }

@@ -73,7 +73,10 @@ func exploreArticleItem(_ itemId: String,
                         imageLayout: String? = nil,
                         authorName: String? = nil,
                         authorAvatarUrl: String? = nil,
+                        authorBadge: String? = nil,
                         displayAt: String? = nil,
+                        likeCount: Int? = nil,
+                        commentCount: Int? = nil,
                         target: [String: Any]? = nil) -> [String: Any] {
     var payload: [String: Any] = [
         "schemaVersion": 1,
@@ -88,7 +91,10 @@ func exploreArticleItem(_ itemId: String,
     if let imageLayout = imageLayout { payload["imageLayout"] = imageLayout }
     if let authorName = authorName { payload["authorName"] = authorName }
     if let authorAvatarUrl = authorAvatarUrl { payload["authorAvatarUrl"] = authorAvatarUrl }
+    if let authorBadge = authorBadge { payload["authorBadge"] = authorBadge }
     if let displayAt = displayAt { payload["displayAt"] = displayAt }
+    if let likeCount = likeCount { payload["likeCount"] = likeCount }
+    if let commentCount = commentCount { payload["commentCount"] = commentCount }
     payload["articleId"] = itemId
     payload["revisionId"] = "rev-\(itemId)"
     payload["sourceType"] = "OFFICIAL"
@@ -98,6 +104,7 @@ func exploreArticleItem(_ itemId: String,
 
 func exploreBannerItem(_ itemId: String,
                        title: String? = nil,
+                       summary: String? = nil,
                        image: [String: Any]? = nil,
                        target: [String: Any]? = nil) -> [String: Any] {
     var payload: [String: Any] = [
@@ -108,6 +115,7 @@ func exploreBannerItem(_ itemId: String,
         "revisionId": "rev-\(itemId)"
     ]
     if let title = title { payload["title"] = title }
+    if let summary = summary { payload["summary"] = summary }
     if let image = image { payload["image"] = image }
     payload["target"] = target ?? exploreTargetArticle(itemId, "rev-\(itemId)")
     return payload
@@ -309,10 +317,13 @@ func makeArticleCard(_ id: String,
         summary: nil,
         authorName: nil,
         authorAvatarURL: nil,
+        authorBadge: nil,
         displayAt: nil,
         images: images,
         imageCount: imageCount,
         imageLayout: imageLayout,
+        likeCount: nil,
+        commentCount: nil,
         target: target
     )
 }

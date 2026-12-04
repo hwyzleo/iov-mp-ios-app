@@ -28,12 +28,13 @@ extension CommunityPage {
             }
         }
 
+        /// 自适应宫格：探索页核心服务入口（4 列图片 + 单行标签）
         private func adaptiveGrid(columns: Int) -> some View {
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: columns),
-                      spacing: 16) {
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: columns),
+                      spacing: 10) {
                 ForEach(state.items) { item in
                     Button(action: { action(item.target) }) {
-                        VStack(alignment: .center, spacing: 8) {
+                        VStack(alignment: .center, spacing: AppTheme.layout.compactPadding) {
                             ExploreRemoteImage(image: item.cover,
                                                height: nil,
                                                aspectRatio: 1,
@@ -41,17 +42,24 @@ extension CommunityPage {
                                                accessibilityLabel: item.name)
                             if let name = item.name, !name.isEmpty {
                                 Text(name)
-                                    .font(AppTheme.fonts.subtext.weight(.medium))
+                                    .font(AppTheme.fonts.subtext.weight(.semibold))
                                     .foregroundColor(AppTheme.colors.textPrimary)
                                     .multilineTextAlignment(.center)
-                                    .lineLimit(2)
+                                    .lineLimit(1)
+                                    .minimumScaleFactor(0.85)
                                     .frame(maxWidth: .infinity)
                             }
                         }
+                        .padding(AppTheme.layout.compactPadding)
+                        .background(AppTheme.surfaces.card)
+                        .clipShape(RoundedRectangle(cornerRadius: AppTheme.layout.radiusCard, style: .continuous))
+                        .overlay(
+                            RoundedRectangle(cornerRadius: AppTheme.layout.radiusCard, style: .continuous)
+                                .strokeBorder(AppTheme.colors.border, lineWidth: AppTheme.layout.borderWidth)
+                        )
                     }
                     .buttonStyle(AppCardButtonStyle())
-                    .appSurface(radius: AppTheme.layout.radiusCard,
-                                    padding: AppTheme.layout.compactPadding)
+                    .accessibilityElement(children: .combine)
                 }
             }
         }

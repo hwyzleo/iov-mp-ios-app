@@ -137,6 +137,10 @@ struct L10n {
     static let explore_error_unauthorized = LocalizedStringKey("explore_error_unauthorized")
     static let explore_error_unknown = LocalizedStringKey("explore_error_unknown")
     static let explore_image_total = LocalizedStringKey("explore_image_total")
+    // CR-020 探索页视觉重构：发布键、只读互动指标的无障碍文案
+    static let explore_publish = LocalizedStringKey("explore_publish")
+    static let explore_like = LocalizedStringKey("explore_like")
+    static let explore_comment = LocalizedStringKey("explore_comment")
 }
 
 
