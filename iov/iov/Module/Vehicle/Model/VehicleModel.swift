@@ -30,6 +30,14 @@ final class VehicleModel: ObservableObject, VehicleModelStateProtocol {
     /// 待二次确认的车控意图
     @Published private(set) var pendingRemoteConfirmation: RemoteControlConfirmation?
 
+    // MARK: - 车体图（IOS-APP-DSN-CR-021）
+    /// 车体图地址（manifest 选出的 imageUrl）；nil = 无可展示车体图
+    @Published private(set) var bodyImageUrl: String?
+    /// 车体图状态（idle / loading / loaded / fallback）
+    @Published private(set) var bodyImageState: BodyImageState = .idle
+    /// 车体图重载令牌：服务端换包但 `imageUrl` 不变时，用它强制重建图片视图（否则命中 KF 旧位图）
+    @Published private(set) var bodyImageReloadToken: Int = 0
+
     // MARK: - 绑定 / 关系状态（IOS-APP-DSN-CR-010）
 
     @Published private(set) var relationshipState: VehicleRelationshipState = .loading
@@ -104,6 +112,28 @@ extension VehicleModel: VehicleModelActionProtocol {
         scanFailure = nil
         pollingExhausted = false
         sessionBlockReason = nil
+        // 车体图属于车辆上下文，上下文切换必须清空（不把旧配置的图带到新车辆）
+        bodyImageUrl = nil
+        bodyImageState = .idle
+    }
+
+    func resetBodyImage(url: String?, context: VehiclePageContext) {
+        guard isCurrent(context) else { return }
+        bodyImageUrl = VehicleBodyImageURL.isValid(url) ? url : nil
+        bodyImageState = .idle
+    }
+
+    func updateBodyImage(url: String?, state: BodyImageState, context: VehiclePageContext) {
+        guard isCurrent(context) else { return }
+        if let url, VehicleBodyImageURL.isValid(url) {
+            bodyImageUrl = url
+            bodyImageState = .loaded
+            bodyImageReloadToken &+= 1
+            return
+        }
+        // 失败一律回退展示营销图；**保留最近一次真实可用车体图**（真实数据，不是伪造）。
+        // 定位变化时 Intent 会先 reset 为 nil，因此旧配置的图不会残留。
+        bodyImageState = state == .loading ? .loading : .fallback
     }
 
     func updateRelationship(_ state: VehicleRelationshipState, context: VehiclePageContext) {

@@ -1052,4 +1052,16 @@ class TspApi {
         }
     }
 
+    // MARK: - MDM 车体图渲染清单（IOS-APP-DSN-CR-021 §29.4）
+
+    /// MDM 移动端车体图渲染清单（MDM-DSN-CR-044）。
+    ///
+    /// `POST /api/mobile/vehicleBody/v1/resolve`；入参为字典，由 `VehicleBodyLocator` 纯函数构造，
+    /// 两种定位形态互斥（configurationCode / modelCode + bodyColorOptionCode）。
+    /// 成功码为 `000000`；`812151 / 812154 / 812155` 等业务码由 Service 统一降级，不新增全局错误码表。
+    static func resolveVehicleBody(_ parameters: [String: Any],
+                                   completion: @escaping (Result<TspResponse<VehicleBodyResolveResponse>, Error>) -> Void) {
+        TspManager.requestPost(path: "/api/mobile/vehicleBody/v1/resolve", parameters: parameters, completion: completion)
+    }
+
 }

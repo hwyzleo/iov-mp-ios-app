@@ -1309,7 +1309,7 @@ extension VehicleOrderDetailIntent: VehicleOrderDetailIntentProtocol {
                     self?.modelAction?.displayError(text: "请求异常")
                     return
                 }
-                VehicleManager.shared.add(orderNum: resData.orderNo, type: .ORDER, displayName: saleModelName)
+                VehicleManager.shared.add(seed: VehicleSeed(orderNum: resData.orderNo, type: .ORDER, displayName: saleModelName))
                 VehicleManager.shared.setCurrentVehicleId(id: resData.orderNo)
                 
                 let payInfo = EarnestMoneyPayInfo(from: resData)
@@ -1365,7 +1365,7 @@ extension VehicleOrderDetailIntent: VehicleOrderDetailIntentProtocol {
                     VehicleManager.shared.delete(orderNum: orderNo)
                 }
                 if !newOrderNo.isEmpty {
-                    VehicleManager.shared.add(orderNum: newOrderNo, type: .ORDER, displayName: saleModelName)
+                    VehicleManager.shared.add(seed: VehicleSeed(orderNum: newOrderNo, type: .ORDER, displayName: saleModelName))
                     VehicleManager.shared.setCurrentVehicleId(id: newOrderNo)
                 }
                 AppGlobalState.shared.needRefresh = true
@@ -1451,7 +1451,7 @@ extension VehicleOrderDetailIntent: VehicleOrderDetailIntentProtocol {
                 let nextSubState = orderPaymentPhase == 1 ? 210 : 310
                 VehicleManager.shared.updateSubState(id: orderNo, subState: nextSubState)
                 if let vehicle = VehicleManager.shared.getCurrentVehicle(), vehicle.type == .WISHLIST {
-                    VehicleManager.shared.add(orderNum: orderNo, type: .ORDER, subState: nextSubState, displayName: vehicle.displayName)
+                    VehicleManager.shared.add(seed: VehicleSeed(orderNum: orderNo, type: .ORDER, subState: nextSubState, displayName: vehicle.displayName))
                 }
                 AppGlobalState.shared.needRefresh = true
                 self?.viewOnAppear()

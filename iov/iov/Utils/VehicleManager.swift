@@ -76,14 +76,20 @@ class VehicleManager: ObservableObject {
     func update(vehicleSaleOrderList: [VehicleSaleOrder]) {
         clear()
         for (_, vehicleSaleOrder) in vehicleSaleOrderList.enumerated() {
+            let type: VehicleType
             switch vehicleSaleOrder.orderState {
             case 100:
-                add(orderNum: vehicleSaleOrder.orderNum, type: .WISHLIST, subState: 100, displayName: vehicleSaleOrder.displayName, vin: vehicleSaleOrder.vin)
+                type = .WISHLIST
             case 650, 900:
-                add(orderNum: vehicleSaleOrder.orderNum, type: .ACTIVATED, subState: vehicleSaleOrder.orderState, displayName: vehicleSaleOrder.displayName, vin: vehicleSaleOrder.vin)
+                type = .ACTIVATED
             default:
-                add(orderNum: vehicleSaleOrder.orderNum, type: .ORDER, subState: vehicleSaleOrder.orderState, displayName: vehicleSaleOrder.displayName, vin: vehicleSaleOrder.vin)
+                type = .ORDER
             }
+            add(seed: VehicleSeed(orderNum: vehicleSaleOrder.orderNum,
+                                  type: type,
+                                  subState: vehicleSaleOrder.orderState,
+                                  displayName: vehicleSaleOrder.displayName,
+                                  vin: vehicleSaleOrder.vin))
         }
         if !vehicles.isEmpty && (currentVehicleId == nil || !vehicles.keys.contains(currentVehicleId!)) {
             setCurrentVehicleId(id: vehicles.first!.key)
@@ -92,8 +98,17 @@ class VehicleManager: ObservableObject {
     }
     
     /// 更新我的车辆列表（合并心愿单和订单）
+    ///
+    /// IOS-APP-DSN-CR-021 §29.8：写入 5 个定位字段；`bodyImageUrl` 仅在定位未变化时保留
+    /// （避免每次刷新列表都闪回营销图），定位变化即清空（旧图属于旧配置）。
     func update(myVehicleList: [MyVehicleVo]) {
         print("🔄 VehicleManager.update() - Received \(myVehicleList.count) vehicles from cloud")
+
+        // 清空前快照「定位 + 最近可用车体图」，用于 list 刷新后的保留判定（纯函数）
+        let previousBodyImages: [String: VehicleBodyPreservation.Previous] = vehicles.reduce(into: [:]) { result, entry in
+            result[entry.key] = VehicleBodyPreservation.Previous(locator: entry.value.bodyLocator,
+                                                                 bodyImageUrl: entry.value.storedBodyImageUrl)
+        }
         
         // 先清除本地数据
         clear()
@@ -121,7 +136,16 @@ class VehicleManager: ObservableObject {
             let displayName = myVehicle.displayName ?? "未命名车辆"
             // OTD-VSO-DSN-CR-009 / CR-016：是否已交付并进入车辆场景以 state=650/900 为准，不依赖云端 type 是否映射
             let type = VehicleType.resolve(cloudType: myVehicle.type, state: myVehicle.state)
-            add(orderNum: myVehicle.id, type: type, subState: myVehicle.state, displayName: displayName, vin: myVehicle.vin, imageUrl: myVehicle.saleModelImages?.first)
+            let locator = myVehicle.bodyLocator
+            add(seed: VehicleSeed(orderNum: myVehicle.id,
+                                  type: type,
+                                  subState: myVehicle.state,
+                                  displayName: displayName,
+                                  vin: myVehicle.vin,
+                                  imageUrl: myVehicle.saleModelImages?.first,
+                                  locator: locator,
+                                  preservedBodyImageUrl: VehicleBodyPreservation.bodyImageUrl(previous: previousBodyImages[myVehicle.id],
+                                                                                              newLocator: locator)))
         }
         
         // 设置当前车辆：多车场景下优先选中已激活车辆，保证切到车控页后操作对象正确
@@ -152,23 +176,50 @@ class VehicleManager: ObservableObject {
         notifyChanged()
     }
     
-    /// 添加车辆信息
-    func add(orderNum: String, type: VehicleType, subState: Int = 0, displayName: String, vin: String? = nil, imageUrl: String? = nil) {
+    /// 添加车辆信息（IOS-APP-DSN-CR-021：参数收敛为 `VehicleSeed`，避免继续加长签名）
+    func add(seed: VehicleSeed) {
         let vehicle = VehiclePo()
-        vehicle.id = orderNum
-        vehicle.type = type
-        vehicle.subState = subState
-        vehicle.displayName = displayName
-        vehicle.vin = vin?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-        vehicle.imageUrl = imageUrl?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        vehicle.id = seed.orderNum
+        vehicle.type = seed.type
+        vehicle.subState = seed.subState
+        vehicle.displayName = seed.displayName
+        vehicle.vin = seed.vin?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        vehicle.imageUrl = seed.imageUrl?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        let locator = seed.locator
+        vehicle.configurationCode = locator.configurationCode ?? ""
+        vehicle.modelCode = locator.modelCode ?? ""
+        vehicle.variantCode = locator.variantCode ?? ""
+        vehicle.optionCodesJson = VehiclePo.encodeOptionCodes(locator.optionCodes)
+        vehicle.bodyColorOptionCode = locator.bodyColorOptionCode ?? ""
+        // 列表刷新时保留最近一次可用车体图（定位未变化时由调用方传入）
+        vehicle.bodyImageUrl = seed.preservedBodyImageUrl ?? ""
         let realm = RealmManager.vehicle.realm
         do {
             try realm.write {
                 realm.add(vehicle, update: .modified)
-                vehicles[orderNum] = vehicle
+                vehicles[seed.orderNum] = vehicle
             }
         } catch {
             print("Error saving vehicles: \(error)")
+        }
+        notifyChanged()
+    }
+
+    /// 写入最近一次可用的车体图地址（空 / 非法地址视为无可清除）。
+    /// - Note: 只更新该字段，不触碰定位字段与营销图。
+    func updateBodyImageUrl(vehicleId: String, bodyImageUrl: String?) {
+        let normalized = VehicleBodyImageURL.isValid(bodyImageUrl) ? bodyImageUrl : nil
+        guard let vehiclePo = vehicles[vehicleId] else { return }
+        let newValue = normalized ?? ""
+        guard vehiclePo.bodyImageUrl != newValue else { return }
+        let realm = RealmManager.vehicle.realm
+        do {
+            try realm.write {
+                vehiclePo.bodyImageUrl = newValue
+            }
+        } catch {
+            print("Error update bodyImageUrl: \(error)")
+            return
         }
         notifyChanged()
     }
@@ -233,6 +284,18 @@ class VehicleManager: ObservableObject {
         guard let vin = getCurrentVehicle()?.vin else { return nil }
         let trimmed = vin.trimmingCharacters(in: .whitespacesAndNewlines)
         return trimmed.isEmpty ? nil : trimmed
+    }
+
+    /// 当前车辆的车体图定位维度（IOS-APP-DSN-CR-021）；无车时为 `.empty`
+    /// - Note: 纯读接口，不修改任何状态，可安全地在视图 body 中调用
+    func getCurrentBodyLocator() -> VehicleBodyLocator {
+        return getCurrentVehicle()?.bodyLocator ?? .empty
+    }
+
+    /// 当前车辆最近一次可用的车体图地址（非法/空返回 nil）
+    /// - Note: 纯读接口，不修改任何状态，可安全地在视图 body 中调用
+    func getCurrentBodyImageUrl() -> String? {
+        return getCurrentVehicle()?.storedBodyImageUrl
     }
 
     /// 清除车辆（彻底清除，包括 Realm 文件）
@@ -407,4 +470,60 @@ class VehiclePo: Object {
     @Persisted var displayName: String = ""
     /// 车辆图片（VSO `myVehicleList.saleModelImages[0]`）；空串 = 无图（不渲染假图）
     @Persisted var imageUrl: String = ""
+
+    // MARK: 车体图定位字段（OTD-VSO-DSN-CR-019 / IOS-APP-DSN-CR-021）；均带默认值，Realm 迁移自动补齐
+    /// 配置编码；空串 = 缺失
+    @Persisted var configurationCode: String = ""
+    /// 车型编码；空串 = 缺失
+    @Persisted var modelCode: String = ""
+    /// 版本编码；空串 = 未定 / 通用
+    @Persisted var variantCode: String = ""
+    /// 选装 Option Code 列表的 JSON（`[String]`）；空串 = 无
+    @Persisted var optionCodesJson: String = ""
+    /// 车身颜色选装编码；空串 = 缺失
+    @Persisted var bodyColorOptionCode: String = ""
+    /// 最近一次可用的车体图地址（manifest 选出的 `imageUrl`）；空串 = 无
+    @Persisted var bodyImageUrl: String = ""
+}
+
+extension VehiclePo {
+    /// 持久化字段 → 归一化定位维度
+    var bodyLocator: VehicleBodyLocator {
+        return VehicleBodyLocator(configurationCode: configurationCode,
+                                  modelCode: modelCode,
+                                  variantCode: variantCode,
+                                  optionCodes: Self.decodeOptionCodes(optionCodesJson),
+                                  bodyColorOptionCode: bodyColorOptionCode)
+    }
+
+    /// 最近一次可用车体图（仅 http/https 合法地址）
+    var storedBodyImageUrl: String? {
+        return VehicleBodyImageURL.isValid(bodyImageUrl) ? bodyImageUrl : nil
+    }
+
+    static func encodeOptionCodes(_ codes: [String]?) -> String {
+        guard let codes, !codes.isEmpty, let data = try? JSONEncoder().encode(codes) else { return "" }
+        return String(data: data, encoding: .utf8) ?? ""
+    }
+
+    static func decodeOptionCodes(_ json: String) -> [String]? {
+        guard !json.isEmpty, let data = json.data(using: .utf8) else { return nil }
+        return try? JSONDecoder().decode([String].self, from: data)
+    }
+}
+
+// MARK: - 车辆写入参数（IOS-APP-DSN-CR-021 §29.8）
+
+/// `VehicleManager.add` 的参数收敏（避免继续加长位置参数）。
+struct VehicleSeed {
+    var orderNum: String
+    var type: VehicleType
+    var subState: Int = 0
+    var displayName: String
+    var vin: String? = nil
+    var imageUrl: String? = nil
+    /// 车体图定位维度（VSO `myVehicleList` 透出；订单/心愿单流程为空）
+    var locator: VehicleBodyLocator = .empty
+    /// 列表刷新时沿用的最近可用车体图（仅定位未变化时由 `VehicleBodyPreservation` 给出）
+    var preservedBodyImageUrl: String? = nil
 }

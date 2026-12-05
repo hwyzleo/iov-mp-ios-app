@@ -545,6 +545,18 @@
 		66F4371CB5CBC36D76D3753E /* MallAddressTests.swift */ = {isa = PBXBuildFile; fileRef = E29DE98F487D2A376B2AA467 /* MallAddressTests.swift */; };
 		BFD50A54BB2FA9936211FCFC /* MallSourceScanTests.swift */ = {isa = PBXBuildFile; fileRef = 37B072558A361BCE0DEA9F4D /* MallSourceScanTests.swift */; };
 		8CD1E15A753991B0C20481BE /* MallFlowIntegrationTests.swift */ = {isa = PBXBuildFile; fileRef = 7C39ADB94F361EE7ABBFB537 /* MallFlowIntegrationTests.swift */; };
+		C02100000000000000000B1 /* VehicleBodyBean.swift in Sources */ = {isa = PBXBuildFile; fileRef = C02100000000000000001F1 /* VehicleBodyBean.swift */; };
+		C02100000000000000000B2 /* VehicleBodyModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = C02100000000000000001F2 /* VehicleBodyModels.swift */; };
+		C02100000000000000000B3 /* VehicleBodyRenderSelector.swift in Sources */ = {isa = PBXBuildFile; fileRef = C02100000000000000001F3 /* VehicleBodyRenderSelector.swift */; };
+		C02100000000000000000B4 /* VehicleBodyCache.swift in Sources */ = {isa = PBXBuildFile; fileRef = C02100000000000000001F4 /* VehicleBodyCache.swift */; };
+		C02100000000000000000B5 /* VehicleBodyService.swift in Sources */ = {isa = PBXBuildFile; fileRef = C02100000000000000001F5 /* VehicleBodyService.swift */; };
+		C02100000000000000000B6 /* VehicleBodyRenderSelectorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C02100000000000000001F6 /* VehicleBodyRenderSelectorTests.swift */; };
+		C02100000000000000000B7 /* VehicleBodyLocatorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C02100000000000000001F7 /* VehicleBodyLocatorTests.swift */; };
+		C02100000000000000000B8 /* VehicleBodyFallbackTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C02100000000000000001F8 /* VehicleBodyFallbackTests.swift */; };
+		C02100000000000000000B9 /* VehicleBodyContractTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C02100000000000000001F9 /* VehicleBodyContractTests.swift */; };
+		C02100000000000000000BA /* VehicleBodyCacheTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C02100000000000000001FA /* VehicleBodyCacheTests.swift */; };
+		C02100000000000000000BB /* VehicleBodyPreservationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C02100000000000000001FB /* VehicleBodyPreservationTests.swift */; };
+		C02100000000000000000BC /* VehicleBodyFlowIntegrationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C02100000000000000001FC /* VehicleBodyFlowIntegrationTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -1106,6 +1118,18 @@
 		E29DE98F487D2A376B2AA467 /* MallAddressTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MallAddressTests.swift; sourceTree = "<group>"; };
 		37B072558A361BCE0DEA9F4D /* MallSourceScanTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MallSourceScanTests.swift; sourceTree = "<group>"; };
 		7C39ADB94F361EE7ABBFB537 /* MallFlowIntegrationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MallFlowIntegrationTests.swift; sourceTree = "<group>"; };
+		C02100000000000000001F1 /* VehicleBodyBean.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VehicleBodyBean.swift; sourceTree = "<group>"; };
+		C02100000000000000001F2 /* VehicleBodyModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VehicleBodyModels.swift; sourceTree = "<group>"; };
+		C02100000000000000001F3 /* VehicleBodyRenderSelector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VehicleBodyRenderSelector.swift; sourceTree = "<group>"; };
+		C02100000000000000001F4 /* VehicleBodyCache.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VehicleBodyCache.swift; sourceTree = "<group>"; };
+		C02100000000000000001F5 /* VehicleBodyService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VehicleBodyService.swift; sourceTree = "<group>"; };
+		C02100000000000000001F6 /* VehicleBodyRenderSelectorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VehicleBodyRenderSelectorTests.swift; sourceTree = "<group>"; };
+		C02100000000000000001F7 /* VehicleBodyLocatorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VehicleBodyLocatorTests.swift; sourceTree = "<group>"; };
+		C02100000000000000001F8 /* VehicleBodyFallbackTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VehicleBodyFallbackTests.swift; sourceTree = "<group>"; };
+		C02100000000000000001F9 /* VehicleBodyContractTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VehicleBodyContractTests.swift; sourceTree = "<group>"; };
+		C02100000000000000001FA /* VehicleBodyCacheTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VehicleBodyCacheTests.swift; sourceTree = "<group>"; };
+		C02100000000000000001FB /* VehicleBodyPreservationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VehicleBodyPreservationTests.swift; sourceTree = "<group>"; };
+		C02100000000000000001FC /* VehicleBodyFlowIntegrationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VehicleBodyFlowIntegrationTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -1184,6 +1208,7 @@
 				BFDB2F8C291C78D4D40AD3C5 /* AvatarUploadFlowIntegrationTests.swift */,
 				1605B6DCCAAAC899B49CA6C0 /* ExploreFlowIntegrationTests.swift */,
 				C0DEC01700000000000000D2 /* SaleModelMediaFlowIntegrationTests.swift */,
+				C02100000000000000001FC /* VehicleBodyFlowIntegrationTests.swift */,
 			);
 			path = Integration;
 			sourceTree = "<group>";
@@ -1262,6 +1287,7 @@
 			children = (
 				20274EBF05B1EC291686B775 /* RemoteControlService.swift */,
 				BFCC00062F9B000100A3F0FE /* VehicleBindingService.swift */,
+				C02100000000000000001F5 /* VehicleBodyService.swift */,
 			);
 			path = Service;
 			sourceTree = "<group>";
@@ -1987,6 +2013,7 @@
 				BFA1885C2C841B02004D625D /* MockBean.swift */,
 				BFCC000A2F9B000100A3F0FE /* ActivationBindingBean.swift */,
 				AD00A1F7D377BA7BC09626E4 /* ExploreBean.swift */,
+				C02100000000000000001F1 /* VehicleBodyBean.swift */,
 			);
 			path = Bean;
 			sourceTree = "<group>";
@@ -3063,6 +3090,9 @@
 				BFCC20002F9B000100A3F0FE /* LoginGate.swift */,
 				BFCC22002F9B000100A3F0FE /* BindingResultPoller.swift */,
 				BFCC24002F9B000100A3F0FE /* BindingErrorClassifier.swift */,
+				C02100000000000000001F2 /* VehicleBodyModels.swift */,
+				C02100000000000000001F3 /* VehicleBodyRenderSelector.swift */,
+				C02100000000000000001F4 /* VehicleBodyCache.swift */,
 			);
 			path = Domain;
 			sourceTree = "<group>";
@@ -3175,6 +3205,12 @@
 				C0190000000000000000D1 /* DesignHarnessSnapshotTests.swift */,
 				C0190000000000000000113 /* ThemeTokenTests.swift */,
 				C0190000000000000000123 /* ThemeSourceScanTests.swift */,
+				C02100000000000000001F6 /* VehicleBodyRenderSelectorTests.swift */,
+				C02100000000000000001F7 /* VehicleBodyLocatorTests.swift */,
+				C02100000000000000001F8 /* VehicleBodyFallbackTests.swift */,
+				C02100000000000000001F9 /* VehicleBodyContractTests.swift */,
+				C02100000000000000001FA /* VehicleBodyCacheTests.swift */,
+				C02100000000000000001FB /* VehicleBodyPreservationTests.swift */,
 				E29DE98F487D2A376B2AA467 /* MallAddressTests.swift */,
 				DAFB5A01C381F81DC1402B9B /* MallCartOrderTests.swift */,
 				79DFAD1CBF0841A698F60850 /* MallHomeModelTests.swift */,
@@ -3710,6 +3746,11 @@
 				BFA187EA2C841160004D625D /* LoginTypes.swift in Sources */,
 				BFD12FEB2F711DBB00BF26C4 /* CacheManager.swift in Sources */,
 				C0DEC01700000000000000E1 /* VideoCache.swift in Sources */,
+				C02100000000000000000B1 /* VehicleBodyBean.swift in Sources */,
+				C02100000000000000000B2 /* VehicleBodyModels.swift in Sources */,
+				C02100000000000000000B3 /* VehicleBodyRenderSelector.swift in Sources */,
+				C02100000000000000000B4 /* VehicleBodyCache.swift in Sources */,
+				C02100000000000000000B5 /* VehicleBodyService.swift in Sources */,
 				BF3CA3102CBB7F57006CD801 /* VehicleOrderDetailIntentProtocol.swift in Sources */,
 				BFA189672C842D09004D625D /* MySettingCommunityConventionView.swift in Sources */,
 				BFA1890D2C8427DD004D625D /* MySettingAccountChangeModel.swift in Sources */,
@@ -3955,6 +3996,13 @@
 				C0DEC0160000000000000001 /* RemoteControlFieldCatalogV2Tests.swift in Sources */,
 				C0DEC01700000000000000C1 /* SaleModelMediaTests.swift in Sources */,
 				C0DEC01700000000000000E3 /* VideoCacheTests.swift in Sources */,
+				C02100000000000000000BC /* VehicleBodyFlowIntegrationTests.swift in Sources */,
+				C02100000000000000000B6 /* VehicleBodyRenderSelectorTests.swift in Sources */,
+				C02100000000000000000B7 /* VehicleBodyLocatorTests.swift in Sources */,
+				C02100000000000000000B8 /* VehicleBodyFallbackTests.swift in Sources */,
+				C02100000000000000000B9 /* VehicleBodyContractTests.swift in Sources */,
+				C02100000000000000000BA /* VehicleBodyCacheTests.swift in Sources */,
+				C02100000000000000000BB /* VehicleBodyPreservationTests.swift in Sources */,
 				F30671932C198C7AD1ADC014 /* RemoteControlPresenterTests.swift in Sources */,
 				354D02FA107ECCBC5D24EAEE /* RemoteControlRecoveryTests.swift in Sources */,
 				E22C6576DCD2E87B4DBEC3F8 /* RemoteControlSubmitTests.swift in Sources */,

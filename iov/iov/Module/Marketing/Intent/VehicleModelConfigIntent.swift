@@ -339,7 +339,7 @@ extension VehicleModelConfigIntent: VehicleModelConfigIntentProtocol {
                 case .success(let res):
                     if res.isSuccess {
                         let modelName = selections.first(where: { $0.key == "MODEL" })?.value.featureName ?? ""
-                        VehicleManager.shared.add(orderNum: res.data!, type: .WISHLIST, displayName: modelName)
+                        VehicleManager.shared.add(seed: VehicleSeed(orderNum: res.data!, type: .WISHLIST, displayName: modelName))
                         VehicleManager.shared.setCurrentVehicleId(id: res.data!)
                         AppGlobalState.shared.backRefresh = true
                         AppGlobalState.shared.parameters["orderDetailView"] = "WISHLIST"

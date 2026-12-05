@@ -29,6 +29,11 @@ struct ServiceContainer {
         return RealStatusSnapshotService()
     }
 
+    /// 车体图解析服务（IOS-APP-DSN-CR-021 §29.6）：真实链路 + 磁盘清单缓存，无 mock 分支
+    static var vehicleBodyService: VehicleBodyServiceProtocol {
+        return RealVehicleBodyService()
+    }
+
 /// 设备推送端点上报编排（IOS-APP-DSN-CR-015 §23）。
     /// 上报失败静默退避，不得阻塞登录与登出；`channel` 固定 JPUSH。
     static var pushEndpointReporter: PushEndpointReporting {

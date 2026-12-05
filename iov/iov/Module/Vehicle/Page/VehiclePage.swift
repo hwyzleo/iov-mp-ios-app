@@ -140,6 +140,8 @@ struct VehiclePage: View {
         Content(
             intent: intent,
             imageUrl: VehicleManager.shared.getCurrentVehicle()?.imageUrl,
+            bodyImageUrl: state.bodyImageUrl,
+            bodyImageReloadToken: state.bodyImageReloadToken,
             displayState: state.displayState,
             maskedVin: state.maskedVin,
             displayName: VehicleManager.shared.getCurrentVehicle()?.displayName,
@@ -158,6 +160,10 @@ extension VehiclePage {
         var intent: VehicleIntentProtocol
         /// 车辆图片来自 VSO 我的车辆列表（`saleModelImages`），无图不渲染假图
         var imageUrl: String?
+        /// 车体图地址（MDM 渲染清单选出的 `imageUrl`）；nil = 回退营销图
+        var bodyImageUrl: String? = nil
+        /// 车体图重载令牌（换包但 URL 不变时强制重建 KFImage，避免命中旧位图缓存）
+        var bodyImageReloadToken: Int = 0
         var displayState: VehiclePageDisplayState
         var maskedVin: String?
         var displayName: String?
@@ -192,6 +198,8 @@ extension VehiclePage {
                             // 只有关系权威明确“当前账号未绑定”时才出现（关系查询能力缺失时不伪造）
                             VehicleUnboundCard(
                                 imageUrl: imageUrl,
+                                bodyImageUrl: bodyImageUrl,
+                                bodyImageReloadToken: bodyImageReloadToken,
                                 displayName: displayName,
                                 maskedVin: maskedVin,
                                 onScan: { intent.onTapScan() },
@@ -279,13 +287,14 @@ extension VehiclePage {
             }
             .appCardStyle()
 
-            // 车辆图片预览（VSO `saleModelImages`；无图不渲染）
-            if let imageUrl, let url = URL(string: imageUrl) {
+            // 车辆图片预览：车体图优先，无则回退 VSO 营销图；两者皆无则不渲染
+            if let displayImageUrl = displayImageUrl, let url = URL(string: displayImageUrl) {
                 KFImage(url)
                     .resizable()
                     .scaledToFit()
                     .frame(height: 180)
                     .padding(.vertical, 10)
+                    .id("vehicleBody-\(bodyImageReloadToken)")
             }
 
             // 快捷控车面板（锁 / 车窗 / 寻车）：硬朗档切角动作键，同一容器内分组
@@ -361,6 +370,12 @@ extension VehiclePage {
         }
 
         // MARK: 快照派生展示（无值即「未知」）
+
+        /// 图片展示优先级：车体图（MDM manifest 选出的 imageUrl）→ VSO 营销图 → 不渲染
+        private var displayImageUrl: String? {
+            if VehicleBodyImageURL.isValid(bodyImageUrl) { return bodyImageUrl }
+            return VehicleBodyImageURL.isValid(imageUrl) ? imageUrl : nil
+        }
 
         private var lockField: SnapshotFieldViewState? {
             snapshot.fields.first { $0.fieldCode == RemoteControlFieldCatalog.lockState }

@@ -90,15 +90,22 @@ class RealmManager {
         let config = Realm.Configuration(
             fileURL: url,
             encryptionKey: encryptionKey,
-            schemaVersion: 2, // 提升到 2
+            // IOS-APP-DSN-CR-021：VehiclePo 新增 5 个定位字段 + bodyImageUrl（均带默认值）
+            schemaVersion: 3,
             migrationBlock: { migration, oldSchemaVersion in },
-            deleteRealmIfMigrationNeeded: true,
+            // 禁止静默删库：2 → 3 若依赖 deleteRealmIfMigrationNeeded 会丢掉车辆列表与当前选中车辆
+            deleteRealmIfMigrationNeeded: false,
             objectTypes: [VehiclePo.self])
         return config
     }()
     public static let vehicle: RealmManager = {
         return RealmManager(configuration: vehiclesConfig)
     }()
+
+    /// 车辆库配置（测试 / 诊断用只读快照；不改变生命周期与文件路径）
+    static var vehiclesConfiguration: Realm.Configuration {
+        return vehiclesConfig
+    }
 
     // MARK: - 远控未终态上下文（IOS-APP-DSN-CR-014 D-014-10）
     //

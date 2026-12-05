@@ -22,6 +22,14 @@ class VehicleIntent: MviIntentProtocol {
     /// 是否已请求过我的车辆列表（用于 VSO 返回 VIN 后自动补全上下文）
     private var didRequestVehicleList = false
 
+    // MARK: - 车体图（IOS-APP-DSN-CR-021 §29.7）
+    /// 解析服务（真实链路 + 缓存）；注入以便测试
+    private let bodyService: VehicleBodyServiceProtocol
+    /// 已经发起过解析的定位维度（相同则不重复请求）
+    private var startedBodyLocator: VehicleBodyLocator?
+    /// 车体图请求代次：定位变化后丢弃迟到响应
+    private var bodyLoadGeneration = 0
+
     // MARK: - 扫码前登录门禁（IOS-APP-DSN-CR-011 D-011-1）
 
     private let loginGate: LoginGateProviding
@@ -34,13 +42,15 @@ class VehicleIntent: MviIntentProtocol {
     init(model: VehicleModelActionProtocol & VehicleModelRouterProtocol,
          loginGate: LoginGateProviding = AppLoginGate.shared,
          pendingQRTokenStore: PendingQRTokenStore = PendingQRTokenStore(),
-         remoteCoordinator: RemoteOperationCoordinator = RemoteOperationCoordinator()) {
+         remoteCoordinator: RemoteOperationCoordinator = RemoteOperationCoordinator(),
+         bodyService: VehicleBodyServiceProtocol = ServiceContainer.vehicleBodyService) {
         self.modelAction = model
         self.modelRouter = model
         self.loginGate = loginGate
         self.pendingQRTokenStore = pendingQRTokenStore
         self.bindingCoordinator = VehicleBindingCoordinator(service: ServiceContainer.vehicleBindingService)
         self.remoteCoordinator = remoteCoordinator
+        self.bodyService = bodyService
         if let output = model as? RemoteOperationCoordinatorOutput {
             remoteCoordinator.output = output
         }
@@ -108,13 +118,21 @@ class VehicleIntent: MviIntentProtocol {
         } else if bindingCoordinator.context == nil {
             bindingCoordinator.start(context: context)
         }
-        refreshVehicleListIfVinMissing()
+        // 回到页面：定位维度未变化则零请求（幂等）
+        loadBodyImageIfNeeded(for: context)
+        refreshVehicleListIfNeeded()
     }
 
-    /// VSO `myVehicleList` 是 VIN 的权威来源；本地缺失/非法时补拉一次，拿到后由
-    /// `onVehicleDataChanged` 触发关系查询。失败保持未知，不做任何推断。
-    private func refreshVehicleListIfVinMissing() {
-        guard startedContext?.vin == nil, !didRequestVehicleList else { return }
+    /// VSO `myVehicleList` 是 VIN 与车体图定位字段的权威来源。
+    /// 本地缺失 VIN、或车体图定位维度不足（旧版本升级后 Realm 中新增字段为空）时补拉一次；
+    /// 拿到后由 `onVehicleDataChanged` 触发关系查询与车体图解析。失败不做任何推断。
+    private func refreshVehicleListIfNeeded() {
+        guard !didRequestVehicleList else { return }
+        let context = makePageContext()
+        let locator = VehicleManager.shared.getCurrentBodyLocator()
+        let missingVin = context.vin == nil
+        let missingLocator = !locator.isResolvable
+        guard missingVin || missingLocator else { return }
         didRequestVehicleList = true
         ServiceContainer.marketingService.getMyVehicleList { result in
             switch result {
@@ -137,8 +155,13 @@ class VehicleIntent: MviIntentProtocol {
         guard VehicleManager.shared.getCurrentVehicle()?.type == .ACTIVATED else { return }
         let context = makePageContext()
         guard context.hasAccountAndVehicle else { return }
-        guard startedContext != context else { return }
-        apply(context)
+        if startedContext != context {
+            apply(context)
+        } else {
+            // 同一车辆上下文内 VSO 可能补全/变更定位字段：仅在定位变化时重新解析
+            loadBodyImageIfNeeded(for: context)
+            refreshVehicleListIfNeeded()
+        }
     }
 
     private func apply(_ context: VehiclePageContext) {
@@ -150,6 +173,60 @@ class VehicleIntent: MviIntentProtocol {
         bindRemoteContext(context)
         // IOS-APP-DSN-CR-016：车况只走快照，不再请求本地/旧车辆信息接口
         modelAction?.displayContent()
+        // IOS-APP-DSN-CR-021：车体图随上下文建立加载一次
+        loadBodyImage(for: context, locator: VehicleManager.shared.getCurrentBodyLocator())
+    }
+
+    // MARK: - 车体图加载（IOS-APP-DSN-CR-021）
+
+    /// 定位维度变化才重新解析（同一定位零请求）
+    private func loadBodyImageIfNeeded(for context: VehiclePageContext) {
+        guard !context.vehicleId.isEmpty else { return }
+        let locator = VehicleManager.shared.getCurrentBodyLocator()
+        guard startedBodyLocator != locator else { return }
+        loadBodyImage(for: context, locator: locator)
+    }
+
+    /// 决策 1B：缓存命中先出图（不闪回营销图），随后仍后台请求刷新；失败保留最近一次真实可用图。
+    private func loadBodyImage(for context: VehiclePageContext, locator: VehicleBodyLocator) {
+        startedBodyLocator = locator
+        bodyLoadGeneration &+= 1
+        let generation = bodyLoadGeneration
+        let vehicleId = context.vehicleId
+
+        // 先展示已持久化的最近可用图（不允许伪造：无则 nil）
+        let persisted = VehicleManager.shared.getCurrentBodyImageUrl()
+        modelAction?.resetBodyImage(url: persisted, context: context)
+
+        guard locator.isResolvable else {
+            // c 路径：不发请求，直接回退营销图。日志只记录「哪些维度缺失」，不打印业务值。
+            SafeLog.log("车体图定位不足（不发请求）:",
+                        "configuration=\(locator.configurationCode != nil)",
+                        "model=\(locator.modelCode != nil)",
+                        "bodyColor=\(locator.bodyColorOptionCode != nil)")
+            modelAction?.updateBodyImage(url: nil, state: .fallback, context: context)
+            return
+        }
+
+        modelAction?.updateBodyImage(url: persisted, state: .loading, context: context)
+
+        bodyService.cachedBodyImage(for: vehicleId, locator: locator) { [weak self] cached in
+            guard let self, generation == self.bodyLoadGeneration else { return }
+            if let cached {
+                self.modelAction?.updateBodyImage(url: cached, state: .loaded, context: context)
+            }
+            self.bodyService.resolveBodyRender(vehicle: locator, vehicleId: vehicleId) { [weak self] result in
+                guard let self, generation == self.bodyLoadGeneration else { return }
+                switch result {
+                case let .loaded(url):
+                    VehicleManager.shared.updateBodyImageUrl(vehicleId: vehicleId, bodyImageUrl: url)
+                    self.modelAction?.updateBodyImage(url: url, state: .loaded, context: context)
+                case .fallback:
+                    // 本次无更新数据：状态转回退，但保留最近一次真实可用图（模型层策略）
+                    self.modelAction?.updateBodyImage(url: nil, state: .fallback, context: context)
+                }
+            }
+        }
     }
 
     /// 当前账号 + 当前选中车辆 + 可得的 VIN
@@ -259,10 +336,10 @@ extension VehicleIntent: VehicleIntentProtocol {
     }
 
     func onTapRefreshBinding() {
-        if startedContext?.vin == nil {
-            // VIN 仍缺失时先补拉车辆列表，再按当前上下文重试关系查询
+        if startedContext?.vin == nil || !VehicleManager.shared.getCurrentBodyLocator().isResolvable {
+            // VIN / 车体图定位仍缺失时先补拉车辆列表，再按当前上下文重试
             didRequestVehicleList = false
-            refreshVehicleListIfVinMissing()
+            refreshVehicleListIfNeeded()
         }
         bindingCoordinator.refreshRelationship()
     }

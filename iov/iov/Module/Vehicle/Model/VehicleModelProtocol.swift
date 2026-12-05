@@ -29,6 +29,14 @@ protocol VehicleModelStateProtocol: ObservableObject {
     /// 待二次确认的车控意图（nil = 无）
     var pendingRemoteConfirmation: RemoteControlConfirmation? { get }
 
+    // MARK: 车体图（IOS-APP-DSN-CR-021）
+    /// 车体图地址（nil = 无法展示车体图，回退营销图）
+    var bodyImageUrl: String? { get }
+    /// 车体图状态（idle / loading / loaded / fallback）
+    var bodyImageState: BodyImageState { get }
+    /// 车体图重载令牌（换包但 URL 不变时强制重建图片视图）
+    var bodyImageReloadToken: Int { get }
+
     /// 当前账号与选中车辆的关系状态
     var relationshipState: VehicleRelationshipState { get }
     /// 车机登录状态（当前无查询接口，保持 unknown）
@@ -69,6 +77,10 @@ protocol VehicleModelActionProtocol: MviModelActionProtocol {
     func displayError(text: String)
     /// 设置当前页面上下文（账号 + 车辆 + VIN）
     func setContext(_ context: VehiclePageContext)
+    /// 重置车体图（上下文 / 定位变化：先展示已持久化的最近可用图，无则为 nil）
+    func resetBodyImage(url: String?, context: VehiclePageContext)
+    /// 应用车体图结果（nil = 本次无可用图：状态转 fallback，但保留最近一次真实可用 url）
+    func updateBodyImage(url: String?, state: BodyImageState, context: VehiclePageContext)
     /// 更新关系状态（仅当前上下文生效）
     func updateRelationship(_ state: VehicleRelationshipState, context: VehiclePageContext)
     /// 更新扫码会话（仅当前上下文生效）

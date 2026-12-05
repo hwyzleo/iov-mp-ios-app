@@ -187,7 +187,7 @@ extension MarketingIndexIntent: MarketingIndexIntentProtocol {
                 let nextSubState = orderPaymentPhase == 1 ? 210 : 310
                 VehicleManager.shared.updateSubState(id: orderNo, subState: nextSubState)
                 if let vehicle = VehicleManager.shared.getCurrentVehicle(), vehicle.type == .WISHLIST {
-                    VehicleManager.shared.add(orderNum: orderNo, type: .ORDER, subState: nextSubState, displayName: vehicle.displayName)
+                    VehicleManager.shared.add(seed: VehicleSeed(orderNum: orderNo, type: .ORDER, subState: nextSubState, displayName: vehicle.displayName))
                 }
                 AppGlobalState.shared.needRefresh = true
                 self?.viewOnAppear()

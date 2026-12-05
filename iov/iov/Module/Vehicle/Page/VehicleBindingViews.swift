@@ -158,19 +158,30 @@ struct VehicleBindingStatusBanner: View {
 struct VehicleUnboundCard: View {
     /// 车辆图片（VSO `saleModelImages`）；无图不渲染假图
     let imageUrl: String?
+    /// 车体图地址（MDM 渲染清单）；优先于营销图
+    var bodyImageUrl: String? = nil
+    /// 车体图重载令牌（换包但 URL 不变时强制重建 KFImage）
+    var bodyImageReloadToken: Int = 0
     let displayName: String?
     let maskedVin: String?
     let onScan: () -> Void
     let onHowToBind: () -> Void
     let onOrderDetail: () -> Void
 
+    /// 图片展示优先级：车体图 → 营销图 → 现有占位（占位属于既有 UI，不是伪造车体图）
+    private var displayImageUrl: String? {
+        if VehicleBodyImageURL.isValid(bodyImageUrl) { return bodyImageUrl }
+        return VehicleBodyImageURL.isValid(imageUrl) ? imageUrl : nil
+    }
+
     var body: some View {
         VStack(spacing: 16) {
-            if let imageUrl, let url = URL(string: imageUrl) {
+            if let displayImageUrl, let url = URL(string: displayImageUrl) {
                 KFImage(url)
                     .resizable()
                     .scaledToFit()
                     .frame(height: 150)
+                    .id("vehicleBodyUnbound-\(bodyImageReloadToken)")
             } else {
                 RoundedRectangle(cornerRadius: AppTheme.layout.radiusBadge)
                     .fill(AppTheme.colors.fillSubtle)

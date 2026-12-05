@@ -257,6 +257,18 @@ struct MyVehicleVo: Codable {
     var saleModelDesc: String?
     /// 车辆 VIN（可选：VSO 当前可能不返回；缺失时不得推断）
     var vin: String? = nil
+
+    // MARK: 车体图定位字段（OTD-VSO-DSN-CR-019；均可空，缺失/空白不推断）
+    /// 配置编码；nil = 无配置或订单无车辆快照 → 回退营销图
+    var configurationCode: String?
+    /// 车型编码；nil = 缺失
+    var modelCode: String?
+    /// 版本编码；nil = 未定 / 通用
+    var variantCode: String?
+    /// 选装编码列表；nil = 无选装（不伪造空数组）
+    var optionCodes: [String]?
+    /// 车体颜色选装编码；nil = 取不到或不唯一
+    var bodyColorOptionCode: String?
 }
 
 /// 心愿单详情
