@@ -1064,4 +1064,89 @@ class TspApi {
         TspManager.requestPost(path: "/api/mobile/vehicleBody/v1/resolve", parameters: parameters, completion: completion)
     }
 
+    // MARK: - 消息中心（IOS-APP-DSN-CR-022 §30.3，EDD-UMR-DSN-CR-004）
+    //
+    // 契约（相对 `/api/mobile/message/v1`）：
+    //   GET    /categories              有效分类（含未读数）
+    //   GET    /page                    游标分页（cursor / pageSize / categoryCode）
+    //   GET    /unread-count            总数 + 各分类未读数
+    //   GET    /{id}                    详情（默认不自动标记已读）
+    //   POST   /{id}/read               单条已读（幂等，空 data）
+    //   POST   /read-all?categoryCode   全部已读（data = 影响行数）
+    //   DELETE /{id}                    逻辑删除（空 data）
+    //
+    // 账号由 SGW 解析 CIAM Token 后透传 `X-Account-Id`，App 不自行拼账号、不发送该头。
+    // 所有端点保留 HTTP 状态码：缺鉴权头是 HTTP 401，业务失败是 HTTP 200 + 业务码，
+    // 两者都可能是 `100001`，只能靠状态码区分（§30.5）。
+
+    static let messageBasePath = "/api/mobile/message/v1"
+    static let messageDefaultPageSize = 20
+    static let messageMaxPageSize = 50
+
+    /// 分类列表
+    static func messageCategories(completion: @escaping (Result<TspManager.MetadataEnvelope<[MessageCategoryItem]>, Error>) -> Void) {
+        TspManager.requestGetWithMetadata(path: messageBasePath + "/categories",
+                                          parameters: [:],
+                                          completion: completion)
+    }
+
+    /// 游标分页（`publishTime` 倒序；pageSize 默认 20、上限 50）
+    static func messagePage(cursor: String?,
+                            pageSize: Int = TspApi.messageDefaultPageSize,
+                            categoryCode: String?,
+                            completion: @escaping (Result<TspManager.MetadataEnvelope<MessagePage>, Error>) -> Void) {
+        var parameters: Parameters = ["pageSize": min(max(pageSize, 1), messageMaxPageSize)]
+        if let cursor = cursor?.trimmingCharacters(in: .whitespacesAndNewlines), !cursor.isEmpty {
+            parameters["cursor"] = cursor
+        }
+        if let code = categoryCode?.trimmingCharacters(in: .whitespacesAndNewlines), !code.isEmpty {
+            parameters["categoryCode"] = code
+        }
+        TspManager.requestGetWithMetadata(path: messageBasePath + "/page",
+                                          parameters: parameters,
+                                          completion: completion)
+    }
+
+    /// 未读数（总数与各分类）
+    static func messageUnreadCount(completion: @escaping (Result<TspManager.MetadataEnvelope<MessageUnreadCount>, Error>) -> Void) {
+        TspManager.requestGetWithMetadata(path: messageBasePath + "/unread-count",
+                                          parameters: [:],
+                                          completion: completion)
+    }
+
+    /// 详情（不自动标记已读）
+    static func messageDetail(messageId: Int64,
+                              completion: @escaping (Result<TspManager.MetadataEnvelope<MessageItem>, Error>) -> Void) {
+        TspManager.requestGetWithMetadata(path: messageBasePath + "/" + String(messageId),
+                                          parameters: [:],
+                                          completion: completion)
+    }
+
+    /// 单条已读（幂等，空 data）
+    static func messageRead(messageId: Int64,
+                            completion: @escaping (Result<TspManager.MetadataEnvelope<NoReply>, Error>) -> Void) {
+        TspManager.requestPostWithMetadata(path: messageBasePath + "/" + String(messageId) + "/read",
+                                           parameters: [:],
+                                           completion: completion)
+    }
+
+    /// 全部已读（可带分类；`data` 为影响行数）
+    static func messageReadAll(categoryCode: String?,
+                               completion: @escaping (Result<TspManager.MetadataEnvelope<Int>, Error>) -> Void) {
+        var path = messageBasePath + "/read-all"
+        if let code = categoryCode?.trimmingCharacters(in: .whitespacesAndNewlines), !code.isEmpty {
+            let encoded = code.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? code
+            path += "?categoryCode=" + encoded
+        }
+        TspManager.requestPostWithMetadata(path: path, parameters: [:], completion: completion)
+    }
+
+    /// 逻辑删除本账号收件箱记录（不删除消息主体）
+    static func messageDelete(messageId: Int64,
+                              completion: @escaping (Result<TspManager.MetadataEnvelope<NoReply>, Error>) -> Void) {
+        TspManager.requestDeleteWithMetadata(path: messageBasePath + "/" + String(messageId),
+                                             parameters: [:],
+                                             completion: completion)
+    }
+
 }

@@ -557,6 +557,22 @@
 		C02100000000000000000BA /* VehicleBodyCacheTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C02100000000000000001FA /* VehicleBodyCacheTests.swift */; };
 		C02100000000000000000BB /* VehicleBodyPreservationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C02100000000000000001FB /* VehicleBodyPreservationTests.swift */; };
 		C02100000000000000000BC /* VehicleBodyFlowIntegrationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C02100000000000000001FC /* VehicleBodyFlowIntegrationTests.swift */; };
+		C0220000000000000000B001 /* MessageBean.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0220000000000000000A001 /* MessageBean.swift */; };
+		C0220000000000000000B002 /* MessageError.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0220000000000000000A002 /* MessageError.swift */; };
+		C0220000000000000000B003 /* MessageDeepLinkResolver.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0220000000000000000A003 /* MessageDeepLinkResolver.swift */; };
+		C0220000000000000000B004 /* MessagePresenter.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0220000000000000000A004 /* MessagePresenter.swift */; };
+		C0220000000000000000B005 /* MessageServiceProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0220000000000000000A005 /* MessageServiceProtocol.swift */; };
+		C0220000000000000000B006 /* RealMessageService.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0220000000000000000A006 /* RealMessageService.swift */; };
+		C0220000000000000000B007 /* MyMessageView_Detail.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0220000000000000000A007 /* MyMessageView_Detail.swift */; };
+		C0220000000000000000B008 /* MyMessageView_Components.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0220000000000000000A008 /* MyMessageView_Components.swift */; };
+		C0220000000000000000D001 /* MessageTestSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0220000000000000000C001 /* MessageTestSupport.swift */; };
+		C0220000000000000000D002 /* MessageDecodingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0220000000000000000C002 /* MessageDecodingTests.swift */; };
+		C0220000000000000000D003 /* MessageErrorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0220000000000000000C003 /* MessageErrorTests.swift */; };
+		C0220000000000000000D004 /* MessageDeepLinkResolverTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0220000000000000000C004 /* MessageDeepLinkResolverTests.swift */; };
+		C0220000000000000000D005 /* MessageContractTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0220000000000000000C005 /* MessageContractTests.swift */; };
+		C0220000000000000000D006 /* MessageModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0220000000000000000C006 /* MessageModelTests.swift */; };
+		C0220000000000000000D007 /* MessageFlowIntegrationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0220000000000000000C007 /* MessageFlowIntegrationTests.swift */; };
+		C0220000000000000000D008 /* MessageSourceScanTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0220000000000000000C008 /* MessageSourceScanTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -1130,6 +1146,22 @@
 		C02100000000000000001FA /* VehicleBodyCacheTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VehicleBodyCacheTests.swift; sourceTree = "<group>"; };
 		C02100000000000000001FB /* VehicleBodyPreservationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VehicleBodyPreservationTests.swift; sourceTree = "<group>"; };
 		C02100000000000000001FC /* VehicleBodyFlowIntegrationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VehicleBodyFlowIntegrationTests.swift; sourceTree = "<group>"; };
+		C0220000000000000000A001 /* MessageBean.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MessageBean.swift; sourceTree = "<group>"; };
+		C0220000000000000000A002 /* MessageError.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MessageError.swift; sourceTree = "<group>"; };
+		C0220000000000000000A003 /* MessageDeepLinkResolver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MessageDeepLinkResolver.swift; sourceTree = "<group>"; };
+		C0220000000000000000A004 /* MessagePresenter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MessagePresenter.swift; sourceTree = "<group>"; };
+		C0220000000000000000A005 /* MessageServiceProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MessageServiceProtocol.swift; sourceTree = "<group>"; };
+		C0220000000000000000A006 /* RealMessageService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RealMessageService.swift; sourceTree = "<group>"; };
+		C0220000000000000000A007 /* MyMessageView_Detail.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyMessageView_Detail.swift; sourceTree = "<group>"; };
+		C0220000000000000000A008 /* MyMessageView_Components.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyMessageView_Components.swift; sourceTree = "<group>"; };
+		C0220000000000000000C001 /* MessageTestSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MessageTestSupport.swift; sourceTree = "<group>"; };
+		C0220000000000000000C002 /* MessageDecodingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MessageDecodingTests.swift; sourceTree = "<group>"; };
+		C0220000000000000000C003 /* MessageErrorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MessageErrorTests.swift; sourceTree = "<group>"; };
+		C0220000000000000000C004 /* MessageDeepLinkResolverTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MessageDeepLinkResolverTests.swift; sourceTree = "<group>"; };
+		C0220000000000000000C005 /* MessageContractTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MessageContractTests.swift; sourceTree = "<group>"; };
+		C0220000000000000000C006 /* MessageModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MessageModelTests.swift; sourceTree = "<group>"; };
+		C0220000000000000000C007 /* MessageFlowIntegrationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MessageFlowIntegrationTests.swift; sourceTree = "<group>"; };
+		C0220000000000000000C008 /* MessageSourceScanTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MessageSourceScanTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -1242,6 +1274,7 @@
 				317E46C74D716ED83B52BEEE /* Auth */,
 				BF2E8A04577D1D28AF4BC0E3 /* Avatar */,
 				CE473790DAD25F513109EEC1 /* Explore */,
+				C0220000000000000000E001 /* Message */,
 			);
 			path = Domain;
 			sourceTree = "<group>";
@@ -1840,6 +1873,8 @@
 				BFA188042C8412D5004D625D /* MyMessageView.swift */,
 				BFA18A0B2C8434DC004D625D /* MyMessageView_List.swift */,
 				BFA18A7C2C843EE0004D625D /* MyMessageView+Build.swift */,
+				C0220000000000000000A007 /* MyMessageView_Detail.swift */,
+				C0220000000000000000A008 /* MyMessageView_Components.swift */,
 			);
 			path = View;
 			sourceTree = "<group>";
@@ -2014,6 +2049,7 @@
 				BFCC000A2F9B000100A3F0FE /* ActivationBindingBean.swift */,
 				AD00A1F7D377BA7BC09626E4 /* ExploreBean.swift */,
 				C02100000000000000001F1 /* VehicleBodyBean.swift */,
+				C0220000000000000000A001 /* MessageBean.swift */,
 			);
 			path = Bean;
 			sourceTree = "<group>";
@@ -3178,6 +3214,7 @@
 				BFEB1C0ACA595C485DF5F04F /* AvatarTestSupport.swift */,
 				BFCC38002F9B000100A3F0FE /* BindingTestSupport.swift */,
 				1ADD6CB82076398173DADCD3 /* ExploreTestSupport.swift */,
+				C0220000000000000000C001 /* MessageTestSupport.swift */,
 			);
 			path = Support;
 			sourceTree = "<group>";
@@ -3211,6 +3248,13 @@
 				C02100000000000000001F9 /* VehicleBodyContractTests.swift */,
 				C02100000000000000001FA /* VehicleBodyCacheTests.swift */,
 				C02100000000000000001FB /* VehicleBodyPreservationTests.swift */,
+				C0220000000000000000C002 /* MessageDecodingTests.swift */,
+				C0220000000000000000C003 /* MessageErrorTests.swift */,
+				C0220000000000000000C004 /* MessageDeepLinkResolverTests.swift */,
+				C0220000000000000000C005 /* MessageContractTests.swift */,
+				C0220000000000000000C006 /* MessageModelTests.swift */,
+				C0220000000000000000C007 /* MessageFlowIntegrationTests.swift */,
+				C0220000000000000000C008 /* MessageSourceScanTests.swift */,
 				E29DE98F487D2A376B2AA467 /* MallAddressTests.swift */,
 				DAFB5A01C381F81DC1402B9B /* MallCartOrderTests.swift */,
 				79DFAD1CBF0841A698F60850 /* MallHomeModelTests.swift */,
@@ -3317,6 +3361,18 @@
 				0BAA5F854DA2755505608BC4 /* MallAddressDraft.swift */,
 			);
 			path = Mall;
+			sourceTree = "<group>";
+		};
+		C0220000000000000000E001 /* Message */ = {
+			isa = PBXGroup;
+			children = (
+				C0220000000000000000A002 /* MessageError.swift */,
+				C0220000000000000000A003 /* MessageDeepLinkResolver.swift */,
+				C0220000000000000000A004 /* MessagePresenter.swift */,
+				C0220000000000000000A005 /* MessageServiceProtocol.swift */,
+				C0220000000000000000A006 /* RealMessageService.swift */,
+			);
+			path = Message;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -3508,6 +3564,14 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				C0220000000000000000B001 /* MessageBean.swift in Sources */,
+				C0220000000000000000B002 /* MessageError.swift in Sources */,
+				C0220000000000000000B003 /* MessageDeepLinkResolver.swift in Sources */,
+				C0220000000000000000B004 /* MessagePresenter.swift in Sources */,
+				C0220000000000000000B005 /* MessageServiceProtocol.swift in Sources */,
+				C0220000000000000000B006 /* RealMessageService.swift in Sources */,
+				C0220000000000000000B007 /* MyMessageView_Detail.swift in Sources */,
+				C0220000000000000000B008 /* MyMessageView_Components.swift in Sources */,
 				5D71627A0F50C56C4093F432 /* TopicPage.swift in Sources */,
 				C2FEF40FE57D7762EA328CBE /* CheckoutPage.swift in Sources */,
 				CF8D2B5CA647BCB875BF0191 /* CartPage.swift in Sources */,
@@ -3977,6 +4041,14 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				C0220000000000000000D001 /* MessageTestSupport.swift in Sources */,
+				C0220000000000000000D002 /* MessageDecodingTests.swift in Sources */,
+				C0220000000000000000D003 /* MessageErrorTests.swift in Sources */,
+				C0220000000000000000D004 /* MessageDeepLinkResolverTests.swift in Sources */,
+				C0220000000000000000D005 /* MessageContractTests.swift in Sources */,
+				C0220000000000000000D006 /* MessageModelTests.swift in Sources */,
+				C0220000000000000000D007 /* MessageFlowIntegrationTests.swift in Sources */,
+				C0220000000000000000D008 /* MessageSourceScanTests.swift in Sources */,
 				8CD1E15A753991B0C20481BE /* MallFlowIntegrationTests.swift in Sources */,
 				BFD50A54BB2FA9936211FCFC /* MallSourceScanTests.swift in Sources */,
 				C0190000000000000000D2 /* DesignHarnessSnapshotTests.swift in Sources */,

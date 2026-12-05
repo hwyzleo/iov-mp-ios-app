@@ -544,3 +544,27 @@
 "mall_topics" = "Featured topics";
 "mall_total" = "Total";
 "mall_view_orders" = "View orders";
+
+// MARK: - Message center (IOS-APP-DSN-CR-022)
+"message_all" = "All";
+"message_mark_all_read" = "Mark all read";
+"message_empty" = "No messages";
+"message_load_more" = "Load more";
+"message_retry" = "Retry";
+"message_detail" = "Message details";
+"message_delete" = "Delete";
+"message_unread" = "Unread";
+"message_open_link" = "View details";
+"message_mark_read" = "Mark as read";
+"message_read_done" = "Marked as read";
+"message_read_all_done" = "All marked as read (%d)";
+"message_deleted" = "Message deleted";
+"message_login_required" = "Please sign in to view messages";
+"message_delete_confirm_title" = "Delete message";
+"message_delete_confirm_message" = "This message will be removed from your inbox. Continue?";
+"message_error_unauthorized" = "Your session has expired, please sign in again";
+"message_error_invalid_argument" = "Invalid request, please refresh and try again";
+"message_error_not_found" = "Record not found";
+"message_error_network" = "Network error, please try again later";
+"message_error_invalid_response" = "Failed to load content, please try again later";
+"message_error_default" = "Operation failed, please try again later";

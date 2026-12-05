@@ -544,3 +544,27 @@
 "mall_topics" = "精选专题";
 "mall_total" = "合计";
 "mall_view_orders" = "查看订单";
+
+// MARK: - 消息中心（IOS-APP-DSN-CR-022）
+"message_all" = "全部";
+"message_mark_all_read" = "全部已读";
+"message_empty" = "暂无消息";
+"message_load_more" = "加载更多";
+"message_retry" = "重试";
+"message_detail" = "消息详情";
+"message_delete" = "删除";
+"message_unread" = "未读";
+"message_open_link" = "查看详情";
+"message_mark_read" = "标为已读";
+"message_read_done" = "已标记为已读";
+"message_read_all_done" = "已全部标记为已读（共 %d 条）";
+"message_deleted" = "消息已删除";
+"message_login_required" = "请先登录后查看消息";
+"message_delete_confirm_title" = "删除消息";
+"message_delete_confirm_message" = "删除后该消息将从本账号收件箱移除，是否继续？";
+"message_error_unauthorized" = "登录状态已失效，请重新登录";
+"message_error_invalid_argument" = "请求参数有误，请刷新后重试";
+"message_error_not_found" = "记录不存在";
+"message_error_network" = "网络连接异常，请稍后重试";
+"message_error_invalid_response" = "内容加载失败，请稍后重试";
+"message_error_default" = "操作失败，请稍后重试";
