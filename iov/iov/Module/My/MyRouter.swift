@@ -27,6 +27,7 @@ extension MyRouter {
         case profile
         case myArticle
         case myPoints
+        case myPointsLedger
         case myRights
         case myOrder
         case myInvite
@@ -53,6 +54,8 @@ extension MyRouter {
             case .myArticle:
                 return .navigationLink
             case .myPoints:
+                return .navigationLink
+            case .myPointsLedger:
                 return .navigationLink
             case .myRights:
                 return .navigationLink
@@ -99,6 +102,9 @@ extension MyRouter {
                 .navigationBarHidden(true)
         case .myPoints:
             MyPointsView.build()
+                .navigationBarHidden(true)
+        case .myPointsLedger:
+            MyPointsLedgerView.build()
                 .navigationBarHidden(true)
         case .myRights:
             MyRightsView.build()

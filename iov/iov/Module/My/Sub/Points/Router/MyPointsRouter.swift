@@ -3,6 +3,7 @@
 //  iov
 //
 //  Created by hwyz_leo on 2024/9/1.
+//  Updated by CR IOS-APP-DSN-CR-024 on 2026/12/06.
 //
 
 import SwiftUI
@@ -20,10 +21,12 @@ struct MyPointsRouter: RouterProtocol {
 extension MyPointsRouter {
     enum ScreenType: RouterScreenProtocol {
         case login
+        /// 积分明细（IOS-APP-DSN-CR-024 §D-024-4）
+        case ledger
 
         var routeType: RouterScreenPresentationType {
             switch self {
-            case .login:
+            case .login, .ledger:
                 return .navigationLink
             }
         }
@@ -34,6 +37,9 @@ extension MyPointsRouter {
         switch type {
         case .login:
             LoginPage.buildMobileLogin()
+                .navigationBarHidden(true)
+        case .ledger:
+            MyPointsLedgerView.build()
                 .navigationBarHidden(true)
         }
     }

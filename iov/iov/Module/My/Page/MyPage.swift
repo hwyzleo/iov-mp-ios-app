@@ -70,7 +70,10 @@ struct MyPage: View {
             tapSettingAction: { intent.onTapSetting() },
             tapUserAction: { intent.onTapProfile() },
             tapOrderAction: { intent.onTapMyOrder() },
-            tapChargingPileAction: { intent.onTapChargingPile() }
+            tapChargingPileAction: { intent.onTapChargingPile() },
+            tapPointsAction: { intent.onTapMyPoints() },
+            tapRightsAction: { intent.onTapMyRights() },
+            tapTestDriveReportAction: { intent.onTapTestDriveReport() }
         )
     }
 }

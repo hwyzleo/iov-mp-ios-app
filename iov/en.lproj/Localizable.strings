@@ -568,3 +568,37 @@
 "message_error_network" = "Network error, please try again later";
 "message_error_invalid_response" = "Failed to load content, please try again later";
 "message_error_default" = "Operation failed, please try again later";
+
+// MARK: - Points (IOS-APP-DSN-CR-024)
+"points_available" = "Available Points";
+"points_total_earned" = "Total Earned";
+"points_total_consumed" = "Total Used";
+"points_view_ledger" = "View History";
+"points_updated_at" = "Updated %@";
+"points_account_empty" = "No points yet. Earn points by taking part in the community.";
+"points_status_enabled" = "Active";
+"points_status_frozen" = "Frozen";
+"points_ledger_title" = "Points History";
+"points_filter_all" = "All";
+"points_direction_earn" = "Earned";
+"points_direction_consume" = "Used";
+"points_direction_expire" = "Expired";
+"points_direction_adjust_grant" = "Granted";
+"points_direction_adjust_deduct" = "Deducted";
+"points_direction_consume_refund" = "Refunded";
+"points_scene_community_post" = "Community post";
+"points_scene_daily_check_in" = "Daily check-in";
+"points_scene_mall_redeem" = "Points mall redemption";
+"points_ledger_balance_after" = "Balance %@";
+"points_empty" = "No points history";
+"points_load_more" = "Load more";
+"points_retry" = "Retry";
+"points_error_unauthorized" = "Your session has expired, please sign in again";
+"points_error_invalid_argument" = "Invalid request, please try again later";
+"points_error_insufficient_balance" = "Insufficient points";
+"points_error_account_not_found" = "Points account not found";
+"points_error_account_frozen" = "Points account is frozen";
+"points_error_unavailable" = "Points service is temporarily unavailable, please try again later";
+"points_error_network" = "Network error, please try again later";
+"points_error_invalid_response" = "Failed to load points, please try again later";
+"points_error_default" = "Operation failed, please try again later";

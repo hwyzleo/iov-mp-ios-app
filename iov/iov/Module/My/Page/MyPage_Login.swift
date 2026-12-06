@@ -17,6 +17,9 @@ extension MyPage {
         var tapUserAction: (() -> Void)?
         var tapOrderAction: (() -> Void)?
         var tapChargingPileAction: (() -> Void)?
+        var tapPointsAction: (() -> Void)?
+        var tapRightsAction: (() -> Void)?
+        var tapTestDriveReportAction: (() -> Void)?
         
         private let gridItems = [
             GridItem(.flexible()), GridItem(.flexible()), GridItem(.flexible()), GridItem(.flexible())
@@ -114,17 +117,17 @@ extension MyPage {
                                 .foregroundColor(AppTheme.colors.textPrimary)
                             
                             LazyVGrid(columns: gridItems, spacing: 24) {
-                                FeatureItem(icon: "diamond", labelKey: "my_points")
-                                FeatureItem(icon: "medal", labelKey: "my_rights")
+                                FeatureItem(icon: "diamond", labelKey: "my_points", action: tapPointsAction)
+                                FeatureItem(icon: "medal", labelKey: "my_rights", action: tapRightsAction)
                                 FeatureItem(icon: "file", labelKey: "my_card_pack")
-                                FeatureItem(icon: "order", labelKey: "my_order")
+                                FeatureItem(icon: "order", labelKey: "my_order", action: tapOrderAction)
                                 FeatureItem(icon: "icon_lock", labelKey: "my_finance")
                                 FeatureItem(icon: "invite", labelKey: "my_card_pack")
                                 FeatureItem(icon: "icon_vehicle", labelKey: "my_booking")
-                                FeatureItem(icon: "testDriveReport", labelKey: "my_test_drive")
+                                FeatureItem(icon: "testDriveReport", labelKey: "my_test_drive", action: tapTestDriveReportAction)
                                 FeatureItem(icon: "icon_circle_check", labelKey: "my_insurance")
                                 FeatureItem(icon: "article", labelKey: "my_activities")
-                                FeatureItem(icon: "chargingPile", labelKey: "my_charging_pile")
+                                FeatureItem(icon: "chargingPile", labelKey: "my_charging_pile", action: tapChargingPileAction)
                                 Spacer()
                             }
                         }
@@ -171,7 +174,21 @@ private struct StatItem: View {
 private struct FeatureItem: View {
     let icon: String
     let labelKey: String
+    /// 有路由的入口才可点击；未实现的入口保持静态（不伪造“可点”反馈）
+    var action: (() -> Void)?
+
     var body: some View {
+        if let action = action {
+            Button(action: action) {
+                content
+            }
+            .buttonStyle(.plain)
+        } else {
+            content
+        }
+    }
+
+    private var content: some View {
         VStack(spacing: 12) {
             Image(icon)
                 .resizable()
@@ -183,6 +200,7 @@ private struct FeatureItem: View {
                 .foregroundColor(AppTheme.colors.textPrimary)
         }
         .frame(maxWidth: .infinity)
+        .contentShape(Rectangle())
     }
 }
 

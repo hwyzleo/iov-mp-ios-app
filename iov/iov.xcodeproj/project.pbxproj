@@ -577,6 +577,27 @@
 		C0230000000000000000B002 /* CommunityProfileServiceProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0230000000000000000A002 /* CommunityProfileServiceProtocol.swift */; };
 		C0230000000000000000B003 /* RealCommunityProfileService.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0230000000000000000A003 /* RealCommunityProfileService.swift */; };
 		C0230000000000000000B004 /* CommunityProfileOverlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0230000000000000000A004 /* CommunityProfileOverlay.swift */; };
+		C0240000000000000000B001 /* PointsBean.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0240000000000000000A001 /* PointsBean.swift */; };
+		C0240000000000000000B002 /* PointsServiceProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0240000000000000000A002 /* PointsServiceProtocol.swift */; };
+		C0240000000000000000B003 /* RealPointsService.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0240000000000000000A003 /* RealPointsService.swift */; };
+		C0240000000000000000B004 /* PointsError.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0240000000000000000A004 /* PointsError.swift */; };
+		C0240000000000000000B005 /* PointsPresenter.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0240000000000000000A005 /* PointsPresenter.swift */; };
+		C0240000000000000000B006 /* MyPointsView_Components.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0240000000000000000A006 /* MyPointsView_Components.swift */; };
+		C0240000000000000000B010 /* MyPointsLedgerTypes.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0240000000000000000A010 /* MyPointsLedgerTypes.swift */; };
+		C0240000000000000000B011 /* MyPointsLedgerIntentProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0240000000000000000A011 /* MyPointsLedgerIntentProtocol.swift */; };
+		C0240000000000000000B012 /* MyPointsLedgerIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0240000000000000000A012 /* MyPointsLedgerIntent.swift */; };
+		C0240000000000000000B013 /* MyPointsLedgerModelProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0240000000000000000A013 /* MyPointsLedgerModelProtocol.swift */; };
+		C0240000000000000000B014 /* MyPointsLedgerModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0240000000000000000A014 /* MyPointsLedgerModel.swift */; };
+		C0240000000000000000B015 /* MyPointsLedgerRouter.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0240000000000000000A015 /* MyPointsLedgerRouter.swift */; };
+		C0240000000000000000B016 /* MyPointsLedgerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0240000000000000000A016 /* MyPointsLedgerView.swift */; };
+		C0240000000000000000B017 /* MyPointsLedgerView+Build.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0240000000000000000A017 /* MyPointsLedgerView+Build.swift */; };
+		C0240000000000000000D001 /* PointsTestSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0240000000000000000C007 /* PointsTestSupport.swift */; };
+		C0240000000000000000D002 /* PointsDecodingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0240000000000000000C001 /* PointsDecodingTests.swift */; };
+		C0240000000000000000D003 /* PointsContractTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0240000000000000000C002 /* PointsContractTests.swift */; };
+		C0240000000000000000D004 /* PointsPresenterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0240000000000000000C003 /* PointsPresenterTests.swift */; };
+		C0240000000000000000D005 /* PointsModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0240000000000000000C004 /* PointsModelTests.swift */; };
+		C0240000000000000000D006 /* PointsFlowIntegrationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0240000000000000000C005 /* PointsFlowIntegrationTests.swift */; };
+		C0240000000000000000D007 /* PointsSourceScanTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0240000000000000000C006 /* PointsSourceScanTests.swift */; };
 		C0230000000000000000D001 /* CommTestSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0230000000000000000C001 /* CommTestSupport.swift */; };
 		C0230000000000000000D002 /* CommDecodingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0230000000000000000C002 /* CommDecodingTests.swift */; };
 		C0230000000000000000D003 /* CommContractTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0230000000000000000C003 /* CommContractTests.swift */; };
@@ -1176,6 +1197,27 @@
 		C0230000000000000000A002 /* CommunityProfileServiceProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommunityProfileServiceProtocol.swift; sourceTree = "<group>"; };
 		C0230000000000000000A003 /* RealCommunityProfileService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RealCommunityProfileService.swift; sourceTree = "<group>"; };
 		C0230000000000000000A004 /* CommunityProfileOverlay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommunityProfileOverlay.swift; sourceTree = "<group>"; };
+		C0240000000000000000A001 /* PointsBean.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PointsBean.swift; sourceTree = "<group>"; };
+		C0240000000000000000A002 /* PointsServiceProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PointsServiceProtocol.swift; sourceTree = "<group>"; };
+		C0240000000000000000A003 /* RealPointsService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RealPointsService.swift; sourceTree = "<group>"; };
+		C0240000000000000000A004 /* PointsError.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PointsError.swift; sourceTree = "<group>"; };
+		C0240000000000000000A005 /* PointsPresenter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PointsPresenter.swift; sourceTree = "<group>"; };
+		C0240000000000000000A006 /* MyPointsView_Components.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyPointsView_Components.swift; sourceTree = "<group>"; };
+		C0240000000000000000A010 /* MyPointsLedgerTypes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyPointsLedgerTypes.swift; sourceTree = "<group>"; };
+		C0240000000000000000A011 /* MyPointsLedgerIntentProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyPointsLedgerIntentProtocol.swift; sourceTree = "<group>"; };
+		C0240000000000000000A012 /* MyPointsLedgerIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyPointsLedgerIntent.swift; sourceTree = "<group>"; };
+		C0240000000000000000A013 /* MyPointsLedgerModelProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyPointsLedgerModelProtocol.swift; sourceTree = "<group>"; };
+		C0240000000000000000A014 /* MyPointsLedgerModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyPointsLedgerModel.swift; sourceTree = "<group>"; };
+		C0240000000000000000A015 /* MyPointsLedgerRouter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyPointsLedgerRouter.swift; sourceTree = "<group>"; };
+		C0240000000000000000A016 /* MyPointsLedgerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyPointsLedgerView.swift; sourceTree = "<group>"; };
+		C0240000000000000000A017 /* MyPointsLedgerView+Build.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MyPointsLedgerView+Build.swift"; sourceTree = "<group>"; };
+		C0240000000000000000C007 /* PointsTestSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PointsTestSupport.swift; sourceTree = "<group>"; };
+		C0240000000000000000C001 /* PointsDecodingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PointsDecodingTests.swift; sourceTree = "<group>"; };
+		C0240000000000000000C002 /* PointsContractTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PointsContractTests.swift; sourceTree = "<group>"; };
+		C0240000000000000000C003 /* PointsPresenterTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PointsPresenterTests.swift; sourceTree = "<group>"; };
+		C0240000000000000000C004 /* PointsModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PointsModelTests.swift; sourceTree = "<group>"; };
+		C0240000000000000000C005 /* PointsFlowIntegrationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PointsFlowIntegrationTests.swift; sourceTree = "<group>"; };
+		C0240000000000000000C006 /* PointsSourceScanTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PointsSourceScanTests.swift; sourceTree = "<group>"; };
 		C0230000000000000000C001 /* CommTestSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommTestSupport.swift; sourceTree = "<group>"; };
 		C0230000000000000000C002 /* CommDecodingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommDecodingTests.swift; sourceTree = "<group>"; };
 		C0230000000000000000C003 /* CommContractTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommContractTests.swift; sourceTree = "<group>"; };
@@ -1296,6 +1338,7 @@
 				CE473790DAD25F513109EEC1 /* Explore */,
 				C0220000000000000000E001 /* Message */,
 				C0230000000000000000E001 /* Community */,
+				C0240000000000000000E001 /* Points */,
 			);
 			path = Domain;
 			sourceTree = "<group>";
@@ -1872,6 +1915,7 @@
 				BFA189E12C8432D7004D625D /* TestDriveReport */,
 				BFA189F62C8433CB004D625D /* ChargingPile */,
 				BFD4AE432F6C37FC009CA7E6 /* AccountQrcode */,
+				C0240000000000000000E002 /* PointsLedger */,
 			);
 			path = Sub;
 			sourceTree = "<group>";
@@ -2072,6 +2116,7 @@
 				C02100000000000000001F1 /* VehicleBodyBean.swift */,
 				C0220000000000000000A001 /* MessageBean.swift */,
 				C0230000000000000000A001 /* CommBean.swift */,
+				C0240000000000000000A001 /* PointsBean.swift */,
 			);
 			path = Bean;
 			sourceTree = "<group>";
@@ -2597,6 +2642,7 @@
 			children = (
 				BFA1898C2C842F0B004D625D /* MyPointsView.swift */,
 				BFA1899B2C842FB3004D625D /* MyPointsView+Build.swift */,
+				C0240000000000000000A006 /* MyPointsView_Components.swift */,
 			);
 			path = View;
 			sourceTree = "<group>";
@@ -3238,6 +3284,7 @@
 				1ADD6CB82076398173DADCD3 /* ExploreTestSupport.swift */,
 				C0220000000000000000C001 /* MessageTestSupport.swift */,
 				C0230000000000000000C001 /* CommTestSupport.swift */,
+				C0240000000000000000C007 /* PointsTestSupport.swift */,
 			);
 			path = Support;
 			sourceTree = "<group>";
@@ -3283,6 +3330,12 @@
 				C0230000000000000000C004 /* CommunityProfileOverlayTests.swift */,
 				C0230000000000000000C005 /* CommunityProfileFlowIntegrationTests.swift */,
 				C0230000000000000000C006 /* CommSourceScanTests.swift */,
+				C0240000000000000000C001 /* PointsDecodingTests.swift */,
+				C0240000000000000000C002 /* PointsContractTests.swift */,
+				C0240000000000000000C003 /* PointsPresenterTests.swift */,
+				C0240000000000000000C004 /* PointsModelTests.swift */,
+				C0240000000000000000C005 /* PointsFlowIntegrationTests.swift */,
+				C0240000000000000000C006 /* PointsSourceScanTests.swift */,
 				E29DE98F487D2A376B2AA467 /* MallAddressTests.swift */,
 				DAFB5A01C381F81DC1402B9B /* MallCartOrderTests.swift */,
 				79DFAD1CBF0841A698F60850 /* MallHomeModelTests.swift */,
@@ -3411,6 +3464,64 @@
 				C0230000000000000000A004 /* CommunityProfileOverlay.swift */,
 			);
 			path = Community;
+			sourceTree = "<group>";
+		};
+		C0240000000000000000E001 /* Points */ = {
+			isa = PBXGroup;
+			children = (
+				C0240000000000000000A002 /* PointsServiceProtocol.swift */,
+				C0240000000000000000A003 /* RealPointsService.swift */,
+				C0240000000000000000A004 /* PointsError.swift */,
+				C0240000000000000000A005 /* PointsPresenter.swift */,
+			);
+			path = Points;
+			sourceTree = "<group>";
+		};
+		C0240000000000000000E002 /* PointsLedger */ = {
+			isa = PBXGroup;
+			children = (
+				C0240000000000000000A010 /* MyPointsLedgerTypes.swift */,
+				C0240000000000000000E003 /* View */,
+				C0240000000000000000E004 /* Intent */,
+				C0240000000000000000E005 /* Model */,
+				C0240000000000000000E006 /* Router */,
+			);
+			path = PointsLedger;
+			sourceTree = "<group>";
+		};
+		C0240000000000000000E003 /* View */ = {
+			isa = PBXGroup;
+			children = (
+				C0240000000000000000A016 /* MyPointsLedgerView.swift */,
+				C0240000000000000000A017 /* MyPointsLedgerView+Build.swift */,
+			);
+			path = View;
+			sourceTree = "<group>";
+		};
+		C0240000000000000000E004 /* Intent */ = {
+			isa = PBXGroup;
+			children = (
+				C0240000000000000000A011 /* MyPointsLedgerIntentProtocol.swift */,
+				C0240000000000000000A012 /* MyPointsLedgerIntent.swift */,
+			);
+			path = Intent;
+			sourceTree = "<group>";
+		};
+		C0240000000000000000E005 /* Model */ = {
+			isa = PBXGroup;
+			children = (
+				C0240000000000000000A013 /* MyPointsLedgerModelProtocol.swift */,
+				C0240000000000000000A014 /* MyPointsLedgerModel.swift */,
+			);
+			path = Model;
+			sourceTree = "<group>";
+		};
+		C0240000000000000000E006 /* Router */ = {
+			isa = PBXGroup;
+			children = (
+				C0240000000000000000A015 /* MyPointsLedgerRouter.swift */,
+			);
+			path = Router;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -3614,6 +3725,20 @@
 				C0230000000000000000B002 /* CommunityProfileServiceProtocol.swift in Sources */,
 				C0230000000000000000B003 /* RealCommunityProfileService.swift in Sources */,
 				C0230000000000000000B004 /* CommunityProfileOverlay.swift in Sources */,
+				C0240000000000000000B001 /* PointsBean.swift in Sources */,
+				C0240000000000000000B002 /* PointsServiceProtocol.swift in Sources */,
+				C0240000000000000000B003 /* RealPointsService.swift in Sources */,
+				C0240000000000000000B004 /* PointsError.swift in Sources */,
+				C0240000000000000000B005 /* PointsPresenter.swift in Sources */,
+				C0240000000000000000B006 /* MyPointsView_Components.swift in Sources */,
+				C0240000000000000000B010 /* MyPointsLedgerTypes.swift in Sources */,
+				C0240000000000000000B011 /* MyPointsLedgerIntentProtocol.swift in Sources */,
+				C0240000000000000000B012 /* MyPointsLedgerIntent.swift in Sources */,
+				C0240000000000000000B013 /* MyPointsLedgerModelProtocol.swift in Sources */,
+				C0240000000000000000B014 /* MyPointsLedgerModel.swift in Sources */,
+				C0240000000000000000B015 /* MyPointsLedgerRouter.swift in Sources */,
+				C0240000000000000000B016 /* MyPointsLedgerView.swift in Sources */,
+				C0240000000000000000B017 /* MyPointsLedgerView+Build.swift in Sources */,
 				5D71627A0F50C56C4093F432 /* TopicPage.swift in Sources */,
 				C2FEF40FE57D7762EA328CBE /* CheckoutPage.swift in Sources */,
 				CF8D2B5CA647BCB875BF0191 /* CartPage.swift in Sources */,
@@ -4097,6 +4222,13 @@
 				C0230000000000000000D004 /* CommunityProfileOverlayTests.swift in Sources */,
 				C0230000000000000000D005 /* CommunityProfileFlowIntegrationTests.swift in Sources */,
 				C0230000000000000000D006 /* CommSourceScanTests.swift in Sources */,
+				C0240000000000000000D001 /* PointsTestSupport.swift in Sources */,
+				C0240000000000000000D002 /* PointsDecodingTests.swift in Sources */,
+				C0240000000000000000D003 /* PointsContractTests.swift in Sources */,
+				C0240000000000000000D004 /* PointsPresenterTests.swift in Sources */,
+				C0240000000000000000D005 /* PointsModelTests.swift in Sources */,
+				C0240000000000000000D006 /* PointsFlowIntegrationTests.swift in Sources */,
+				C0240000000000000000D007 /* PointsSourceScanTests.swift in Sources */,
 				8CD1E15A753991B0C20481BE /* MallFlowIntegrationTests.swift in Sources */,
 				BFD50A54BB2FA9936211FCFC /* MallSourceScanTests.swift in Sources */,
 				C0190000000000000000D2 /* DesignHarnessSnapshotTests.swift in Sources */,

@@ -1176,4 +1176,41 @@ class TspApi {
         return allowed
     }()
 
+    // MARK: - 积分（IOS-APP-DSN-CR-024 §D-024-1，MKT-POINTS-DSN-CR-001 §16.6）
+    //
+    // 契约（相对 `/api/mobile/points/v1`）：
+    //   GET /accounts/my                          本人积分账户
+    //   GET /accounts/my/ledgers?direction&page&size 本人积分流水（0 基分页、occurredAt 倒序）
+    //
+    // 账号由服务端从登录上下文取，App 不传 userId、不发送 X-Account-Id。
+    // 保留 HTTP 状态码：缺鉴权头是 HTTP 401，业务失败是 HTTP 200/4xx + 业务码。
+
+    static let pointsBasePath = "/api/mobile/points/v1"
+    static let pointsDefaultPageSize = 10
+    static let pointsMaxPageSize = 50
+
+    /// 本人积分账户（成功码 `000000`，`data` 为 `PointsAccountBean`）
+    static func pointsAccount(completion: @escaping (Result<TspManager.MetadataEnvelope<PointsAccountBean>, Error>) -> Void) {
+        TspManager.requestGetWithMetadata(path: pointsBasePath + "/accounts/my",
+                                          parameters: [:],
+                                          completion: completion)
+    }
+
+    /// 本人积分流水（direction 为空表示全部；page 从 0 开始）
+    static func pointsLedgers(direction: PointsDirection?,
+                              page: Int,
+                              size: Int = TspApi.pointsDefaultPageSize,
+                              completion: @escaping (Result<TspManager.MetadataEnvelope<PointsLedgerPageBean>, Error>) -> Void) {
+        var parameters: Parameters = [
+            "page": max(page, 0),
+            "size": min(max(size, 1), pointsMaxPageSize)
+        ]
+        if let direction = direction {
+            parameters["direction"] = direction.rawValue
+        }
+        TspManager.requestGetWithMetadata(path: pointsBasePath + "/accounts/my/ledgers",
+                                          parameters: parameters,
+                                          completion: completion)
+    }
+
 }

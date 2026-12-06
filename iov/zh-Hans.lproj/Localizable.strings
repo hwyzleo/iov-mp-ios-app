@@ -568,3 +568,37 @@
 "message_error_network" = "网络连接异常，请稍后重试";
 "message_error_invalid_response" = "内容加载失败，请稍后重试";
 "message_error_default" = "操作失败，请稍后重试";
+
+// MARK: - 积分（IOS-APP-DSN-CR-024）
+"points_available" = "可用积分";
+"points_total_earned" = "累计获取";
+"points_total_consumed" = "累计消耗";
+"points_view_ledger" = "查看明细";
+"points_updated_at" = "更新于 %@";
+"points_account_empty" = "暂无积分记录，完成社区互动后即可获得积分";
+"points_status_enabled" = "正常";
+"points_status_frozen" = "已冻结";
+"points_ledger_title" = "积分明细";
+"points_filter_all" = "全部";
+"points_direction_earn" = "获取";
+"points_direction_consume" = "消耗";
+"points_direction_expire" = "到期清零";
+"points_direction_adjust_grant" = "人工发放";
+"points_direction_adjust_deduct" = "人工扣减";
+"points_direction_consume_refund" = "撤销返还";
+"points_scene_community_post" = "社区发帖";
+"points_scene_daily_check_in" = "每日签到";
+"points_scene_mall_redeem" = "积分商城兑换";
+"points_ledger_balance_after" = "余额 %@";
+"points_empty" = "暂无积分明细";
+"points_load_more" = "加载更多";
+"points_retry" = "重试";
+"points_error_unauthorized" = "登录状态已失效，请重新登录";
+"points_error_invalid_argument" = "请求参数有误，请稍后重试";
+"points_error_insufficient_balance" = "积分余额不足";
+"points_error_account_not_found" = "积分账户不存在";
+"points_error_account_frozen" = "积分账户已冻结";
+"points_error_unavailable" = "积分服务暂不可用，请稍后重试";
+"points_error_network" = "网络连接异常，请稍后重试";
+"points_error_invalid_response" = "积分数据加载失败，请稍后重试";
+"points_error_default" = "操作失败，请稍后重试";
