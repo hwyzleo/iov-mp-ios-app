@@ -102,6 +102,14 @@ public protocol AppColorsProtocol {
     /// 品牌辉光
     var glowBrand: Color { get }
 
+    // MARK: 车体图舞台（车体图动效背景：流光绸带 / 地面光池 / 地平线）
+    /// 绸带主高光（近白冷光）
+    var heroRibbonCore: Color { get }
+    /// 绸带强调色（品牌青冷光）
+    var heroRibbonAccent: Color { get }
+    /// 车底地面光池
+    var heroGroundGlow: Color { get }
+
     // MARK: 遮罩与投影（非主题色，随主题统一出口）
     var shadowSoft: Color { get }
     var shadow: Color { get }
@@ -265,6 +273,11 @@ struct DefaultColors: AppColorsProtocol {
     let keyPrimaryTop = Color(hex: "#123441")
     let keyPrimaryBottom = Color(hex: "#0A1A21")
     let glowBrand = Color(hex: "#00F0FF").opacity(0.24)
+
+    // 车体图舞台（动效背景：冷光绸带 + 地面光池，不参与语义告警色）
+    let heroRibbonCore = Color(hex: "#DDF6FF")
+    let heroRibbonAccent = Color(hex: "#00F0FF")
+    let heroGroundGlow = Color(hex: "#7CC9FF")
 
     // 遮罩与投影
     let shadowSoft = Color.black.opacity(0.05)

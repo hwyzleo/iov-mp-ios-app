@@ -179,12 +179,11 @@ extension VehiclePage {
 
         var body: some View {
             VStack(spacing: 0) {
-                // 解决状态栏重叠
-                Spacer().frame(height: kStatusBarHeight)
-
+                // 顶栏：保持原有底色，动效背景从这一行下方开始
                 VehiclePage_TopBar(onTapScan: { intent.onTapScan() })
                     .padding(.horizontal, AppTheme.layout.margin)
                     .padding(.bottom, 10)
+                    .background(AppTheme.colors.background)
 
                 ScrollView {
                     VStack(spacing: AppTheme.layout.spacing) {
@@ -193,7 +192,6 @@ extension VehiclePage {
                             maskedVin: maskedVin,
                             onRetry: { intent.onTapRefreshBinding() }
                         )
-
                         if displayState == .unbound {
                             // 只有关系权威明确“当前账号未绑定”时才出现（关系查询能力缺失时不伪造）
                             VehicleUnboundCard(
@@ -212,9 +210,14 @@ extension VehiclePage {
                     }
                     .padding(.horizontal, AppTheme.layout.margin)
                     .padding(.bottom, 40)
+                    // 整屏动效背景：作为内容的背景铺在顶栏下方，随内容一起上滑（不做卡片包裹）
+                    .background(alignment: .top) {
+                        VehicleAuroraBackdrop()
+                    }
                 }
             }
-            .appBackground()
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(AppTheme.colors.background.ignoresSafeArea())
         }
 
         /// 走查用：无 ScrollView 的直排内容（页面内部同样调用此方法）
@@ -252,9 +255,6 @@ extension VehiclePage {
                         .font(AppTheme.fonts.title1)
                         .foregroundColor(AppTheme.colors.textSecondary)
                 }
-                Text("remote_field_total_range")
-                    .font(AppTheme.fonts.subtext)
-                    .foregroundColor(AppTheme.colors.textTertiary)
             }
             .padding(.vertical, 10)
 
@@ -277,24 +277,14 @@ extension VehiclePage {
                         .foregroundColor(AppTheme.colors.brand)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                if fuelRangeIsDerived {
-                    // 派生口径必须明示：燃油续航 = 总续航 − 纯电续航
-                    Text("remote_energy_fuel_range_derived")
-                        .font(.system(size: 10))
-                        .foregroundColor(AppTheme.colors.textTertiary)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                }
             }
-            .appCardStyle()
+            // 续航与能源分布直接浮在动效背景上（去掉卡片底 / 描边，避免把背景框成一块）
+            .padding(.vertical, 4)
 
-            // 车辆图片预览：车体图优先，无则回退 VSO 营销图；两者皆无则不渲染
+            // 车辆图片：车体图优先，无则回退 VSO 营销图；两者皆无则不渲染
+            // 车体图是独立图层，命中整屏动效背景之上，绸带从车后穿过
             if let displayImageUrl = displayImageUrl, let url = URL(string: displayImageUrl) {
-                KFImage(url)
-                    .resizable()
-                    .scaledToFit()
-                    .frame(height: 180)
-                    .padding(.vertical, 10)
-                    .id("vehicleBody-\(bodyImageReloadToken)")
+                VehicleHeroCar(url: url, reloadToken: bodyImageReloadToken)
             }
 
             // 快捷控车面板（锁 / 车窗 / 寻车）：硬朗档切角动作键，同一容器内分组
@@ -481,8 +471,6 @@ extension VehiclePage {
             let derived = total - ev
             return derived >= 0 ? derived : nil
         }
-
-        private var fuelRangeIsDerived: Bool { fuelRange != nil }
 
         private static func trimmed(_ value: Double) -> String {
             if value == value.rounded() {

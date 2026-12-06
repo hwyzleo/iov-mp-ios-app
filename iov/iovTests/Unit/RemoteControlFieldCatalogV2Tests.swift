@@ -211,11 +211,12 @@ final class RemoteControlFieldCatalogV2Tests: XCTestCase {
 
     func testVehiclePageUsesSnapshotForEnergyValues() throws {
         let page = codeOnly(try source("Module/Vehicle/Page/VehiclePage.swift"))
+        // 2026-12-06 用户口径：能源区不再展示「燃油续航按总续航减纯电续航计算」小字
+        // （`remote_energy_fuel_range_derived` 仅停止渲染，派生规则不变，仍由下方断言守护）
         for required in ["RemoteControlFieldCatalog.totalRange",
                          "RemoteControlFieldCatalog.evRange",
                          "RemoteControlFieldCatalog.batterySoc",
-                         "RemoteControlFieldCatalog.fuelLevelPercent",
-                         "remote_energy_fuel_range_derived"] {
+                         "RemoteControlFieldCatalog.fuelLevelPercent"] {
             XCTAssertTrue(page.contains(required), "缺少快照字段消费：\(required)")
         }
         // 燃油续航只能由两个云端字段相减派生，不得引入其它估算

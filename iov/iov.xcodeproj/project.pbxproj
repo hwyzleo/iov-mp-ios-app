@@ -394,6 +394,7 @@
 		BFA18A1F2C84361B004D625D /* ServicePage+Build.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA18A1E2C84361B004D625D /* ServicePage+Build.swift */; };
 		BFA18A212C84362C004D625D /* ServiceIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA18A202C84362C004D625D /* ServiceIntent.swift */; };
 		BFA18A252C84367C004D625D /* VehiclePage.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA18A242C84367C004D625D /* VehiclePage.swift */; };
+		C02A0000000000000000A2 /* VehicleHeroStage.swift in Sources */ = {isa = PBXBuildFile; fileRef = C02A0000000000000000A1 /* VehicleHeroStage.swift */; };
 		C0190000000000000000E2 /* VehicleControlPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0190000000000000000E1 /* VehicleControlPanel.swift */; };
 		BFA18A282C84369E004D625D /* VehicleIntentProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA18A272C84369E004D625D /* VehicleIntentProtocol.swift */; };
 		BFA18A2B2C8436BC004D625D /* VehicleModelProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA18A2A2C8436BC004D625D /* VehicleModelProtocol.swift */; };
@@ -1002,6 +1003,7 @@
 		BFA18A1E2C84361B004D625D /* ServicePage+Build.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ServicePage+Build.swift"; sourceTree = "<group>"; };
 		BFA18A202C84362C004D625D /* ServiceIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServiceIntent.swift; sourceTree = "<group>"; };
 		BFA18A242C84367C004D625D /* VehiclePage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VehiclePage.swift; sourceTree = "<group>"; };
+		C02A0000000000000000A1 /* VehicleHeroStage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VehicleHeroStage.swift; sourceTree = "<group>"; };
 		C0190000000000000000E1 /* VehicleControlPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VehicleControlPanel.swift; sourceTree = "<group>"; };
 		BFA18A272C84369E004D625D /* VehicleIntentProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VehicleIntentProtocol.swift; sourceTree = "<group>"; };
 		BFA18A2A2C8436BC004D625D /* VehicleModelProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VehicleModelProtocol.swift; sourceTree = "<group>"; };
@@ -2974,6 +2976,7 @@
 			children = (
 				62C8925DA6636684B0CEA318 /* VehicleSnapshotViews.swift */,
 				BFA18A242C84367C004D625D /* VehiclePage.swift */,
+				C02A0000000000000000A1 /* VehicleHeroStage.swift */,
 				C0190000000000000000E1 /* VehicleControlPanel.swift */,
 				BFA18A352C843767004D625D /* VehiclePage_TopBar.swift */,
 				BFA18A372C843783004D625D /* VehicleSettingPage.swift */,
@@ -4014,6 +4017,7 @@
 				BFAA00042F9A000100A3F0FE /* PaymentFlowService.swift in Sources */,
 				BFA188F12C842607004D625D /* ImagePicker.swift in Sources */,
 				BFA18A252C84367C004D625D /* VehiclePage.swift in Sources */,
+				C02A0000000000000000A2 /* VehicleHeroStage.swift in Sources */,
 				C0190000000000000000E2 /* VehicleControlPanel.swift in Sources */,
 				BFA18A402C843805004D625D /* VehicleCenterPage.swift in Sources */,
 				BFA188D42C842481004D625D /* SettingModelProtocol.swift in Sources */,
