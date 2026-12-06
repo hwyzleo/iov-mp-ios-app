@@ -10,18 +10,32 @@ import SwiftUI
 class MyIntent: MviIntentProtocol {
     private weak var modelAction: MyModelActionProtocol?
     private weak var modelRouter: MyModelRouterProtocol?
+    /// 社区统计覆盖器（IOS-APP-DSN-CR-023 §5）：已登录进页时拉取并静默覆盖四项统计
+    private let communityProfileLoader: CommunityProfileLoader
     
-    init(model: MyModelActionProtocol & MyModelRouterProtocol) {
+    init(model: MyModelActionProtocol & MyModelRouterProtocol,
+         communityProfileLoader: CommunityProfileLoader = CommunityProfileLoader()) {
         self.modelAction = model
         self.modelRouter = model
+        self.communityProfileLoader = communityProfileLoader
     }
     
     func viewOnAppear() {
         modelAction?.displayLoading()
         if AppGlobalState.shared.isLogin {
             modelAction?.displayLogin()
+            refreshCommunityProfile()
         } else {
             modelAction?.displayNotLogin()
+        }
+    }
+
+    /// 社区统计后台刷新：失败仅留日志，不弹错、不阻塞页面（设计 §5）
+    private func refreshCommunityProfile() {
+        communityProfileLoader.refresh { result in
+            if case let .failure(error) = result {
+                SafeLog.log("「我的」页社区统计静默降级:", String(describing: error))
+            }
         }
     }
 }

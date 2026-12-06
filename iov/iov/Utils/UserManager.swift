@@ -173,6 +173,34 @@ class UserManager: Object {
         }
     }
 
+    /// 用社区统计覆盖「我的」页四项统计（IOS-APP-DSN-CR-023 §5）
+    ///
+    /// 只在社区接口成功时调用；登录响应四字段仅作为兜底初值。
+    /// 写入后发布 `UserProfileStore` 变更，让「我的」页无需切 Tab 即可重绘。
+    @discardableResult
+    class func applyCommunityStats(_ stats: CommunityProfileStats) -> Bool {
+        let realm = RealmManager.user.realm
+        var changed = false
+        do {
+            try realm.write {
+                if let user = realm.objects(UserManager.self).first, !user.isInvalidated {
+                    user.followingCount = stats.followingCount
+                    user.followerCount = stats.followerCount
+                    user.postCount = stats.postCount
+                    user.collectionCount = stats.collectionCount
+                    changed = true
+                }
+            }
+        } catch {
+            SafeLog.log("更新社区统计失败:", error.localizedDescription)
+            return false
+        }
+        if changed {
+            UserProfileStore.shared.notifyChanged()
+        }
+        return changed
+    }
+
     /// 修改昵称
     class func modifyNickname(nickname: String) -> Observable<UserManager> {
         return updateNickname(nickname: nickname)

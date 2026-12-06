@@ -573,6 +573,16 @@
 		C0220000000000000000D006 /* MessageModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0220000000000000000C006 /* MessageModelTests.swift */; };
 		C0220000000000000000D007 /* MessageFlowIntegrationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0220000000000000000C007 /* MessageFlowIntegrationTests.swift */; };
 		C0220000000000000000D008 /* MessageSourceScanTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0220000000000000000C008 /* MessageSourceScanTests.swift */; };
+		C0230000000000000000B001 /* CommBean.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0230000000000000000A001 /* CommBean.swift */; };
+		C0230000000000000000B002 /* CommunityProfileServiceProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0230000000000000000A002 /* CommunityProfileServiceProtocol.swift */; };
+		C0230000000000000000B003 /* RealCommunityProfileService.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0230000000000000000A003 /* RealCommunityProfileService.swift */; };
+		C0230000000000000000B004 /* CommunityProfileOverlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0230000000000000000A004 /* CommunityProfileOverlay.swift */; };
+		C0230000000000000000D001 /* CommTestSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0230000000000000000C001 /* CommTestSupport.swift */; };
+		C0230000000000000000D002 /* CommDecodingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0230000000000000000C002 /* CommDecodingTests.swift */; };
+		C0230000000000000000D003 /* CommContractTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0230000000000000000C003 /* CommContractTests.swift */; };
+		C0230000000000000000D004 /* CommunityProfileOverlayTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0230000000000000000C004 /* CommunityProfileOverlayTests.swift */; };
+		C0230000000000000000D005 /* CommunityProfileFlowIntegrationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0230000000000000000C005 /* CommunityProfileFlowIntegrationTests.swift */; };
+		C0230000000000000000D006 /* CommSourceScanTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0230000000000000000C006 /* CommSourceScanTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -1162,6 +1172,16 @@
 		C0220000000000000000C006 /* MessageModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MessageModelTests.swift; sourceTree = "<group>"; };
 		C0220000000000000000C007 /* MessageFlowIntegrationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MessageFlowIntegrationTests.swift; sourceTree = "<group>"; };
 		C0220000000000000000C008 /* MessageSourceScanTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MessageSourceScanTests.swift; sourceTree = "<group>"; };
+		C0230000000000000000A001 /* CommBean.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommBean.swift; sourceTree = "<group>"; };
+		C0230000000000000000A002 /* CommunityProfileServiceProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommunityProfileServiceProtocol.swift; sourceTree = "<group>"; };
+		C0230000000000000000A003 /* RealCommunityProfileService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RealCommunityProfileService.swift; sourceTree = "<group>"; };
+		C0230000000000000000A004 /* CommunityProfileOverlay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommunityProfileOverlay.swift; sourceTree = "<group>"; };
+		C0230000000000000000C001 /* CommTestSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommTestSupport.swift; sourceTree = "<group>"; };
+		C0230000000000000000C002 /* CommDecodingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommDecodingTests.swift; sourceTree = "<group>"; };
+		C0230000000000000000C003 /* CommContractTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommContractTests.swift; sourceTree = "<group>"; };
+		C0230000000000000000C004 /* CommunityProfileOverlayTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommunityProfileOverlayTests.swift; sourceTree = "<group>"; };
+		C0230000000000000000C005 /* CommunityProfileFlowIntegrationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommunityProfileFlowIntegrationTests.swift; sourceTree = "<group>"; };
+		C0230000000000000000C006 /* CommSourceScanTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommSourceScanTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -1275,6 +1295,7 @@
 				BF2E8A04577D1D28AF4BC0E3 /* Avatar */,
 				CE473790DAD25F513109EEC1 /* Explore */,
 				C0220000000000000000E001 /* Message */,
+				C0230000000000000000E001 /* Community */,
 			);
 			path = Domain;
 			sourceTree = "<group>";
@@ -2050,6 +2071,7 @@
 				AD00A1F7D377BA7BC09626E4 /* ExploreBean.swift */,
 				C02100000000000000001F1 /* VehicleBodyBean.swift */,
 				C0220000000000000000A001 /* MessageBean.swift */,
+				C0230000000000000000A001 /* CommBean.swift */,
 			);
 			path = Bean;
 			sourceTree = "<group>";
@@ -3215,6 +3237,7 @@
 				BFCC38002F9B000100A3F0FE /* BindingTestSupport.swift */,
 				1ADD6CB82076398173DADCD3 /* ExploreTestSupport.swift */,
 				C0220000000000000000C001 /* MessageTestSupport.swift */,
+				C0230000000000000000C001 /* CommTestSupport.swift */,
 			);
 			path = Support;
 			sourceTree = "<group>";
@@ -3255,6 +3278,11 @@
 				C0220000000000000000C006 /* MessageModelTests.swift */,
 				C0220000000000000000C007 /* MessageFlowIntegrationTests.swift */,
 				C0220000000000000000C008 /* MessageSourceScanTests.swift */,
+				C0230000000000000000C002 /* CommDecodingTests.swift */,
+				C0230000000000000000C003 /* CommContractTests.swift */,
+				C0230000000000000000C004 /* CommunityProfileOverlayTests.swift */,
+				C0230000000000000000C005 /* CommunityProfileFlowIntegrationTests.swift */,
+				C0230000000000000000C006 /* CommSourceScanTests.swift */,
 				E29DE98F487D2A376B2AA467 /* MallAddressTests.swift */,
 				DAFB5A01C381F81DC1402B9B /* MallCartOrderTests.swift */,
 				79DFAD1CBF0841A698F60850 /* MallHomeModelTests.swift */,
@@ -3373,6 +3401,16 @@
 				C0220000000000000000A006 /* RealMessageService.swift */,
 			);
 			path = Message;
+			sourceTree = "<group>";
+		};
+		C0230000000000000000E001 /* Community */ = {
+			isa = PBXGroup;
+			children = (
+				C0230000000000000000A002 /* CommunityProfileServiceProtocol.swift */,
+				C0230000000000000000A003 /* RealCommunityProfileService.swift */,
+				C0230000000000000000A004 /* CommunityProfileOverlay.swift */,
+			);
+			path = Community;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -3572,6 +3610,10 @@
 				C0220000000000000000B006 /* RealMessageService.swift in Sources */,
 				C0220000000000000000B007 /* MyMessageView_Detail.swift in Sources */,
 				C0220000000000000000B008 /* MyMessageView_Components.swift in Sources */,
+				C0230000000000000000B001 /* CommBean.swift in Sources */,
+				C0230000000000000000B002 /* CommunityProfileServiceProtocol.swift in Sources */,
+				C0230000000000000000B003 /* RealCommunityProfileService.swift in Sources */,
+				C0230000000000000000B004 /* CommunityProfileOverlay.swift in Sources */,
 				5D71627A0F50C56C4093F432 /* TopicPage.swift in Sources */,
 				C2FEF40FE57D7762EA328CBE /* CheckoutPage.swift in Sources */,
 				CF8D2B5CA647BCB875BF0191 /* CartPage.swift in Sources */,
@@ -4049,6 +4091,12 @@
 				C0220000000000000000D006 /* MessageModelTests.swift in Sources */,
 				C0220000000000000000D007 /* MessageFlowIntegrationTests.swift in Sources */,
 				C0220000000000000000D008 /* MessageSourceScanTests.swift in Sources */,
+				C0230000000000000000D001 /* CommTestSupport.swift in Sources */,
+				C0230000000000000000D002 /* CommDecodingTests.swift in Sources */,
+				C0230000000000000000D003 /* CommContractTests.swift in Sources */,
+				C0230000000000000000D004 /* CommunityProfileOverlayTests.swift in Sources */,
+				C0230000000000000000D005 /* CommunityProfileFlowIntegrationTests.swift in Sources */,
+				C0230000000000000000D006 /* CommSourceScanTests.swift in Sources */,
 				8CD1E15A753991B0C20481BE /* MallFlowIntegrationTests.swift in Sources */,
 				BFD50A54BB2FA9936211FCFC /* MallSourceScanTests.swift in Sources */,
 				C0190000000000000000D2 /* DesignHarnessSnapshotTests.swift in Sources */,

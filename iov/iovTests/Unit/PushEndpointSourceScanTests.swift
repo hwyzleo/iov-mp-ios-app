@@ -10,6 +10,12 @@
 //  3) 日志只出现脱敏后的 token；
 //  4) 上报链路不带 userId（身份只取认证上下文）。
 //
+//  2026-12-06 作用域修正（IOS-APP-DSN-CR-023 裁决）：
+//  第 4 条针对的是「推送上报不得用 userId 代替认证身份」。`TspApi.swift` 是共享 API 层，
+//  社区主页统计 `GET /api/mobile/comm/v1/user/{userId}/profile` 的 userId 由服务端契约
+//  强制要求（服务端只把它当目标资源 ID，身份仍来自 CIAM Token），因此第 4 条在
+//  `TspApi.swift` 上收窄为「仅推送端点段」，其余文件保持全文件断言。
+//
 
 import XCTest
 @testable import iov
@@ -72,14 +78,34 @@ final class PushEndpointSourceScanTests: XCTestCase {
 
     func testNoHardcodedClientIdOrDeviceLiteralInPushFiles() throws {
         for file in ["Data/Http/PushEndpointReporter.swift",
-                     "Data/Http/PushEndpointRegistration.swift",
-                     "Data/Http/TspApi.swift"] {
+                     "Data/Http/PushEndpointRegistration.swift"] {
             let code = codeOnly(try source(file))
             XCTAssertFalse(code.contains("\"iphone-capp\""), "\(file) 不得硬编码 clientId")
             XCTAssertFalse(code.contains("DEV_"), "\(file) 不得自行生成设备标识")
             XCTAssertFalse(code.contains("UUID()"), "\(file) 不得另生成设备标识")
             XCTAssertFalse(code.contains("userId"), "\(file) 请求不得携带 userId（身份只取认证上下文）")
         }
+
+        // 共享 API 层：只对推送端点段断言（IOS-APP-DSN-CR-023 裁决）
+        let api = try source("Data/Http/TspApi.swift")
+        let pushSection = codeOnly(tspApiPushSection(api))
+        XCTAssertFalse(pushSection.isEmpty, "TspApi 推送端点段定位失败，作用域断言失效")
+        XCTAssertTrue(pushSection.contains("reportDevicePush"), "推送端点段必须包含上报函数")
+        XCTAssertFalse(pushSection.contains("\"iphone-capp\""), "TspApi 推送端点不得硬编码 clientId")
+        XCTAssertFalse(pushSection.contains("DEV_"), "TspApi 推送端点不得自行生成设备标识")
+        XCTAssertFalse(pushSection.contains("UUID()"), "TspApi 推送端点不得另生成设备标识")
+        XCTAssertFalse(pushSection.contains("userId"),
+                       "TspApi 推送端点不得携带 userId（身份只取认证上下文）")
+    }
+
+    /// 截取 `TspApi.swift` 的「设备推送端点」段（MARK 起至下一个 MARK 前）
+    private func tspApiPushSection(_ source: String) -> String {
+        guard let start = source.range(of: "// MARK: - 设备推送端点") else { return "" }
+        let rest = source[start.lowerBound...]
+        if let end = rest.range(of: "// MARK: - MDM 车体图渲染清单") {
+            return String(rest[..<end.lowerBound])
+        }
+        return String(rest)
     }
 
     func testReporterUsesSingleSourcesForIdentity() throws {

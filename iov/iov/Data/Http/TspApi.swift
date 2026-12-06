@@ -1149,4 +1149,31 @@ class TspApi {
                                              completion: completion)
     }
 
+    // MARK: - 社区（IOS-APP-DSN-CR-023 §3，MKT-COMM-DSN-CR-001）
+    //
+    // 契约（相对 `/api/mobile/comm/v1`）：
+    //   GET /user/{userId}/profile   个人主页统计（本人访问时 self=true）
+    //
+    // 账号由 SGW 解析 CIAM Token 后透传 `X-Account-Id`，App 不自行拼账号、不发送该头。
+    // 保留 HTTP 状态码：缺鉴权头是 HTTP 401，业务失败是 HTTP 200 + 业务码，
+    // 只能靠状态码区分（§4）。
+
+    static let commBasePath = "/api/mobile/comm/v1"
+
+    /// 社区个人主页统计（成功码 `000000`，`data` 为 `CommProfile`）
+    static func commProfile(userId: String,
+                            completion: @escaping (Result<TspManager.MetadataEnvelope<CommProfile>, Error>) -> Void) {
+        let encoded = userId.addingPercentEncoding(withAllowedCharacters: pathSegmentAllowed) ?? userId
+        TspManager.requestGetWithMetadata(path: commBasePath + "/user/" + encoded + "/profile",
+                                          parameters: [:],
+                                          completion: completion)
+    }
+
+    /// 路径段安全字符集：不允许 `/`，避免 userId 中的分隔符改变路由
+    private static let pathSegmentAllowed: CharacterSet = {
+        var allowed = CharacterSet.alphanumerics
+        allowed.insert(charactersIn: "-._~")
+        return allowed
+    }()
+
 }
