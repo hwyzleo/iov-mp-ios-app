@@ -45,7 +45,7 @@ extension CommunitySubjectRouter {
             CommunitySubjectView.build()
                 .navigationBarHidden(true)
         case .topic:
-            CommunityTopicView.build()
+            CommunityCardView.build()
                 .navigationBarHidden(true)
         }
     }

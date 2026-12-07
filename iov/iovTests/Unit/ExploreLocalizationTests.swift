@@ -50,7 +50,7 @@ final class ExploreLocalizationTests: XCTestCase {
             "explore_web_title",
             "explore_web_unavailable",
             "explore_article_title",
-            "explore_topic_title",
+            "explore_card_title",
             "explore_article_unavailable",
             "explore_error_network",
             "explore_error_service_unavailable",

@@ -144,21 +144,21 @@ final class RealExploreService: ExploreServiceProtocol {
         }
     }
 
-    // MARK: - 专题详情
+    // MARK: - 卡片详情
 
-    func loadTopicDetail(topicId: String,
-                         revisionId: String,
-                         cursor: String?,
-                         pageSize: Int,
-                         completion: @escaping (Result<ExploreTopicDetailViewState, ExploreFailure>) -> Void) {
-        guard !topicId.isEmpty, !revisionId.isEmpty else {
+    func loadCardDetail(cardId: String,
+                        revisionId: String,
+                        cursor: String?,
+                        pageSize: Int,
+                        completion: @escaping (Result<ExploreCardDetailViewState, ExploreFailure>) -> Void) {
+        guard !cardId.isEmpty, !revisionId.isEmpty else {
             completion(.failure(.invalidArgument))
             return
         }
-        TspApi.getExploreTopicDetail(topicId: topicId,
-                                     revisionId: revisionId,
-                                     cursor: cursor,
-                                     pageSize: pageSize) { result in
+        TspApi.getExploreCardDetail(cardId: cardId,
+                                    revisionId: revisionId,
+                                    cursor: cursor,
+                                    pageSize: pageSize) { result in
             switch result {
             case let .failure(error):
                 completion(.failure(Self.mapTransportError(error)))
@@ -171,9 +171,9 @@ final class RealExploreService: ExploreServiceProtocol {
                     completion(.failure(.invalidResponse))
                     return
                 }
-                completion(ExploreViewStateMapper.mapTopicDetail(dto,
-                                                                  expectedTopicId: topicId,
-                                                                  expectedRevisionId: revisionId))
+                completion(ExploreViewStateMapper.mapCardDetail(dto,
+                                                                 expectedCardId: cardId,
+                                                                 expectedRevisionId: revisionId))
             }
         }
     }

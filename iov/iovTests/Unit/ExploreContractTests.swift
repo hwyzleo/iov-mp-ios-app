@@ -166,20 +166,20 @@ final class ExploreContractTests: XCTestCase {
         XCTAssertEqual(waitArticleFailure(), .contentUnavailable)
     }
 
-    func testTopicDetailSendsCursorAndPageSize() {
+    func testCardDetailSendsCursorAndPageSize() {
         StubURLProtocol.handler = { _ in
-            .json(exploreEnvelope(data: exploreTopicDetail(items: [exploreArticleItem("a1")],
+            .json(exploreEnvelope(data: exploreCardDetail(items: [exploreArticleItem("a1")],
                                                            hasMore: false)))
         }
 
-        let result = waitTopic(cursor: "topic.cursor")
+        let result = waitCard(cursor: "card.cursor")
 
         XCTAssertEqual(result?.items.map(\.id), ["a1"])
         let request = StubURLProtocol.requests.first
-        XCTAssertEqual(request?.url?.path, "/api/mobile/explore/v1/topics/t1/revisions/rev-t1")
+        XCTAssertEqual(request?.url?.path, "/api/mobile/explore/v1/cards/c1/revisions/rev-c1")
         let components = URLComponents(url: request!.url!, resolvingAgainstBaseURL: false)
         let query = Dictionary(uniqueKeysWithValues: (components?.queryItems ?? []).map { ($0.name, $0.value ?? "") })
-        XCTAssertEqual(query, ["cursor": "topic.cursor", "pageSize": "10"])
+        XCTAssertEqual(query, ["cursor": "card.cursor", "pageSize": "10"])
     }
 
     // MARK: - 解码失败
@@ -296,14 +296,14 @@ final class ExploreContractTests: XCTestCase {
         return output
     }
 
-    private func waitTopic(cursor: String?) -> ExploreTopicDetailViewState? {
-        let expectation = expectation(description: "topic")
-        var output: ExploreTopicDetailViewState?
-        service.loadTopicDetail(topicId: "t1",
-                                revisionId: "rev-t1",
-                                cursor: cursor,
-                                pageSize: 10) { result in
-            if case let .success(topic) = result { output = topic }
+    private func waitCard(cursor: String?) -> ExploreCardDetailViewState? {
+        let expectation = expectation(description: "card")
+        var output: ExploreCardDetailViewState?
+        service.loadCardDetail(cardId: "c1",
+                               revisionId: "rev-c1",
+                               cursor: cursor,
+                               pageSize: 10) { result in
+            if case let .success(card) = result { output = card }
             expectation.fulfill()
         }
         wait(for: [expectation], timeout: 3)

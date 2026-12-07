@@ -138,8 +138,8 @@ extension CommunityIntent: CommunityIntentProtocol {
         switch resolution {
         case let .success(.article(ref)):
             modelRouter?.routeToArticle(ref: ref)
-        case let .success(.topic(ref)):
-            modelRouter?.routeToTopic(ref: ref)
+        case let .success(.card(ref)):
+            modelRouter?.routeToCard(ref: ref)
         case let .success(.web(url)):
             modelRouter?.routeToWeb(url: url)
         case let .success(.native(destination)):

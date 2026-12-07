@@ -503,13 +503,13 @@ class TspApi {
         TspManager.requestGet(path: path, parameters: [:], logResponseBody: false, completion: completion)
     }
 
-    /// 指定专题修订详情（游标分页）
-    static func getExploreTopicDetail(topicId: String,
+    /// 指定卡片修订详情（游标分页）
+    static func getExploreCardDetail(cardId: String,
                                      revisionId: String,
                                      cursor: String?,
                                      pageSize: Int,
-                                     completion: @escaping (Result<TspResponse<ExploreTopicDetailDTO>, Error>) -> Void) {
-        let path = "/api/mobile/explore/v1/topics/\(explorePathComponent(topicId))/revisions/\(explorePathComponent(revisionId))"
+                                     completion: @escaping (Result<TspResponse<ExploreCardDetailDTO>, Error>) -> Void) {
+        let path = "/api/mobile/explore/v1/cards/\(explorePathComponent(cardId))/revisions/\(explorePathComponent(revisionId))"
         var parameters: Parameters = ["pageSize": pageSize]
         if let cursor = cursor, !cursor.isEmpty {
             parameters["cursor"] = cursor

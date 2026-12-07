@@ -169,14 +169,17 @@ extension CommunityPage {
                 if let page = state.page {
                     ForEach(page.components) { component in
                         switch component.content {
-                        case let .banner(banner):
-                            // 组件标题作为焦点卡徽标，避免再单独占一行板块标题
-                            CommunityPage.BannerCarousel(badgeText: component.title,
-                                                         state: banner,
-                                                         action: { intent.onTapItem(target: $0) })
-                        case let .topicGrid(grid):
-                            CommunityPage.TopicGrid(state: grid,
-                                                    action: { intent.onTapItem(target: $0) })
+                        case let .cardGrid(grid):
+                            switch grid.style {
+                            case .carousel:
+                                // 组件标题作为焦点卡徽标，避免再单独占一行板块标题
+                                CommunityPage.CardCarousel(badgeText: component.title,
+                                                           state: grid,
+                                                           action: { intent.onTapItem(target: $0) })
+                            default:
+                                CommunityPage.CardGrid(state: grid,
+                                                       action: { intent.onTapItem(target: $0) })
+                            }
                         case let .articleFeed(feed):
                             CommunityPage.ArticleFeed(
                                 componentId: component.id,
@@ -244,19 +247,25 @@ struct CommunityView_Previews: PreviewProvider {
                 ExploreComponentViewState(
                     id: "banner-1",
                     sortNo: 1,
-                    title: nil,
-                    content: .banner(ExploreBannerComponentViewState(
+                    title: "专题 · 冰雪试驾",
+                    content: .cardGrid(ExploreCardGridComponentViewState(
+                        style: .carousel,
                         intervalSeconds: 5,
                         items: [
-                            ExploreBannerItemViewState(id: "b1",
-                                                       title: "尽享雪地之美",
-                                                       subtitle: "全地形雪地模式深度体验",
-                                                       image: ExploreImageViewState(url: nil,
-                                                                                   width: nil,
-                                                                                   height: nil,
-                                                                                   mime: nil,
-                                                                                   size: nil),
-                                                       target: .invalid)
+                            ExploreCardItemViewState(id: "b1",
+                                                     cardId: "b1",
+                                                     revisionId: "rev-b1",
+                                                     name: "尽享雪地之美",
+                                                     summary: "全地形雪地模式深度体验",
+                                                     cover: ExploreImageViewState(url: nil,
+                                                                                 width: nil,
+                                                                                 height: nil,
+                                                                                 mime: nil,
+                                                                                 size: nil),
+                                                     images: [],
+                                                     imageCount: 0,
+                                                     imageLayout: nil,
+                                                     target: .invalid)
                         ]
                     ))
                 ),

@@ -149,18 +149,18 @@ enum ExploreViewStateMapper {
         ))
     }
 
-    // MARK: - 专题详情
+    // MARK: - 卡片详情
 
-    static func mapTopicDetail(
-        _ dto: ExploreTopicDetailDTO,
-        expectedTopicId: String,
+    static func mapCardDetail(
+        _ dto: ExploreCardDetailDTO,
+        expectedCardId: String,
         expectedRevisionId: String
-    ) -> Result<ExploreTopicDetailViewState, ExploreFailure> {
-        guard let topicId = nonEmpty(dto.topicId),
+    ) -> Result<ExploreCardDetailViewState, ExploreFailure> {
+        guard let cardId = nonEmpty(dto.cardId),
               let revisionId = nonEmpty(dto.revisionId) else {
             return .failure(.invalidResponse)
         }
-        guard topicId == expectedTopicId, revisionId == expectedRevisionId else {
+        guard cardId == expectedCardId, revisionId == expectedRevisionId else {
             return .failure(.invalidResponse)
         }
 
@@ -168,10 +168,10 @@ enum ExploreViewStateMapper {
         let nextCursor = nonEmpty(dto.nextCursor)
         let hasMore = (dto.hasMore ?? false) && nextCursor != nil
         let cover = mapImage(dto.cover)
-        let images = mapTopicDetailImages(dto.images, cover: cover)
+        let images = mapDetailImages(dto.images, cover: cover)
         let imageCount = effectiveImageCount(declared: dto.imageCount, images: images)
-        return .success(ExploreTopicDetailViewState(
-            topicId: topicId,
+        return .success(ExploreCardDetailViewState(
+            cardId: cardId,
             revisionId: revisionId,
             name: nonEmpty(dto.name),
             summary: nonEmpty(dto.summary),
@@ -180,6 +180,7 @@ enum ExploreViewStateMapper {
             imageCount: imageCount,
             // 无可见图片时不建立媒体容器，避免声明数量凭空生成布局
             imageLayout: images.isEmpty ? nil : resolveImageLayout(declared: dto.imageLayout, count: imageCount),
+            target: mapTarget(dto.target),
             items: items,
             hasMore: hasMore,
             nextCursor: hasMore ? nextCursor : nil
@@ -187,8 +188,8 @@ enum ExploreViewStateMapper {
     }
 
     /// D-013-1 / D-013-3：新契约只消费 `images`；仅字段缺失时才以合法 `cover` 单图兼容。
-    static func mapTopicDetailImages(_ dtos: [ExploreImageDTO]?,
-                                     cover: ExploreImageViewState?) -> [ExploreImageViewState] {
+    static func mapDetailImages(_ dtos: [ExploreImageDTO]?,
+                                cover: ExploreImageViewState?) -> [ExploreImageViewState] {
         if let dtos = dtos {
             // 显式集合（含空数组）即事实，不插入、不前置 cover
             return mapImages(dtos)
@@ -224,14 +225,34 @@ enum ExploreViewStateMapper {
         )
     }
 
+    static func mapCardItem(_ dto: ExploreItemDTO) -> ExploreCardItemViewState? {
+        guard (dto.itemType ?? "").uppercased() == "CARD",
+              let itemId = nonEmpty(dto.itemId) else {
+            return nil
+        }
+        let cover = mapImage(dto.cover)
+        let images = mapImages(dto.images)
+        let imageCount = effectiveImageCount(declared: dto.imageCount, images: images)
+        return ExploreCardItemViewState(
+            id: itemId,
+            cardId: nonEmpty(dto.cardId) ?? "",
+            revisionId: nonEmpty(dto.revisionId) ?? "",
+            name: nonEmpty(dto.name),
+            summary: nonEmpty(dto.summary),
+            cover: cover,
+            images: images,
+            imageCount: imageCount,
+            imageLayout: images.isEmpty ? nil : resolveImageLayout(declared: dto.imageLayout, count: imageCount),
+            target: mapTarget(dto.target)
+        )
+    }
+
     // MARK: - 组件内容
 
     static func mapComponentContent(_ dto: ExploreComponentDTO) -> ExploreComponentContentViewState {
         switch (dto.type ?? "").uppercased() {
-        case "BANNER_CAROUSEL":
-            return .banner(mapBannerComponent(dto))
-        case "TOPIC_GRID":
-            return .topicGrid(mapTopicGridComponent(dto))
+        case "CARD_GRID":
+            return .cardGrid(mapCardGridComponent(dto))
         case "ARTICLE_FEED":
             return .articleFeed(makeArticleFeed(dto))
         default:
@@ -239,54 +260,28 @@ enum ExploreViewStateMapper {
         }
     }
 
-    static func mapBannerComponent(_ dto: ExploreComponentDTO) -> ExploreBannerComponentViewState {
-        let interval = dto.intervalSeconds ?? 5
-        let safeInterval = (3...10).contains(interval) ? interval : 5
-        let items = (dto.items ?? []).compactMap { item -> ExploreBannerItemViewState? in
-            guard (item.itemType ?? "").uppercased() == "BANNER",
-                  let itemId = nonEmpty(item.itemId) else {
-                return nil
-            }
-            return ExploreBannerItemViewState(
-                id: itemId,
-                title: nonEmpty(item.title),
-                subtitle: nonEmpty(item.summary),
-                image: mapImage(item.image),
-                target: mapTarget(item.target)
-            )
-        }
-        return ExploreBannerComponentViewState(intervalSeconds: safeInterval, items: items)
-    }
-
-    static func mapTopicGridComponent(_ dto: ExploreComponentDTO) -> ExploreTopicGridComponentViewState {
-        let style: ExploreTopicGridStyle
+    static func mapCardGridComponent(_ dto: ExploreComponentDTO) -> ExploreCardGridComponentViewState {
+        let style: ExploreCardGridStyle
         switch (dto.style ?? "ADAPTIVE_GRID").uppercased() {
-        case "ADAPTIVE_GRID":
-            let columns = [2, 3, 4].contains(dto.columns ?? 4) ? (dto.columns ?? 4) : 4
-            style = .adaptiveGrid(columns: columns)
+        case "CAROUSEL":
+            style = .carousel
         case "HORIZONTAL_SCROLL":
             style = .horizontalScroll
         case "IMAGE_TEXT_LIST":
             style = .imageTextList
+        case "ADAPTIVE_GRID":
+            let columns = [2, 3, 4].contains(dto.columns ?? 4) ? (dto.columns ?? 4) : 4
+            style = .adaptiveGrid(columns: columns)
         default:
             style = .adaptiveGrid(columns: 4)
         }
 
-        let items = (dto.items ?? []).compactMap { item -> ExploreTopicItemViewState? in
-            guard (item.itemType ?? "").uppercased() == "TOPIC",
-                  let itemId = nonEmpty(item.itemId) else {
-                return nil
-            }
-            return ExploreTopicItemViewState(
-                id: itemId,
-                topicId: nonEmpty(item.topicId),
-                name: nonEmpty(item.name),
-                summary: nonEmpty(item.summary),
-                cover: mapImage(item.cover),
-                target: mapTarget(item.target)
-            )
-        }
-        return ExploreTopicGridComponentViewState(style: style, items: items)
+        let interval = dto.intervalSeconds ?? 5
+        let safeInterval = (3...10).contains(interval) ? interval : 5
+        let items = (dto.items ?? []).compactMap(mapCardItem)
+        return ExploreCardGridComponentViewState(style: style,
+                                                 intervalSeconds: safeInterval,
+                                                 items: items)
     }
 
     static func makeArticleFeed(_ dto: ExploreComponentDTO) -> ExploreArticleFeedComponentViewState {
@@ -309,12 +304,12 @@ enum ExploreViewStateMapper {
                 return .invalid
             }
             return .article(ArticleRevisionRef(articleId: articleId, revisionId: revisionId))
-        case "TOPIC":
-            guard let topicId = nonEmpty(dto.topicId),
+        case "CARD":
+            guard let cardId = nonEmpty(dto.cardId),
                   let revisionId = nonEmpty(dto.revisionId) else {
                 return .invalid
             }
-            return .topic(TopicRevisionRef(topicId: topicId, revisionId: revisionId))
+            return .card(CardRevisionRef(cardId: cardId, revisionId: revisionId))
         case "H5":
             guard let raw = nonEmpty(dto.url), let url = URL(string: raw) else {
                 return .invalid

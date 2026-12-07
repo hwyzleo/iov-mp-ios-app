@@ -279,7 +279,7 @@
 "explore_load_more" = "Load more";
 "explore_web_unavailable" = "This page is temporarily unavailable";
 "explore_article_title" = "Article";
-"explore_topic_title" = "Topic";
+"explore_card_title" = "Content";
 "explore_article_unavailable" = "This article is unavailable";
 "explore_error_network" = "Network error, please try again";
 "explore_error_service_unavailable" = "Service temporarily unavailable, please try again";

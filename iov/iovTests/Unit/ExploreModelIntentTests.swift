@@ -288,12 +288,12 @@ final class ExploreModelIntentTests: XCTestCase {
         XCTAssertEqual(articleId, "a1")
         XCTAssertEqual(revisionId, "r1")
 
-        intent.onTapItem(target: .topic(TopicRevisionRef(topicId: "t1", revisionId: "tr1")))
-        guard case let .topic(topicId, topicRevisionId) = routes.last else {
-            return XCTFail("expected topic route")
+        intent.onTapItem(target: .card(CardRevisionRef(cardId: "c1", revisionId: "cr1")))
+        guard case let .card(cardId, cardRevisionId) = routes.last else {
+            return XCTFail("expected card route")
         }
-        XCTAssertEqual(topicId, "t1")
-        XCTAssertEqual(topicRevisionId, "tr1")
+        XCTAssertEqual(cardId, "c1")
+        XCTAssertEqual(cardRevisionId, "cr1")
 
         let webURL = URL(string: "https://example.com/a")!
         intent.onTapItem(target: .h5(webURL))

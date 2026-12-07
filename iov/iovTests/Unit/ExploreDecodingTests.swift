@@ -31,8 +31,8 @@ final class ExploreDecodingTests: XCTestCase {
         let payload = explorePage(
             channelCode: "recommend",
             components: [
-                exploreBannerComponent("banner-1", sortNo: 1, title: "轮播", intervalSeconds: 7, items: []),
-                exploreTopicComponent("topic-1", sortNo: 2, style: "HORIZONTAL_SCROLL", columns: 3, items: []),
+                exploreCardComponent("banner-1", sortNo: 1, title: "轮播", style: "CAROUSEL", intervalSeconds: 7, items: []),
+                exploreCardComponent("topic-1", sortNo: 2, style: "HORIZONTAL_SCROLL", columns: 3, items: []),
                 exploreFeedComponent("feed-1", sortNo: 3, title: "文章", items: [], hasMore: true, nextCursor: "c1")
             ]
         )
@@ -43,16 +43,17 @@ final class ExploreDecodingTests: XCTestCase {
         XCTAssertNotNil(page.publishedAt)
         XCTAssertEqual(page.components.map(\.id), ["banner-1", "topic-1", "feed-1"])
 
-        guard case let .banner(banner) = page.components[0].content else {
-            return XCTFail("expected banner")
+        guard case let .cardGrid(grid) = page.components[0].content else {
+            return XCTFail("expected card grid")
         }
-        XCTAssertEqual(banner.intervalSeconds, 7)
+        XCTAssertEqual(grid.style, .carousel)
+        XCTAssertEqual(grid.intervalSeconds, 7)
         XCTAssertEqual(page.components[0].title, "轮播")
 
-        guard case let .topicGrid(grid) = page.components[1].content else {
-            return XCTFail("expected topic grid")
+        guard case let .cardGrid(second) = page.components[1].content else {
+            return XCTFail("expected card grid")
         }
-        XCTAssertEqual(grid.style, .horizontalScroll)
+        XCTAssertEqual(second.style, .horizontalScroll)
 
         guard case let .articleFeed(feed) = page.components[2].content else {
             return XCTFail("expected feed")
@@ -90,7 +91,7 @@ final class ExploreDecodingTests: XCTestCase {
                 "sortNo": 1,
                 "items": [
                     exploreArticleItem("a1", target: exploreTargetArticle("a1", "r1")),
-                    exploreArticleItem("a2", target: exploreTargetTopic("t1", "tr1")),
+                    exploreArticleItem("a2", target: exploreTargetCard("c1", "cr1")),
                     exploreArticleItem("a3", target: exploreTargetH5("https://example.com/p/1")),
                     exploreArticleItem("a4", target: exploreTargetNative("native.code", ["orderNo": "O1"])),
                     exploreArticleItem("a5", target: ["type": "FUTURE_TARGET"]),
@@ -107,7 +108,7 @@ final class ExploreDecodingTests: XCTestCase {
         }
         XCTAssertEqual(feed.items.count, 6, "目标非法不得导致整页或条目丢失")
         XCTAssertEqual(feed.items[0].target, .article(ArticleRevisionRef(articleId: "a1", revisionId: "r1")))
-        XCTAssertEqual(feed.items[1].target, .topic(TopicRevisionRef(topicId: "t1", revisionId: "tr1")))
+        XCTAssertEqual(feed.items[1].target, .card(CardRevisionRef(cardId: "c1", revisionId: "cr1")))
         if case let .h5(url) = feed.items[2].target {
             XCTAssertEqual(url.absoluteString, "https://example.com/p/1")
         } else {
@@ -140,15 +141,15 @@ final class ExploreDecodingTests: XCTestCase {
         XCTAssertEqual(ugc.nativeRouteCode, "community.article")
     }
 
-    func testTopicDetailAndFeedPageDecode() throws {
-        let topic = try decodeExplore(ExploreTopicDetailDTO.self,
-                                      exploreTopicDetail(items: [exploreArticleItem("a1")],
-                                                         hasMore: true,
-                                                         nextCursor: "cur"))
-        XCTAssertEqual(topic.topicId, "t1")
-        XCTAssertEqual(topic.items?.count, 1)
-        XCTAssertEqual(topic.hasMore, true)
-        XCTAssertEqual(topic.nextCursor, "cur")
+    func testCardDetailAndFeedPageDecode() throws {
+        let card = try decodeExplore(ExploreCardDetailDTO.self,
+                                     exploreCardDetail(items: [exploreArticleItem("a1")],
+                                                       hasMore: true,
+                                                       nextCursor: "cur"))
+        XCTAssertEqual(card.cardId, "c1")
+        XCTAssertEqual(card.items?.count, 1)
+        XCTAssertEqual(card.hasMore, true)
+        XCTAssertEqual(card.nextCursor, "cur")
 
         let feed = try decodeExplore(ExploreFeedPageDTO.self,
                                      exploreFeedPage(items: [exploreArticleItem("a2")],
@@ -166,9 +167,9 @@ final class ExploreDecodingTests: XCTestCase {
         XCTAssertEqual(dto.height, 0)
     }
 
-    func testTopicDetailDecodesDetailImageFieldsAndKeepsNilVersusEmpty() throws {
-        let withImages = try decodeExplore(ExploreTopicDetailDTO.self,
-                                           exploreTopicDetail(images: [exploreImage("https://example.com/detail.png",
+    func testCardDetailDecodesDetailImageFieldsAndKeepsNilVersusEmpty() throws {
+        let withImages = try decodeExplore(ExploreCardDetailDTO.self,
+                                           exploreCardDetail(images: [exploreImage("https://example.com/detail.png",
                                                                                     width: 1600,
                                                                                     height: 900)],
                                                               imageCount: 1,
@@ -179,16 +180,16 @@ final class ExploreDecodingTests: XCTestCase {
         XCTAssertEqual(withImages.imageCount, 1)
         XCTAssertEqual(withImages.imageLayout, "SINGLE")
 
-        let empty = try decodeExplore(ExploreTopicDetailDTO.self,
-                                      exploreTopicDetail(images: [],
+        let empty = try decodeExplore(ExploreCardDetailDTO.self,
+                                      exploreCardDetail(images: [],
                                                          imageCount: 0,
                                                          imageLayout: "SINGLE",
                                                          items: []))
         XCTAssertNotNil(empty.images, "显式空数组必须与字段缺失区分")
         XCTAssertEqual(empty.images?.count, 0)
 
-        let legacy = try decodeExplore(ExploreTopicDetailDTO.self,
-                                       exploreTopicDetail(items: []))
+        let legacy = try decodeExplore(ExploreCardDetailDTO.self,
+                                       exploreCardDetail(items: []))
         XCTAssertNil(legacy.images, "旧服务字段缺失必须为 nil")
         XCTAssertNil(legacy.imageCount)
         XCTAssertNil(legacy.imageLayout)

@@ -10,7 +10,7 @@ import Foundation
 /// 类型化路由命令：View 不得自行决定业务跳转。
 enum ExploreRouteCommand: Equatable {
     case article(ArticleRevisionRef)
-    case topic(TopicRevisionRef)
+    case card(CardRevisionRef)
     case web(URL)
     case native(ExploreNativeDestination)
 }
@@ -32,12 +32,12 @@ struct ExploreTargetResolver {
                 return .failure(.unavailable)
             }
             return .success(.article(ref))
-        case let .topic(ref):
-            guard !ref.topicId.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+        case let .card(ref):
+            guard !ref.cardId.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
                   !ref.revisionId.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
                 return .failure(.unavailable)
             }
-            return .success(.topic(ref))
+            return .success(.card(ref))
         case let .h5(url):
             guard ExploreWebPolicy.isAllowedH5URL(url) else {
                 return .failure(.insecureURL)

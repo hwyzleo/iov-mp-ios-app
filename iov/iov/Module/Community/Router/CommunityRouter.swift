@@ -20,13 +20,13 @@ struct CommunityRouter: RouterProtocol {
 extension CommunityRouter {
     enum ScreenType: RouterScreenProtocol {
         case article(articleId: String, revisionId: String)
-        case topic(topicId: String, revisionId: String)
+        case card(cardId: String, revisionId: String)
         case web(URL)
         case nativeOrderDetail(orderNo: String)
 
         var routeType: RouterScreenPresentationType {
             switch self {
-            case .article, .topic, .web, .nativeOrderDetail:
+            case .article, .card, .web, .nativeOrderDetail:
                 return .navigationLink
             }
         }
@@ -38,8 +38,8 @@ extension CommunityRouter {
         case let .article(articleId, revisionId):
             CommunityArticleView.build(articleId: articleId, revisionId: revisionId)
                 .navigationBarHidden(true)
-        case let .topic(topicId, revisionId):
-            CommunityTopicView.build(topicId: topicId, revisionId: revisionId)
+        case let .card(cardId, revisionId):
+            CommunityCardView.build(cardId: cardId, revisionId: revisionId)
                 .navigationBarHidden(true)
         case let .web(url):
             ExploreManagedWebView(url: url)

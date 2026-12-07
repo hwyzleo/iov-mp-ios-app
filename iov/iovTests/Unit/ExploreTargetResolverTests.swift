@@ -13,16 +13,16 @@ final class ExploreTargetResolverTests: XCTestCase {
 
     private let resolver = ExploreTargetResolver()
 
-    func testArticleAndTopicRequireBothIdentifiers() {
+    func testArticleAndCardRequireBothIdentifiers() {
         let article = ArticleRevisionRef(articleId: "a1", revisionId: "r1")
         XCTAssertEqual(resolver.resolve(.article(article)), .success(.article(article)))
 
         let emptyArticle = ArticleRevisionRef(articleId: " ", revisionId: "r1")
         XCTAssertEqual(resolver.resolve(.article(emptyArticle)), .failure(.unavailable))
 
-        let topic = TopicRevisionRef(topicId: "t1", revisionId: "tr1")
-        XCTAssertEqual(resolver.resolve(.topic(topic)), .success(.topic(topic)))
-        XCTAssertEqual(resolver.resolve(.topic(TopicRevisionRef(topicId: "t1", revisionId: ""))),
+        let card = CardRevisionRef(cardId: "c1", revisionId: "cr1")
+        XCTAssertEqual(resolver.resolve(.card(card)), .success(.card(card)))
+        XCTAssertEqual(resolver.resolve(.card(CardRevisionRef(cardId: "c1", revisionId: ""))),
                        .failure(.unavailable))
     }
 

@@ -45,7 +45,7 @@ protocol CommunityModelActionProtocol: MviModelActionProtocol {
 
 protocol CommunityModelRouterProtocol: MviModelRouterProtocol {
     func routeToArticle(ref: ArticleRevisionRef)
-    func routeToTopic(ref: TopicRevisionRef)
+    func routeToCard(ref: CardRevisionRef)
     func routeToWeb(url: URL)
     func routeToNative(_ destination: ExploreNativeDestination)
 }

@@ -241,18 +241,18 @@
 		BFA188902C841FCF004D625D /* CommunitySubjectTypes.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA1888F2C841FCF004D625D /* CommunitySubjectTypes.swift */; };
 		BFA188922C841FEA004D625D /* CommunitySubjectModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA188912C841FEA004D625D /* CommunitySubjectModel.swift */; };
 		BFA188952C84200E004D625D /* CommunitySubjectRouter.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA188942C84200E004D625D /* CommunitySubjectRouter.swift */; };
-		BFA188992C84204B004D625D /* CommunityTopicView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA188982C84204B004D625D /* CommunityTopicView.swift */; };
-		BFA1889C2C84206D004D625D /* CommunityTopicIntentProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA1889B2C84206D004D625D /* CommunityTopicIntentProtocol.swift */; };
-		BFA1889F2C84208A004D625D /* CommunityTopicModelProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA1889E2C84208A004D625D /* CommunityTopicModelProtocol.swift */; };
-		BFA188A12C84209D004D625D /* CommunityTopicTypes.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA188A02C84209D004D625D /* CommunityTopicTypes.swift */; };
-		BFA188A32C8420B6004D625D /* CommunityTopicModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA188A22C8420B6004D625D /* CommunityTopicModel.swift */; };
-		BFA188A62C8420D9004D625D /* CommunityTopicRouter.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA188A52C8420D9004D625D /* CommunityTopicRouter.swift */; };
+		BFA188992C84204B004D625D /* CommunityCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA188982C84204B004D625D /* CommunityCardView.swift */; };
+		BFA1889C2C84206D004D625D /* CommunityCardIntentProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA1889B2C84206D004D625D /* CommunityCardIntentProtocol.swift */; };
+		BFA1889F2C84208A004D625D /* CommunityCardModelProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA1889E2C84208A004D625D /* CommunityCardModelProtocol.swift */; };
+		BFA188A12C84209D004D625D /* CommunityCardTypes.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA188A02C84209D004D625D /* CommunityCardTypes.swift */; };
+		BFA188A32C8420B6004D625D /* CommunityCardModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA188A22C8420B6004D625D /* CommunityCardModel.swift */; };
+		BFA188A62C8420D9004D625D /* CommunityCardRouter.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA188A52C8420D9004D625D /* CommunityCardRouter.swift */; };
 		BFA188A82C8420FF004D625D /* CommunityArticleView+Build.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA188A72C8420FF004D625D /* CommunityArticleView+Build.swift */; };
 		BFA188AA2C842118004D625D /* CommunityArticleIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA188A92C842118004D625D /* CommunityArticleIntent.swift */; };
 		BFA188AC2C84214A004D625D /* CommunitySubjectView+Build.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA188AB2C84214A004D625D /* CommunitySubjectView+Build.swift */; };
 		BFA188AE2C842160004D625D /* CommunitySubjectIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA188AD2C842160004D625D /* CommunitySubjectIntent.swift */; };
-		BFA188B02C842188004D625D /* CommunityTopicView+Build.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA188AF2C842188004D625D /* CommunityTopicView+Build.swift */; };
-		BFA188B22C84219B004D625D /* CommunityTopicIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA188B12C84219B004D625D /* CommunityTopicIntent.swift */; };
+		BFA188B02C842188004D625D /* CommunityCardView+Build.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA188AF2C842188004D625D /* CommunityCardView+Build.swift */; };
+		BFA188B22C84219B004D625D /* CommunityCardIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA188B12C84219B004D625D /* CommunityCardIntent.swift */; };
 		BFA188B62C84220C004D625D /* LabelTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA188B52C84220C004D625D /* LabelTabView.swift */; };
 		BFA188B82C842237004D625D /* CommunitySubjectView_Articles.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA188B72C842237004D625D /* CommunitySubjectView_Articles.swift */; };
 		BFA188BA2C842259004D625D /* CommunityPage_Article.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA188B92C842259004D625D /* CommunityPage_Article.swift */; };
@@ -850,18 +850,18 @@
 		BFA1888F2C841FCF004D625D /* CommunitySubjectTypes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommunitySubjectTypes.swift; sourceTree = "<group>"; };
 		BFA188912C841FEA004D625D /* CommunitySubjectModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommunitySubjectModel.swift; sourceTree = "<group>"; };
 		BFA188942C84200E004D625D /* CommunitySubjectRouter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommunitySubjectRouter.swift; sourceTree = "<group>"; };
-		BFA188982C84204B004D625D /* CommunityTopicView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommunityTopicView.swift; sourceTree = "<group>"; };
-		BFA1889B2C84206D004D625D /* CommunityTopicIntentProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommunityTopicIntentProtocol.swift; sourceTree = "<group>"; };
-		BFA1889E2C84208A004D625D /* CommunityTopicModelProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommunityTopicModelProtocol.swift; sourceTree = "<group>"; };
-		BFA188A02C84209D004D625D /* CommunityTopicTypes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommunityTopicTypes.swift; sourceTree = "<group>"; };
-		BFA188A22C8420B6004D625D /* CommunityTopicModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommunityTopicModel.swift; sourceTree = "<group>"; };
-		BFA188A52C8420D9004D625D /* CommunityTopicRouter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommunityTopicRouter.swift; sourceTree = "<group>"; };
+		BFA188982C84204B004D625D /* CommunityCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommunityCardView.swift; sourceTree = "<group>"; };
+		BFA1889B2C84206D004D625D /* CommunityCardIntentProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommunityCardIntentProtocol.swift; sourceTree = "<group>"; };
+		BFA1889E2C84208A004D625D /* CommunityCardModelProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommunityCardModelProtocol.swift; sourceTree = "<group>"; };
+		BFA188A02C84209D004D625D /* CommunityCardTypes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommunityCardTypes.swift; sourceTree = "<group>"; };
+		BFA188A22C8420B6004D625D /* CommunityCardModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommunityCardModel.swift; sourceTree = "<group>"; };
+		BFA188A52C8420D9004D625D /* CommunityCardRouter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommunityCardRouter.swift; sourceTree = "<group>"; };
 		BFA188A72C8420FF004D625D /* CommunityArticleView+Build.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CommunityArticleView+Build.swift"; sourceTree = "<group>"; };
 		BFA188A92C842118004D625D /* CommunityArticleIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommunityArticleIntent.swift; sourceTree = "<group>"; };
 		BFA188AB2C84214A004D625D /* CommunitySubjectView+Build.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CommunitySubjectView+Build.swift"; sourceTree = "<group>"; };
 		BFA188AD2C842160004D625D /* CommunitySubjectIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommunitySubjectIntent.swift; sourceTree = "<group>"; };
-		BFA188AF2C842188004D625D /* CommunityTopicView+Build.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CommunityTopicView+Build.swift"; sourceTree = "<group>"; };
-		BFA188B12C84219B004D625D /* CommunityTopicIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommunityTopicIntent.swift; sourceTree = "<group>"; };
+		BFA188AF2C842188004D625D /* CommunityCardView+Build.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CommunityCardView+Build.swift"; sourceTree = "<group>"; };
+		BFA188B12C84219B004D625D /* CommunityCardIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommunityCardIntent.swift; sourceTree = "<group>"; };
 		BFA188B52C84220C004D625D /* LabelTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LabelTabView.swift; sourceTree = "<group>"; };
 		BFA188B72C842237004D625D /* CommunitySubjectView_Articles.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommunitySubjectView_Articles.swift; sourceTree = "<group>"; };
 		BFA188B92C842259004D625D /* CommunityPage_Article.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommunityPage_Article.swift; sourceTree = "<group>"; };
@@ -1655,7 +1655,7 @@
 			children = (
 				BFA187AA2C840AFC004D625D /* Article */,
 				BFA188852C841F5A004D625D /* Subject */,
-				BFA188962C842035004D625D /* Topic */,
+				BFA188962C842035004D625D /* Card */,
 			);
 			path = Sub;
 			sourceTree = "<group>";
@@ -2214,23 +2214,23 @@
 			path = Router;
 			sourceTree = "<group>";
 		};
-		BFA188962C842035004D625D /* Topic */ = {
+		BFA188962C842035004D625D /* Card */ = {
 			isa = PBXGroup;
 			children = (
-				BFA188A02C84209D004D625D /* CommunityTopicTypes.swift */,
+				BFA188A02C84209D004D625D /* CommunityCardTypes.swift */,
 				BFA1889D2C84207E004D625D /* Model */,
 				BFA188972C84203E004D625D /* View */,
 				BFA1889A2C84205D004D625D /* Intent */,
 				BFA188A42C8420CA004D625D /* Router */,
 			);
-			path = Topic;
+			path = Card;
 			sourceTree = "<group>";
 		};
 		BFA188972C84203E004D625D /* View */ = {
 			isa = PBXGroup;
 			children = (
-				BFA188982C84204B004D625D /* CommunityTopicView.swift */,
-				BFA188AF2C842188004D625D /* CommunityTopicView+Build.swift */,
+				BFA188982C84204B004D625D /* CommunityCardView.swift */,
+				BFA188AF2C842188004D625D /* CommunityCardView+Build.swift */,
 			);
 			path = View;
 			sourceTree = "<group>";
@@ -2238,8 +2238,8 @@
 		BFA1889A2C84205D004D625D /* Intent */ = {
 			isa = PBXGroup;
 			children = (
-				BFA1889B2C84206D004D625D /* CommunityTopicIntentProtocol.swift */,
-				BFA188B12C84219B004D625D /* CommunityTopicIntent.swift */,
+				BFA1889B2C84206D004D625D /* CommunityCardIntentProtocol.swift */,
+				BFA188B12C84219B004D625D /* CommunityCardIntent.swift */,
 			);
 			path = Intent;
 			sourceTree = "<group>";
@@ -2247,8 +2247,8 @@
 		BFA1889D2C84207E004D625D /* Model */ = {
 			isa = PBXGroup;
 			children = (
-				BFA1889E2C84208A004D625D /* CommunityTopicModelProtocol.swift */,
-				BFA188A22C8420B6004D625D /* CommunityTopicModel.swift */,
+				BFA1889E2C84208A004D625D /* CommunityCardModelProtocol.swift */,
+				BFA188A22C8420B6004D625D /* CommunityCardModel.swift */,
 			);
 			path = Model;
 			sourceTree = "<group>";
@@ -2256,7 +2256,7 @@
 		BFA188A42C8420CA004D625D /* Router */ = {
 			isa = PBXGroup;
 			children = (
-				BFA188A52C8420D9004D625D /* CommunityTopicRouter.swift */,
+				BFA188A52C8420D9004D625D /* CommunityCardRouter.swift */,
 			);
 			path = Router;
 			sourceTree = "<group>";
@@ -3847,7 +3847,7 @@
 				BFA189A22C843008004D625D /* MyRightsView.swift in Sources */,
 				BF554B112CD34B5E0025E7D4 /* DealershipIntentProtocol.swift in Sources */,
 				BFA1893F2C842A7C004D625D /* MySettingAccountBindingRouter.swift in Sources */,
-				BFA188992C84204B004D625D /* CommunityTopicView.swift in Sources */,
+				BFA188992C84204B004D625D /* CommunityCardView.swift in Sources */,
 				BFA189252C842906004D625D /* MySettingAccountSecurityRouter.swift in Sources */,
 				BFA189E02C8432B7004D625D /* MyInviteIntent.swift in Sources */,
 				BF554B0D2CD34AE20025E7D4 /* DealershipPage.swift in Sources */,
@@ -3883,7 +3883,7 @@
 				BF3CA3302CC4DBDF006CD801 /* VehicleOrderDetailPage_EarnestMoneyPaid.swift in Sources */,
 				BFA189472C842B1D004D625D /* MySettingPrivillegeView.swift in Sources */,
 				BFA189B22C8430A5004D625D /* MyRightsView+Build.swift in Sources */,
-				BFA1889F2C84208A004D625D /* CommunityTopicModelProtocol.swift in Sources */,
+				BFA1889F2C84208A004D625D /* CommunityCardModelProtocol.swift in Sources */,
 				BF554B132CD34B780025E7D4 /* DealershipIntent.swift in Sources */,
 				BF554B192CD358DC0025E7D4 /* DeliveryCenterIntentProtocol.swift in Sources */,
 				BFA187B32C840D85004D625D /* CommunityArticleModelProtocol.swift in Sources */,
@@ -3988,7 +3988,7 @@
 				BF3CA3102CBB7F57006CD801 /* VehicleOrderDetailIntentProtocol.swift in Sources */,
 				BFA189672C842D09004D625D /* MySettingCommunityConventionView.swift in Sources */,
 				BFA1890D2C8427DD004D625D /* MySettingAccountChangeModel.swift in Sources */,
-				BFA188A62C8420D9004D625D /* CommunityTopicRouter.swift in Sources */,
+				BFA188A62C8420D9004D625D /* CommunityCardRouter.swift in Sources */,
 				BFA18A6A2C843CB7004D625D /* MviActionProcessor.swift in Sources */,
 				BFA1878E2C832D27004D625D /* MviIntentProtocol.swift in Sources */,
 				BFA244242CDB8D5100AAAB6F /* SecurityManager.swift in Sources */,
@@ -4012,7 +4012,7 @@
 				BFA188162C8413CC004D625D /* LoginIntent.swift in Sources */,
 				BFA1896C2C842D56004D625D /* MySettingPrivacyAgreementView.swift in Sources */,
 				BFA188E02C842521004D625D /* MySettingProfileView.swift in Sources */,
-				BFA1889C2C84206D004D625D /* CommunityTopicIntentProtocol.swift in Sources */,
+				BFA1889C2C84206D004D625D /* CommunityCardIntentProtocol.swift in Sources */,
 				BF8914A82F6549F600A3F0FE /* MarketingService.swift in Sources */,
 				BFAA00042F9A000100A3F0FE /* PaymentFlowService.swift in Sources */,
 				BFA188F12C842607004D625D /* ImagePicker.swift in Sources */,
@@ -4073,7 +4073,7 @@
 				BFA187FD2C84125B004D625D /* MyModel.swift in Sources */,
 				BFA189542C842BA7004D625D /* MySettingPrivillegeRouter.swift in Sources */,
 				BFA188682C841BB3004D625D /* NetworkManager.swift in Sources */,
-				BFA188A12C84209D004D625D /* CommunityTopicTypes.swift in Sources */,
+				BFA188A12C84209D004D625D /* CommunityCardTypes.swift in Sources */,
 				BFA188562C841A1B004D625D /* RealmManager.swift in Sources */,
 				AABB00110000000000000001 /* MarketingRoute.swift in Sources */,
 				BFADC2EC2CB387A800834608 /* MarketingIndexModelProtocol.swift in Sources */,
@@ -4101,7 +4101,7 @@
 				BF95DD192FCF1E6F0008EF8C /* ModelVariantSelectionModel.swift in Sources */,
 				BFA189D52C84323F004D625D /* MyInviteModelProtocol.swift in Sources */,
 				BF3CA30C2CBB6009006CD801 /* MarketingIndexPage_NoOrder.swift in Sources */,
-				BFA188B02C842188004D625D /* CommunityTopicView+Build.swift in Sources */,
+				BFA188B02C842188004D625D /* CommunityCardView+Build.swift in Sources */,
 				BFA18A6E2C843D33004D625D /* DataExtension.swift in Sources */,
 				BFA18A4C2C8438BA004D625D /* BluetoothApi.swift in Sources */,
 				BFA18A482C84387E004D625D /* VehiclePage+Build.swift in Sources */,
@@ -4119,7 +4119,7 @@
 				BF95DD202FCF1E8B0008EF8C /* ModelVariantSelectionPage.swift in Sources */,
 				BF95DD212FCF1E8B0008EF8C /* ModelVariantSelectionPage+Build.swift in Sources */,
 				BF3CA30E2CBB7EB9006CD801 /* VehicleOrderDetailPage.swift in Sources */,
-				BFA188A32C8420B6004D625D /* CommunityTopicModel.swift in Sources */,
+				BFA188A32C8420B6004D625D /* CommunityCardModel.swift in Sources */,
 				BFA188212C8414F3004D625D /* Theme.swift in Sources */,
 				BFA1899C2C842FB3004D625D /* MyPointsView+Build.swift in Sources */,
 				BFA18A552C843955004D625D /* MallModelProtocol.swift in Sources */,
@@ -4175,7 +4175,7 @@
 				BFA18A212C84362C004D625D /* ServiceIntent.swift in Sources */,
 				BF24BB6F2C9E8DA7007519B4 /* CircularImageButton.swift in Sources */,
 				BFA189FC2C843406004D625D /* ChargingPileIntentProtocol.swift in Sources */,
-				BFA188B22C84219B004D625D /* CommunityTopicIntent.swift in Sources */,
+				BFA188B22C84219B004D625D /* CommunityCardIntent.swift in Sources */,
 				BFA18A702C843D48004D625D /* StringExtension.swift in Sources */,
 				BFA18A752C843DC3004D625D /* TextIFieldtem.swift in Sources */,
 				BFA189C02C843137004D625D /* MyOrderTypes.swift in Sources */,

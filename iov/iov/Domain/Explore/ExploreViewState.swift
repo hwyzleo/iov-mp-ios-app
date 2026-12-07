@@ -45,37 +45,36 @@ struct ArticleRevisionRef: Hashable {
     let revisionId: String
 }
 
-struct TopicRevisionRef: Hashable {
-    let topicId: String
+/// 卡片详情目标（MKT-CMS-DSN-CR-006：TOPIC 目标统一为 CARD）
+struct CardRevisionRef: Hashable {
+    let cardId: String
     let revisionId: String
 }
 
 /// 条目目标：仅做结构化映射；HTTPS / NATIVE 白名单校验由 `ExploreTargetResolver` 负责。
 enum ExploreTargetViewState: Equatable {
     case article(ArticleRevisionRef)
-    case topic(TopicRevisionRef)
+    case card(CardRevisionRef)
     case h5(URL)
     case native(routeCode: String, params: [String: String])
     case invalid
 }
 
-// MARK: - 组件条目
+// MARK: - 卡片条目
 
-struct ExploreBannerItemViewState: Identifiable, Equatable {
+/// 统一卡片条目（CARD）：轮播 / 宫格 / 横向滑动 / 左图右文共用同一快照。
+struct ExploreCardItemViewState: Identifiable, Equatable {
     let id: String
-    let title: String?
-    /// 焦点大图副标题：CMS `summary` 有值时才渲染，缺失不占位
-    let subtitle: String?
-    let image: ExploreImageViewState?
-    let target: ExploreTargetViewState
-}
-
-struct ExploreTopicItemViewState: Identifiable, Equatable {
-    let id: String
-    let topicId: String?
+    let cardId: String
+    let revisionId: String
     let name: String?
     let summary: String?
+    /// 封面始终取完整图集首图；详情图集见 `images`
     let cover: ExploreImageViewState?
+    /// 详情可见图集（showInDetail=true 子集）
+    let images: [ExploreImageViewState]
+    let imageCount: Int
+    let imageLayout: ExploreImageLayout?
     let target: ExploreTargetViewState
 }
 
@@ -105,20 +104,19 @@ struct ExploreArticleCardViewState: Identifiable, Equatable {
 
 // MARK: - 组件
 
-enum ExploreTopicGridStyle: Equatable {
+/// CARD_GRID 展示样式：内容类型与展示形态解耦（MKT-CMS-DSN-CR-006）
+enum ExploreCardGridStyle: Equatable {
+    case carousel
     case adaptiveGrid(columns: Int)
     case horizontalScroll
     case imageTextList
 }
 
-struct ExploreBannerComponentViewState: Equatable {
+struct ExploreCardGridComponentViewState: Equatable {
+    let style: ExploreCardGridStyle
+    /// 轮播间隔（秒），仅 CAROUSEL 使用；其余样式忽略
     let intervalSeconds: Int
-    let items: [ExploreBannerItemViewState]
-}
-
-struct ExploreTopicGridComponentViewState: Equatable {
-    let style: ExploreTopicGridStyle
-    let items: [ExploreTopicItemViewState]
+    let items: [ExploreCardItemViewState]
 }
 
 struct ExploreArticleFeedComponentViewState: Equatable {
@@ -128,8 +126,7 @@ struct ExploreArticleFeedComponentViewState: Equatable {
 }
 
 enum ExploreComponentContentViewState: Equatable {
-    case banner(ExploreBannerComponentViewState)
-    case topicGrid(ExploreTopicGridComponentViewState)
+    case cardGrid(ExploreCardGridComponentViewState)
     case articleFeed(ExploreArticleFeedComponentViewState)
     case unknown
 }
@@ -200,10 +197,11 @@ struct ExploreArticleDetailViewState: Equatable {
     }
 }
 
-// MARK: - 专题详情
+// MARK: - 卡片详情
 
-struct ExploreTopicDetailViewState: Equatable {
-    let topicId: String
+/// 统一卡片详情（原专题详情，MKT-CMS-DSN-CR-006 收敛为卡片）。
+struct ExploreCardDetailViewState: Equatable {
+    let cardId: String
     let revisionId: String
     let name: String?
     let summary: String?
@@ -212,6 +210,8 @@ struct ExploreTopicDetailViewState: Equatable {
     let images: [ExploreImageViewState]
     let imageCount: Int
     let imageLayout: ExploreImageLayout?
+    /// 卡片跳转目标（为空时服务端回退为卡片自身详情）
+    let target: ExploreTargetViewState
     let items: [ExploreArticleCardViewState]
     let hasMore: Bool
     let nextCursor: String?

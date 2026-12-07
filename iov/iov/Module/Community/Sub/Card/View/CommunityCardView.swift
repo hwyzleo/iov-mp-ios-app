@@ -1,16 +1,16 @@
 //
-//  CommunityTopicView.swift
+//  CommunityCardView.swift
 //  iov
 //
-//  Created by hwyz_leo on 2024/9/1.
+//  Created by CR IOS-APP-DSN-CR-013 on 2026/12/7.
 //
 
 import SwiftUI
 
-struct CommunityTopicView: View {
-    @StateObject var container: MviContainer<CommunityTopicIntentProtocol, CommunityTopicModelStateProtocol>
-    private var intent: CommunityTopicIntentProtocol { container.intent }
-    private var state: CommunityTopicModelStateProtocol { container.model }
+struct CommunityCardView: View {
+    @StateObject var container: MviContainer<CommunityCardIntentProtocol, CommunityCardModelStateProtocol>
+    private var intent: CommunityCardIntentProtocol { container.intent }
+    private var state: CommunityCardModelStateProtocol { container.model }
 
     var body: some View {
         ZStack(alignment: .top) {
@@ -21,8 +21,8 @@ struct CommunityTopicView: View {
                     .tint(AppTheme.colors.brand)
                     .scaleEffect(1.6)
             case .content:
-                if let topic = state.topic {
-                    content(topic)
+                if let card = state.card {
+                    content(card)
                 }
             case let .error(failure):
                 error(failure)
@@ -49,30 +49,30 @@ struct CommunityTopicView: View {
         .onAppear {
             intent.viewOnAppear()
         }
-        .modifier(CommunityTopicRouter(
+        .modifier(CommunityCardRouter(
             subjects: state.routerSubject,
             intent: intent
         ))
     }
 
     @ViewBuilder
-    private func content(_ topic: ExploreTopicDetailViewState) -> some View {
+    private func content(_ card: ExploreCardDetailViewState) -> some View {
         VStack(spacing: 0) {
-            // 顶部栏直接展示当前专题标题，不再固定「专题」
-            if let name = topic.name, !name.isEmpty {
+            // 顶部栏直接展示当前卡片标题，不再固定「专题」
+            if let name = card.name, !name.isEmpty {
                 TopBackTitleBar(title: name)
             } else {
-                TopBackTitleBar(titleLocal: L10n.explore_topic_title)
+                TopBackTitleBar(titleLocal: L10n.explore_card_title)
             }
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
-                    // 专题详情顶部：单图直显，多图轮播（不再按 imageLayout 平铺）
-                    if !topic.galleryImages.isEmpty {
-                        ExploreMediaCarousel(images: topic.galleryImages,
-                                             accessibilityLabel: topic.name)
+                    // 卡片详情顶部：单图直显，多图轮播（不再按 imageLayout 平铺）
+                    if !card.galleryImages.isEmpty {
+                        ExploreMediaCarousel(images: card.galleryImages,
+                                             accessibilityLabel: card.name)
                     }
 
-                    let summary = topic.summary?.trimmingCharacters(in: .whitespacesAndNewlines)
+                    let summary = card.summary?.trimmingCharacters(in: .whitespacesAndNewlines)
                     if let summary = summary, !summary.isEmpty {
                         Text(summary)
                             .font(AppTheme.fonts.body)
@@ -80,19 +80,19 @@ struct CommunityTopicView: View {
                     }
 
                     // 摘要与文章列表之间增加行间距与分割线
-                    if let summary = summary, !summary.isEmpty, !topic.items.isEmpty {
+                    if let summary = summary, !summary.isEmpty, !card.items.isEmpty {
                         Rectangle()
                             .fill(AppTheme.colors.border)
                             .frame(height: 1)
                             .padding(.top, 4)
                     }
 
-                    ForEach(topic.items) { item in
-                        ExploreTopicArticleRow(item: item,
+                    ForEach(card.items) { item in
+                        ExploreCardArticleRow(item: item,
                                               action: { intent.onTapItem(target: $0) })
                     }
 
-                    if topic.hasMore {
+                    if card.hasMore {
                         if state.isLoadingMore {
                             ProgressView()
                                 .progressViewStyle(.circular)
@@ -120,7 +120,7 @@ struct CommunityTopicView: View {
 
     private func error(_ failure: ExploreFailure) -> some View {
         VStack(spacing: 0) {
-            TopBackTitleBar(titleLocal: L10n.explore_topic_title)
+            TopBackTitleBar(titleLocal: L10n.explore_card_title)
             ExploreStatusView(icon: "square.stack.3d.up",
                               message: failure.localizedKey,
                               actionTitle: L10n.explore_retry,

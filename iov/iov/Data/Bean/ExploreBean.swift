@@ -64,7 +64,7 @@ struct ExploreComponentDTO: Codable {
     }
 }
 
-/// 条目：ARTICLE / BANNER / TOPIC 字段并集，全部按可选处理
+/// 条目：ARTICLE / CARD 字段并集，全部按可选处理。
 struct ExploreItemDTO: Codable {
     var schemaVersion: Int?
     var itemType: String?
@@ -91,12 +91,8 @@ struct ExploreItemDTO: Codable {
     var likeCount: Int?
     var commentCount: Int?
 
-    // BANNER
-    var bannerId: String?
-    var image: ExploreImageDTO?
-
-    // TOPIC
-    var topicId: String?
+    // CARD
+    var cardId: String?
     var name: String?
 
     enum CodingKeys: String, CodingKey {
@@ -104,8 +100,7 @@ struct ExploreItemDTO: Codable {
         case articleId, revisionId, sourceType, title, summary, cover, images
         case imageCount, imageLayout, authorName, authorAvatarUrl, displayAt
         case authorBadge, likeCount, commentCount
-        case bannerId, image
-        case topicId, name
+        case cardId, name
     }
 }
 
@@ -127,13 +122,13 @@ struct ExploreTargetDTO: Codable {
     var type: String?
     var articleId: String?
     var revisionId: String?
-    var topicId: String?
+    var cardId: String?
     var url: String?
     var routeCode: String?
     var params: [String: String]?
 
     enum CodingKeys: String, CodingKey {
-        case type, articleId, revisionId, topicId, url, routeCode, params
+        case type, articleId, revisionId, cardId, url, routeCode, params
     }
 
     init(from decoder: Decoder) throws {
@@ -141,7 +136,7 @@ struct ExploreTargetDTO: Codable {
         type = try container.decodeIfPresent(String.self, forKey: .type)
         articleId = try container.decodeIfPresent(String.self, forKey: .articleId)
         revisionId = try container.decodeIfPresent(String.self, forKey: .revisionId)
-        topicId = try container.decodeIfPresent(String.self, forKey: .topicId)
+        cardId = try container.decodeIfPresent(String.self, forKey: .cardId)
         url = try container.decodeIfPresent(String.self, forKey: .url)
         routeCode = try container.decodeIfPresent(String.self, forKey: .routeCode)
         // 参数必须是字符串键值；非法结构只让目标不可解析，不让整页解析失败
@@ -179,10 +174,11 @@ struct ExploreArticleDetailDTO: Codable {
     }
 }
 
-// MARK: - 专题详情
+// MARK: - 卡片详情
 
-struct ExploreTopicDetailDTO: Codable {
-    var topicId: String?
+/// 统一卡片详情（`GET /api/mobile/explore/v1/cards/{cardId}/revisions/{revisionId}`）
+struct ExploreCardDetailDTO: Codable {
+    var cardId: String?
     var revisionId: String?
     var name: String?
     var summary: String?
@@ -197,7 +193,7 @@ struct ExploreTopicDetailDTO: Codable {
     var nextCursor: String?
 
     enum CodingKeys: String, CodingKey {
-        case topicId, revisionId, name, summary, cover
+        case cardId, revisionId, name, summary, cover
         case images, imageCount, imageLayout
         case target, items, hasMore, nextCursor
     }

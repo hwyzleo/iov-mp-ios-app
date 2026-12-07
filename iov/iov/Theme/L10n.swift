@@ -123,7 +123,7 @@ struct L10n {
     static let explore_web_title = LocalizedStringKey("explore_web_title")
     static let explore_web_unavailable = LocalizedStringKey("explore_web_unavailable")
     static let explore_article_title = LocalizedStringKey("explore_article_title")
-    static let explore_topic_title = LocalizedStringKey("explore_topic_title")
+    static let explore_card_title = LocalizedStringKey("explore_card_title")
     static let explore_article_unavailable = LocalizedStringKey("explore_article_unavailable")
     static let explore_error_network = LocalizedStringKey("explore_error_network")
     static let explore_error_service_unavailable = LocalizedStringKey("explore_error_service_unavailable")

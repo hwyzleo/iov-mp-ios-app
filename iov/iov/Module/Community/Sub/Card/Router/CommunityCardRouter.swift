@@ -1,32 +1,32 @@
 //
-//  CommunityTopicRouter.swift
+//  CommunityCardRouter.swift
 //  iov
 //
-//  Created by hwyz_leo on 2024/9/1.
+//  Created by CR IOS-APP-DSN-CR-013 on 2026/12/7.
 //
 
 import SwiftUI
 
-struct CommunityTopicRouter: RouterProtocol {
+struct CommunityCardRouter: RouterProtocol {
     typealias RouterScreenType = ScreenType
     typealias RouterAlertType = AlertScreen
 
     let subjects: Subjects
-    let intent: CommunityTopicIntentProtocol
+    let intent: CommunityCardIntentProtocol
 }
 
 // MARK: - Navigation Screens
 
-extension CommunityTopicRouter {
+extension CommunityCardRouter {
     enum ScreenType: RouterScreenProtocol {
         case article(articleId: String, revisionId: String)
-        case topic(topicId: String, revisionId: String)
+        case card(cardId: String, revisionId: String)
         case web(URL)
         case nativeOrderDetail(orderNo: String)
 
         var routeType: RouterScreenPresentationType {
             switch self {
-            case .article, .topic, .web, .nativeOrderDetail:
+            case .article, .card, .web, .nativeOrderDetail:
                 return .navigationLink
             }
         }
@@ -38,8 +38,8 @@ extension CommunityTopicRouter {
         case let .article(articleId, revisionId):
             CommunityArticleView.build(articleId: articleId, revisionId: revisionId)
                 .navigationBarHidden(true)
-        case let .topic(topicId, revisionId):
-            CommunityTopicView.build(topicId: topicId, revisionId: revisionId)
+        case let .card(cardId, revisionId):
+            CommunityCardView.build(cardId: cardId, revisionId: revisionId)
                 .navigationBarHidden(true)
         case let .web(url):
             ExploreManagedWebView(url: url)
@@ -55,7 +55,7 @@ extension CommunityTopicRouter {
 
 // MARK: - Alerts
 
-extension CommunityTopicRouter {
+extension CommunityCardRouter {
     enum AlertScreen: RouterAlertScreenProtocol {
         case defaultAlert(title: String, message: String?)
     }

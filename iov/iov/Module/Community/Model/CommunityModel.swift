@@ -192,8 +192,8 @@ extension CommunityModel: CommunityModelRouterProtocol {
         routerSubject.screen.send(.article(articleId: ref.articleId, revisionId: ref.revisionId))
     }
 
-    func routeToTopic(ref: TopicRevisionRef) {
-        routerSubject.screen.send(.topic(topicId: ref.topicId, revisionId: ref.revisionId))
+    func routeToCard(ref: CardRevisionRef) {
+        routerSubject.screen.send(.card(cardId: ref.cardId, revisionId: ref.revisionId))
     }
 
     func routeToWeb(url: URL) {

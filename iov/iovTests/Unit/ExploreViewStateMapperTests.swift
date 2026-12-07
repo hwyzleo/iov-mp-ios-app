@@ -16,7 +16,7 @@ final class ExploreViewStateMapperTests: XCTestCase {
     func testComponentsSortBySortNoAndKeepStableOrderForTies() throws {
         let payload = explorePage(channelCode: "recommend", components: [
             exploreFeedComponent("feed-b", sortNo: 2, items: []),
-            exploreBannerComponent("banner-a", sortNo: 1, items: []),
+            exploreCardComponent("banner-a", sortNo: 1, style: "CAROUSEL", items: []),
             exploreFeedComponent("feed-c", sortNo: 2, items: [])
         ])
         let page = try mapExplorePage(payload)
@@ -52,19 +52,20 @@ final class ExploreViewStateMapperTests: XCTestCase {
         XCTAssertEqual(missingFailure, .invalidResponse)
     }
 
-    // MARK: - Banner
+    // MARK: - 卡片轮播（CARD_GRID style=CAROUSEL）
 
-    func testBannerIntervalFallsBackToFiveSeconds() throws {
+    func testCarouselIntervalFallsBackToFiveSeconds() throws {
         func interval(_ raw: Int?) throws -> Int {
             let payload = explorePage(channelCode: "recommend",
-                                      components: [exploreBannerComponent("b1",
-                                                                          intervalSeconds: raw,
-                                                                          items: [])])
+                                      components: [exploreCardComponent("b1",
+                                                                        style: "CAROUSEL",
+                                                                        intervalSeconds: raw,
+                                                                        items: [])])
             let page = try mapExplorePage(payload)
-            guard case let .banner(banner) = page.components[0].content else {
+            guard case let .cardGrid(grid) = page.components[0].content else {
                 throw ExploreFailure.invalidResponse
             }
-            return banner.intervalSeconds
+            return grid.intervalSeconds
         }
         XCTAssertEqual(try interval(nil), 5)
         XCTAssertEqual(try interval(2), 5)
@@ -73,32 +74,36 @@ final class ExploreViewStateMapperTests: XCTestCase {
         XCTAssertEqual(try interval(10), 10)
     }
 
-    func testEmptyBannerItemsProduceEmptyComponentContent() throws {
+    func testEmptyCardItemsProduceEmptyComponentContent() throws {
         let payload = explorePage(channelCode: "recommend",
-                                  components: [exploreBannerComponent("b1", items: [])])
+                                  components: [exploreCardComponent("b1", style: "CAROUSEL", items: [])])
         let page = try mapExplorePage(payload)
-        guard case let .banner(banner) = page.components[0].content else {
-            return XCTFail("expected banner")
+        guard case let .cardGrid(grid) = page.components[0].content else {
+            return XCTFail("expected card grid")
         }
-        XCTAssertTrue(banner.items.isEmpty)
+        XCTAssertTrue(grid.items.isEmpty)
     }
 
-    // MARK: - 焦点大图副标题 / 卡片互动指标（CR-020）
+    // MARK: - 卡片名称摘要 / 卡片互动指标（CR-020）
 
-    func testBannerSubtitleComesFromItemSummary() throws {
+    func testCardNameAndSummaryComeFromSnapshot() throws {
         let payload = explorePage(channelCode: "recommend", components: [
-            exploreBannerComponent("b1", items: [
-                exploreBannerItem("i1", title: "尽享雪地之美", summary: "全地形雪地模式深度体验"),
-                exploreBannerItem("i2", title: "无副标题", summary: "  ")
+            exploreCardComponent("b1", style: "CAROUSEL", items: [
+                exploreCardItem("i1", name: "尽享雪地之美", summary: "全地形雪地模式深度体验"),
+                exploreCardItem("i2", name: "无摘要", summary: "  ")
             ])
         ])
         let page = try mapExplorePage(payload)
-        guard case let .banner(banner) = page.components[0].content else {
-            return XCTFail("expected banner")
+        guard case let .cardGrid(grid) = page.components[0].content else {
+            return XCTFail("expected card grid")
         }
-        XCTAssertEqual(banner.items[0].subtitle, "全地形雪地模式深度体验")
-        // 空白副标题按缺失处理，焦点卡不再残留空行
-        XCTAssertNil(banner.items[1].subtitle)
+        XCTAssertEqual(grid.items[0].name, "尽享雪地之美")
+        XCTAssertEqual(grid.items[0].summary, "全地形雪地模式深度体验")
+        XCTAssertEqual(grid.items[0].cardId, "i1")
+        XCTAssertEqual(grid.items[0].revisionId, "rev-i1")
+        XCTAssertEqual(grid.items[0].target, .card(CardRevisionRef(cardId: "i1", revisionId: "rev-i1")))
+        // 空白摘要按缺失处理，焦点卡不再残留空行
+        XCTAssertNil(grid.items[1].summary)
     }
 
     func testArticleCardMapsAuthorBadgeAndInteractionMetrics() throws {
@@ -157,21 +162,19 @@ final class ExploreViewStateMapperTests: XCTestCase {
         XCTAssertTrue(feed.items[0].hasInteractionMetrics)
     }
 
-    // MARK: - 专题样式
+    // MARK: - 卡片样式
 
-    func testTopicGridStylesAndColumnFallbacks() throws {
-        func grid(style: String?, columns: Int?) throws -> ExploreTopicGridStyle {
-            let type = style ?? "ADAPTIVE_GRID"
+    func testCardGridStylesAndColumnFallbacks() throws {
+        func grid(style: String?, columns: Int?) throws -> ExploreCardGridStyle {
             let payload = explorePage(channelCode: "recommend",
-                                      components: [exploreTopicComponent("t1",
-                                                                          style: style,
-                                                                          columns: columns,
-                                                                          items: [])])
+                                      components: [exploreCardComponent("t1",
+                                                                        style: style,
+                                                                        columns: columns,
+                                                                        items: [])])
             let page = try mapExplorePage(payload)
-            guard case let .topicGrid(grid) = page.components[0].content else {
+            guard case let .cardGrid(grid) = page.components[0].content else {
                 throw ExploreFailure.invalidResponse
             }
-            XCTAssertNotNil(type)
             return grid.style
         }
 
@@ -180,6 +183,7 @@ final class ExploreViewStateMapperTests: XCTestCase {
         XCTAssertEqual(try grid(style: "ADAPTIVE_GRID", columns: 3), .adaptiveGrid(columns: 3))
         XCTAssertEqual(try grid(style: "ADAPTIVE_GRID", columns: 4), .adaptiveGrid(columns: 4))
         XCTAssertEqual(try grid(style: "ADAPTIVE_GRID", columns: 5), .adaptiveGrid(columns: 4))
+        XCTAssertEqual(try grid(style: "CAROUSEL", columns: nil), .carousel)
         XCTAssertEqual(try grid(style: "HORIZONTAL_SCROLL", columns: 2), .horizontalScroll)
         XCTAssertEqual(try grid(style: "IMAGE_TEXT_LIST", columns: 3), .imageTextList)
         XCTAssertEqual(try grid(style: "FUTURE_STYLE", columns: 3), .adaptiveGrid(columns: 4))
@@ -192,17 +196,14 @@ final class ExploreViewStateMapperTests: XCTestCase {
             "itemId": "x"
         ]
         let payload = explorePage(channelCode: "recommend", components: [
-            exploreBannerComponent("b1", items: [unknownItem, exploreBannerItem("b1")]),
-            exploreTopicComponent("t1", items: [unknownItem, exploreTopicItem("t1")]),
+            exploreCardComponent("b1", style: "CAROUSEL", items: [unknownItem, exploreCardItem("b1")]),
             exploreFeedComponent("f1", items: [unknownItem, exploreArticleItem("a1")])
         ])
         let page = try mapExplorePage(payload)
         for component in page.components {
             switch component.content {
-            case let .banner(banner):
-                XCTAssertEqual(banner.items.map(\.id), ["b1"])
-            case let .topicGrid(grid):
-                XCTAssertEqual(grid.items.map(\.id), ["t1"])
+            case let .cardGrid(grid):
+                XCTAssertEqual(grid.items.map(\.id), ["b1"])
             case let .articleFeed(feed):
                 XCTAssertEqual(feed.items.map(\.id), ["a1"])
             case .unknown:
@@ -355,29 +356,29 @@ final class ExploreViewStateMapperTests: XCTestCase {
         }
     }
 
-    func testTopicDetailHasMoreRequiresCursorAndIdsMatch() throws {
-        let dto = try decodeExplore(ExploreTopicDetailDTO.self,
-                                    exploreTopicDetail(items: [exploreArticleItem("a1")],
-                                                       hasMore: true,
-                                                       nextCursor: nil))
-        let topic = try XCTUnwrap(try? ExploreViewStateMapper.mapTopicDetail(dto,
-                                                                             expectedTopicId: "t1",
-                                                                             expectedRevisionId: "rev-t1").get())
-        XCTAssertFalse(topic.hasMore, "hasMore 无游标时必须停止")
-        XCTAssertNil(topic.nextCursor)
+    func testCardDetailHasMoreRequiresCursorAndIdsMatch() throws {
+        let dto = try decodeExplore(ExploreCardDetailDTO.self,
+                                    exploreCardDetail(items: [exploreArticleItem("a1")],
+                                                      hasMore: true,
+                                                      nextCursor: nil))
+        let card = try XCTUnwrap(try? ExploreViewStateMapper.mapCardDetail(dto,
+                                                                           expectedCardId: "c1",
+                                                                           expectedRevisionId: "rev-c1").get())
+        XCTAssertFalse(card.hasMore, "hasMore 无游标时必须停止")
+        XCTAssertNil(card.nextCursor)
 
-        if case let .failure(failure) = ExploreViewStateMapper.mapTopicDetail(dto,
-                                                                              expectedTopicId: "other",
-                                                                              expectedRevisionId: "rev-t1") {
+        if case let .failure(failure) = ExploreViewStateMapper.mapCardDetail(dto,
+                                                                            expectedCardId: "other",
+                                                                            expectedRevisionId: "rev-c1") {
             XCTAssertEqual(failure, .invalidResponse)
         } else {
-            XCTFail("topic id mismatch must fail")
+            XCTFail("card id mismatch must fail")
         }
     }
 
-    // MARK: - 专题详情图集（TC-013-1 / TC-013-2 / TC-013-3）
+    // MARK: - 卡片详情图集（TC-013-1 / TC-013-2 / TC-013-3）
 
-    func testTopicDetailMapsOrderAndAllLayouts() throws {
+    func testCardDetailMapsOrderAndAllLayouts() throws {
         let cases: [(declared: String, count: Int, layout: ExploreImageLayout)] = [
             ("SINGLE", 1, .single),
             ("TWO_COLUMNS", 2, .twoColumns),
@@ -388,134 +389,134 @@ final class ExploreViewStateMapperTests: XCTestCase {
         ]
         for item in cases {
             let images = (1...item.count).map { exploreImage("https://example.com/\($0).png") }
-            let topic = try mapTopic(exploreTopicDetail(cover: exploreImage("https://example.com/card.png"),
+            let card = try mapCard(exploreCardDetail(cover: exploreImage("https://example.com/card.png"),
                                                         images: images,
                                                         imageCount: item.count,
                                                         imageLayout: item.declared,
                                                         items: [exploreArticleItem("a1")]))
-            XCTAssertEqual(topic.images.map(\.url?.lastPathComponent),
+            XCTAssertEqual(card.images.map(\.url?.lastPathComponent),
                            (1...item.count).map { "\($0).png" },
                            "order must follow server: \(item.declared)")
-            XCTAssertEqual(topic.imageCount, item.count)
-            XCTAssertEqual(topic.imageLayout, item.layout, item.declared)
-            XCTAssertEqual(topic.items.map(\.id), ["a1"], "图集不得影响文章列表")
+            XCTAssertEqual(card.imageCount, item.count)
+            XCTAssertEqual(card.imageLayout, item.layout, item.declared)
+            XCTAssertEqual(card.items.map(\.id), ["a1"], "图集不得影响文章列表")
         }
     }
 
-    func testTopicDetailExplicitEmptyImagesNeverFallsBackToCover() throws {
-        let topic = try mapTopic(exploreTopicDetail(cover: exploreImage("https://example.com/card.png"),
+    func testCardDetailExplicitEmptyImagesNeverFallsBackToCover() throws {
+        let card = try mapCard(exploreCardDetail(cover: exploreImage("https://example.com/card.png"),
                                                     images: [],
                                                     imageCount: 0,
                                                     imageLayout: "SINGLE",
                                                     items: [exploreArticleItem("a1")]))
-        XCTAssertEqual(topic.cover?.url?.absoluteString, "https://example.com/card.png",
+        XCTAssertEqual(card.cover?.url?.absoluteString, "https://example.com/card.png",
                        "cover 保留为兼容元数据")
-        XCTAssertTrue(topic.images.isEmpty, "显式空数组不得回退 cover")
-        XCTAssertEqual(topic.imageCount, 0)
-        XCTAssertNil(topic.imageLayout)
-        XCTAssertEqual(topic.name, "专题")
-        XCTAssertEqual(topic.summary, "概要")
-        XCTAssertEqual(topic.items.map(\.id), ["a1"])
+        XCTAssertTrue(card.images.isEmpty, "显式空数组不得回退 cover")
+        XCTAssertEqual(card.imageCount, 0)
+        XCTAssertNil(card.imageLayout)
+        XCTAssertEqual(card.name, "卡片")
+        XCTAssertEqual(card.summary, "概要")
+        XCTAssertEqual(card.items.map(\.id), ["a1"])
     }
 
-    func testTopicDetailMissingImagesUsesUsableCoverOnly() throws {
-        let topic = try mapTopic(exploreTopicDetail(cover: exploreImage("https://example.com/card.png"),
+    func testCardDetailMissingImagesUsesUsableCoverOnly() throws {
+        let card = try mapCard(exploreCardDetail(cover: exploreImage("https://example.com/card.png"),
                                                     items: [exploreArticleItem("a1")]))
-        XCTAssertEqual(topic.images.map(\.url?.absoluteString),
+        XCTAssertEqual(card.images.map(\.url?.absoluteString),
                        ["https://example.com/card.png"])
-        XCTAssertEqual(topic.imageCount, 1)
-        XCTAssertEqual(topic.imageLayout, .single)
+        XCTAssertEqual(card.imageCount, 1)
+        XCTAssertEqual(card.imageLayout, .single)
     }
 
-    func testTopicDetailMissingImagesWithUnusableCoverHasNoMedia() throws {
-        let topic = try mapTopic(exploreTopicDetail(cover: exploreImage("not a url"), items: []))
-        XCTAssertTrue(topic.images.isEmpty)
-        XCTAssertEqual(topic.imageCount, 0)
-        XCTAssertNil(topic.imageLayout)
+    func testCardDetailMissingImagesWithUnusableCoverHasNoMedia() throws {
+        let card = try mapCard(exploreCardDetail(cover: exploreImage("not a url"), items: []))
+        XCTAssertTrue(card.images.isEmpty)
+        XCTAssertEqual(card.imageCount, 0)
+        XCTAssertNil(card.imageLayout)
     }
 
-    func testTopicDetailOnlyUsesRemainingImagesWhenFirstIsHidden() throws {
-        let topic = try mapTopic(exploreTopicDetail(cover: exploreImage("https://example.com/card.png"),
+    func testCardDetailOnlyUsesRemainingImagesWhenFirstIsHidden() throws {
+        let card = try mapCard(exploreCardDetail(cover: exploreImage("https://example.com/card.png"),
                                                     images: [exploreImage("https://example.com/2.png"),
                                                              exploreImage("https://example.com/3.png")],
                                                     imageCount: 2,
                                                     imageLayout: "TWO_COLUMNS",
                                                     items: []))
-        XCTAssertEqual(topic.images.map(\.url?.lastPathComponent), ["2.png", "3.png"])
-        XCTAssertFalse(topic.images.contains { $0.url?.lastPathComponent == "card.png" })
-        XCTAssertEqual(topic.imageCount, 2)
-        XCTAssertEqual(topic.imageLayout, .twoColumns)
+        XCTAssertEqual(card.images.map(\.url?.lastPathComponent), ["2.png", "3.png"])
+        XCTAssertFalse(card.images.contains { $0.url?.lastPathComponent == "card.png" })
+        XCTAssertEqual(card.imageCount, 2)
+        XCTAssertEqual(card.imageLayout, .twoColumns)
     }
 
-    func testTopicDetailInvalidImagesAndUnknownLayoutFallBackSafely() throws {
-        let topic = try mapTopic(exploreTopicDetail(images: [exploreImage("not a url", width: 0, height: -1),
+    func testCardDetailInvalidImagesAndUnknownLayoutFallBackSafely() throws {
+        let card = try mapCard(exploreCardDetail(images: [exploreImage("not a url", width: 0, height: -1),
                                                              exploreImage("https://example.com/2.png"),
                                                              exploreImage("https://example.com/3.png")],
                                                     imageCount: 3,
                                                     imageLayout: "FUTURE_LAYOUT",
                                                     items: [exploreArticleItem("a1")]))
-        XCTAssertEqual(topic.images.count, 3)
-        XCTAssertFalse(topic.images[0].isAvailable)
-        XCTAssertNil(topic.images[0].width)
-        XCTAssertNil(topic.images[0].height)
-        XCTAssertEqual(topic.imageLayout, .oneLargeTwoSmall, "未知布局按数量回退")
-        XCTAssertEqual(topic.items.map(\.id), ["a1"], "媒体失败不得丢文章列表")
-        XCTAssertEqual(topic.summary, "概要")
+        XCTAssertEqual(card.images.count, 3)
+        XCTAssertFalse(card.images[0].isAvailable)
+        XCTAssertNil(card.images[0].width)
+        XCTAssertNil(card.images[0].height)
+        XCTAssertEqual(card.imageLayout, .oneLargeTwoSmall, "未知布局按数量回退")
+        XCTAssertEqual(card.items.map(\.id), ["a1"], "媒体失败不得丢文章列表")
+        XCTAssertEqual(card.summary, "概要")
     }
 
-    func testTopicDetailDeclaredCountAloneDoesNotCreateMedia() throws {
-        let topic = try mapTopic(exploreTopicDetail(cover: exploreImage("https://example.com/card.png"),
+    func testCardDetailDeclaredCountAloneDoesNotCreateMedia() throws {
+        let card = try mapCard(exploreCardDetail(cover: exploreImage("https://example.com/card.png"),
                                                     images: [],
                                                     imageCount: 5,
                                                     imageLayout: "THREE_COLUMNS",
                                                     items: []))
-        XCTAssertTrue(topic.images.isEmpty, "不得凭 imageCount 构造图片")
-        XCTAssertNil(topic.imageLayout)
-        XCTAssertEqual(topic.imageCount, 5)
+        XCTAssertTrue(card.images.isEmpty, "不得凭 imageCount 构造图片")
+        XCTAssertNil(card.imageLayout)
+        XCTAssertEqual(card.imageCount, 5)
     }
 
-    func testTopicGalleryImagesFilterInvalidURLs() throws {
-        let topic = try mapTopic(exploreTopicDetail(images: [exploreImage("not a url"),
+    func testCardGalleryImagesFilterInvalidURLs() throws {
+        let card = try mapCard(exploreCardDetail(images: [exploreImage("not a url"),
                                                              exploreImage("https://example.com/2.png")],
                                                     imageCount: 2,
                                                     imageLayout: "TWO_COLUMNS",
                                                     items: []))
-        XCTAssertEqual(topic.images.count, 2, "映射层保留原数组，布局判定不变")
-        XCTAssertEqual(topic.galleryImages.map(\.url?.absoluteString), ["https://example.com/2.png"],
+        XCTAssertEqual(card.images.count, 2, "映射层保留原数组，布局判定不变")
+        XCTAssertEqual(card.galleryImages.map(\.url?.absoluteString), ["https://example.com/2.png"],
                        "轮播只使用可用图，不展示占位空图")
     }
 
-    func testTopicDetailIncompatibleDeclaredLayoutFallsBackByCount() throws {
-        let topic = try mapTopic(exploreTopicDetail(images: [exploreImage("https://example.com/1.png"),
+    func testCardDetailIncompatibleDeclaredLayoutFallsBackByCount() throws {
+        let card = try mapCard(exploreCardDetail(images: [exploreImage("https://example.com/1.png"),
                                                              exploreImage("https://example.com/2.png")],
                                                     imageCount: 2,
                                                     imageLayout: "THREE_COLUMNS",
                                                     items: []))
-        XCTAssertEqual(topic.imageLayout, .twoColumns)
+        XCTAssertEqual(card.imageLayout, .twoColumns)
     }
 
-    // MARK: - 专题详情文章行（CR-013 追加）
+    // MARK: - 卡片详情文章行（CR-013 追加）
 
-    func testTopicArticleRowThumbnailUsesFirstAvailableImageOnly() {
-        let firstInvalid = ExploreTopicArticleRowModel(item: makeRowCard(images: [rowImage(nil),
+    func testCardArticleRowThumbnailUsesFirstAvailableImageOnly() {
+        let firstInvalid = ExploreCardArticleRowModel(item: makeRowCard(images: [rowImage(nil),
                                                                                  rowImage("https://example.com/2.png")]))
         XCTAssertNil(firstInvalid.thumbnail, "首图不可用时不拿后续图顶替")
         XCTAssertFalse(firstInvalid.showsThumbnail)
 
-        let valid = ExploreTopicArticleRowModel(item: makeRowCard(images: [rowImage("https://example.com/1.png"),
+        let valid = ExploreCardArticleRowModel(item: makeRowCard(images: [rowImage("https://example.com/1.png"),
                                                                            rowImage("https://example.com/2.png")]))
         XCTAssertEqual(valid.thumbnail?.url?.absoluteString, "https://example.com/1.png")
         XCTAssertTrue(valid.showsThumbnail)
     }
 
-    func testTopicArticleRowWithoutImagesLeavesTextFullWidth() {
-        let row = ExploreTopicArticleRowModel(item: makeRowCard(images: []))
+    func testCardArticleRowWithoutImagesLeavesTextFullWidth() {
+        let row = ExploreCardArticleRowModel(item: makeRowCard(images: []))
         XCTAssertNil(row.thumbnail)
         XCTAssertFalse(row.showsThumbnail)
     }
 
-    func testTopicArticleRowTreatsBlankTextAsMissing() {
-        let row = ExploreTopicArticleRowModel(item: makeRowCard(title: "  ",
+    func testCardArticleRowTreatsBlankTextAsMissing() {
+        let row = ExploreCardArticleRowModel(item: makeRowCard(title: "  ",
                                                                 summary: "\n",
                                                                 authorName: "  ",
                                                                 avatar: nil))
@@ -525,17 +526,17 @@ final class ExploreViewStateMapperTests: XCTestCase {
         XCTAssertFalse(row.showsAuthorRow)
     }
 
-    func testTopicArticleRowAuthorRowAppearsForNameOrAvatar() {
-        let nameOnly = ExploreTopicArticleRowModel(item: makeRowCard(authorName: "hwyz_leo"))
+    func testCardArticleRowAuthorRowAppearsForNameOrAvatar() {
+        let nameOnly = ExploreCardArticleRowModel(item: makeRowCard(authorName: "hwyz_leo"))
         XCTAssertTrue(nameOnly.showsAuthorRow)
         XCTAssertNil(nameOnly.authorAvatarURL)
 
-        let avatarOnly = ExploreTopicArticleRowModel(item: makeRowCard(authorName: nil,
+        let avatarOnly = ExploreCardArticleRowModel(item: makeRowCard(authorName: nil,
                                                                        avatar: URL(string: "https://example.com/avatar.png")))
         XCTAssertTrue(avatarOnly.showsAuthorRow)
         XCTAssertNil(avatarOnly.authorName)
 
-        let none = ExploreTopicArticleRowModel(item: makeRowCard(authorName: nil, avatar: nil))
+        let none = ExploreCardArticleRowModel(item: makeRowCard(authorName: nil, avatar: nil))
         XCTAssertFalse(none.showsAuthorRow)
     }
 
@@ -568,11 +569,11 @@ final class ExploreViewStateMapperTests: XCTestCase {
                                      size: nil)
     }
 
-    private func mapTopic(_ payload: [String: Any]) throws -> ExploreTopicDetailViewState {
-        let dto = try decodeExplore(ExploreTopicDetailDTO.self, payload)
-        return try ExploreViewStateMapper.mapTopicDetail(dto,
-                                                         expectedTopicId: "t1",
-                                                         expectedRevisionId: "rev-t1").get()
+    private func mapCard(_ payload: [String: Any]) throws -> ExploreCardDetailViewState {
+        let dto = try decodeExplore(ExploreCardDetailDTO.self, payload)
+        return try ExploreViewStateMapper.mapCardDetail(dto,
+                                                         expectedCardId: "c1",
+                                                         expectedRevisionId: "rev-c1").get()
     }
 
     func testFeedPageRejectsReleaseAndComponentMismatch() throws {

@@ -8,13 +8,13 @@
 import SwiftUI
 
 extension CommunityPage {
-    /// CMS `BANNER_CAROUSEL`：探索页首屏焦点大图。
+    /// CMS `CARD_GRID` style=CAROUSEL：探索页首屏焦点大图。
     /// 一张大图 + 左上角功能徽标 + 左下角标题/副标题 + 右下角胶囊指示条，
     /// 数据仍完全来自 CMS（徽标取组件标题，副标题取条目 `summary`），缺失时不占位。
-    struct BannerCarousel: View {
+    struct CardCarousel: View {
         /// 组件标题，作为焦点卡左上角的功能徽标（如「专题 · 冰雪试驾」）
         let badgeText: String?
-        let state: ExploreBannerComponentViewState
+        let state: ExploreCardGridComponentViewState
         let action: (ExploreTargetViewState) -> Void
 
         @State private var currentIndex = 0
@@ -54,13 +54,13 @@ extension CommunityPage {
 
         // MARK: - 单页
 
-        private func slide(_ item: ExploreBannerItemViewState) -> some View {
+        private func slide(_ item: ExploreCardItemViewState) -> some View {
             Button(action: { action(item.target) }) {
                 ZStack(alignment: .bottomLeading) {
-                    ExploreRemoteImage(image: item.image,
+                    ExploreRemoteImage(image: item.cover,
                                        height: AppTheme.layout.heroHeightLarge,
                                        cornerRadius: AppTheme.layout.radiusPanel,
-                                       accessibilityLabel: item.title)
+                                       accessibilityLabel: item.name)
 
                     // 由下至上的深色渐变，保证叠加文字在任意底图上可读
                     LinearGradient(colors: [AppTheme.colors.background.opacity(0),
@@ -84,7 +84,7 @@ extension CommunityPage {
             }
             .buttonStyle(AppCardButtonStyle())
             .accessibilityElement(children: .combine)
-            .accessibilityLabel(Text(item.title ?? NSLocalizedString("explore_image_unavailable", comment: "")))
+            .accessibilityLabel(Text(item.name ?? NSLocalizedString("explore_image_unavailable", comment: "")))
             .accessibilityHint(Text(L10n.explore_open_content))
         }
 
@@ -113,18 +113,18 @@ extension CommunityPage {
 
         // MARK: - 标题 / 副标题 / 指示条
 
-        private func bottomContent(_ item: ExploreBannerItemViewState) -> some View {
+        private func bottomContent(_ item: ExploreCardItemViewState) -> some View {
             HStack(alignment: .bottom, spacing: 12) {
                 VStack(alignment: .leading, spacing: 4) {
-                    if let title = item.title, !title.isEmpty {
-                        Text(title)
+                    if let name = item.name, !name.isEmpty {
+                        Text(name)
                             .font(AppTheme.fonts.bigTitle)
                             .foregroundColor(AppTheme.colors.textPrimary)
                             .lineLimit(2)
                             .multilineTextAlignment(.leading)
                     }
-                    if let subtitle = item.subtitle, !subtitle.isEmpty {
-                        Text(subtitle)
+                    if let summary = item.summary, !summary.isEmpty {
+                        Text(summary)
                             .font(AppTheme.fonts.subtext)
                             .foregroundColor(AppTheme.colors.textSecondary)
                             .lineLimit(1)

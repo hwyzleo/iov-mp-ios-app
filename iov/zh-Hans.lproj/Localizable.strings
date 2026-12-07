@@ -279,7 +279,7 @@
 "explore_load_more" = "加载更多";
 "explore_web_unavailable" = "页面暂不可用";
 "explore_article_title" = "文章";
-"explore_topic_title" = "专题";
+"explore_card_title" = "内容";
 "explore_article_unavailable" = "该文章暂不可用";
 "explore_error_network" = "网络异常，请稍后重试";
 "explore_error_service_unavailable" = "服务暂不可用，请稍后重试";

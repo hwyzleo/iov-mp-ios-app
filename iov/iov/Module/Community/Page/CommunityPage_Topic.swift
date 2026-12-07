@@ -8,9 +8,9 @@
 import SwiftUI
 
 extension CommunityPage {
-    /// CMS `TOPIC_GRID`：ADAPTIVE_GRID / HORIZONTAL_SCROLL / IMAGE_TEXT_LIST
-    struct TopicGrid: View {
-        let state: ExploreTopicGridComponentViewState
+    /// CMS `CARD_GRID`：ADAPTIVE_GRID / HORIZONTAL_SCROLL / IMAGE_TEXT_LIST
+    struct CardGrid: View {
+        let state: ExploreCardGridComponentViewState
         let action: (ExploreTargetViewState) -> Void
 
         var body: some View {
@@ -24,6 +24,9 @@ extension CommunityPage {
                     horizontalScroll
                 case .imageTextList:
                     imageTextList
+                case .carousel:
+                    // CAROUSEL 样式由 `CommunityPage.CardCarousel` 呈现，这里兜底不渲染
+                    EmptyView()
                 }
             }
         }
@@ -134,15 +137,19 @@ extension CommunityPage {
 }
 
 #if DEBUG
-struct CommunityPage_TopicGrid_Previews: PreviewProvider {
+struct CommunityPage_CardGrid_Previews: PreviewProvider {
 
-    private static func item(_ id: String, _ name: String) -> ExploreTopicItemViewState {
-        ExploreTopicItemViewState(
+    private static func item(_ id: String, _ name: String) -> ExploreCardItemViewState {
+        ExploreCardItemViewState(
             id: id,
-            topicId: id,
+            cardId: id,
+            revisionId: "rev-\(id)",
             name: name,
-            summary: "专题摘要",
+            summary: "卡片摘要",
             cover: ExploreImageViewState(url: nil, width: nil, height: nil, mime: nil, size: nil),
+            images: [],
+            imageCount: 0,
+            imageLayout: nil,
             target: .invalid
         )
     }
@@ -150,23 +157,26 @@ struct CommunityPage_TopicGrid_Previews: PreviewProvider {
     static var previews: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
-                CommunityPage.TopicGrid(
-                    state: ExploreTopicGridComponentViewState(
+                CommunityPage.CardGrid(
+                    state: ExploreCardGridComponentViewState(
                         style: .adaptiveGrid(columns: 4),
+                        intervalSeconds: 5,
                         items: (1...4).map { item("a\($0)", "自适应 \($0)") }
                     ),
                     action: { _ in }
                 )
-                CommunityPage.TopicGrid(
-                    state: ExploreTopicGridComponentViewState(
+                CommunityPage.CardGrid(
+                    state: ExploreCardGridComponentViewState(
                         style: .horizontalScroll,
+                        intervalSeconds: 5,
                         items: (1...3).map { item("h\($0)", "横向 \($0)") }
                     ),
                     action: { _ in }
                 )
-                CommunityPage.TopicGrid(
-                    state: ExploreTopicGridComponentViewState(
+                CommunityPage.CardGrid(
+                    state: ExploreCardGridComponentViewState(
                         style: .imageTextList,
+                        intervalSeconds: 5,
                         items: (1...2).map { item("l\($0)", "图文行 \($0)") }
                     ),
                     action: { _ in }

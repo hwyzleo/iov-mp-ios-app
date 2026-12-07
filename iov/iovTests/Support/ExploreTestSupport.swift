@@ -50,8 +50,8 @@ func exploreTargetArticle(_ articleId: String, _ revisionId: String) -> [String:
     return ["type": "ARTICLE", "articleId": articleId, "revisionId": revisionId]
 }
 
-func exploreTargetTopic(_ topicId: String, _ revisionId: String) -> [String: Any] {
-    return ["type": "TOPIC", "topicId": topicId, "revisionId": revisionId]
+func exploreTargetCard(_ cardId: String, _ revisionId: String) -> [String: Any] {
+    return ["type": "CARD", "cardId": cardId, "revisionId": revisionId]
 }
 
 func exploreTargetH5(_ url: String) -> [String: Any] {
@@ -102,70 +102,36 @@ func exploreArticleItem(_ itemId: String,
     return payload
 }
 
-func exploreBannerItem(_ itemId: String,
-                       title: String? = nil,
-                       summary: String? = nil,
-                       image: [String: Any]? = nil,
-                       target: [String: Any]? = nil) -> [String: Any] {
-    var payload: [String: Any] = [
-        "schemaVersion": 1,
-        "itemType": "BANNER",
-        "itemId": itemId,
-        "bannerId": itemId,
-        "revisionId": "rev-\(itemId)"
-    ]
-    if let title = title { payload["title"] = title }
-    if let summary = summary { payload["summary"] = summary }
-    if let image = image { payload["image"] = image }
-    payload["target"] = target ?? exploreTargetArticle(itemId, "rev-\(itemId)")
-    return payload
-}
-
-func exploreTopicItem(_ itemId: String,
+func exploreCardItem(_ itemId: String,
                       name: String? = nil,
                       summary: String? = nil,
                       cover: [String: Any]? = nil,
                       target: [String: Any]? = nil) -> [String: Any] {
     var payload: [String: Any] = [
         "schemaVersion": 1,
-        "itemType": "TOPIC",
+        "itemType": "CARD",
         "itemId": itemId,
-        "topicId": itemId,
+        "cardId": itemId,
         "revisionId": "rev-\(itemId)"
     ]
     if let name = name { payload["name"] = name }
     if let summary = summary { payload["summary"] = summary }
     if let cover = cover { payload["cover"] = cover }
-    payload["target"] = target ?? exploreTargetTopic(itemId, "rev-\(itemId)")
+    payload["target"] = target ?? exploreTargetCard(itemId, "rev-\(itemId)")
     return payload
 }
 
 // MARK: - 组件 / 页面
 
-func exploreBannerComponent(_ componentId: String,
-                            sortNo: Int = 1,
-                            title: String? = nil,
-                            intervalSeconds: Int? = nil,
-                            items: [[String: Any]]) -> [String: Any] {
-    var payload: [String: Any] = [
-        "type": "BANNER_CAROUSEL",
-        "componentId": componentId,
-        "sortNo": sortNo,
-        "items": items
-    ]
-    if let title = title { payload["title"] = title }
-    if let intervalSeconds = intervalSeconds { payload["intervalSeconds"] = intervalSeconds }
-    return payload
-}
-
-func exploreTopicComponent(_ componentId: String,
-                           sortNo: Int = 2,
+func exploreCardComponent(_ componentId: String,
+                           sortNo: Int = 1,
                            title: String? = nil,
                            style: String? = nil,
                            columns: Int? = nil,
+                           intervalSeconds: Int? = nil,
                            items: [[String: Any]]) -> [String: Any] {
     var payload: [String: Any] = [
-        "type": "TOPIC_GRID",
+        "type": "CARD_GRID",
         "componentId": componentId,
         "sortNo": sortNo,
         "items": items
@@ -173,6 +139,7 @@ func exploreTopicComponent(_ componentId: String,
     if let title = title { payload["title"] = title }
     if let style = style { payload["style"] = style }
     if let columns = columns { payload["columns"] = columns }
+    if let intervalSeconds = intervalSeconds { payload["intervalSeconds"] = intervalSeconds }
     return payload
 }
 
@@ -253,19 +220,20 @@ func exploreArticleDetail(articleId: String = "a1",
     return payload
 }
 
-func exploreTopicDetail(topicId: String = "t1",
-                        revisionId: String = "rev-t1",
-                        name: String? = "专题",
+func exploreCardDetail(cardId: String = "c1",
+                        revisionId: String = "rev-c1",
+                        name: String? = "卡片",
                         summary: String? = "概要",
                         cover: [String: Any]? = nil,
                         images: [[String: Any]]? = nil,
                         imageCount: Int? = nil,
                         imageLayout: String? = nil,
+                        target: [String: Any]? = nil,
                         items: [[String: Any]],
                         hasMore: Bool? = nil,
                         nextCursor: String? = nil) -> [String: Any] {
     var payload: [String: Any] = [
-        "topicId": topicId,
+        "cardId": cardId,
         "revisionId": revisionId,
         "items": items
     ]
@@ -276,6 +244,7 @@ func exploreTopicDetail(topicId: String = "t1",
     if let images = images { payload["images"] = images }
     if let imageCount = imageCount { payload["imageCount"] = imageCount }
     if let imageLayout = imageLayout { payload["imageLayout"] = imageLayout }
+    if let target = target { payload["target"] = target }
     if let hasMore = hasMore { payload["hasMore"] = hasMore }
     if let nextCursor = nextCursor { payload["nextCursor"] = nextCursor }
     return payload
@@ -375,8 +344,8 @@ final class FakeExploreService: ExploreServiceProtocol {
         let pageSize: Int
     }
 
-    struct TopicCall: Equatable {
-        let topicId: String
+    struct CardCall: Equatable {
+        let cardId: String
         let revisionId: String
         let cursor: String?
         let pageSize: Int
@@ -386,13 +355,13 @@ final class FakeExploreService: ExploreServiceProtocol {
     var pageResults: [Result<ExplorePageLoadOutcome, ExploreFailure>] = []
     var feedResults: [Result<ExploreFeedPageViewState, ExploreFailure>] = []
     var articleResults: [Result<ExploreArticleDetailViewState, ExploreFailure>] = []
-    var topicResults: [Result<ExploreTopicDetailViewState, ExploreFailure>] = []
+    var cardResults: [Result<ExploreCardDetailViewState, ExploreFailure>] = []
 
     private(set) var channelCallCount = 0
     private(set) var pageCalls: [PageCall] = []
     private(set) var feedCalls: [FeedCall] = []
     private(set) var articleCalls: [(articleId: String, revisionId: String)] = []
-    private(set) var topicCalls: [TopicCall] = []
+    private(set) var cardCalls: [CardCall] = []
 
     var holdPage = false
     var holdFeed = false
@@ -418,8 +387,8 @@ final class FakeExploreService: ExploreServiceProtocol {
         articleResults.append(result)
     }
 
-    func enqueueTopic(_ result: Result<ExploreTopicDetailViewState, ExploreFailure>) {
-        topicResults.append(result)
+    func enqueueCard(_ result: Result<ExploreCardDetailViewState, ExploreFailure>) {
+        cardResults.append(result)
     }
 
     func completeHeldPage(_ result: Result<ExplorePageLoadOutcome, ExploreFailure>) {
@@ -499,19 +468,19 @@ final class FakeExploreService: ExploreServiceProtocol {
         completion(articleResults.removeFirst())
     }
 
-    func loadTopicDetail(topicId: String,
-                         revisionId: String,
-                         cursor: String?,
-                         pageSize: Int,
-                         completion: @escaping (Result<ExploreTopicDetailViewState, ExploreFailure>) -> Void) {
-        topicCalls.append(TopicCall(topicId: topicId,
-                                    revisionId: revisionId,
-                                    cursor: cursor,
-                                    pageSize: pageSize))
-        guard !topicResults.isEmpty else {
+    func loadCardDetail(cardId: String,
+                        revisionId: String,
+                        cursor: String?,
+                        pageSize: Int,
+                        completion: @escaping (Result<ExploreCardDetailViewState, ExploreFailure>) -> Void) {
+        cardCalls.append(CardCall(cardId: cardId,
+                                  revisionId: revisionId,
+                                  cursor: cursor,
+                                  pageSize: pageSize))
+        guard !cardResults.isEmpty else {
             completion(.failure(.invalidResponse))
             return
         }
-        completion(topicResults.removeFirst())
+        completion(cardResults.removeFirst())
     }
 }

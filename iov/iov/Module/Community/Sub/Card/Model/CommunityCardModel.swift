@@ -1,26 +1,26 @@
 //
-//  CommunityTopicModel.swift
+//  CommunityCardModel.swift
 //  iov
 //
-//  Created by hwyz_leo on 2024/9/1.
+//  Created by CR IOS-APP-DSN-CR-013 on 2026/12/7.
 //
 
 import SwiftUI
 
-final class CommunityTopicModel: ObservableObject, CommunityTopicModelStateProtocol {
-    @Published private(set) var contentState: CommunityTopicTypes.Model.ContentState = .loading
-    @Published private(set) var topic: ExploreTopicDetailViewState?
+final class CommunityCardModel: ObservableObject, CommunityCardModelStateProtocol {
+    @Published private(set) var contentState: CommunityCardTypes.Model.ContentState = .loading
+    @Published private(set) var card: ExploreCardDetailViewState?
     @Published private(set) var isLoadingMore = false
     @Published private(set) var presentationError: ExploreFailure?
 
-    let routerSubject = CommunityTopicRouter.Subjects()
+    let routerSubject = CommunityCardRouter.Subjects()
 }
 
 // MARK: - Action Protocol
 
-extension CommunityTopicModel: CommunityTopicModelActionProtocol {
+extension CommunityCardModel: CommunityCardModelActionProtocol {
     func displayLoading() {
-        if topic == nil {
+        if card == nil {
             contentState = .loading
         }
     }
@@ -29,17 +29,17 @@ extension CommunityTopicModel: CommunityTopicModelActionProtocol {
         contentState = .error(.unknown)
     }
 
-    func updateTopic(_ topic: ExploreTopicDetailViewState) {
-        self.topic = topic
+    func updateCard(_ card: ExploreCardDetailViewState) {
+        self.card = card
         contentState = .content
         isLoadingMore = false
         presentationError = nil
     }
 
-    func appendTopicPage(_ page: ExploreTopicDetailViewState) {
+    func appendCardPage(_ page: ExploreCardDetailViewState) {
         isLoadingMore = false
-        guard let current = topic,
-              current.topicId == page.topicId,
+        guard let current = card,
+              current.cardId == page.cardId,
               current.revisionId == page.revisionId else {
             return
         }
@@ -49,8 +49,8 @@ extension CommunityTopicModel: CommunityTopicModelActionProtocol {
             seen.insert(item.id)
             merged.append(item)
         }
-        topic = ExploreTopicDetailViewState(
-            topicId: current.topicId,
+        card = ExploreCardDetailViewState(
+            cardId: current.cardId,
             revisionId: current.revisionId,
             name: current.name,
             summary: current.summary,
@@ -58,6 +58,7 @@ extension CommunityTopicModel: CommunityTopicModelActionProtocol {
             images: current.images,
             imageCount: current.imageCount,
             imageLayout: current.imageLayout,
+            target: current.target,
             items: merged,
             hasMore: page.hasMore,
             nextCursor: page.nextCursor
@@ -66,8 +67,8 @@ extension CommunityTopicModel: CommunityTopicModelActionProtocol {
         presentationError = nil
     }
 
-    func displayTopicError(_ failure: ExploreFailure) {
-        if topic != nil {
+    func displayCardError(_ failure: ExploreFailure) {
+        if card != nil {
             presentationError = failure
             isLoadingMore = false
         } else {
@@ -87,15 +88,15 @@ extension CommunityTopicModel: CommunityTopicModelActionProtocol {
 
 // MARK: - Route
 
-extension CommunityTopicModel: CommunityTopicModelRouterProtocol {
+extension CommunityCardModel: CommunityCardModelRouterProtocol {
     func closeScreen() {}
 
     func routeToArticle(ref: ArticleRevisionRef) {
         routerSubject.screen.send(.article(articleId: ref.articleId, revisionId: ref.revisionId))
     }
 
-    func routeToTopic(ref: TopicRevisionRef) {
-        routerSubject.screen.send(.topic(topicId: ref.topicId, revisionId: ref.revisionId))
+    func routeToCard(ref: CardRevisionRef) {
+        routerSubject.screen.send(.card(cardId: ref.cardId, revisionId: ref.revisionId))
     }
 
     func routeToWeb(url: URL) {

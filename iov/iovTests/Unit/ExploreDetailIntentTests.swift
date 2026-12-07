@@ -9,7 +9,7 @@ import XCTest
 import Combine
 @testable import iov
 
-/// TC-012-6：文章修订详情、UGC 原生委托、专题修订与游标隔离。
+/// TC-012-6：文章修订详情、UGC 原生委托、卡片修订与游标隔离。
 final class ExploreDetailIntentTests: XCTestCase {
 
     func testOfficialArticleLoadsRevisionDetail() {
@@ -130,75 +130,75 @@ final class ExploreDetailIntentTests: XCTestCase {
         XCTAssertTrue(emptyService.articleCalls.isEmpty)
     }
 
-    func testTopicFirstPageAndIndependentCursorPaging() {
-        let model = CommunityTopicModel()
+    func testCardFirstPageAndIndependentCursorPaging() {
+        let model = CommunityCardModel()
         let service = FakeExploreService()
-        let first = makeTopic(items: [makeArticleCard("a1")],
+        let first = makeCard(items: [makeArticleCard("a1")],
                               hasMore: true,
-                              nextCursor: "topic-c1")
-        service.enqueueTopic(.success(first))
-        let intent = CommunityTopicIntent(model: model,
-                                          topicId: "t1",
-                                          revisionId: "tr1",
+                              nextCursor: "card-c1")
+        service.enqueueCard(.success(first))
+        let intent = CommunityCardIntent(model: model,
+                                          cardId: "c1",
+                                          revisionId: "rev-c1",
                                           service: service)
 
         intent.viewOnAppear()
 
-        XCTAssertEqual(service.topicCalls, [.init(topicId: "t1",
-                                                  revisionId: "tr1",
+        XCTAssertEqual(service.cardCalls, [.init(cardId: "c1",
+                                                  revisionId: "rev-c1",
                                                   cursor: nil,
                                                   pageSize: 10)])
         XCTAssertEqual(model.contentState, .content)
-        XCTAssertEqual(model.topic?.items.map(\.id), ["a1"])
+        XCTAssertEqual(model.card?.items.map(\.id), ["a1"])
 
-        service.enqueueTopic(.success(makeTopic(items: [makeArticleCard("a1"), makeArticleCard("a2")],
+        service.enqueueCard(.success(makeCard(items: [makeArticleCard("a1"), makeArticleCard("a2")],
                                                 hasMore: false,
                                                 nextCursor: nil)))
         intent.loadMore()
 
-        XCTAssertEqual(service.topicCalls.last, .init(topicId: "t1",
-                                                      revisionId: "tr1",
-                                                      cursor: "topic-c1",
+        XCTAssertEqual(service.cardCalls.last, .init(cardId: "c1",
+                                                      revisionId: "rev-c1",
+                                                      cursor: "card-c1",
                                                       pageSize: 10))
-        XCTAssertEqual(model.topic?.items.map(\.id), ["a1", "a2"])
-        XCTAssertEqual(model.topic?.hasMore, false)
-        XCTAssertNil(model.topic?.nextCursor)
+        XCTAssertEqual(model.card?.items.map(\.id), ["a1", "a2"])
+        XCTAssertEqual(model.card?.hasMore, false)
+        XCTAssertNil(model.card?.nextCursor)
 
         intent.loadMore()
-        XCTAssertEqual(service.topicCalls.count, 2, "hasMore=false 后不得继续请求")
+        XCTAssertEqual(service.cardCalls.count, 2, "hasMore=false 后不得继续请求")
     }
 
-    func testTopicPagingFailureKeepsLoadedItemsAndReportsError() {
-        let model = CommunityTopicModel()
+    func testCardPagingFailureKeepsLoadedItemsAndReportsError() {
+        let model = CommunityCardModel()
         let service = FakeExploreService()
-        service.enqueueTopic(.success(makeTopic(items: [makeArticleCard("a1")],
+        service.enqueueCard(.success(makeCard(items: [makeArticleCard("a1")],
                                                 hasMore: true,
                                                 nextCursor: "c1")))
-        let intent = CommunityTopicIntent(model: model,
-                                          topicId: "t1",
-                                          revisionId: "tr1",
+        let intent = CommunityCardIntent(model: model,
+                                          cardId: "c1",
+                                          revisionId: "rev-c1",
                                           service: service)
         intent.viewOnAppear()
 
-        service.enqueueTopic(.failure(.invalidArgument))
+        service.enqueueCard(.failure(.invalidArgument))
         intent.loadMore()
 
-        XCTAssertEqual(model.topic?.items.map(\.id), ["a1"])
+        XCTAssertEqual(model.card?.items.map(\.id), ["a1"])
         XCTAssertEqual(model.presentationError, .invalidArgument)
         XCTAssertFalse(model.isLoadingMore)
     }
 
-    func testTopicItemTapPassesItsOwnArticleRevision() {
-        let model = CommunityTopicModel()
+    func testCardItemTapPassesItsOwnArticleRevision() {
+        let model = CommunityCardModel()
         let service = FakeExploreService()
-        service.enqueueTopic(.success(makeTopic(items: [makeArticleCard("a1")],
+        service.enqueueCard(.success(makeCard(items: [makeArticleCard("a1")],
                                                 hasMore: false,
                                                 nextCursor: nil)))
-        let intent = CommunityTopicIntent(model: model,
-                                          topicId: "t1",
-                                          revisionId: "tr1",
+        let intent = CommunityCardIntent(model: model,
+                                          cardId: "c1",
+                                          revisionId: "rev-c1",
                                           service: service)
-        var routes: [CommunityTopicRouter.ScreenType] = []
+        var routes: [CommunityCardRouter.ScreenType] = []
         let cancellable = model.routerSubject.screen.sink { routes.append($0) }
         intent.viewOnAppear()
 
@@ -213,24 +213,24 @@ final class ExploreDetailIntentTests: XCTestCase {
         withExtendedLifetime(cancellable) {}
     }
 
-    // MARK: - 专题详情图集（CR-013）
+    // MARK: - 卡片详情图集（CR-013）
 
-    func testTopicPagingKeepsFirstPageDetailMedia() {
-        let model = CommunityTopicModel()
+    func testCardPagingKeepsFirstPageDetailMedia() {
+        let model = CommunityCardModel()
         let service = FakeExploreService()
-        service.enqueueTopic(.success(makeTopic(items: [makeArticleCard("a1")],
+        service.enqueueCard(.success(makeCard(items: [makeArticleCard("a1")],
                                                 hasMore: true,
                                                 nextCursor: "c1",
                                                 images: [image("detail-1"), image("detail-2")],
                                                 imageCount: 2,
                                                 imageLayout: .twoColumns)))
-        let intent = CommunityTopicIntent(model: model,
-                                          topicId: "t1",
-                                          revisionId: "tr1",
+        let intent = CommunityCardIntent(model: model,
+                                          cardId: "c1",
+                                          revisionId: "rev-c1",
                                           service: service)
         intent.viewOnAppear()
 
-        service.enqueueTopic(.success(makeTopic(items: [makeArticleCard("a1"), makeArticleCard("a2")],
+        service.enqueueCard(.success(makeCard(items: [makeArticleCard("a1"), makeArticleCard("a2")],
                                                 hasMore: false,
                                                 nextCursor: nil,
                                                 images: [],
@@ -238,31 +238,31 @@ final class ExploreDetailIntentTests: XCTestCase {
                                                 imageLayout: nil)))
         intent.loadMore()
 
-        XCTAssertEqual(model.topic?.items.map(\.id), ["a1", "a2"])
-        XCTAssertEqual(model.topic?.images.map(\.url?.absoluteString),
+        XCTAssertEqual(model.card?.items.map(\.id), ["a1", "a2"])
+        XCTAssertEqual(model.card?.images.map(\.url?.absoluteString),
                        ["https://example.com/detail-1.png", "https://example.com/detail-2.png"])
-        XCTAssertEqual(model.topic?.imageCount, 2)
-        XCTAssertEqual(model.topic?.imageLayout, .twoColumns)
-        XCTAssertNil(model.topic?.nextCursor)
+        XCTAssertEqual(model.card?.imageCount, 2)
+        XCTAssertEqual(model.card?.imageLayout, .twoColumns)
+        XCTAssertNil(model.card?.nextCursor)
     }
 
-    func testTopicPagingIgnoresOtherRevisionMediaAndArticles() {
-        let model = CommunityTopicModel()
+    func testCardPagingIgnoresOtherRevisionMediaAndArticles() {
+        let model = CommunityCardModel()
         let service = FakeExploreService()
-        service.enqueueTopic(.success(makeTopic(items: [makeArticleCard("a1")],
+        service.enqueueCard(.success(makeCard(items: [makeArticleCard("a1")],
                                                 hasMore: true,
                                                 nextCursor: "c1",
                                                 images: [image("detail-1")],
                                                 imageCount: 1,
                                                 imageLayout: .single)))
-        let intent = CommunityTopicIntent(model: model,
-                                          topicId: "t1",
-                                          revisionId: "tr1",
+        let intent = CommunityCardIntent(model: model,
+                                          cardId: "c1",
+                                          revisionId: "rev-c1",
                                           service: service)
         intent.viewOnAppear()
 
-        service.enqueueTopic(.success(makeTopic(topicId: "t1",
-                                                revisionId: "tr2",
+        service.enqueueCard(.success(makeCard(cardId: "c1",
+                                                revisionId: "rev-c2",
                                                 items: [makeArticleCard("other")],
                                                 hasMore: false,
                                                 nextCursor: nil,
@@ -271,30 +271,30 @@ final class ExploreDetailIntentTests: XCTestCase {
                                                 imageLayout: .oneLargeTwoSmall)))
         intent.loadMore()
 
-        XCTAssertEqual(model.topic?.items.map(\.id), ["a1"])
-        XCTAssertEqual(model.topic?.images.map(\.url?.absoluteString),
+        XCTAssertEqual(model.card?.items.map(\.id), ["a1"])
+        XCTAssertEqual(model.card?.images.map(\.url?.absoluteString),
                        ["https://example.com/detail-1.png"])
-        XCTAssertEqual(model.topic?.imageCount, 1)
-        XCTAssertEqual(model.topic?.imageLayout, .single)
-        XCTAssertEqual(model.topic?.hasMore, true, "其他修订的响应不得覆盖当前分页状态")
+        XCTAssertEqual(model.card?.imageCount, 1)
+        XCTAssertEqual(model.card?.imageLayout, .single)
+        XCTAssertEqual(model.card?.hasMore, true, "其他修订的响应不得覆盖当前分页状态")
     }
 
-    func testTopicRefreshReplacesDetailMedia() {
-        let model = CommunityTopicModel()
+    func testCardRefreshReplacesDetailMedia() {
+        let model = CommunityCardModel()
         let service = FakeExploreService()
-        service.enqueueTopic(.success(makeTopic(items: [makeArticleCard("a1")],
+        service.enqueueCard(.success(makeCard(items: [makeArticleCard("a1")],
                                                 hasMore: false,
                                                 nextCursor: nil,
                                                 images: [image("detail-1")],
                                                 imageCount: 1,
                                                 imageLayout: .single)))
-        let intent = CommunityTopicIntent(model: model,
-                                          topicId: "t1",
-                                          revisionId: "tr1",
+        let intent = CommunityCardIntent(model: model,
+                                          cardId: "c1",
+                                          revisionId: "rev-c1",
                                           service: service)
         intent.viewOnAppear()
 
-        service.enqueueTopic(.success(makeTopic(items: [makeArticleCard("a9")],
+        service.enqueueCard(.success(makeCard(items: [makeArticleCard("a9")],
                                                 hasMore: false,
                                                 nextCursor: nil,
                                                 images: [],
@@ -302,10 +302,10 @@ final class ExploreDetailIntentTests: XCTestCase {
                                                 imageLayout: nil)))
         intent.retry()
 
-        XCTAssertEqual(model.topic?.items.map(\.id), ["a9"])
-        XCTAssertEqual(model.topic?.images.count, 0)
-        XCTAssertEqual(model.topic?.imageCount, 0)
-        XCTAssertNil(model.topic?.imageLayout)
+        XCTAssertEqual(model.card?.items.map(\.id), ["a9"])
+        XCTAssertEqual(model.card?.images.count, 0)
+        XCTAssertEqual(model.card?.imageCount, 0)
+        XCTAssertNil(model.card?.imageLayout)
     }
 
     // MARK: - Helpers
@@ -327,23 +327,25 @@ final class ExploreDetailIntentTests: XCTestCase {
         )
     }
 
-    private func makeTopic(topicId: String = "t1",
-                           revisionId: String = "tr1",
+    private func makeCard(cardId: String = "c1",
+                           revisionId: String = "rev-c1",
                            items: [ExploreArticleCardViewState],
                            hasMore: Bool,
                            nextCursor: String?,
                            images: [ExploreImageViewState] = [],
                            imageCount: Int = 0,
-                           imageLayout: ExploreImageLayout? = nil) -> ExploreTopicDetailViewState {
-        return ExploreTopicDetailViewState(
-            topicId: topicId,
+                           imageLayout: ExploreImageLayout? = nil,
+                           target: ExploreTargetViewState = .invalid) -> ExploreCardDetailViewState {
+        return ExploreCardDetailViewState(
+            cardId: cardId,
             revisionId: revisionId,
-            name: "专题",
+            name: "卡片",
             summary: nil,
             cover: nil,
             images: images,
             imageCount: imageCount,
             imageLayout: imageLayout,
+            target: target,
             items: items,
             hasMore: hasMore,
             nextCursor: nextCursor

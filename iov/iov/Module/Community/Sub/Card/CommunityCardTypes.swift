@@ -1,16 +1,16 @@
 //
-//  CommunityTopicTypes.swift
+//  CommunityCardTypes.swift
 //  iov
 //
-//  Created by hwyz_leo on 2024/9/1.
+//  Created by CR IOS-APP-DSN-CR-013 on 2026/12/7.
 //
 
-enum CommunityTopicTypes {
+enum CommunityCardTypes {
     enum Intent {}
     enum Model {}
 }
 
-extension CommunityTopicTypes.Model {
+extension CommunityCardTypes.Model {
     enum ContentState: Equatable {
         case loading
         case content

@@ -32,10 +32,9 @@ protocol ExploreServiceProtocol {
                            revisionId: String,
                            completion: @escaping (Result<ExploreArticleDetailViewState, ExploreFailure>) -> Void)
 
-    func loadTopicDetail(topicId: String,
-                         revisionId: String,
-                         cursor: String?,
-                         pageSize: Int,
-                         completion: @escaping (Result<ExploreTopicDetailViewState, ExploreFailure>) -> Void)
+    func loadCardDetail(cardId: String,
+                        revisionId: String,
+                        cursor: String?,
+                        pageSize: Int,
+                        completion: @escaping (Result<ExploreCardDetailViewState, ExploreFailure>) -> Void)
 }
-

@@ -399,11 +399,11 @@ struct ExploreCardMetricsBar: View {
     }
 }
 
-// MARK: - 专题详情文章行（CR-013 追加）
+// MARK: - 卡片详情文章行（CR-013 追加）
 
-/// 专题详情文章列表的行状态：将卡片状态收敛为「左侧封面 + 右侧标题/摘要/作者」。
+/// 卡片详情文章列表的行状态：将卡片状态收敛为「左侧封面 + 右侧标题/摘要/作者」。
 /// 纯数据，可在不依赖 SwiftUI 的情况下校验可见性与回退规则。
-struct ExploreTopicArticleRowModel: Equatable {
+struct ExploreCardArticleRowModel: Equatable {
     let thumbnail: ExploreImageViewState?
     let title: String?
     let summary: String?
@@ -436,9 +436,9 @@ struct ExploreTopicArticleRowModel: Equatable {
     }
 }
 
-/// 专题详情文章列表行：左封面（4:3 固定尺寸）+ 右侧标题/摘要/作者。
+/// 卡片详情文章列表行：左封面（4:3 固定尺寸）+ 右侧标题/摘要/作者。
 /// 右侧内容高度受缩略图高度约束，标题 1 行、摘要 2 行、作者贴底，避免行高被文字撞开。
-struct ExploreTopicArticleRow: View {
+struct ExploreCardArticleRow: View {
     let item: ExploreArticleCardViewState
     let action: (ExploreTargetViewState) -> Void
 
@@ -448,7 +448,7 @@ struct ExploreTopicArticleRow: View {
 
     @Environment(\.sizeCategory) private var sizeCategory
 
-    private var model: ExploreTopicArticleRowModel { ExploreTopicArticleRowModel(item: item) }
+    private var model: ExploreCardArticleRowModel { ExploreCardArticleRowModel(item: item) }
 
     /// 无封面或开启无障碍大字号时不钳制高度，避免文字被截断
     private var fixedContentHeight: CGFloat? {
@@ -517,9 +517,9 @@ struct ExploreTopicArticleRow: View {
     }
 }
 
-// MARK: - 专题详情顶部媒体（CR-013 追加）
+// MARK: - 卡片详情顶部媒体（CR-013 追加）
 
-/// 专题详情顶部图集：单图直显，多图改为手动横向轮播（不自动播放）。
+/// 卡片详情顶部图集：单图直显，多图改为手动横向轮播（不自动播放）。
 /// 不再按 `imageLayout` 平铺，分页、刷新仍由 ViewState 驱动。
 struct ExploreMediaCarousel: View {
     let images: [ExploreImageViewState]
@@ -623,12 +623,12 @@ struct ExploreCardViews_Previews: PreviewProvider {
                                      layout: entry.0,
                                      accessibilityLabel: "预览")
                 }
-                // 专题详情顶部：多图轮播（CR-013 追加）
+                // 卡片详情顶部：多图轮播（CR-013 追加）
                 ExploreMediaCarousel(images: [image(1), image(2), image(3)],
-                                          accessibilityLabel: "专题图集预览")
+                                          accessibilityLabel: "卡片图集预览")
 
-                // 专题详情文章行：固定左图 + 右文（CR-013 追加）
-                ExploreTopicArticleRow(
+                // 卡片详情文章行：固定左图 + 右文（CR-013 追加）
+                ExploreCardArticleRow(
                     item: ExploreArticleCardViewState(
                         id: "preview-row",
                         sortNo: 1,

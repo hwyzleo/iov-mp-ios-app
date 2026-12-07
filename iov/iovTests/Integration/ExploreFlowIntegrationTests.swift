@@ -138,7 +138,7 @@ final class ExploreFlowIntegrationTests: XCTestCase {
         XCTAssertEqual(feedRequests.count, 1, "不得重试旧游标")
     }
 
-    func testArticleAndTopicDetailFlow() {
+    func testArticleAndCardDetailFlow() {
         StubURLProtocol.handler = { request in
             let path = request.url?.path ?? ""
             if path.contains("/articles/a1/revisions/r1") {
@@ -146,21 +146,21 @@ final class ExploreFlowIntegrationTests: XCTestCase {
                                                                         revisionId: "r1",
                                                                         body: "<p>正文</p>")))
             }
-            if path.contains("/topics/t1/revisions/rev-t1") {
+            if path.contains("/cards/c1/revisions/rev-c1") {
                 let components = URLComponents(url: request.url!, resolvingAgainstBaseURL: false)
                 let cursor = components?.queryItems?.first(where: { $0.name == "cursor" })?.value
                 if cursor == nil {
-                    return .json(exploreEnvelope(data: exploreTopicDetail(cover: exploreImage("https://example.com/card.png"),
-                                                                           images: [exploreImage("https://example.com/detail-1.png"),
-                                                                                    exploreImage("https://example.com/detail-2.png")],
-                                                                           imageCount: 2,
-                                                                           imageLayout: "TWO_COLUMNS",
-                                                                           items: [exploreArticleItem("a1")],
-                                                                           hasMore: true,
-                                                                           nextCursor: "topic-c1")))
+                    return .json(exploreEnvelope(data: exploreCardDetail(cover: exploreImage("https://example.com/card.png"),
+                                                                          images: [exploreImage("https://example.com/detail-1.png"),
+                                                                                   exploreImage("https://example.com/detail-2.png")],
+                                                                          imageCount: 2,
+                                                                          imageLayout: "TWO_COLUMNS",
+                                                                          items: [exploreArticleItem("a1")],
+                                                                          hasMore: true,
+                                                                          nextCursor: "card-c1")))
                 }
-                return .json(exploreEnvelope(data: exploreTopicDetail(items: [exploreArticleItem("a2")],
-                                                                       hasMore: false)))
+                return .json(exploreEnvelope(data: exploreCardDetail(items: [exploreArticleItem("a2")],
+                                                                      hasMore: false)))
             }
             return .json(Data(), status: 404)
         }
@@ -179,28 +179,28 @@ final class ExploreFlowIntegrationTests: XCTestCase {
         }
         XCTAssertEqual(article.body, .officialHTML("<p>正文</p>"))
 
-        let topicModel = CommunityTopicModel()
-        let topicIntent = CommunityTopicIntent(model: topicModel,
-                                                topicId: "t1",
-                                                revisionId: "rev-t1")
-        topicIntent.viewOnAppear()
-        waitUntil(timeout: 5, description: "topic first page") {
-            if case .content = topicModel.contentState { return true }
+        let cardModel = CommunityCardModel()
+        let cardIntent = CommunityCardIntent(model: cardModel,
+                                              cardId: "c1",
+                                              revisionId: "rev-c1")
+        cardIntent.viewOnAppear()
+        waitUntil(timeout: 5, description: "card first page") {
+            if case .content = cardModel.contentState { return true }
             return false
         }
-        XCTAssertEqual(topicModel.topic?.items.map(\.id), ["a1"])
+        XCTAssertEqual(cardModel.card?.items.map(\.id), ["a1"])
 
-        topicIntent.loadMore()
-        waitUntil(timeout: 5, description: "topic second page") {
-            topicModel.topic?.items.count == 2
+        cardIntent.loadMore()
+        waitUntil(timeout: 5, description: "card second page") {
+            cardModel.card?.items.count == 2
         }
-        XCTAssertEqual(topicModel.topic?.items.map(\.id), ["a1", "a2"])
-        XCTAssertFalse(topicModel.topic?.hasMore ?? true)
-        XCTAssertEqual(topicModel.topic?.images.map(\.url?.lastPathComponent),
+        XCTAssertEqual(cardModel.card?.items.map(\.id), ["a1", "a2"])
+        XCTAssertFalse(cardModel.card?.hasMore ?? true)
+        XCTAssertEqual(cardModel.card?.images.map(\.url?.lastPathComponent),
                        ["detail-1.png", "detail-2.png"],
                        "分页不得丢失首屏图集")
-        XCTAssertEqual(topicModel.topic?.imageCount, 2)
-        XCTAssertEqual(topicModel.topic?.imageLayout, .twoColumns)
+        XCTAssertEqual(cardModel.card?.imageCount, 2)
+        XCTAssertEqual(cardModel.card?.imageLayout, .twoColumns)
     }
 }
 
