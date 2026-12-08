@@ -1,0 +1,159 @@
+//
+//  CommunitySourceScanTests.swift
+//  iovTests
+//
+//  Created by CR IOS-APP-DSN-CR-026 on 2026/12/08.
+//
+
+import XCTest
+@testable import iov
+
+/// §34.10：纪律扫描（无 mock 成功实现、页面不比较业务码、只读范围、双语文案齐全）。
+final class CommunitySourceScanTests: XCTestCase {
+
+    private static let projectRoot: URL = {
+        URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent()   // Unit
+            .deletingLastPathComponent()   // iovTests
+            .deletingLastPathComponent()   // 工程根
+    }()
+
+    private func source(_ relativePath: String) throws -> String {
+        let url = Self.projectRoot.appendingPathComponent(relativePath)
+        return try String(contentsOf: url, encoding: .utf8)
+    }
+
+    private func allCommunitySources() throws -> String {
+        let paths = [
+            "iov/Domain/Community/CommunityFailure.swift",
+            "iov/Domain/Community/CommunityServiceProtocol.swift",
+            "iov/Domain/Community/RealCommunityService.swift",
+            "iov/Domain/Community/CommunityViewState.swift",
+            "iov/Domain/Community/CommunityViewStateMapper.swift",
+            "iov/Domain/Explore/ExploreViewStateMapper.swift",
+            "iov/Module/Community/Intent/CommunityIntent.swift",
+            "iov/Module/Community/Model/CommunityModel.swift",
+            "iov/Module/Community/Page/CommunityPage.swift",
+            "iov/Module/Community/Page/CommunityPage_Community.swift",
+            "iov/Module/Community/Sub/Post/Intent/CommunityPostIntent.swift",
+            "iov/Module/Community/Sub/Post/Model/CommunityPostModel.swift",
+            "iov/Module/Community/Sub/Post/View/CommunityPostView.swift",
+            "iov/Module/Community/Sub/Group/Intent/CommunityGroupIntent.swift",
+            "iov/Module/Community/Sub/Group/Model/CommunityGroupModel.swift",
+            "iov/Module/Community/Sub/Group/View/CommunityGroupView.swift"
+        ]
+        return try paths.map { try source($0) }.joined(separator: "\n")
+    }
+
+    // MARK: - 无 mock 成功实现
+
+    func testNoMockCommunityService() throws {
+        let sources = try source("iov/Domain/Community/CommunityServiceProtocol.swift")
+            + source("iov/Domain/Community/RealCommunityService.swift")
+            + source("iov/Domain/Community/CommunityLoginCoordinator.swift")
+
+        XCTAssertTrue(sources.contains("protocol CommunityServiceProtocol"))
+        XCTAssertTrue(sources.contains("final class RealCommunityService"))
+        XCTAssertFalse(sources.contains("MockCommunityService"))
+        XCTAssertFalse(sources.contains("FakeCommunityService"))
+    }
+
+    // MARK: - 页面不比较业务码
+
+    func testNoBusinessCodeComparisonOutsideClassifier() throws {
+        let paths = [
+            "iov/Domain/Community/CommunityServiceProtocol.swift",
+            "iov/Domain/Community/RealCommunityService.swift",
+            "iov/Domain/Community/CommunityViewStateMapper.swift",
+            "iov/Module/Community/Intent/CommunityIntent.swift",
+            "iov/Module/Community/Model/CommunityModel.swift",
+            "iov/Module/Community/Page/CommunityPage_Community.swift",
+            "iov/Module/Community/Sub/Post/Intent/CommunityPostIntent.swift",
+            "iov/Module/Community/Sub/Post/Model/CommunityPostModel.swift",
+            "iov/Module/Community/Sub/Post/View/CommunityPostView.swift",
+            "iov/Module/Community/Sub/Group/Intent/CommunityGroupIntent.swift",
+            "iov/Module/Community/Sub/Group/Model/CommunityGroupModel.swift",
+            "iov/Module/Community/Sub/Group/View/CommunityGroupView.swift"
+        ]
+        for path in paths {
+            let text = try source(path)
+            XCTAssertFalse(text.contains("\"1040"), "\(path) 不得比较 104xxx 业务码")
+        }
+    }
+
+    // MARK: - 只读范围
+
+    func testNoInteractionWriteEndpoints() throws {
+        let api = try source("iov/Data/Http/TspApi.swift")
+        XCTAssertTrue(api.contains("/api/mobile/comm/v1"))
+        XCTAssertTrue(api.contains("\"/post/\""))
+        XCTAssertTrue(api.contains("/comment"))
+        XCTAssertTrue(api.contains("/group/"))
+
+        XCTAssertFalse(api.contains("commLike"), "本期不做点赞")
+        XCTAssertFalse(api.contains("commFavorite"), "本期不做收藏")
+        XCTAssertFalse(api.contains("commFollow"), "本期不做关注")
+        XCTAssertFalse(api.contains("commPostCreate"), "本期不做发帖")
+    }
+
+    func testNoInteractionEntrypointsInViews() throws {
+        let views = try source("iov/Module/Community/Page/CommunityPage_Community.swift")
+            + source("iov/Module/Community/Sub/Post/View/CommunityPostView.swift")
+            + source("iov/Module/Community/Sub/Group/View/CommunityGroupView.swift")
+
+        XCTAssertFalse(views.contains("onTapLike"), "不提供点赞入口")
+        XCTAssertFalse(views.contains("onTapFavorite"), "不提供收藏入口")
+        XCTAssertFalse(views.contains("onTapFollow"), "不提供关注入口")
+        XCTAssertFalse(views.contains("onCreatePost"), "不提供发帖入口")
+    }
+
+    // MARK: - 目标解析
+
+    func testCommunityTargetsAreRoutedExplicitly() throws {
+        let resolver = try source("iov/Domain/Explore/ExploreTargetResolver.swift")
+        XCTAssertTrue(resolver.contains("case communityPost(postId:"))
+        XCTAssertTrue(resolver.contains("case communityGroup(groupId:"))
+
+        let router = try source("iov/Module/Community/Router/CommunityRouter.swift")
+        XCTAssertTrue(router.contains("CommunityPostView.build(postId:"))
+        XCTAssertTrue(router.contains("CommunityGroupView.build(groupId:"))
+    }
+
+    // MARK: - 组件标题
+
+    func testCommunityComponentsRenderConfiguredTitle() throws {
+        let page = try source("iov/Module/Community/Page/CommunityPage.swift")
+        XCTAssertEqual(page.components(separatedBy: "title: component.title").count - 1, 2,
+                       "社区流 / 社群宫格都必须把组件标题传给视图")
+
+        let views = try source("iov/Module/Community/Page/CommunityPage_Community.swift")
+        XCTAssertEqual(views.components(separatedBy: "ExploreComponentHeader(title: title)").count - 1, 2,
+                       "社区流 / 社群宫格都必须渲染组件标题（为空时不显示）")
+    }
+
+    // MARK: - 双语文案
+
+    func testCommunityLocalizationKeysExistInBothLanguages() throws {
+        let model = try source("iov/Theme/L10n.swift")
+        let usedKeys = regexMatches(pattern: "L10n\\.(community_[a-z_]+)", in: try allCommunitySources())
+        let declaredKeys = regexMatches(pattern: "L10n\\.(community_[a-z_]+)", in: model)
+        let keys = Set(usedKeys + declaredKeys)
+        XCTAssertFalse(keys.isEmpty)
+
+        let zh = try source("zh-Hans.lproj/Localizable.strings")
+        let en = try source("en.lproj/Localizable.strings")
+        for key in keys {
+            XCTAssertTrue(zh.contains("\"\(key)\""), "zh-Hans 缺少 \(key)")
+            XCTAssertTrue(en.contains("\"\(key)\""), "en 缺少 \(key)")
+        }
+    }
+
+    private func regexMatches(pattern: String, in text: String) -> [String] {
+        guard let regex = try? NSRegularExpression(pattern: pattern) else { return [] }
+        let range = NSRange(text.startIndex..<text.endIndex, in: text)
+        return regex.matches(in: text, range: range).compactMap { match in
+            guard let keyRange = Range(match.range(at: 1), in: text) else { return nil }
+            return String(text[keyRange])
+        }
+    }
+}

@@ -457,6 +457,71 @@ final class FakeExploreService: ExploreServiceProtocol {
         completion(feedResults.removeFirst())
     }
 
+    struct CommunityFeedCall: Equatable {
+        let channelCode: String
+        let componentId: String
+        let releaseId: String
+        let cursor: String?
+        let pageSize: Int
+    }
+
+    struct CommunityGroupCall: Equatable {
+        let channelCode: String
+        let componentId: String
+        let releaseId: String
+        let page: Int
+        let size: Int
+    }
+
+    var communityFeedResults: [Result<ExploreCommunityFeedPageViewState, ExploreFailure>] = []
+    var communityGroupResults: [Result<ExploreCommunityGroupPageViewState, ExploreFailure>] = []
+    private(set) var communityFeedCalls: [CommunityFeedCall] = []
+    private(set) var communityGroupCalls: [CommunityGroupCall] = []
+
+    func enqueueCommunityFeed(_ result: Result<ExploreCommunityFeedPageViewState, ExploreFailure>) {
+        communityFeedResults.append(result)
+    }
+
+    func enqueueCommunityGroups(_ result: Result<ExploreCommunityGroupPageViewState, ExploreFailure>) {
+        communityGroupResults.append(result)
+    }
+
+    func loadCommunityFeed(channelCode: String,
+                           componentId: String,
+                           releaseId: String,
+                           cursor: String?,
+                           pageSize: Int,
+                           completion: @escaping (Result<ExploreCommunityFeedPageViewState, ExploreFailure>) -> Void) {
+        communityFeedCalls.append(CommunityFeedCall(channelCode: channelCode,
+                                                    componentId: componentId,
+                                                    releaseId: releaseId,
+                                                    cursor: cursor,
+                                                    pageSize: pageSize))
+        guard !communityFeedResults.isEmpty else {
+            completion(.failure(.invalidResponse))
+            return
+        }
+        completion(communityFeedResults.removeFirst())
+    }
+
+    func loadCommunityGroups(channelCode: String,
+                             componentId: String,
+                             releaseId: String,
+                             page: Int,
+                             size: Int,
+                             completion: @escaping (Result<ExploreCommunityGroupPageViewState, ExploreFailure>) -> Void) {
+        communityGroupCalls.append(CommunityGroupCall(channelCode: channelCode,
+                                                      componentId: componentId,
+                                                      releaseId: releaseId,
+                                                      page: page,
+                                                      size: size))
+        guard !communityGroupResults.isEmpty else {
+            completion(.failure(.invalidResponse))
+            return
+        }
+        completion(communityGroupResults.removeFirst())
+    }
+
     func loadArticleDetail(articleId: String,
                            revisionId: String,
                            completion: @escaping (Result<ExploreArticleDetailViewState, ExploreFailure>) -> Void) {

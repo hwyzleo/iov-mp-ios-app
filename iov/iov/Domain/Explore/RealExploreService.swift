@@ -115,6 +115,77 @@ final class RealExploreService: ExploreServiceProtocol {
         }
     }
 
+    // MARK: - 社区流 / 社群（CR-026）
+
+    func loadCommunityFeed(channelCode: String,
+                           componentId: String,
+                           releaseId: String,
+                           cursor: String?,
+                           pageSize: Int,
+                           completion: @escaping (Result<ExploreCommunityFeedPageViewState, ExploreFailure>) -> Void) {
+        guard !channelCode.isEmpty, !componentId.isEmpty, !releaseId.isEmpty else {
+            completion(.failure(.invalidArgument))
+            return
+        }
+        TspApi.getExploreCommunityFeed(channelCode: channelCode,
+                                       componentId: componentId,
+                                       releaseId: releaseId,
+                                       cursor: cursor,
+                                       pageSize: pageSize) { result in
+            switch result {
+            case let .failure(error):
+                completion(.failure(Self.mapTransportError(error)))
+            case let .success(response):
+                guard response.isSuccess else {
+                    completion(.failure(Self.mapBusinessCode(response.code)))
+                    return
+                }
+                guard let dto = response.data else {
+                    completion(.failure(.invalidResponse))
+                    return
+                }
+                completion(ExploreViewStateMapper.mapCommunityFeedPage(dto,
+                                                                        expectedReleaseId: releaseId,
+                                                                        expectedComponentId: componentId))
+            }
+        }
+    }
+
+    func loadCommunityGroups(channelCode: String,
+                             componentId: String,
+                             releaseId: String,
+                             page: Int,
+                             size: Int,
+                             completion: @escaping (Result<ExploreCommunityGroupPageViewState, ExploreFailure>) -> Void) {
+        guard !channelCode.isEmpty, !componentId.isEmpty, !releaseId.isEmpty else {
+            completion(.failure(.invalidArgument))
+            return
+        }
+        TspApi.getExploreCommunityGroups(channelCode: channelCode,
+                                         componentId: componentId,
+                                         releaseId: releaseId,
+                                         page: page,
+                                         size: size) { result in
+            switch result {
+            case let .failure(error):
+                completion(.failure(Self.mapTransportError(error)))
+            case let .success(response):
+                guard response.isSuccess else {
+                    completion(.failure(Self.mapBusinessCode(response.code)))
+                    return
+                }
+                guard let dto = response.data else {
+                    completion(.failure(.invalidResponse))
+                    return
+                }
+                completion(ExploreViewStateMapper.mapCommunityGroupPage(dto,
+                                                                         expectedReleaseId: releaseId,
+                                                                         expectedComponentId: componentId,
+                                                                         expectedPage: page))
+            }
+        }
+    }
+
     // MARK: - 文章详情
 
     func loadArticleDetail(articleId: String,

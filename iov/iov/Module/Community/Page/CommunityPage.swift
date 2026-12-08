@@ -188,6 +188,24 @@ extension CommunityPage {
                                 action: { intent.onTapItem(target: $0) },
                                 loadMore: { intent.loadMore(componentId: component.id) }
                             )
+                        case let .communityFeed(feed):
+                            CommunityPage.CommunityFeed(
+                                componentId: component.id,
+                                title: component.title,
+                                state: feed,
+                                isLoadingMore: state.loadingMoreComponentIds.contains(component.id),
+                                action: { intent.onTapItem(target: $0) },
+                                loadMore: { intent.loadMore(componentId: component.id) }
+                            )
+                        case let .communityGroup(group):
+                            CommunityPage.CommunityGroupGrid(
+                                componentId: component.id,
+                                title: component.title,
+                                state: group,
+                                isLoadingMore: state.loadingMoreComponentIds.contains(component.id),
+                                action: { intent.onTapItem(target: $0) },
+                                loadMore: { intent.loadMore(componentId: component.id) }
+                            )
                         case .unknown:
                             EmptyView()
                         }

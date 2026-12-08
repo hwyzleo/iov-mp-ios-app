@@ -79,9 +79,7 @@ extension CommunityIntent: CommunityIntentProtocol {
     func loadMore(componentId: String) {
         guard !pageRequestInFlight, !(modelState?.isRefreshing ?? false) else { return }
         guard let page = modelState?.page,
-              let feed = page.feed(componentId: componentId),
-              feed.hasMore,
-              let cursor = feed.nextCursor else {
+              let component = page.components.first(where: { $0.id == componentId }) else {
             return
         }
         guard currentChannelCode == page.channelCode else { return }
@@ -90,43 +88,15 @@ extension CommunityIntent: CommunityIntentProtocol {
             return
         }
 
-        let generation = pageGeneration
-        let releaseId = page.releaseId
-        let channelCode = page.channelCode
-        loadingMoreComponentIds.insert(componentId)
-        modelAction?.beginFeedLoad(componentId: componentId)
-
-        service.loadArticleFeed(channelCode: channelCode,
-                                componentId: componentId,
-                                releaseId: releaseId,
-                                cursor: cursor,
-                                pageSize: pageSize) { [weak self] result in
-            guard let self = self else { return }
-            self.onMain {
-                self.loadingMoreComponentIds.remove(componentId)
-                guard generation == self.pageGeneration,
-                      self.currentChannelCode == channelCode else {
-                    self.modelAction?.endFeedLoad(componentId: componentId)
-                    return
-                }
-                guard let currentPage = self.modelState?.page,
-                      currentPage.releaseId == releaseId else {
-                    self.modelAction?.endFeedLoad(componentId: componentId)
-                    return
-                }
-
-                switch result {
-                case let .success(feed):
-                    self.modelAction?.applyFeedPage(feed)
-                case let .failure(failure):
-                    if failure == .releaseChanged {
-                        self.modelAction?.endFeedLoad(componentId: componentId)
-                        self.reloadForReleaseChange()
-                    } else {
-                        self.modelAction?.failFeedLoad(componentId: componentId, failure: failure)
-                    }
-                }
-            }
+        switch component.content {
+        case let .articleFeed(feed):
+            loadMoreArticleFeed(componentId: componentId, page: page, feed: feed)
+        case let .communityFeed(feed):
+            loadMoreCommunityFeed(componentId: componentId, page: page, feed: feed)
+        case let .communityGroup(group):
+            loadMoreCommunityGroup(componentId: componentId, page: page, group: group)
+        case .cardGrid, .unknown:
+            return
         }
     }
 
@@ -144,6 +114,10 @@ extension CommunityIntent: CommunityIntentProtocol {
             modelRouter?.routeToWeb(url: url)
         case let .success(.native(destination)):
             modelRouter?.routeToNative(destination)
+        case let .success(.communityPost(postId)):
+            modelRouter?.routeToCommunityPost(postId: postId)
+        case let .success(.communityGroup(groupId)):
+            modelRouter?.routeToCommunityGroup(groupId: groupId)
         case .failure:
             modelAction?.setPresentationError(.target(.invalidTarget))
         }
@@ -170,6 +144,143 @@ extension CommunityIntent: CommunityIntentProtocol {
 // MARK: - Private
 
 private extension CommunityIntent {
+
+    // MARK: - 文章流
+
+    func loadMoreArticleFeed(componentId: String,
+                             page: ExplorePageViewState,
+                             feed: ExploreArticleFeedComponentViewState) {
+        guard feed.hasMore, let cursor = feed.nextCursor else { return }
+
+        let generation = pageGeneration
+        let releaseId = page.releaseId
+        let channelCode = page.channelCode
+        beginLoadMore(componentId: componentId)
+
+        service.loadArticleFeed(channelCode: channelCode,
+                                componentId: componentId,
+                                releaseId: releaseId,
+                                cursor: cursor,
+                                pageSize: pageSize) { [weak self] result in
+            guard let self = self else { return }
+            self.onMain {
+                self.finishLoadMore(componentId: componentId,
+                                    generation: generation,
+                                    channelCode: channelCode,
+                                    releaseId: releaseId,
+                                    result: result.map { .articleFeed($0) })
+            }
+        }
+    }
+
+    // MARK: - 社区流（游标分页）
+
+    func loadMoreCommunityFeed(componentId: String,
+                               page: ExplorePageViewState,
+                               feed: ExploreCommunityFeedComponentViewState) {
+        // hasMore 必须伴随 nextCursor；否则不得用空游标请求下一页
+        guard feed.hasMore, let cursor = feed.nextCursor else { return }
+
+        let generation = pageGeneration
+        let releaseId = page.releaseId
+        let channelCode = page.channelCode
+        beginLoadMore(componentId: componentId)
+
+        service.loadCommunityFeed(channelCode: channelCode,
+                                  componentId: componentId,
+                                  releaseId: releaseId,
+                                  cursor: cursor,
+                                  pageSize: pageSize) { [weak self] result in
+            guard let self = self else { return }
+            self.onMain {
+                self.finishLoadMore(componentId: componentId,
+                                    generation: generation,
+                                    channelCode: channelCode,
+                                    releaseId: releaseId,
+                                    result: result.map { .communityFeed($0) })
+            }
+        }
+    }
+
+    // MARK: - 社群宫格（物理分页）
+
+    func loadMoreCommunityGroup(componentId: String,
+                                page: ExplorePageViewState,
+                                group: ExploreCommunityGroupComponentViewState) {
+        guard group.hasMore else { return }
+        let nextPage = group.page + 1
+
+        let generation = pageGeneration
+        let releaseId = page.releaseId
+        let channelCode = page.channelCode
+        beginLoadMore(componentId: componentId)
+
+        service.loadCommunityGroups(channelCode: channelCode,
+                                    componentId: componentId,
+                                    releaseId: releaseId,
+                                    page: nextPage,
+                                    size: pageSize) { [weak self] result in
+            guard let self = self else { return }
+            self.onMain {
+                self.finishLoadMore(componentId: componentId,
+                                    generation: generation,
+                                    channelCode: channelCode,
+                                    releaseId: releaseId,
+                                    result: result.map { .communityGroup($0) })
+            }
+        }
+    }
+
+    // MARK: - 分页公共流程
+
+    /// 分页响应类型收敛：三类组件只共享“代次 + 上下文 + 错误降级”流程
+    enum LoadMoreOutcome {
+        case articleFeed(ExploreFeedPageViewState)
+        case communityFeed(ExploreCommunityFeedPageViewState)
+        case communityGroup(ExploreCommunityGroupPageViewState)
+    }
+
+    func beginLoadMore(componentId: String) {
+        loadingMoreComponentIds.insert(componentId)
+        modelAction?.beginFeedLoad(componentId: componentId)
+    }
+
+    func finishLoadMore(componentId: String,
+                        generation: Int,
+                        channelCode: String,
+                        releaseId: String,
+                        result: Result<LoadMoreOutcome, ExploreFailure>) {
+        loadingMoreComponentIds.remove(componentId)
+        guard generation == pageGeneration,
+              currentChannelCode == channelCode else {
+            modelAction?.endFeedLoad(componentId: componentId)
+            return
+        }
+        guard let currentPage = modelState?.page,
+              currentPage.releaseId == releaseId else {
+            modelAction?.endFeedLoad(componentId: componentId)
+            return
+        }
+
+        switch result {
+        case let .success(outcome):
+            switch outcome {
+            case let .articleFeed(feed):
+                modelAction?.applyFeedPage(feed)
+            case let .communityFeed(feed):
+                modelAction?.applyCommunityFeedPage(feed)
+            case let .communityGroup(group):
+                modelAction?.applyCommunityGroupPage(group)
+            }
+        case let .failure(failure):
+            if failure == .releaseChanged {
+                modelAction?.endFeedLoad(componentId: componentId)
+                reloadForReleaseChange()
+            } else {
+                modelAction?.failFeedLoad(componentId: componentId, failure: failure)
+            }
+        }
+    }
 
     func startChannelLoad(isRefresh: Bool) {
         guard !channelsRequestInFlight else { return }

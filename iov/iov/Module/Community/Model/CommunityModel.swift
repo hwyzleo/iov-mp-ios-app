@@ -113,14 +113,40 @@ extension CommunityModel: CommunityModelActionProtocol {
     func discardFeedPagination() {
         guard let current = page else { return }
         let components = current.components.map { component -> ExploreComponentViewState in
-            guard case let .articleFeed(feed) = component.content else { return component }
-            let reset = ExploreArticleFeedComponentViewState(items: feed.items,
-                                                             hasMore: false,
-                                                             nextCursor: nil)
-            return ExploreComponentViewState(id: component.id,
-                                             sortNo: component.sortNo,
-                                             title: component.title,
-                                             content: .articleFeed(reset))
+            switch component.content {
+            case let .articleFeed(feed):
+                let reset = ExploreArticleFeedComponentViewState(items: feed.items,
+                                                                 hasMore: false,
+                                                                 nextCursor: nil)
+                return ExploreComponentViewState(id: component.id,
+                                                 sortNo: component.sortNo,
+                                                 title: component.title,
+                                                 content: .articleFeed(reset))
+            case let .communityFeed(feed):
+                // 发布版本变化：游标已失效，禁止用旧游标继续翻页
+                let reset = ExploreCommunityFeedComponentViewState(sort: feed.sort,
+                                                                    items: feed.items,
+                                                                    hasMore: false,
+                                                                    nextCursor: nil)
+                return ExploreComponentViewState(id: component.id,
+                                                 sortNo: component.sortNo,
+                                                 title: component.title,
+                                                 content: .communityFeed(reset))
+            case let .communityGroup(group):
+                let reset = ExploreCommunityGroupComponentViewState(groupType: group.groupType,
+                                                                     columns: group.columns,
+                                                                     items: group.items,
+                                                                     total: group.total,
+                                                                     page: group.page,
+                                                                     size: group.size,
+                                                                     hasMore: false)
+                return ExploreComponentViewState(id: component.id,
+                                                 sortNo: component.sortNo,
+                                                 title: component.title,
+                                                 content: .communityGroup(reset))
+            default:
+                return component
+            }
         }
         page = ExplorePageViewState(schemaVersion: current.schemaVersion,
                                     channelCode: current.channelCode,
@@ -174,6 +200,81 @@ extension CommunityModel: CommunityModelActionProtocol {
         presentationError = .feed(componentId: componentId, failure: failure)
     }
 
+    /// 社区流追加一页（游标）：按 postId 去重，保持服务端顺序
+    func applyCommunityFeedPage(_ page: ExploreCommunityFeedPageViewState) {
+        loadingMoreComponentIds.remove(page.componentId)
+        guard let current = self.page, current.releaseId == page.releaseId else { return }
+        guard let index = current.components.firstIndex(where: { $0.id == page.componentId }),
+              case let .communityFeed(feed) = current.components[index].content else {
+            return
+        }
+
+        var seen = Set(feed.items.map(\.id))
+        var merged = feed.items
+        for item in page.items where !seen.contains(item.id) {
+            seen.insert(item.id)
+            merged.append(item)
+        }
+
+        var components = current.components
+        components[index] = ExploreComponentViewState(
+            id: components[index].id,
+            sortNo: components[index].sortNo,
+            title: components[index].title,
+            content: .communityFeed(ExploreCommunityFeedComponentViewState(
+                sort: feed.sort ?? page.sort,
+                items: merged,
+                hasMore: page.hasMore,
+                nextCursor: page.nextCursor
+            ))
+        )
+        self.page = ExplorePageViewState(schemaVersion: current.schemaVersion,
+                                         channelCode: current.channelCode,
+                                         channelName: current.channelName,
+                                         releaseId: current.releaseId,
+                                         publishedAt: current.publishedAt,
+                                         components: components)
+    }
+
+    /// 社群宫格追加一页（物理分页）：按 groupId 去重，并同步 total/page/size
+    func applyCommunityGroupPage(_ page: ExploreCommunityGroupPageViewState) {
+        loadingMoreComponentIds.remove(page.componentId)
+        guard let current = self.page, current.releaseId == page.releaseId else { return }
+        guard let index = current.components.firstIndex(where: { $0.id == page.componentId }),
+              case let .communityGroup(group) = current.components[index].content else {
+            return
+        }
+
+        var seen = Set(group.items.map(\.id))
+        var merged = group.items
+        for item in page.items where !seen.contains(item.id) {
+            seen.insert(item.id)
+            merged.append(item)
+        }
+
+        var components = current.components
+        components[index] = ExploreComponentViewState(
+            id: components[index].id,
+            sortNo: components[index].sortNo,
+            title: components[index].title,
+            content: .communityGroup(ExploreCommunityGroupComponentViewState(
+                groupType: group.groupType,
+                columns: group.columns,
+                items: merged,
+                total: page.total,
+                page: page.page,
+                size: page.size,
+                hasMore: page.hasMore
+            ))
+        )
+        self.page = ExplorePageViewState(schemaVersion: current.schemaVersion,
+                                         channelCode: current.channelCode,
+                                         channelName: current.channelName,
+                                         releaseId: current.releaseId,
+                                         publishedAt: current.publishedAt,
+                                         components: components)
+    }
+
     func endFeedLoad(componentId: String) {
         loadingMoreComponentIds.remove(componentId)
     }
@@ -205,5 +306,13 @@ extension CommunityModel: CommunityModelRouterProtocol {
         case let .orderDetail(orderNo):
             routerSubject.screen.send(.nativeOrderDetail(orderNo: orderNo))
         }
+    }
+
+    func routeToCommunityPost(postId: String) {
+        routerSubject.screen.send(.communityPost(postId: postId))
+    }
+
+    func routeToCommunityGroup(groupId: String) {
+        routerSubject.screen.send(.communityGroup(groupId: groupId))
     }
 }

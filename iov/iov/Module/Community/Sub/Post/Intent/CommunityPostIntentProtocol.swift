@@ -1,0 +1,27 @@
+//
+//  CommunityPostIntentProtocol.swift
+//  iov
+//
+//  Created by CR IOS-APP-DSN-CR-026 on 2026/12/08.
+//
+
+import Foundation
+
+protocol CommunityPostIntentProtocol: MviIntentProtocol {
+    /// 首屏加载（详情只请求一次）
+    func viewOnAppear()
+    /// 首屏失败重试
+    func retry()
+    /// 展开 / 收起某条根评论的回复
+    func toggleReplies(rootId: String)
+    /// 加载更多回复（page 递增）
+    func loadMoreReplies(rootId: String)
+    /// 发表一级评论（`parentId == nil`）或回复某条根评论
+    func submitComment(content: String, parentId: String?)
+    /// 删除自己的评论
+    func deleteComment(commentId: String)
+    /// 点击帖子所属群标签：进入社群详情
+    func onTapGroup(groupId: String)
+    /// 关闭非阻塞错误
+    func dismissPresentationError()
+}

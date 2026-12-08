@@ -495,6 +495,48 @@ class TspApi {
         TspManager.requestGet(path: "/api/mobile/explore/v1/article-feed", parameters: parameters, logResponseBody: false, completion: completion)
     }
 
+    /// 社区流独立游标分页（`cursor` 为服务端不透明编码，客户端只透传）
+    static func getExploreCommunityFeed(channelCode: String,
+                                        componentId: String,
+                                        releaseId: String,
+                                        cursor: String?,
+                                        pageSize: Int,
+                                        completion: @escaping (Result<TspResponse<ExploreCommunityFeedPageDTO>, Error>) -> Void) {
+        var parameters: Parameters = [
+            "channelCode": channelCode,
+            "componentId": componentId,
+            "releaseId": releaseId,
+            "pageSize": pageSize
+        ]
+        if let cursor = cursor, !cursor.isEmpty {
+            parameters["cursor"] = cursor
+        }
+        TspManager.requestGet(path: "/api/mobile/explore/v1/community-feed",
+                             parameters: parameters,
+                             logResponseBody: false,
+                             completion: completion)
+    }
+
+    /// 社群宫格物理分页（`page` 从 0 起）
+    static func getExploreCommunityGroups(channelCode: String,
+                                          componentId: String,
+                                          releaseId: String,
+                                          page: Int,
+                                          size: Int,
+                                          completion: @escaping (Result<TspResponse<ExploreCommunityGroupPageDTO>, Error>) -> Void) {
+        let parameters: Parameters = [
+            "channelCode": channelCode,
+            "componentId": componentId,
+            "releaseId": releaseId,
+            "page": max(page, 0),
+            "size": max(size, 1)
+        ]
+        TspManager.requestGet(path: "/api/mobile/explore/v1/community-groups",
+                             parameters: parameters,
+                             logResponseBody: false,
+                             completion: completion)
+    }
+
     /// 指定文章修订详情
     static func getExploreArticleDetail(articleId: String,
                                         revisionId: String,
@@ -1167,6 +1209,83 @@ class TspApi {
         TspManager.requestGetWithMetadata(path: commBasePath + "/user/" + encoded + "/profile",
                                           parameters: [:],
                                           completion: completion)
+    }
+
+    // MARK: - 社区帖子 / 评论 / 社群（IOS-APP-DSN-CR-026 §34.4）
+    //
+    // 契约（相对 `/api/mobile/comm/v1`，MKT-COMM-DSN-CR-005）：
+    //   GET    /post/{postId}                 帖子详情 + 根评论一页
+    //   GET    /comment/{rootId}/replies      楼中楼回复分页（page 0 基）
+    //   POST   /comment                       发表评论 / 回复（需登录）
+    //   DELETE /comment/{commentId}           删除自己的评论（需登录）
+    //   GET    /group/{groupId}               群详情（公开只读）
+    //   GET    /group/{groupId}/posts         群内帖子分页（公开只读，page 0 基）
+    //
+    // 浏览匿名可用：无会话时不带 `Authorization`，不发送 `X-Account-Id`。
+    // 保留 HTTP 状态码：缺鉴权头是 HTTP 401，业务失败是 HTTP 200 + 业务码。
+
+    /// 帖子详情（返回 post + 根评论一页）
+    static func commPostDetail(postId: String,
+                               completion: @escaping (Result<TspManager.MetadataEnvelope<CommPostDetailDTO>, Error>) -> Void) {
+        TspManager.requestGetWithMetadata(path: commBasePath + "/post/" + encodePathSegment(postId),
+                                          parameters: [:],
+                                          completion: completion)
+    }
+
+    /// 楼中楼回复分页（`page` 从 0 起）
+    static func commCommentReplies(rootId: String,
+                                   page: Int,
+                                   size: Int,
+                                   completion: @escaping (Result<TspManager.MetadataEnvelope<CommPageDTO<CommCommentDTO>>, Error>) -> Void) {
+        TspManager.requestGetWithMetadata(path: commBasePath + "/comment/" + encodePathSegment(rootId) + "/replies",
+                                          parameters: ["page": max(page, 0), "size": max(size, 1)],
+                                          completion: completion)
+    }
+
+    /// 发表评论 / 回复（需登录）
+    static func commCommentCreate(postId: String,
+                                  content: String,
+                                  parentId: String?,
+                                  completion: @escaping (Result<TspManager.MetadataEnvelope<CommCommentDTO>, Error>) -> Void) {
+        var body: [String: Any] = ["postId": postId, "content": content]
+        if let parentId = parentId, !parentId.isEmpty {
+            body["parentId"] = parentId
+        }
+        TspManager.requestPostWithMetadata(path: commBasePath + "/comment",
+                                           parameters: body,
+                                           completion: completion)
+    }
+
+    /// 删除自己的评论（需登录）
+    static func commCommentDelete(commentId: String,
+                                  completion: @escaping (Result<TspManager.MetadataEnvelope<NoReply>, Error>) -> Void) {
+        TspManager.requestDeleteWithMetadata(path: commBasePath + "/comment/" + encodePathSegment(commentId),
+                                             parameters: [:],
+                                             completion: completion)
+    }
+
+    /// 群详情（公开只读）
+    static func commGroupDetail(groupId: String,
+                                completion: @escaping (Result<TspManager.MetadataEnvelope<CommGroupDTO>, Error>) -> Void) {
+        TspManager.requestGetWithMetadata(path: commBasePath + "/group/" + encodePathSegment(groupId),
+                                          parameters: [:],
+                                          completion: completion)
+    }
+
+    /// 群内帖子分页（公开只读，`page` 从 0 起）
+    static func commGroupPosts(groupId: String,
+                               page: Int,
+                               size: Int,
+                               completion: @escaping (Result<TspManager.MetadataEnvelope<CommPageDTO<CommPostDTO>>, Error>) -> Void) {
+        TspManager.requestGetWithMetadata(path: commBasePath + "/group/" + encodePathSegment(groupId) + "/posts",
+                                          parameters: ["page": max(page, 0), "size": max(size, 1)],
+                                          completion: completion)
+    }
+
+    /// 路径段严格百分号编码（`/` 不会改变路由层级）
+    private static func encodePathSegment(_ value: String) -> String {
+        let trimmed = value.trimmingCharacters(in: .whitespacesAndNewlines)
+        return trimmed.addingPercentEncoding(withAllowedCharacters: pathSegmentAllowed) ?? trimmed
     }
 
     /// 路径段安全字符集：不允许 `/`，避免 userId 中的分隔符改变路由

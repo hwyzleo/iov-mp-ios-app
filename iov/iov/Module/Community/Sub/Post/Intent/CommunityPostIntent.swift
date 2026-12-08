@@ -1,0 +1,192 @@
+//
+//  CommunityPostIntent.swift
+//  iov
+//
+//  Created by CR IOS-APP-DSN-CR-026 on 2026/12/08.
+//
+
+import Foundation
+
+final class CommunityPostIntent: MviIntentProtocol {
+    private weak var modelAction: CommunityPostModelActionProtocol?
+    private weak var modelRouter: CommunityPostModelRouterProtocol?
+    private weak var modelState: CommunityPostModelStateProtocol?
+
+    private let postId: String
+    private let service: CommunityServiceProtocol
+
+    /// 页面代次：仅用于丢弃首次加载的迟到响应（详情只请求一次）
+    private var generation = 0
+    private var isDetailLoading = false
+    /// 在途的回复分页（rootId → page）
+    private var inFlightReplyPages: [String: Int] = [:]
+
+    init(model: CommunityPostModelActionProtocol & CommunityPostModelRouterProtocol & CommunityPostModelStateProtocol,
+         postId: String,
+         service: CommunityServiceProtocol = RealCommunityService()) {
+        self.modelAction = model
+        self.modelRouter = model
+        self.modelState = model
+        self.postId = postId.trimmingCharacters(in: .whitespacesAndNewlines)
+        self.service = service
+    }
+
+    func viewOnAppear() {
+        guard modelState?.detail == nil, !isDetailLoading else { return }
+        loadDetail()
+    }
+}
+
+extension CommunityPostIntent: CommunityPostIntentProtocol {
+
+    func retry() {
+        guard !isDetailLoading else { return }
+        loadDetail()
+    }
+
+    func toggleReplies(rootId: String) {
+        guard !rootId.isEmpty else { return }
+        let expanded = modelState?.expandedReplyRootIds.contains(rootId) ?? false
+        modelAction?.toggleReplies(rootId: rootId)
+        guard !expanded else { return }
+        // 首次展开：拉第 0 页
+        if modelState?.replyPages[rootId] == nil {
+            loadReplies(rootId: rootId, page: 0)
+        }
+    }
+
+    func loadMoreReplies(rootId: String) {
+        guard let page = modelState?.replyPages[rootId], page.hasMore else { return }
+        loadReplies(rootId: rootId, page: page.page + 1)
+    }
+
+    func submitComment(content: String, parentId: String?) {
+        let trimmed = content.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else {
+            modelAction?.setPresentationError(.invalidArgument)
+            return
+        }
+        guard trimmed.count <= CommunityPostConstants.maxCommentLength else {
+            modelAction?.setPresentationError(.invalidArgument)
+            return
+        }
+        guard !(modelState?.isSubmitting ?? false) else { return }
+        guard !postId.isEmpty else {
+            modelAction?.setPresentationError(.invalidArgument)
+            return
+        }
+
+        modelAction?.beginSubmit()
+        service.createComment(postId: postId, content: trimmed, parentId: parentId) { [weak self] result in
+            guard let self = self else { return }
+            self.onMain {
+                switch result {
+                case let .success(comment):
+                    self.modelAction?.applyCreatedComment(comment, parentId: parentId)
+                case let .failure(failure):
+                    self.modelAction?.endSubmit()
+                    self.handleFailure(failure)
+                }
+            }
+        }
+    }
+
+    func deleteComment(commentId: String) {
+        guard !commentId.isEmpty else { return }
+        guard !(modelState?.deletingCommentIds.contains(commentId) ?? false) else { return }
+
+        modelAction?.beginDeleteComment(commentId: commentId)
+        service.deleteComment(commentId: commentId) { [weak self] result in
+            guard let self = self else { return }
+            self.onMain {
+                switch result {
+                case .success:
+                    self.modelAction?.endDeleteComment(commentId: commentId, removed: true)
+                case let .failure(failure):
+                    self.modelAction?.endDeleteComment(commentId: commentId, removed: false)
+                    self.handleFailure(failure)
+                }
+            }
+        }
+    }
+
+    func dismissPresentationError() {
+        modelAction?.setPresentationError(nil)
+    }
+
+    func onTapGroup(groupId: String) {
+        modelRouter?.routeToGroup(groupId: groupId)
+    }
+}
+
+// MARK: - Private
+
+private extension CommunityPostIntent {
+
+    func loadDetail() {
+        guard !postId.isEmpty else {
+            modelAction?.displayDetailError(.invalidArgument)
+            return
+        }
+        isDetailLoading = true
+        generation += 1
+        let currentGeneration = generation
+        modelAction?.displayLoading()
+
+        service.loadPostDetail(postId: postId) { [weak self] result in
+            guard let self = self else { return }
+            self.onMain {
+                guard currentGeneration == self.generation else { return }
+                self.isDetailLoading = false
+                switch result {
+                case let .success(detail):
+                    self.modelAction?.updateDetail(detail)
+                case let .failure(failure):
+                    self.modelAction?.displayDetailError(failure)
+                }
+            }
+        }
+    }
+
+    func loadReplies(rootId: String, page: Int) {
+        guard inFlightReplyPages[rootId] == nil else { return }
+        inFlightReplyPages[rootId] = page
+        modelAction?.beginRepliesLoad(rootId: rootId)
+
+        service.loadReplies(rootId: rootId,
+                            page: page,
+                            size: CommunityPostConstants.replyPageSize) { [weak self] result in
+            guard let self = self else { return }
+            self.onMain {
+                self.inFlightReplyPages.removeValue(forKey: rootId)
+                // 详情被替换（重试）后，旧回复响应不得写回
+                guard self.modelState?.detail?.post.postId == self.postId else {
+                    self.modelAction?.endRepliesLoad(rootId: rootId)
+                    return
+                }
+                switch result {
+                case let .success(replyPage):
+                    self.modelAction?.applyReplyPage(replyPage)
+                case let .failure(failure):
+                    self.modelAction?.failRepliesLoad(rootId: rootId, failure: failure)
+                }
+            }
+        }
+    }
+
+    /// 写操作失败：认证失效走既有会话失效流程，其余作为非阻塞错误提示
+    func handleFailure(_ failure: CommunityFailure) {
+        if failure == .unauthorized {
+            AuthEnvironment.shared.handleSessionExpired()
+        }
+        modelAction?.setPresentationError(failure)
+    }
+
+    func onMain(_ action: @escaping () -> Void) {
+        if Thread.isMainThread {
+            action()
+        } else {
+            DispatchQueue.main.async(execute: action)
+        }
+    }
+}

@@ -38,6 +38,10 @@ protocol CommunityModelActionProtocol: MviModelActionProtocol {
     func failFeedLoad(componentId: String, failure: ExploreFailure)
     func endFeedLoad(componentId: String)
 
+    // 社区流 / 社群宫格分页（CR-026）
+    func applyCommunityFeedPage(_ page: ExploreCommunityFeedPageViewState)
+    func applyCommunityGroupPage(_ page: ExploreCommunityGroupPageViewState)
+
     func setPresentationError(_ error: ExplorePresentationError?)
 }
 
@@ -48,4 +52,8 @@ protocol CommunityModelRouterProtocol: MviModelRouterProtocol {
     func routeToCard(ref: CardRevisionRef)
     func routeToWeb(url: URL)
     func routeToNative(_ destination: ExploreNativeDestination)
+    /// 社区帖子详情（CR-026）
+    func routeToCommunityPost(postId: String)
+    /// 社群详情（CR-026）
+    func routeToCommunityGroup(groupId: String)
 }

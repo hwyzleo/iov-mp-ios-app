@@ -206,6 +206,10 @@ final class ExploreViewStateMapperTests: XCTestCase {
                 XCTAssertEqual(grid.items.map(\.id), ["b1"])
             case let .articleFeed(feed):
                 XCTAssertEqual(feed.items.map(\.id), ["a1"])
+            case .communityFeed:
+                XCTFail("unexpected community feed")
+            case .communityGroup:
+                XCTFail("unexpected community group")
             case .unknown:
                 XCTFail("unexpected unknown")
             }

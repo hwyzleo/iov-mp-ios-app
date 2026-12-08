@@ -28,6 +28,22 @@ protocol ExploreServiceProtocol {
                          pageSize: Int,
                          completion: @escaping (Result<ExploreFeedPageViewState, ExploreFailure>) -> Void)
 
+    /// 社区流游标分页（CR-026）
+    func loadCommunityFeed(channelCode: String,
+                           componentId: String,
+                           releaseId: String,
+                           cursor: String?,
+                           pageSize: Int,
+                           completion: @escaping (Result<ExploreCommunityFeedPageViewState, ExploreFailure>) -> Void)
+
+    /// 社群宫格物理分页（CR-026，page 0 基）
+    func loadCommunityGroups(channelCode: String,
+                             componentId: String,
+                             releaseId: String,
+                             page: Int,
+                             size: Int,
+                             completion: @escaping (Result<ExploreCommunityGroupPageViewState, ExploreFailure>) -> Void)
+
     func loadArticleDetail(articleId: String,
                            revisionId: String,
                            completion: @escaping (Result<ExploreArticleDetailViewState, ExploreFailure>) -> Void)

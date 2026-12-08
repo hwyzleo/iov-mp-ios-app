@@ -57,7 +57,53 @@ enum ExploreTargetViewState: Equatable {
     case card(CardRevisionRef)
     case h5(URL)
     case native(routeCode: String, params: [String: String])
+    /// 社区帖子（MKT-CMS 输出 POST + postId，不输出 refId）
+    case post(postId: String)
+    /// 社群（MKT-CMS 输出 GROUP + groupId，不输出 refId）
+    case group(groupId: String)
     case invalid
+}
+
+// MARK: - 社区帖子条目
+
+/// 社区流帖子卡片（COMMUNITY_FEED）：作者字段可缺省，缺失时整段不渲染。
+struct ExplorePostItemViewState: Identifiable, Equatable {
+    let id: String
+    let postId: String
+    let userId: String?
+    let authorName: String?
+    let authorAvatarURL: URL?
+    let content: String?
+    /// 信息流封面（服务端 cover，可为空）
+    let cover: ExploreImageViewState?
+    let images: [ExploreImageViewState]
+    let imageCount: Int
+    let imageLayout: ExploreImageLayout?
+    let topics: [String]
+    let groupId: String?
+    let viewCount: Int?
+    let likeCount: Int?
+    let commentCount: Int?
+    let createdAt: Date?
+    let target: ExploreTargetViewState
+
+    /// 是否具备可展示的只读计数（缺失不渲染，不用 0 冒充）
+    var hasMetrics: Bool {
+        return likeCount != nil || commentCount != nil
+    }
+}
+
+/// 社群宫格条目（COMMUNITY_GROUP）
+struct ExploreGroupItemViewState: Identifiable, Equatable {
+    let id: String
+    let groupId: String
+    let name: String?
+    let groupType: String?
+    let avatarURL: URL?
+    let description: String?
+    let memberCount: Int?
+    let vehicleSeriesName: String?
+    let target: ExploreTargetViewState
 }
 
 // MARK: - 卡片条目
@@ -125,9 +171,33 @@ struct ExploreArticleFeedComponentViewState: Equatable {
     let nextCursor: String?
 }
 
+/// 社区流组件（COMMUNITY_FEED）：筛选条件归服务端，客户端只保存当前页与游标。
+struct ExploreCommunityFeedComponentViewState: Equatable {
+    /// latest / hot；缺失按 latest 展示（不参与请求）
+    let sort: String?
+    let items: [ExplorePostItemViewState]
+    let hasMore: Bool
+    let nextCursor: String?
+}
+
+/// 社群宫格组件（COMMUNITY_GROUP）：物理分页（page 0 基）。
+struct ExploreCommunityGroupComponentViewState: Equatable {
+    /// latest / hot 等筛选归服务端；本字段仅透传
+    let groupType: String?
+    /// 网格列数（CMS 配置 2/3/4，非法回退 2）
+    let columns: Int
+    let items: [ExploreGroupItemViewState]
+    let total: Int
+    let page: Int
+    let size: Int
+    let hasMore: Bool
+}
+
 enum ExploreComponentContentViewState: Equatable {
     case cardGrid(ExploreCardGridComponentViewState)
     case articleFeed(ExploreArticleFeedComponentViewState)
+    case communityFeed(ExploreCommunityFeedComponentViewState)
+    case communityGroup(ExploreCommunityGroupComponentViewState)
     case unknown
 }
 
@@ -164,6 +234,22 @@ struct ExplorePageViewState: Equatable {
             return nil
         }
         return feed
+    }
+
+    func communityFeed(componentId: String) -> ExploreCommunityFeedComponentViewState? {
+        guard let component = components.first(where: { $0.id == componentId }),
+              case let .communityFeed(feed) = component.content else {
+            return nil
+        }
+        return feed
+    }
+
+    func communityGroup(componentId: String) -> ExploreCommunityGroupComponentViewState? {
+        guard let component = components.first(where: { $0.id == componentId }),
+              case let .communityGroup(group) = component.content else {
+            return nil
+        }
+        return group
     }
 }
 
@@ -230,6 +316,25 @@ struct ExploreFeedPageViewState: Equatable {
     let items: [ExploreArticleCardViewState]
     let hasMore: Bool
     let nextCursor: String?
+}
+
+struct ExploreCommunityFeedPageViewState: Equatable {
+    let releaseId: String
+    let componentId: String
+    let sort: String?
+    let items: [ExplorePostItemViewState]
+    let hasMore: Bool
+    let nextCursor: String?
+}
+
+struct ExploreCommunityGroupPageViewState: Equatable {
+    let releaseId: String
+    let componentId: String
+    let items: [ExploreGroupItemViewState]
+    let total: Int
+    let page: Int
+    let size: Int
+    let hasMore: Bool
 }
 
 // MARK: - 错误与状态

@@ -97,6 +97,9 @@ extension CommunityCardIntent: CommunityCardIntentProtocol {
             modelRouter?.routeToWeb(url: url)
         case let .success(.native(destination)):
             modelRouter?.routeToNative(destination)
+        case .success(.communityPost), .success(.communityGroup):
+            // 卡片详情内部只列 ARTICLE 条目，POST / GROUP 目标不会在此出现；若出现按不可用处理
+            modelAction?.setPresentationError(.invalidTarget)
         case .failure:
             modelAction?.setPresentationError(.invalidTarget)
         }

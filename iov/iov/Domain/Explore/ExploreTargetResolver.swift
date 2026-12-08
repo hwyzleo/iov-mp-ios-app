@@ -13,6 +13,10 @@ enum ExploreRouteCommand: Equatable {
     case card(CardRevisionRef)
     case web(URL)
     case native(ExploreNativeDestination)
+    /// 社区帖子详情（CR-026）
+    case communityPost(postId: String)
+    /// 社群详情（CR-026）
+    case communityGroup(groupId: String)
 }
 
 /// 纯逻辑目标解析器：只有明确合法的目标才会生成路由命令。
@@ -38,6 +42,16 @@ struct ExploreTargetResolver {
                 return .failure(.unavailable)
             }
             return .success(.card(ref))
+        case let .post(postId):
+            guard !postId.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+                return .failure(.unavailable)
+            }
+            return .success(.communityPost(postId: postId))
+        case let .group(groupId):
+            guard !groupId.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+                return .failure(.unavailable)
+            }
+            return .success(.communityGroup(groupId: groupId))
         case let .h5(url):
             guard ExploreWebPolicy.isAllowedH5URL(url) else {
                 return .failure(.insecureURL)

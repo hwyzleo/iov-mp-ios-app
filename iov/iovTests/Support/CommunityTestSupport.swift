@@ -1,0 +1,434 @@
+//
+//  CommunityTestSupport.swift
+//  iovTests
+//
+//  Created by CR IOS-APP-DSN-CR-026 on 2026/12/08.
+//
+
+import Foundation
+import XCTest
+import Combine
+@testable import iov
+
+// MARK: - 响应包络
+
+func communityEnvelope(data: Any?, code: String = "000000") -> Data {
+    var payload: [String: Any] = [
+        "code": code,
+        "message": code == "000000" ? "ok" : "error",
+        "ts": 1_700_000_000_000,
+        "timestamp": 1_700_000_000_000
+    ]
+    if let data = data {
+        payload["data"] = data
+    }
+    return try! JSONSerialization.data(withJSONObject: payload)
+}
+
+func communityJSON(_ payload: Any) -> Data {
+    return try! JSONSerialization.data(withJSONObject: payload)
+}
+
+// MARK: - 探索页社区条目
+
+func communityFeedComponent(_ componentId: String,
+                            items: [Any],
+                            hasMore: Bool = false,
+                            nextCursor: String? = nil,
+                            sort: String? = nil,
+                            title: String? = nil) -> [String: Any] {
+    var payload: [String: Any] = [
+        "type": "COMMUNITY_FEED",
+        "componentId": componentId,
+        "sortNo": 1,
+        "items": items
+    ]
+    if let title = title { payload["title"] = title }
+    if let sort = sort { payload["sort"] = sort }
+    if hasMore {
+        payload["hasMore"] = true
+        payload["nextCursor"] = nextCursor
+    }
+    return payload
+}
+
+func communityGroupComponent(_ componentId: String,
+                             items: [Any],
+                             total: Int = 0,
+                             page: Int = 0,
+                             size: Int = 10,
+                             hasMore: Bool = false,
+                             groupType: String? = nil,
+                             columns: Int? = nil,
+                             title: String? = nil) -> [String: Any] {
+    var payload: [String: Any] = [
+        "type": "COMMUNITY_GROUP",
+        "componentId": componentId,
+        "sortNo": 1,
+        "items": items,
+        "total": total,
+        "page": page,
+        "size": size,
+        "hasMore": hasMore
+    ]
+    if let groupType = groupType { payload["groupType"] = groupType }
+    if let columns = columns { payload["columns"] = columns }
+    if let title = title { payload["title"] = title }
+    return payload
+}
+
+func communityPostItem(_ postId: String,
+                       authorName: String? = "作者",
+                       content: String = "帖子正文",
+                       images: [Any] = [],
+                       imageLayout: String? = nil,
+                       topics: [String] = [],
+                       groupId: String? = nil,
+                       viewCount: Int = 10,
+                       likeCount: Int = 2,
+                       commentCount: Int = 1,
+                       createdAt: String = "2026-12-08T06:25:40.506Z") -> [String: Any] {
+    var payload: [String: Any] = [
+        "itemType": "POST",
+        "postId": postId,
+        "userId": "u-\(postId)",
+        "content": content,
+        "images": images,
+        "imageCount": images.count,
+        "topics": topics,
+        "viewCount": viewCount,
+        "likeCount": likeCount,
+        "commentCount": commentCount,
+        "createdAt": createdAt,
+        "target": ["type": "POST", "postId": postId]
+    ]
+    if let authorName = authorName { payload["authorName"] = authorName }
+    if let imageLayout = imageLayout { payload["imageLayout"] = imageLayout }
+    if let groupId = groupId { payload["groupId"] = groupId }
+    return payload
+}
+
+func communityGroupItem(_ groupId: String,
+                        name: String = "车友群",
+                        groupType: String? = "CAR_FRIEND",
+                        description: String? = "群里聊聊车",
+                        memberCount: Int = 12,
+                        vehicleSeriesName: String? = "XREHC") -> [String: Any] {
+    var payload: [String: Any] = [
+        "itemType": "GROUP",
+        "groupId": groupId,
+        "name": name,
+        "memberCount": memberCount,
+        "target": ["type": "GROUP", "groupId": groupId]
+    ]
+    if let groupType = groupType { payload["groupType"] = groupType }
+    if let description = description { payload["description"] = description }
+    if let vehicleSeriesName = vehicleSeriesName { payload["vehicleSeriesName"] = vehicleSeriesName }
+    return payload
+}
+
+// MARK: - 社区域 DTO
+
+func communityPostDTO(_ postId: String,
+                      authorName: String? = "作者",
+                      content: String = "帖子正文",
+                      images: [String] = [],
+                      topics: [String] = [],
+                      groupId: String? = nil,
+                      viewCount: Int64 = 10,
+                      likeCount: Int64 = 2,
+                      commentCount: Int64 = 1,
+                      createdAt: String = "2026-12-08T06:25:40.506Z") -> [String: Any] {
+    var payload: [String: Any] = [
+        "postId": postId,
+        "userId": "u-\(postId)",
+        "content": content,
+        "images": images,
+        "topics": topics,
+        "status": "PUBLISHED",
+        "stat": [
+            "viewCount": viewCount,
+            "likeCount": likeCount,
+            "commentCount": commentCount,
+            "favoriteCount": 0,
+            "shareCount": 0
+        ],
+        "createdAt": createdAt
+    ]
+    if let authorName = authorName { payload["authorName"] = authorName }
+    if let groupId = groupId { payload["groupId"] = groupId }
+    return payload
+}
+
+func communityCommentDTO(_ commentId: String,
+                         postId: String = "post-1",
+                         authorName: String? = "评论者",
+                         content: String = "评论内容",
+                         rootId: String? = "0",
+                         parentId: String? = "0",
+                         replyToUserId: String? = nil,
+                         replyCount: Int64 = 0,
+                         likeCount: Int64 = 0,
+                         createdAt: String = "2026-12-08T07:25:40.506Z") -> [String: Any] {
+    var payload: [String: Any] = [
+        "commentId": commentId,
+        "postId": postId,
+        "userId": "u-\(commentId)",
+        "content": content,
+        "likeCount": likeCount,
+        "replyCount": replyCount,
+        "createdAt": createdAt
+    ]
+    if let authorName = authorName { payload["authorName"] = authorName }
+    if let rootId = rootId { payload["rootId"] = rootId }
+    if let parentId = parentId { payload["parentId"] = parentId }
+    if let replyToUserId = replyToUserId { payload["replyToUserId"] = replyToUserId }
+    return payload
+}
+
+func communityPage(_ items: [Any], total: Int, page: Int, size: Int) -> [String: Any] {
+    return ["items": items, "total": total, "page": page, "size": size]
+}
+
+func communityGroupDTO(_ groupId: String,
+                       name: String = "车友群",
+                       groupType: String = "CAR_FRIEND",
+                       vehicleSeriesName: String? = "XREHC",
+                       description: String? = "群里聊聊车",
+                       memberCount: Int = 12,
+                       relation: String? = nil) -> [String: Any] {
+    var payload: [String: Any] = [
+        "groupId": groupId,
+        "name": name,
+        "groupType": groupType,
+        "memberLimit": 500,
+        "memberCount": memberCount,
+        "joinMode": "FREE",
+        "status": "ACTIVE"
+    ]
+    if let vehicleSeriesName = vehicleSeriesName { payload["vehicleSeriesName"] = vehicleSeriesName }
+    if let description = description { payload["description"] = description }
+    if let relation = relation { payload["relation"] = relation }
+    return payload
+}
+
+// MARK: - 社区域替身
+
+final class FakeCommunityService: CommunityServiceProtocol {
+
+    struct RepliesCall: Equatable {
+        let rootId: String
+        let page: Int
+        let size: Int
+    }
+
+    struct GroupPostsCall: Equatable {
+        let groupId: String
+        let page: Int
+        let size: Int
+    }
+
+    struct CreateCall: Equatable {
+        let postId: String
+        let content: String
+        let parentId: String?
+    }
+
+    var detailResults: [Result<CommunityPostDetailViewState, CommunityFailure>] = []
+    var repliesResults: [Result<CommunityReplyPageViewState, CommunityFailure>] = []
+    var createResults: [Result<CommunityCommentViewState, CommunityFailure>] = []
+    var deleteResults: [Result<Void, CommunityFailure>] = []
+    var groupResults: [Result<CommunityGroupViewState, CommunityFailure>] = []
+    var groupPostsResults: [Result<CommunityGroupPostsViewState, CommunityFailure>] = []
+
+    private(set) var detailCalls: [String] = []
+    private(set) var repliesCalls: [RepliesCall] = []
+    private(set) var createCalls: [CreateCall] = []
+    private(set) var deleteCalls: [String] = []
+    private(set) var groupCalls: [String] = []
+    private(set) var groupPostsCalls: [GroupPostsCall] = []
+
+    func loadPostDetail(postId: String,
+                        completion: @escaping (Result<CommunityPostDetailViewState, CommunityFailure>) -> Void) {
+        detailCalls.append(postId)
+        guard !detailResults.isEmpty else {
+            completion(.failure(.invalidResponse))
+            return
+        }
+        completion(detailResults.removeFirst())
+    }
+
+    func loadReplies(rootId: String,
+                     page: Int,
+                     size: Int,
+                     completion: @escaping (Result<CommunityReplyPageViewState, CommunityFailure>) -> Void) {
+        repliesCalls.append(RepliesCall(rootId: rootId, page: page, size: size))
+        guard !repliesResults.isEmpty else {
+            completion(.failure(.invalidResponse))
+            return
+        }
+        completion(repliesResults.removeFirst())
+    }
+
+    func createComment(postId: String,
+                       content: String,
+                       parentId: String?,
+                       completion: @escaping (Result<CommunityCommentViewState, CommunityFailure>) -> Void) {
+        createCalls.append(CreateCall(postId: postId, content: content, parentId: parentId))
+        guard !createResults.isEmpty else {
+            completion(.failure(.invalidResponse))
+            return
+        }
+        completion(createResults.removeFirst())
+    }
+
+    func deleteComment(commentId: String,
+                       completion: @escaping (Result<Void, CommunityFailure>) -> Void) {
+        deleteCalls.append(commentId)
+        guard !deleteResults.isEmpty else {
+            completion(.failure(.invalidResponse))
+            return
+        }
+        completion(deleteResults.removeFirst())
+    }
+
+    func loadGroup(groupId: String,
+                   completion: @escaping (Result<CommunityGroupViewState, CommunityFailure>) -> Void) {
+        groupCalls.append(groupId)
+        guard !groupResults.isEmpty else {
+            completion(.failure(.invalidResponse))
+            return
+        }
+        completion(groupResults.removeFirst())
+    }
+
+    func loadGroupPosts(groupId: String,
+                        page: Int,
+                        size: Int,
+                        completion: @escaping (Result<CommunityGroupPostsViewState, CommunityFailure>) -> Void) {
+        groupPostsCalls.append(GroupPostsCall(groupId: groupId, page: page, size: size))
+        guard !groupPostsResults.isEmpty else {
+            completion(.failure(.invalidResponse))
+            return
+        }
+        completion(groupPostsResults.removeFirst())
+    }
+}
+
+final class CommunityFakeLoginGate: LoginGateProviding {
+
+    var isLoggedIn: Bool
+    private let subject = CurrentValueSubject<Bool, Never>(false)
+
+    init(isLoggedIn: Bool = false) {
+        self.isLoggedIn = isLoggedIn
+        subject.send(isLoggedIn)
+    }
+
+    var loginState: AnyPublisher<Bool, Never> {
+        subject.eraseToAnyPublisher()
+    }
+
+    func completeLogin() {
+        isLoggedIn = true
+        subject.send(true)
+    }
+
+    func logout() {
+        isLoggedIn = false
+        subject.send(false)
+    }
+}
+
+// MARK: - 视图状态构造
+
+func communityPostState(_ postId: String,
+                        commentCount: Int? = 3,
+                        groupId: String? = nil) -> ExplorePostItemViewState {
+    ExplorePostItemViewState(id: postId,
+                             postId: postId,
+                             userId: "u-1",
+                             authorName: "作者",
+                             authorAvatarURL: nil,
+                             content: "帖子正文",
+                             cover: nil,
+                             images: [],
+                             imageCount: 0,
+                             imageLayout: nil,
+                             topics: ["话题"],
+                             groupId: groupId,
+                             viewCount: 10,
+                             likeCount: 2,
+                             commentCount: commentCount,
+                             createdAt: Date(timeIntervalSince1970: 1_700_000_000),
+                             target: .post(postId: postId))
+}
+
+func communityCommentState(_ commentId: String,
+                           rootId: String? = "0",
+                           replyCount: Int = 0,
+                           authorName: String? = "评论者") -> CommunityCommentViewState {
+    CommunityCommentViewState(id: commentId,
+                              postId: "post-1",
+                              userId: "u-\(commentId)",
+                              authorName: authorName,
+                              authorAvatarURL: nil,
+                              content: "评论内容",
+                              rootId: rootId,
+                              parentId: rootId,
+                              replyToUserId: nil,
+                              likeCount: 0,
+                              replyCount: replyCount,
+                              createdAt: Date(timeIntervalSince1970: 1_700_000_100))
+}
+
+func communityDetailState(_ postId: String,
+                          comments: [CommunityCommentViewState] = [],
+                          commentTotal: Int = 0,
+                          commentCount: Int = 3) -> CommunityPostDetailViewState {
+    CommunityPostDetailViewState(post: communityPostState(postId, commentCount: commentCount),
+                                 comments: comments,
+                                 commentTotal: commentTotal,
+                                 commentPage: 0,
+                                 commentSize: 20)
+}
+
+func communityReplyPage(_ rootId: String,
+                        items: [CommunityCommentViewState],
+                        total: Int,
+                        page: Int,
+                        size: Int,
+                        hasMore: Bool) -> CommunityReplyPageViewState {
+    CommunityReplyPageViewState(rootId: rootId,
+                                items: items,
+                                total: total,
+                                page: page,
+                                size: size,
+                                hasMore: hasMore)
+}
+
+func communityGroupState(_ groupId: String) -> CommunityGroupViewState {
+    CommunityGroupViewState(groupId: groupId,
+                            name: "车友群",
+                            groupType: "CAR_FRIEND",
+                            vehicleSeriesName: "XREHC",
+                            description: "群里聊聊车",
+                            avatarURL: nil,
+                            memberCount: 12,
+                            joinMode: "FREE",
+                            relation: nil)
+}
+
+func communityGroupPostsState(_ groupId: String,
+                              items: [ExplorePostItemViewState],
+                              total: Int,
+                              page: Int,
+                              size: Int,
+                              hasMore: Bool) -> CommunityGroupPostsViewState {
+    CommunityGroupPostsViewState(groupId: groupId,
+                                 items: items,
+                                 total: total,
+                                 page: page,
+                                 size: size,
+                                 hasMore: hasMore)
+}

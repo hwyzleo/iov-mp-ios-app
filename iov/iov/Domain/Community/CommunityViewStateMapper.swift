@@ -1,0 +1,230 @@
+//
+//  CommunityViewStateMapper.swift
+//  iov
+//
+//  Created by CR IOS-APP-DSN-CR-026 on 2026/12/08.
+//
+
+import Foundation
+
+/// 社区域 DTO → UI 状态纯映射（IOS-APP-SPEC设计 §34.3 / §34.9）。
+///
+/// - 不依赖 SwiftUI，不访问网络；
+/// - 作者字段为 nil 时保留 nil（不渲染、不回退 userId）；
+/// - 计数负值按缺失处理（不展示不可能的读数）；
+/// - 图片 / 头像 URL 非法即丢弃该项，不崩溃、不强制解包。
+enum CommunityViewStateMapper {
+
+    // MARK: - 帖子
+
+    /// 帖子 → 社区卡片状态（详情头部与群帖子列表共用）
+    static func mapPost(_ dto: CommPostDTO) -> ExplorePostItemViewState? {
+        guard dto.isValid else { return nil }
+        let images = mapImages(dto.images)
+        let imageCount = images.count
+        return ExplorePostItemViewState(
+            id: dto.postId,
+            postId: dto.postId,
+            userId: nonEmpty(dto.userId),
+            authorName: nonEmpty(dto.authorName),
+            authorAvatarURL: validRemoteURL(dto.authorAvatarUrl),
+            content: nonEmpty(dto.content),
+            cover: images.first,
+            images: images,
+            imageCount: imageCount,
+            imageLayout: ExploreViewStateMapper.resolveImageLayout(declared: nil, count: imageCount),
+            topics: mapTopics(dto.topics),
+            groupId: nonEmpty(dto.groupId),
+            viewCount: nonNegative(dto.stat?.viewCount),
+            likeCount: nonNegative(dto.stat?.likeCount),
+            commentCount: nonNegative(dto.stat?.commentCount),
+            createdAt: parseDate(dto.createdAt),
+            target: .post(postId: dto.postId)
+        )
+    }
+
+    // MARK: - 评论
+
+    static func mapComment(_ dto: CommCommentDTO) -> CommunityCommentViewState? {
+        guard dto.isValid else { return nil }
+        return CommunityCommentViewState(
+            id: dto.commentId,
+            postId: nonEmpty(dto.postId),
+            userId: nonEmpty(dto.userId),
+            authorName: nonEmpty(dto.authorName),
+            authorAvatarURL: validRemoteURL(dto.authorAvatarUrl),
+            content: nonEmpty(dto.content),
+            rootId: nonEmpty(dto.rootId),
+            parentId: nonEmpty(dto.parentId),
+            replyToUserId: nonEmpty(dto.replyToUserId),
+            likeCount: nonNegative(dto.likeCount),
+            replyCount: nonNegative(dto.replyCount) ?? 0,
+            createdAt: parseDate(dto.createdAt)
+        )
+    }
+
+    static func mapComments(_ dtos: [CommCommentDTO]) -> [CommunityCommentViewState] {
+        return dtos.compactMap(mapComment)
+    }
+
+    // MARK: - 帖子详情
+
+    static func mapPostDetail(
+        _ dto: CommPostDetailDTO,
+        expectedPostId: String
+    ) -> Result<CommunityPostDetailViewState, CommunityFailure> {
+        guard let rawPost = dto.post else {
+            return .failure(.invalidResponse)
+        }
+        guard rawPost.isValid, rawPost.postId == expectedPostId else {
+            // 服务端返回了不属于本次请求的帖子：不得用错误内容覆盖页面
+            return .failure(.invalidResponse)
+        }
+        guard let post = mapPost(rawPost) else {
+            return .failure(.invalidResponse)
+        }
+        let commentPage = dto.comments
+        return .success(CommunityPostDetailViewState(
+            post: post,
+            comments: mapComments(commentPage?.items ?? []),
+            commentTotal: commentTotal(commentPage?.total),
+            commentPage: commentPage?.page ?? 0,
+            commentSize: commentPage?.size ?? 0
+        ))
+    }
+
+    // MARK: - 回复分页
+
+    static func mapReplies(
+        _ dto: CommPageDTO<CommCommentDTO>,
+        rootId: String
+    ) -> Result<CommunityReplyPageViewState, CommunityFailure> {
+        let items = mapComments(dto.items)
+        let total = commentTotal(dto.total)
+        return .success(CommunityReplyPageViewState(
+            rootId: rootId,
+            items: items,
+            total: total,
+            page: dto.page,
+            size: dto.size,
+            hasMore: CommunityPagingRule.hasMore(total: total,
+                                                 page: dto.page,
+                                                 size: dto.size,
+                                                 current: items.count)
+        ))
+    }
+
+    // MARK: - 社群
+
+    static func mapGroup(
+        _ dto: CommGroupDTO,
+        expectedGroupId: String
+    ) -> Result<CommunityGroupViewState, CommunityFailure> {
+        guard dto.isValid, dto.groupId == expectedGroupId else {
+            return .failure(.invalidResponse)
+        }
+        return .success(CommunityGroupViewState(
+            groupId: dto.groupId,
+            name: nonEmpty(dto.name),
+            groupType: nonEmpty(dto.groupType),
+            vehicleSeriesName: nonEmpty(dto.vehicleSeriesName),
+            description: nonEmpty(dto.description),
+            avatarURL: validRemoteURL(dto.avatar),
+            memberCount: nonNegative(dto.memberCount) ?? 0,
+            joinMode: nonEmpty(dto.joinMode),
+            relation: nonEmpty(dto.relation)
+        ))
+    }
+
+    static func mapGroupPosts(
+        _ dto: CommPageDTO<CommPostDTO>,
+        groupId: String
+    ) -> Result<CommunityGroupPostsViewState, CommunityFailure> {
+        let items = dto.items.compactMap(mapPost)
+        let total = nonNegative(dto.total) ?? 0
+        return .success(CommunityGroupPostsViewState(
+            groupId: groupId,
+            items: items,
+            total: total,
+            page: dto.page,
+            size: dto.size,
+            hasMore: CommunityPagingRule.hasMore(total: total,
+                                                 page: dto.page,
+                                                 size: dto.size,
+                                                 current: items.count)
+        ))
+    }
+
+    // MARK: - Helpers
+
+    /// 图片 URL 列表：非法 / 非 http(s) 丢弃（不占位、不错位）
+    static func mapImages(_ urls: [String]) -> [ExploreImageViewState] {
+        var seen = Set<String>()
+        var result: [ExploreImageViewState] = []
+        for raw in urls {
+            guard let url = validRemoteURL(raw), !seen.contains(url.absoluteString) else { continue }
+            seen.insert(url.absoluteString)
+            result.append(ExploreImageViewState(url: url,
+                                                width: nil,
+                                                height: nil,
+                                                mime: nil,
+                                                size: nil))
+        }
+        return result
+    }
+
+    /// 话题标签：去空白、去空串、去重且保持服务端顺序
+    static func mapTopics(_ topics: [String]) -> [String] {
+        var seen = Set<String>()
+        var result: [String] = []
+        for topic in topics {
+            let value = topic.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !value.isEmpty, !seen.contains(value) else { continue }
+            seen.insert(value)
+            result.append(value)
+        }
+        return result
+    }
+
+    static func parseDate(_ text: String?) -> Date? {
+        guard let text = nonEmpty(text) else { return nil }
+        return TspManager.parseTimestamp(from: text)
+    }
+
+    static func validRemoteURL(_ text: String?) -> URL? {
+        guard let raw = nonEmpty(text),
+              let url = URL(string: raw),
+              let scheme = url.scheme?.lowercased(),
+              scheme == "https" || scheme == "http",
+              let host = url.host,
+              !host.isEmpty else {
+            return nil
+        }
+        return url
+    }
+
+    static func nonNegative(_ value: Int64?) -> Int? {
+        guard let value = value else { return nil }
+        if value <= 0 { return value == 0 ? 0 : nil }
+        if value > Int64(Int.max) { return Int.max }
+        return Int(value)
+    }
+
+    static func nonNegative(_ value: Int?) -> Int? {
+        guard let value = value, value >= 0 else { return nil }
+        return value
+    }
+
+    /// 评论总数：服务端可能返回大数，负值按 0
+    static func commentTotal(_ value: Int64?) -> Int {
+        guard let value = value, value > 0 else { return 0 }
+        if value > Int64(Int.max) { return Int.max }
+        return Int(value)
+    }
+
+    static func nonEmpty(_ text: String?) -> String? {
+        guard let text = text else { return nil }
+        let value = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        return value.isEmpty ? nil : value
+    }
+}

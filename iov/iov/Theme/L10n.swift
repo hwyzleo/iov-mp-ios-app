@@ -141,6 +141,40 @@ struct L10n {
     static let explore_publish = LocalizedStringKey("explore_publish")
     static let explore_like = LocalizedStringKey("explore_like")
     static let explore_comment = LocalizedStringKey("explore_comment")
+
+    // CR-026 社区流 / 社群 / 帖子详情与评论
+    static let community_post_title = LocalizedStringKey("community_post_title")
+    static let community_group_title = LocalizedStringKey("community_group_title")
+    static let community_empty_feed = LocalizedStringKey("community_empty_feed")
+    static let community_empty_group = LocalizedStringKey("community_empty_group")
+    static let community_load_more = LocalizedStringKey("community_load_more")
+    static let community_open_post = LocalizedStringKey("community_open_post")
+    static let community_view = LocalizedStringKey("community_view")
+    static let community_like = LocalizedStringKey("community_like")
+    static let community_comment = LocalizedStringKey("community_comment")
+    static let community_comment_section = LocalizedStringKey("community_comment_section")
+    static let community_empty_comments = LocalizedStringKey("community_empty_comments")
+    static let community_reply = LocalizedStringKey("community_reply")
+    static let community_delete = LocalizedStringKey("community_delete")
+    static let community_delete_confirm = LocalizedStringKey("community_delete_confirm")
+    static let community_send = LocalizedStringKey("community_send")
+    static let community_comment_placeholder = LocalizedStringKey("community_comment_placeholder")
+    static let community_someone = LocalizedStringKey("community_someone")
+    static let community_collapse_replies = LocalizedStringKey("community_collapse_replies")
+    static let community_more_replies = LocalizedStringKey("community_more_replies")
+    static let community_group_label = LocalizedStringKey("community_group_label")
+    static let community_group_posts = LocalizedStringKey("community_group_posts")
+    static let community_empty_group_posts = LocalizedStringKey("community_empty_group_posts")
+    static let community_retry = LocalizedStringKey("community_retry")
+    static let community_error_unauthorized = LocalizedStringKey("community_error_unauthorized")
+    static let community_error_not_found = LocalizedStringKey("community_error_not_found")
+    static let community_error_forbidden = LocalizedStringKey("community_error_forbidden")
+    static let community_error_invalid_argument = LocalizedStringKey("community_error_invalid_argument")
+    static let community_error_rate_limited = LocalizedStringKey("community_error_rate_limited")
+    static let community_error_service_unavailable = LocalizedStringKey("community_error_service_unavailable")
+    static let community_error_invalid_response = LocalizedStringKey("community_error_invalid_response")
+    static let community_error_network = LocalizedStringKey("community_error_network")
+    static let community_error_unknown = LocalizedStringKey("community_error_unknown")
 }
 
 
@@ -171,6 +205,33 @@ extension ExploreFailure {
             return L10n.explore_error_unauthorized
         case .unknown:
             return L10n.explore_error_unknown
+        }
+    }
+}
+
+// MARK: - Community 失败文案
+
+extension CommunityFailure {
+    var localizedKey: LocalizedStringKey {
+        switch self {
+        case .unauthorized:
+            return L10n.community_error_unauthorized
+        case .notFound:
+            return L10n.community_error_not_found
+        case .forbidden:
+            return L10n.community_error_forbidden
+        case .invalidArgument:
+            return L10n.community_error_invalid_argument
+        case .rateLimited:
+            return L10n.community_error_rate_limited
+        case .serviceUnavailable:
+            return L10n.community_error_service_unavailable
+        case .invalidResponse:
+            return L10n.community_error_invalid_response
+        case .network:
+            return L10n.community_error_network
+        case .unknown:
+            return L10n.community_error_unknown
         }
     }
 }

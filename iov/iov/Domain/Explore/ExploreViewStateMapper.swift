@@ -100,6 +100,73 @@ enum ExploreViewStateMapper {
         ))
     }
 
+    // MARK: - 社区分页
+
+    static func mapCommunityFeedPage(
+        _ dto: ExploreCommunityFeedPageDTO,
+        expectedReleaseId: String,
+        expectedComponentId: String
+    ) -> Result<ExploreCommunityFeedPageViewState, ExploreFailure> {
+        guard let releaseId = nonEmpty(dto.releaseId),
+              let componentId = nonEmpty(dto.componentId) else {
+            return .failure(.invalidResponse)
+        }
+        guard releaseId == expectedReleaseId else {
+            return .failure(.releaseChanged)
+        }
+        guard componentId == expectedComponentId else {
+            return .failure(.invalidArgument)
+        }
+
+        let items = (dto.items ?? []).compactMap(mapPostItem)
+        let nextCursor = nonEmpty(dto.nextCursor)
+        let hasMore = (dto.hasMore ?? false) && nextCursor != nil
+        return .success(ExploreCommunityFeedPageViewState(
+            releaseId: releaseId,
+            componentId: componentId,
+            sort: nonEmpty(dto.sort)?.lowercased(),
+            items: items,
+            hasMore: hasMore,
+            nextCursor: hasMore ? nextCursor : nil
+        ))
+    }
+
+    static func mapCommunityGroupPage(
+        _ dto: ExploreCommunityGroupPageDTO,
+        expectedReleaseId: String,
+        expectedComponentId: String,
+        expectedPage: Int
+    ) -> Result<ExploreCommunityGroupPageViewState, ExploreFailure> {
+        guard let releaseId = nonEmpty(dto.releaseId),
+              let componentId = nonEmpty(dto.componentId) else {
+            return .failure(.invalidResponse)
+        }
+        guard releaseId == expectedReleaseId else {
+            return .failure(.releaseChanged)
+        }
+        guard componentId == expectedComponentId else {
+            return .failure(.invalidArgument)
+        }
+
+        let items = (dto.items ?? []).compactMap(mapGroupItem)
+        let total = nonNegative(dto.total) ?? 0
+        let page = nonNegative(dto.page) ?? expectedPage
+        let size = nonNegative(dto.size) ?? 0
+        let hasMore = (dto.hasMore ?? false) && hasGroupNextPage(total: total,
+                                                               page: page,
+                                                               size: size,
+                                                               current: items.count)
+        return .success(ExploreCommunityGroupPageViewState(
+            releaseId: releaseId,
+            componentId: componentId,
+            items: items,
+            total: total,
+            page: page,
+            size: size,
+            hasMore: hasMore
+        ))
+    }
+
     // MARK: - 文章详情
 
     static func mapArticleDetail(
@@ -247,6 +314,66 @@ enum ExploreViewStateMapper {
         )
     }
 
+    // MARK: - 社区帖子 / 社群条目（CR-026）
+
+    /// 社区帖子卡片：`id` 取 `postId`（CMS 不输出 `itemId`），缺标识则丢弃（不可点击）。
+    static func mapPostItem(_ dto: ExploreItemDTO) -> ExplorePostItemViewState? {
+        guard (dto.itemType ?? "").uppercased() == "POST" else { return nil }
+        guard let postId = nonEmpty(dto.postId) ?? nonEmpty(dto.itemId) else { return nil }
+        let cover = mapImage(dto.cover)
+        let images = mapImages(dto.images)
+        let imageCount = effectiveImageCount(declared: dto.imageCount, images: images)
+        return ExplorePostItemViewState(
+            id: postId,
+            postId: postId,
+            userId: nonEmpty(dto.userId),
+            authorName: nonEmpty(dto.authorName),
+            authorAvatarURL: validRemoteURL(dto.authorAvatarUrl),
+            content: nonEmpty(dto.content),
+            cover: cover,
+            images: images,
+            imageCount: imageCount,
+            imageLayout: images.isEmpty ? nil : resolveImageLayout(declared: dto.imageLayout, count: imageCount),
+            topics: mapTopics(dto.topics),
+            groupId: nonEmpty(dto.groupId),
+            viewCount: nonNegative(dto.viewCount),
+            likeCount: nonNegative(dto.likeCount),
+            commentCount: nonNegative(dto.commentCount),
+            createdAt: parseDate(dto.createdAt),
+            target: mapTarget(dto.target)
+        )
+    }
+
+    /// 社群条目：`id` 取 `groupId`，缺失则丢弃（不可点击）。
+    static func mapGroupItem(_ dto: ExploreItemDTO) -> ExploreGroupItemViewState? {
+        guard (dto.itemType ?? "").uppercased() == "GROUP" else { return nil }
+        guard let groupId = nonEmpty(dto.groupId) ?? nonEmpty(dto.itemId) else { return nil }
+        return ExploreGroupItemViewState(
+            id: groupId,
+            groupId: groupId,
+            name: nonEmpty(dto.name),
+            groupType: nonEmpty(dto.groupType),
+            avatarURL: validRemoteURL(dto.avatar),
+            description: nonEmpty(dto.description),
+            memberCount: nonNegative(dto.memberCount),
+            vehicleSeriesName: nonEmpty(dto.vehicleSeriesName),
+            target: mapTarget(dto.target)
+        )
+    }
+
+    /// 话题标签：去空白、去空串、去重且保持服务端顺序
+    static func mapTopics(_ topics: [String]?) -> [String] {
+        var seen = Set<String>()
+        var result: [String] = []
+        for topic in topics ?? [] {
+            let value = topic.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !value.isEmpty, !seen.contains(value) else { continue }
+            seen.insert(value)
+            result.append(value)
+        }
+        return result
+    }
+
     // MARK: - 组件内容
 
     static func mapComponentContent(_ dto: ExploreComponentDTO) -> ExploreComponentContentViewState {
@@ -255,9 +382,52 @@ enum ExploreViewStateMapper {
             return .cardGrid(mapCardGridComponent(dto))
         case "ARTICLE_FEED":
             return .articleFeed(makeArticleFeed(dto))
+        case "COMMUNITY_FEED":
+            return .communityFeed(makeCommunityFeed(dto))
+        case "COMMUNITY_GROUP":
+            return .communityGroup(makeCommunityGroup(dto))
         default:
             return .unknown
         }
+    }
+
+    /// 社区流首屏：游标由服务端不透明下发，客户端不改写
+    static func makeCommunityFeed(_ dto: ExploreComponentDTO) -> ExploreCommunityFeedComponentViewState {
+        let items = (dto.items ?? []).compactMap(mapPostItem)
+        let nextCursor = nonEmpty(dto.nextCursor)
+        let hasMore = (dto.hasMore ?? false) && nextCursor != nil
+        return ExploreCommunityFeedComponentViewState(sort: nonEmpty(dto.sort)?.lowercased(),
+                                                      items: items,
+                                                      hasMore: hasMore,
+                                                      nextCursor: hasMore ? nextCursor : nil)
+    }
+
+    /// 社群宫格首屏：物理分页；`columns` 仅接受 2/3/4，否则回退 2 列
+    static func makeCommunityGroup(_ dto: ExploreComponentDTO) -> ExploreCommunityGroupComponentViewState {
+        let items = (dto.items ?? []).compactMap(mapGroupItem)
+        let total = nonNegative(dto.total) ?? 0
+        let page = nonNegative(dto.page) ?? 0
+        let size = nonNegative(dto.size) ?? 0
+        let hasMore = (dto.hasMore ?? false) && hasGroupNextPage(total: total, page: page, size: size, current: items.count)
+        return ExploreCommunityGroupComponentViewState(groupType: nonEmpty(dto.groupType),
+                                                       columns: normalizedGroupColumns(dto.columns),
+                                                       items: items,
+                                                       total: total,
+                                                       page: page,
+                                                       size: size,
+                                                       hasMore: hasMore)
+    }
+
+    /// 社群列数：仅 2/3/4 有效（CMS 缺省时回退 2 列）
+    static func normalizedGroupColumns(_ columns: Int?) -> Int {
+        guard let columns = columns, [2, 3, 4].contains(columns) else { return 2 }
+        return columns
+    }
+
+    /// 社群是否有下一页：服务端 `hasMore` 与 `total/page/size` 双校验
+    static func hasGroupNextPage(total: Int, page: Int, size: Int, current: Int) -> Bool {
+        guard size > 0 else { return false }
+        return page * size + current < total
     }
 
     static func mapCardGridComponent(_ dto: ExploreComponentDTO) -> ExploreCardGridComponentViewState {
@@ -310,6 +480,12 @@ enum ExploreViewStateMapper {
                 return .invalid
             }
             return .card(CardRevisionRef(cardId: cardId, revisionId: revisionId))
+        case "POST":
+            guard let postId = nonEmpty(dto.postId) else { return .invalid }
+            return .post(postId: postId)
+        case "GROUP":
+            guard let groupId = nonEmpty(dto.groupId) else { return .invalid }
+            return .group(groupId: groupId)
         case "H5":
             guard let raw = nonEmpty(dto.url), let url = URL(string: raw) else {
                 return .invalid

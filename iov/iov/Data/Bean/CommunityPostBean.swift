@@ -1,0 +1,360 @@
+//
+//  CommunityPostBean.swift
+//  iov
+//
+//  Created by CR IOS-APP-DSN-CR-026 on 2026/12/08.
+//
+
+import Foundation
+
+// MARK: - 社区帖子 / 评论 / 社群 DTO（MKT-COMM `/api/mobile/comm/v1`）
+//
+// 字段与 MKT-COMM `CommPostView` / `CommCommentView` / `CommGroupView` /
+// `CommPageView` 一一对应（IOS-APP-SPEC设计 §34.3）。
+// 纪律：
+// - 网络 DTO 不绑定视图；页面只消费 Domain/MVI 状态；
+// - 作者字段可空：缺失即 nil，不用 userId 冒充、不伪造昵称头像；
+// - 数值走 `TolerantNumber`（数字 / 数字字符串），时间走 `TspManager.parseTimestamp`；
+// - 图片只用 URL 字符串，非法 URL 由映射层过滤，不在 DTO 强制解包。
+
+/// 帖子统计（`stat`）
+struct CommStatDTO: Codable, Equatable {
+    /// 缺失即为 nil（不用 0 冒充读数，渲染层按缺失不展示）
+    var viewCount: Int64?
+    var likeCount: Int64?
+    var commentCount: Int64?
+    var favoriteCount: Int64?
+    var shareCount: Int64?
+
+    enum CodingKeys: String, CodingKey {
+        case viewCount, likeCount, commentCount, favoriteCount, shareCount
+    }
+
+    init(viewCount: Int64? = nil,
+         likeCount: Int64? = nil,
+         commentCount: Int64? = nil,
+         favoriteCount: Int64? = nil,
+         shareCount: Int64? = nil) {
+        self.viewCount = viewCount
+        self.likeCount = likeCount
+        self.commentCount = commentCount
+        self.favoriteCount = favoriteCount
+        self.shareCount = shareCount
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        viewCount = TolerantNumber.int64(container, forKey: .viewCount)
+        likeCount = TolerantNumber.int64(container, forKey: .likeCount)
+        commentCount = TolerantNumber.int64(container, forKey: .commentCount)
+        favoriteCount = TolerantNumber.int64(container, forKey: .favoriteCount)
+        shareCount = TolerantNumber.int64(container, forKey: .shareCount)
+    }
+}
+
+/// 帖子（信息流 / 详情共用）
+struct CommPostDTO: Codable {
+    var postId: String
+    var userId: String?
+    var authorName: String?
+    var authorAvatarUrl: String?
+    var content: String?
+    var images: [String]
+    var topics: [String]
+    var status: String?
+    var repostOfPostId: String?
+    var groupId: String?
+    var groupPinned: Bool
+    var originalDeleted: Bool
+    var stat: CommStatDTO?
+    /// 只读透传：本期不提供点赞 / 收藏 / 关注写入入口
+    var liked: Bool
+    var favorited: Bool
+    var followed: Bool
+    /// 服务端原始时间文本（ISO-8601），解析交给展示层
+    var createdAt: String?
+    var updatedAt: String?
+
+    enum CodingKeys: String, CodingKey {
+        case postId, userId, authorName, authorAvatarUrl, content, images, topics
+        case status, repostOfPostId, groupId, groupPinned
+        case originalDeleted, stat, liked, favorited, followed, createdAt, updatedAt
+    }
+
+    init(postId: String,
+         userId: String? = nil,
+         authorName: String? = nil,
+         authorAvatarUrl: String? = nil,
+         content: String? = nil,
+         images: [String] = [],
+         topics: [String] = [],
+         status: String? = nil,
+         repostOfPostId: String? = nil,
+         groupId: String? = nil,
+         groupPinned: Bool = false,
+         originalDeleted: Bool = false,
+         stat: CommStatDTO? = nil,
+         liked: Bool = false,
+         favorited: Bool = false,
+         followed: Bool = false,
+         createdAt: String? = nil,
+         updatedAt: String? = nil) {
+        self.postId = postId
+        self.userId = userId
+        self.authorName = authorName
+        self.authorAvatarUrl = authorAvatarUrl
+        self.content = content
+        self.images = images
+        self.topics = topics
+        self.status = status
+        self.repostOfPostId = repostOfPostId
+        self.groupId = groupId
+        self.groupPinned = groupPinned
+        self.originalDeleted = originalDeleted
+        self.stat = stat
+        self.liked = liked
+        self.favorited = favorited
+        self.followed = followed
+        self.createdAt = createdAt
+        self.updatedAt = updatedAt
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        postId = TolerantNumber.nonEmptyString(container, forKey: .postId) ?? ""
+        userId = TolerantNumber.nonEmptyString(container, forKey: .userId)
+        authorName = TolerantNumber.nonEmptyString(container, forKey: .authorName)
+        authorAvatarUrl = TolerantNumber.nonEmptyString(container, forKey: .authorAvatarUrl)
+        content = TolerantNumber.nonEmptyString(container, forKey: .content)
+        // 元素级容错：非字符串元素丢弃，不因单个脏值丢掉整组图片 / 话题
+        if let values = try? container.decode([AnyCodable].self, forKey: .images) {
+            images = values.compactMap { $0.value as? String }
+        } else {
+            images = []
+        }
+        if let values = try? container.decode([AnyCodable].self, forKey: .topics) {
+            topics = values.compactMap { $0.value as? String }
+        } else {
+            topics = []
+        }
+        status = TolerantNumber.nonEmptyString(container, forKey: .status)
+        repostOfPostId = TolerantNumber.nonEmptyString(container, forKey: .repostOfPostId)
+        groupId = TolerantNumber.nonEmptyString(container, forKey: .groupId)
+        groupPinned = TolerantNumber.bool(container, forKey: .groupPinned) ?? false
+        originalDeleted = TolerantNumber.bool(container, forKey: .originalDeleted) ?? false
+        stat = try? container.decodeIfPresent(CommStatDTO.self, forKey: .stat)
+        liked = TolerantNumber.bool(container, forKey: .liked) ?? false
+        favorited = TolerantNumber.bool(container, forKey: .favorited) ?? false
+        followed = TolerantNumber.bool(container, forKey: .followed) ?? false
+        createdAt = TolerantNumber.timestampText(container, forKey: .createdAt)
+        updatedAt = TolerantNumber.timestampText(container, forKey: .updatedAt)
+    }
+
+    /// 可用标识：缺 postId 的帖子无法详情 / 评论，列表层直接过滤
+    var isValid: Bool { !postId.isEmpty }
+}
+
+/// 评论（根评论 / 楼中楼回复）
+struct CommCommentDTO: Codable {
+    var commentId: String
+    var postId: String?
+    var userId: String?
+    var authorName: String?
+    var authorAvatarUrl: String?
+    var content: String?
+    var rootId: String?
+    var parentId: String?
+    var replyToUserId: String?
+    var likeCount: Int64
+    var status: String?
+    var liked: Bool
+    var replyCount: Int64
+    var createdAt: String?
+
+    enum CodingKeys: String, CodingKey {
+        case commentId, postId, userId, authorName, authorAvatarUrl, content
+        case rootId, parentId, replyToUserId, likeCount, status, liked, replyCount, createdAt
+    }
+
+    init(commentId: String,
+         postId: String? = nil,
+         userId: String? = nil,
+         authorName: String? = nil,
+         authorAvatarUrl: String? = nil,
+         content: String? = nil,
+         rootId: String? = nil,
+         parentId: String? = nil,
+         replyToUserId: String? = nil,
+         likeCount: Int64 = 0,
+         status: String? = nil,
+         liked: Bool = false,
+         replyCount: Int64 = 0,
+         createdAt: String? = nil) {
+        self.commentId = commentId
+        self.postId = postId
+        self.userId = userId
+        self.authorName = authorName
+        self.authorAvatarUrl = authorAvatarUrl
+        self.content = content
+        self.rootId = rootId
+        self.parentId = parentId
+        self.replyToUserId = replyToUserId
+        self.likeCount = likeCount
+        self.status = status
+        self.liked = liked
+        self.replyCount = replyCount
+        self.createdAt = createdAt
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        commentId = TolerantNumber.nonEmptyString(container, forKey: .commentId) ?? ""
+        postId = TolerantNumber.nonEmptyString(container, forKey: .postId)
+        userId = TolerantNumber.nonEmptyString(container, forKey: .userId)
+        authorName = TolerantNumber.nonEmptyString(container, forKey: .authorName)
+        authorAvatarUrl = TolerantNumber.nonEmptyString(container, forKey: .authorAvatarUrl)
+        content = TolerantNumber.nonEmptyString(container, forKey: .content)
+        rootId = TolerantNumber.nonEmptyString(container, forKey: .rootId)
+        parentId = TolerantNumber.nonEmptyString(container, forKey: .parentId)
+        replyToUserId = TolerantNumber.nonEmptyString(container, forKey: .replyToUserId)
+        likeCount = TolerantNumber.int64(container, forKey: .likeCount) ?? 0
+        status = TolerantNumber.nonEmptyString(container, forKey: .status)
+        liked = TolerantNumber.bool(container, forKey: .liked) ?? false
+        replyCount = TolerantNumber.int64(container, forKey: .replyCount) ?? 0
+        createdAt = TolerantNumber.timestampText(container, forKey: .createdAt)
+    }
+
+    var isValid: Bool { !commentId.isEmpty }
+}
+
+/// 物理分页（`CommPageView<T>`）
+struct CommPageDTO<T: Codable>: Codable {
+    var items: [T]
+    var total: Int64
+    var page: Int
+    var size: Int
+
+    enum CodingKeys: String, CodingKey {
+        case items, total, page, size
+    }
+
+    init(items: [T] = [], total: Int64 = 0, page: Int = 0, size: Int = 0) {
+        self.items = items
+        self.total = total
+        self.page = page
+        self.size = size
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        items = (try? container.decode([T].self, forKey: .items)) ?? []
+        total = TolerantNumber.int64(container, forKey: .total) ?? 0
+        page = (try? container.decode(Int.self, forKey: .page)) ?? 0
+        size = (try? container.decode(Int.self, forKey: .size)) ?? 0
+    }
+}
+
+/// 帖子详情（`GET /post/{postId}`）
+struct CommPostDetailDTO: Codable {
+    var post: CommPostDTO?
+    var comments: CommPageDTO<CommCommentDTO>?
+
+    enum CodingKeys: String, CodingKey {
+        case post, comments
+    }
+}
+
+/// 社群（`GET /group/{groupId}`）
+struct CommGroupDTO: Codable {
+    var groupId: String
+    var name: String?
+    var groupType: String?
+    var vehicleSeriesId: String?
+    var vehicleSeriesName: String?
+    var description: String?
+    var avatar: String?
+    var joinMode: String?
+    var memberLimit: Int
+    var memberCount: Int
+    var ownerId: String?
+    var status: String?
+    /// 当前用户与群关系：NONE / PENDING / MEMBER / ADMIN / OWNER，未登录为 nil
+    var relation: String?
+    var pendingRequestId: String?
+    var createdAt: String?
+    var updatedAt: String?
+
+    enum CodingKeys: String, CodingKey {
+        case groupId, name, groupType, vehicleSeriesId, vehicleSeriesName
+        case description, avatar, joinMode, memberLimit, memberCount
+        case ownerId, status, relation, pendingRequestId, createdAt, updatedAt
+    }
+
+    init(groupId: String,
+         name: String? = nil,
+         groupType: String? = nil,
+         vehicleSeriesId: String? = nil,
+         vehicleSeriesName: String? = nil,
+         description: String? = nil,
+         avatar: String? = nil,
+         joinMode: String? = nil,
+         memberLimit: Int = 0,
+         memberCount: Int = 0,
+         ownerId: String? = nil,
+         status: String? = nil,
+         relation: String? = nil,
+         pendingRequestId: String? = nil,
+         createdAt: String? = nil,
+         updatedAt: String? = nil) {
+        self.groupId = groupId
+        self.name = name
+        self.groupType = groupType
+        self.vehicleSeriesId = vehicleSeriesId
+        self.vehicleSeriesName = vehicleSeriesName
+        self.description = description
+        self.avatar = avatar
+        self.joinMode = joinMode
+        self.memberLimit = memberLimit
+        self.memberCount = memberCount
+        self.ownerId = ownerId
+        self.status = status
+        self.relation = relation
+        self.pendingRequestId = pendingRequestId
+        self.createdAt = createdAt
+        self.updatedAt = updatedAt
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        groupId = TolerantNumber.nonEmptyString(container, forKey: .groupId) ?? ""
+        name = TolerantNumber.nonEmptyString(container, forKey: .name)
+        groupType = TolerantNumber.nonEmptyString(container, forKey: .groupType)
+        vehicleSeriesId = TolerantNumber.nonEmptyString(container, forKey: .vehicleSeriesId)
+        vehicleSeriesName = TolerantNumber.nonEmptyString(container, forKey: .vehicleSeriesName)
+        description = TolerantNumber.nonEmptyString(container, forKey: .description)
+        avatar = TolerantNumber.nonEmptyString(container, forKey: .avatar)
+        joinMode = TolerantNumber.nonEmptyString(container, forKey: .joinMode)
+        memberLimit = (try? container.decode(Int.self, forKey: .memberLimit)) ?? 0
+        memberCount = (try? container.decode(Int.self, forKey: .memberCount)) ?? 0
+        ownerId = TolerantNumber.nonEmptyString(container, forKey: .ownerId)
+        status = TolerantNumber.nonEmptyString(container, forKey: .status)
+        relation = TolerantNumber.nonEmptyString(container, forKey: .relation)
+        pendingRequestId = TolerantNumber.nonEmptyString(container, forKey: .pendingRequestId)
+        createdAt = TolerantNumber.timestampText(container, forKey: .createdAt)
+        updatedAt = TolerantNumber.timestampText(container, forKey: .updatedAt)
+    }
+
+    var isValid: Bool { !groupId.isEmpty }
+}
+
+/// 评论创建请求（`POST /comment`）
+struct CommCommentCreateRequest: Codable {
+    var postId: String
+    var content: String
+    /// 回复某条根评论时传该评论标识；一级评论不传
+    var parentId: String?
+
+    enum CodingKeys: String, CodingKey {
+        case postId, content, parentId
+    }
+}
