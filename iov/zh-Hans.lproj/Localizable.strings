@@ -654,3 +654,6 @@
 "community_activity_comments_closed" = "活动暂不支持评论";
 "community_activity_pending_review" = "审核中";
 "community_back" = "返回";
+"community_image_gallery_hint" = "查看大图";
+"community_image_gallery_close" = "关闭";
+"community_image_gallery_page" = "页码";

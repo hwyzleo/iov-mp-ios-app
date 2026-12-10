@@ -83,7 +83,9 @@ struct CommunityPostView: View {
 
             ScrollView {
                 VStack(alignment: .leading, spacing: AppTheme.layout.spacing) {
-                    CommunityPostCard(item: detail.post, action: { _ in })
+                    // CR-028：详情头部独立布局（正文不限行 + 全宽逐张大图 + 分层分割线，不套卡片框）
+                    CommunityPostDetailHeader(post: detail.post,
+                                              accessibilityLabel: detail.post.content)
 
                     if let groupId = detail.post.groupId {
                         groupChip(groupId)

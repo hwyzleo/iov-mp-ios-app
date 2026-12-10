@@ -80,6 +80,50 @@ final class DesignHarnessSnapshotTests: XCTestCase {
         XCTAssertGreaterThan(data.count, 10_000)
     }
 
+    // MARK: - 帖子详情头部走查（CR-028）
+
+    func testRenderCommunityPostDetailHeader() throws {
+        func image(_ index: Int) -> ExploreImageViewState {
+            ExploreImageViewState(url: URL(string: "https://example.com/post-\(index).png"),
+                                  width: index == 2 ? 900 : 1200,
+                                  height: index == 2 ? 1200 : 800,
+                                  mime: "image/png",
+                                  size: 1024)
+        }
+
+        let post = ExplorePostItemViewState(id: "post-1",
+                                            postId: "post-1",
+                                            userId: "u-1",
+                                            authorName: "hwyz_leo",
+                                            authorAvatarURL: nil,
+                                            content: "冬季自驾穿越高原路段，全程电驱扭矩输出稳定，沿途充电条件比预期好很多。",
+                                            cover: nil,
+                                            images: [image(1), image(2), image(3)],
+                                            imageCount: 3,
+                                            imageLayout: .threeColumns,
+                                            topics: ["长途自驾", "冬季用车"],
+                                            groupId: nil,
+                                            viewCount: 128,
+                                            likeCount: 12,
+                                            commentCount: 3,
+                                            createdAt: Date(timeIntervalSince1970: 1_700_000_000),
+                                            target: .post(postId: "post-1"))
+
+        let renderer = ImageRenderer(content:
+            CommunityPostDetailHeader(post: post, accessibilityLabel: post.content)
+                .padding(.horizontal, AppTheme.layout.margin)
+                .padding(.vertical, 20)
+                .frame(width: 393)
+                .background(AppTheme.colors.background)
+        )
+        renderer.scale = 2
+        guard let image = renderer.uiImage, let data = image.pngData() else {
+            return XCTFail("render failed")
+        }
+        try data.write(to: URL(fileURLWithPath: "/tmp/cr028-post-detail-header.png"))
+        XCTAssertGreaterThan(data.count, 10_000)
+    }
+
     private static func sampleExplorePage() -> ExplorePageViewState {
         func image(_ index: Int) -> ExploreImageViewState {
             ExploreImageViewState(url: URL(string: "https://example.com/\(index).png"),

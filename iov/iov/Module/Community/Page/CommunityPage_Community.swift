@@ -126,9 +126,15 @@ extension CommunityPage {
 ///
 /// 纪律：作者为 nil 时不渲染昵称头像（不回退 userId）；计数缺失时不渲染（不用 0 冒充）；
 /// 图片/头像 URL 非法已由映射层丢弃，这里有图才渲染。
+///
+/// CR-028：图片区单独挂手势打开全屏图集并定位到点击张，正文 / 话题仍跳帖子详情
+/// （探索页社区流与群帖子列表两处复用保持一致）。
 struct CommunityPostCard: View {
     let item: ExplorePostItemViewState
     let action: (ExploreTargetViewState) -> Void
+
+    /// 图集呈现状态：点击图片时写入，非空即全屏打开
+    @State private var gallery: ExploreImageGalleryContext?
 
     var body: some View {
         VStack(alignment: .leading, spacing: AppTheme.layout.spacing) {
@@ -136,9 +142,9 @@ struct CommunityPostCard: View {
                 authorRow
             }
 
-            Button(action: { action(item.target) }) {
-                VStack(alignment: .leading, spacing: 10) {
-                    if let content = item.content, !content.isEmpty {
+            VStack(alignment: .leading, spacing: 10) {
+                if let content = item.content, !content.isEmpty {
+                    detailButton {
                         Text(content)
                             .font(AppTheme.fonts.body)
                             .foregroundColor(AppTheme.colors.textPrimary)
@@ -146,28 +152,48 @@ struct CommunityPostCard: View {
                             .multilineTextAlignment(.leading)
                             .fixedSize(horizontal: false, vertical: true)
                     }
+                }
 
-                    if let layout = item.imageLayout, !item.images.isEmpty {
-                        ExploreMediaGrid(images: item.images,
-                                         imageCount: item.imageCount,
-                                         layout: layout,
-                                         accessibilityLabel: item.content)
-                    }
+                if let layout = item.imageLayout, !item.images.isEmpty {
+                    ExploreMediaGrid(images: item.images,
+                                     imageCount: item.imageCount,
+                                     layout: layout,
+                                     accessibilityLabel: item.content,
+                                     onTapImage: { index in
+                                         openGallery(at: index)
+                                     })
+                }
 
-                    if !item.topics.isEmpty {
+                if !item.topics.isEmpty {
+                    detailButton {
                         topicsRow
                     }
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .buttonStyle(AppCardButtonStyle())
-            .accessibilityElement(children: .contain)
-            .accessibilityHint(Text(L10n.community_open_post))
 
             footer
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .appCardStyle(radius: AppTheme.layout.radiusCard)
+        .exploreImageGallery($gallery)
+    }
+
+    /// 跳详情的点击区（正文 / 话题）：与图片区的图集手势分离
+    private func detailButton<Content: View>(@ViewBuilder content: () -> Content) -> some View {
+        Button(action: { action(item.target) }) {
+            content()
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(AppCardButtonStyle())
+        .accessibilityHint(Text(L10n.community_open_post))
+    }
+
+    private func openGallery(at index: Int) {
+        guard !item.images.isEmpty else { return }
+        gallery = ExploreImageGalleryContext(images: item.images,
+                                             initialIndex: index,
+                                             accessibilityLabel: item.content)
     }
 
     // MARK: 作者行

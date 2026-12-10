@@ -126,6 +126,9 @@ struct ExploreMediaGrid: View {
     let imageCount: Int
     let layout: ExploreImageLayout
     var accessibilityLabel: String?
+    /// 图片点击回调：回传被点击图在 `images` 中的真实下标（CR-028 图集定位用）。
+    /// 为 nil 时不挂手势，行为与旧版一致。
+    var onTapImage: ((Int) -> Void)?
 
     private let spacing: CGFloat = 6
 
@@ -142,20 +145,33 @@ struct ExploreMediaGrid: View {
         } else {
             switch layout {
             case .single:
-                cell(images[0], height: 200, cornerRadius: AppTheme.layout.radiusCard)
+                tappableCell(images[0],
+                             index: 0,
+                             height: 200,
+                             cornerRadius: AppTheme.layout.radiusCard)
             case .twoColumns:
                 // 双图并排：统一 4:3，不再用固定高度造成行高跳动
                 HStack(spacing: spacing) {
-                    ForEach(Array(images.prefix(2).enumerated()), id: \.offset) { _, image in
-                        cell(image, aspectRatio: 4.0 / 3.0, cornerRadius: AppTheme.layout.radiusBadge)
+                    ForEach(Array(images.prefix(2).enumerated()), id: \.offset) { index, image in
+                        tappableCell(image,
+                                     index: index,
+                                     aspectRatio: 4.0 / 3.0,
+                                     cornerRadius: AppTheme.layout.radiusBadge)
                     }
                 }
             case .oneLargeTwoSmall:
                 HStack(spacing: spacing) {
-                    cell(images[0], height: 180, cornerRadius: AppTheme.layout.radiusCard)
+                    tappableCell(images[0],
+                                 index: 0,
+                                 height: 180,
+                                 cornerRadius: AppTheme.layout.radiusCard)
                     VStack(spacing: spacing) {
-                        ForEach(Array(images.dropFirst().prefix(2).enumerated()), id: \.offset) { _, image in
-                            cell(image, height: 88, cornerRadius: AppTheme.layout.radiusCard)
+                        ForEach(Array(images.dropFirst().prefix(2).enumerated()), id: \.offset) { offset, image in
+                            // 大图占 1 张，右侧两张从下标 1 起
+                            tappableCell(image,
+                                         index: offset + 1,
+                                         height: 88,
+                                         cornerRadius: AppTheme.layout.radiusCard)
                         }
                     }
                     .frame(maxWidth: .infinity)
@@ -181,7 +197,11 @@ struct ExploreMediaGrid: View {
                                                  columns: columns,
                                                  radius: radius)
                 ZStack {
-                    cell(image, height: height, aspectRatio: aspectRatio, cornerRadii: cornerRadii)
+                    tappableCell(image,
+                                 index: index,
+                                 height: height,
+                                 aspectRatio: aspectRatio,
+                                 cornerRadii: cornerRadii)
                     if let overlayTotal = overlayTotal, index == displayImages.count - 1 {
                         UnevenRoundedRectangle(cornerRadii: cornerRadii, style: .continuous)
                             .fill(AppTheme.colors.mask)
@@ -208,6 +228,33 @@ struct ExploreMediaGrid: View {
                                     bottomLeading: (!hasBelow && !hasLeft) ? radius : 0,
                                     bottomTrailing: (!hasBelow && !hasRight) ? radius : 0,
                                     topTrailing: (!hasAbove && !hasRight) ? radius : 0)
+    }
+
+    /// 可点击格子：挂手势（非 Button，避免与卡片原有跳转按钮嵌套），并把真实下标回传。
+    @ViewBuilder
+    private func tappableCell(_ image: ExploreImageViewState,
+                              index: Int,
+                              height: CGFloat? = nil,
+                              aspectRatio: CGFloat? = nil,
+                              cornerRadius: CGFloat = AppTheme.layout.radiusBadge,
+                              cornerRadii: RectangleCornerRadii? = nil) -> some View {
+        if let onTapImage = onTapImage {
+            cell(image,
+                 height: height,
+                 aspectRatio: aspectRatio,
+                 cornerRadius: cornerRadius,
+                 cornerRadii: cornerRadii)
+                .contentShape(Rectangle())
+                .onTapGesture { onTapImage(index) }
+                .accessibilityAddTraits(.isButton)
+                .accessibilityHint(Text(L10n.community_image_gallery_hint))
+        } else {
+            cell(image,
+                 height: height,
+                 aspectRatio: aspectRatio,
+                 cornerRadius: cornerRadius,
+                 cornerRadii: cornerRadii)
+        }
     }
 
     private func cell(_ image: ExploreImageViewState,

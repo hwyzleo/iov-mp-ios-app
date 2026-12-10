@@ -35,6 +35,8 @@ final class CommunitySourceScanTests: XCTestCase {
             "iov/Module/Community/Model/CommunityModel.swift",
             "iov/Module/Community/Page/CommunityPage.swift",
             "iov/Module/Community/Page/CommunityPage_Community.swift",
+            "iov/Module/Community/Sub/Post/View/CommunityPostDetailHeader.swift",
+            "iov/Component/Image/ExploreImageGalleryView.swift",
             "iov/Module/Community/Sub/Post/Intent/CommunityPostIntent.swift",
             "iov/Module/Community/Sub/Post/Model/CommunityPostModel.swift",
             "iov/Module/Community/Sub/Post/View/CommunityPostView.swift",
@@ -68,6 +70,8 @@ final class CommunitySourceScanTests: XCTestCase {
             "iov/Module/Community/Intent/CommunityIntent.swift",
             "iov/Module/Community/Model/CommunityModel.swift",
             "iov/Module/Community/Page/CommunityPage_Community.swift",
+            "iov/Module/Community/Sub/Post/View/CommunityPostDetailHeader.swift",
+            "iov/Component/Image/ExploreImageGalleryView.swift",
             "iov/Module/Community/Sub/Post/Intent/CommunityPostIntent.swift",
             "iov/Module/Community/Sub/Post/Model/CommunityPostModel.swift",
             "iov/Module/Community/Sub/Post/View/CommunityPostView.swift",
@@ -100,7 +104,9 @@ final class CommunitySourceScanTests: XCTestCase {
     func testNoInteractionEntrypointsInViews() throws {
         let views = try source("iov/Module/Community/Page/CommunityPage_Community.swift")
             + source("iov/Module/Community/Sub/Post/View/CommunityPostView.swift")
+            + source("iov/Module/Community/Sub/Post/View/CommunityPostDetailHeader.swift")
             + source("iov/Module/Community/Sub/Group/View/CommunityGroupView.swift")
+            + source("iov/Component/Image/ExploreImageGalleryView.swift")
 
         XCTAssertFalse(views.contains("onTapLike"), "不提供点赞入口")
         XCTAssertFalse(views.contains("onTapFavorite"), "不提供收藏入口")

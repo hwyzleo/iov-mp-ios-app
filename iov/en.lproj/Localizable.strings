@@ -654,3 +654,6 @@
 "community_activity_comments_closed" = "Comments are closed for this activity";
 "community_activity_pending_review" = "Under review";
 "community_back" = "Back";
+"community_image_gallery_hint" = "View full image";
+"community_image_gallery_close" = "Close";
+"community_image_gallery_page" = "Page";

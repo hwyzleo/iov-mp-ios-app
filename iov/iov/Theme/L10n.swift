@@ -187,6 +187,9 @@ struct L10n {
     static let community_activity_comments_title = LocalizedStringKey("community_activity_comments_title")
     static let community_activity_comments_closed = LocalizedStringKey("community_activity_comments_closed")
     static let community_activity_pending_review = LocalizedStringKey("community_activity_pending_review")
+    static let community_image_gallery_hint = LocalizedStringKey("community_image_gallery_hint")
+    static let community_image_gallery_close = LocalizedStringKey("community_image_gallery_close")
+    static let community_image_gallery_page = LocalizedStringKey("community_image_gallery_page")
 }
 
 
