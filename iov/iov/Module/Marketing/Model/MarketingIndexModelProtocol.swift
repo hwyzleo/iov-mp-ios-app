@@ -19,6 +19,8 @@ protocol MarketingIndexModelStateProtocol {
     var saleModelDesc: String { get }
     var saleModelList: [SaleModelMp] { get }
     var selectedSaleModelIndex: Int { get }
+    /// 当前卡片展示的那台车/心愿单 id（为空表示无车或车型展示页）
+    var currentVehicleId: String? { get }
 }
 
 // MARK: - Intent Action

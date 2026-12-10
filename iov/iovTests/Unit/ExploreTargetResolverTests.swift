@@ -49,8 +49,25 @@ final class ExploreTargetResolverTests: XCTestCase {
     }
 
     func testNativeTargetsAreRejectedByProductionRegistry() {
-        XCTAssertTrue(ExploreNativeRouteRegistry.production.isEmpty)
+        XCTAssertFalse(ExploreNativeRouteRegistry.production.isEmpty)
+        // 仅 marketing.index 已登记（CR-029）；其余 routeCode 仍默认拒绝
         XCTAssertEqual(resolver.resolve(.native(routeCode: "order.detail", params: ["orderNo": "O1"])),
+                       .failure(.unsupportedNativeRoute))
+    }
+
+    func testProductionRegistryResolvesMarketingIndexWithoutParameters() {
+        XCTAssertEqual(resolver.resolve(.native(routeCode: "marketing.index", params: [:])),
+                       .success(.native(.marketingIndex)))
+        // routeCode 大小写不敏感
+        XCTAssertEqual(resolver.resolve(.native(routeCode: "MARKETING.INDEX", params: [:])),
+                       .success(.native(.marketingIndex)))
+        XCTAssertEqual(resolver.resolve(.native(routeCode: "  Marketing.Index  ", params: [:])),
+                       .success(.native(.marketingIndex)))
+        // allowedParamKeys 为空集合：任何参数都被拒绝
+        XCTAssertEqual(resolver.resolve(.native(routeCode: "marketing.index", params: ["tab": "order"])),
+                       .failure(.invalidNativeParameters))
+        // 未登记 routeCode 拒绝
+        XCTAssertEqual(resolver.resolve(.native(routeCode: "marketing.detail", params: [:])),
                        .failure(.unsupportedNativeRoute))
     }
 

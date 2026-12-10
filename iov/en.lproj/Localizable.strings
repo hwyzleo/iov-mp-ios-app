@@ -114,6 +114,8 @@
 "order_detail" = "order detail";
 "order_info" = "order info";
 "order_now" = "order now";
+"buy_new_vehicle" = "order a new car";
+"wishlist_unavailable" = "Wishlist is no longer available";
 "order_number" = "order number";
 "order_time" = "order time";
 "pay_down_payment" = "pay down payment";

@@ -11,6 +11,8 @@ import Foundation
 /// 新增 NATIVE 映射时必须同时登记到 `ExploreNativeRouteRegistry` 并补充测试。
 enum ExploreNativeDestination: Equatable {
     case orderDetail(orderNo: String)
+    /// 购车首页（推荐页 NATIVE 目标，CR-029 §37.3）
+    case marketingIndex
 }
 
 enum ExploreTargetResolutionError: Error, Equatable {
@@ -38,8 +40,15 @@ struct ExploreNativeRouteRegistration {
 /// 未登记的 routeCode / 未允许的参数键一律拒绝（设计 §4.3、§8）。
 struct ExploreNativeRouteRegistry {
 
-    /// 生产注册表：当前 CMS 未确认任何 routeCode，默认拒绝全部 NATIVE 目标。
-    static let production = ExploreNativeRouteRegistry(registrations: [])
+    /// 生产注册表：只登记已实现并经评审的路由编码，其余 NATIVE 目标默认拒绝。
+    /// - `marketing.index`：购车首页（CR-029 §37.3，无参数）。
+    /// - `order.detail`：订单详情，待 CMS 确认后启用（见 IOS-APP-路由编码）。
+    static let production = ExploreNativeRouteRegistry(registrations: [
+        ExploreNativeRouteRegistration(routeCode: "marketing.index",
+                                       allowedParamKeys: []) { _ in
+            return .marketingIndex
+        }
+    ])
 
     private let registrations: [String: ExploreNativeRouteRegistration]
 

@@ -25,10 +25,12 @@ extension CommunityCardRouter {
         case activity(activityId: String)
         case web(URL)
         case nativeOrderDetail(orderNo: String)
+        /// 购车首页（推荐页 NATIVE 目标，CR-029）
+        case nativeMarketingIndex
 
         var routeType: RouterScreenPresentationType {
             switch self {
-            case .article, .card, .activity, .web, .nativeOrderDetail:
+            case .article, .card, .activity, .web, .nativeOrderDetail, .nativeMarketingIndex:
                 return .navigationLink
             }
         }
@@ -51,6 +53,9 @@ extension CommunityCardRouter {
                 .navigationBarHidden(true)
         case let .nativeOrderDetail(orderNo):
             VehicleOrderDetailPage.build(orderNo: orderNo)
+                .navigationBarHidden(true)
+        case .nativeMarketingIndex:
+            MarketingIndexPage.build()
                 .navigationBarHidden(true)
         }
     }

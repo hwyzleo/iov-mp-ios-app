@@ -20,10 +20,12 @@ struct CommunityArticleRouter: RouterProtocol {
 extension CommunityArticleRouter {
     enum ScreenType: RouterScreenProtocol {
         case nativeOrderDetail(orderNo: String)
+        /// 购车首页（推荐页 NATIVE 目标，CR-029）
+        case nativeMarketingIndex
 
         var routeType: RouterScreenPresentationType {
             switch self {
-            case .nativeOrderDetail:
+            case .nativeOrderDetail, .nativeMarketingIndex:
                 return .navigationLink
             }
         }
@@ -34,6 +36,9 @@ extension CommunityArticleRouter {
         switch type {
         case let .nativeOrderDetail(orderNo):
             VehicleOrderDetailPage.build(orderNo: orderNo)
+                .navigationBarHidden(true)
+        case .nativeMarketingIndex:
+            MarketingIndexPage.build()
                 .navigationBarHidden(true)
         }
     }

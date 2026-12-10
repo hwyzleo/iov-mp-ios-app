@@ -114,6 +114,8 @@
 "order_detail" = "订单详情";
 "order_info" = "订单信息";
 "order_now" = "立即订购";
+"buy_new_vehicle" = "订购新车";
+"wishlist_unavailable" = "心愿单不存在或已失效";
 "order_number" = "订单编号";
 "order_time" = "下单时间";
 "pay_down_payment" = "支付定金";

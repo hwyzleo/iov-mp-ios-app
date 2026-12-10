@@ -10,6 +10,9 @@ import SwiftUI
 class MarketingIndexIntent: MviIntentProtocol {
     private weak var modelAction: MarketingIndexModelActionProtocol?
     private weak var modelRouter: MarketingIndexModelRouterProtocol?
+    /// 需要读卡片当前展示的车辆（`currentVehicleId` / `currentVehicleType`），
+    /// 以保证“动作作用的那台车”与“页面展示的那台车”一致
+    private var modelState: MarketingIndexModelStateProtocol?
     /// 是否已完成一次首屏加载。已完成时再次进入（切 Tab 回来）只做静默刷新，
     /// 不再切 loading：否则内容视图会被 ProgressView 替掉，视频播放器被销毁并重新拉流（性能BUG修复）
     private var hasLoadedOnce = false
@@ -17,6 +20,7 @@ class MarketingIndexIntent: MviIntentProtocol {
     init(model: MarketingIndexModelActionProtocol & MarketingIndexModelRouterProtocol) {
         self.modelAction = model
         self.modelRouter = model
+        self.modelState = model as? MarketingIndexModelStateProtocol
     }
     
     func viewOnAppear() {
@@ -100,16 +104,28 @@ extension MarketingIndexIntent: MarketingIndexIntentProtocol {
             AppRouter.shared.push(.login)
         }
     }
+    /// 点击「立即订购」
+    ///
+    /// 语义修正（IOS-APP-DSN-CR-029 后续缺陷修复）：
+    /// 1. 只有**心愿单**才用心愿单配置进入下单页；订单/已交付车辆一律直接回到购车页面；
+    /// 2. 取数 id 用**卡片展示的那台车**（`currentVehicleId`），不再用 `getCurrentVehicleId()`
+    ///    （后者优先选中已激活车辆，会拿订单号去请求 `/wishlist/{id}` → 201011）；
+    /// 3. 任何失败（无数据 / 心愿单不存在 / 网络）不再停在「请求异常」，而是落到购车页面。
     func onTapOrder() {
-        guard let wishlistId = VehicleManager.shared.getCurrentVehicleId() else { return }
+        guard let wishlistId = displayedWishlistId() else {
+            // 非心愿单（已是订单/已交付车辆）：进入购车页面
+            onTapBuyNewVehicle()
+            return
+        }
+        modelAction?.displayLoading()
         ServiceContainer.marketingService.getWishlist(wishlistId: wishlistId) { [weak self] (result: Result<TspResponse<Wishlist>, Error>) in
             switch result {
             case .success(let res):
-                guard let wishlist = res.data else {
-                    self?.modelAction?.displayError(text: res.message ?? "请求异常")
+                guard res.isSuccess, let wishlist = res.data else {
+                    self?.fallbackToBuyPage(message: res.message)
                     return
                 }
-                
+
                 // 从 optionDetails 重建 saleModelConfigType 字典
                 var featureCodes: [String: String] = [:]
                 if let optionDetails = wishlist.optionDetails {
@@ -117,7 +133,7 @@ extension MarketingIndexIntent: MarketingIndexIntentProtocol {
                         featureCodes[option.optionFamilyCode] = option.optionCode
                     }
                 }
-                
+
                 AppGlobalState.shared.parameters["saleModelCode"] = wishlist.saleModelCode
                 AppGlobalState.shared.parameters["saleModelConfigType"] = featureCodes
                 AppGlobalState.shared.parameters["orderDetailView"] = "ORDER"
@@ -126,17 +142,45 @@ extension MarketingIndexIntent: MarketingIndexIntentProtocol {
                     AppRouter.shared.push(.marketing(.orderDetail(orderNo: "")))
                 }
             case .failure(_):
-                self?.modelAction?.displayError(text: "请求异常")
+                self?.fallbackToBuyPage(message: nil)
             }
         }
     }
-    
+
+    /// 回到购车页面（车型展示 + 立即订购）：心愿单不可用或已经是订单/车辆时的统一落点
+    func onTapBuyNewVehicle() {
+        AppGlobalState.shared.parameters["saleModelConfigType"] = nil
+        AppGlobalState.shared.parameters["optionCodes"] = nil
+        fetchSaleModelList()
+    }
 
     func onTapWishlistDetail() {
-        let wishlistId = VehicleManager.shared.getCurrentVehicleId()
-        print("🔍 onTapWishlistDetail() - wishlistId: \(wishlistId ?? "nil")")
+        guard let wishlistId = displayedWishlistId() else {
+            // 不是心愿单却出现「心愿单详情」入口：不得用订单号去查心愿单，直接回到购车页面
+            onTapBuyNewVehicle()
+            return
+        }
         AppGlobalState.shared.parameters["orderDetailView"] = "WISHLIST"
-        AppRouter.shared.push(.marketing(.orderDetail(orderNo: wishlistId ?? "")))
+        AppRouter.shared.push(.marketing(.orderDetail(orderNo: wishlistId)))
+    }
+
+    /// 卡片上展示的那台车，且只有心愿单才返回 id
+    private func displayedWishlistId() -> String? {
+        guard let state = modelState,
+              MarketingIndexCardMode.resolve(state.currentVehicleType).isWishlist,
+              let id = state.currentVehicleId?.trimmingCharacters(in: .whitespacesAndNewlines),
+              !id.isEmpty else {
+            return nil
+        }
+        return id
+    }
+
+    /// 心愿单不可用：提示后落到购车页面（不把用户留在错误页，也不静默失败）
+    private func fallbackToBuyPage(message: String?) {
+        if let text = message?.trimmingCharacters(in: .whitespacesAndNewlines), !text.isEmpty {
+            SafeLog.log("心愿单不可用，已返回购车页面：\(text)")
+        }
+        onTapBuyNewVehicle()
     }
     func onTapOrderDetail(orderState: OrderState) {
         switch orderState {

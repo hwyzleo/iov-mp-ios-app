@@ -22,6 +22,11 @@ extension MarketingIndexPage {
         var saleModelDesc: String
         
         @State private var currentIndex = 0
+
+        /// 卡片语义：只有心愿单才是「我的心愿单 / 立即订购 / 心愿单详情」
+        private var cardMode: MarketingIndexCardMode {
+            return MarketingIndexCardMode.resolve(currentVehicleType)
+        }
         
         var body: some View {
             VStack(spacing: AppTheme.layout.spacing) {
@@ -45,13 +50,14 @@ extension MarketingIndexPage {
                     VStack(spacing: AppTheme.layout.spacing) {
                         VStack(alignment: .leading, spacing: 16) {
                             HStack {
-                                if currentVehicleType == .ORDER {
-                                    Text(orderStateTitle)
+                                // 只有心愿单才是「我的心愿单」；订单与已交付/已完成车辆按订单状态渲染
+                                if cardMode.isWishlist {
+                                    Text(LocalizedStringKey("my_wishlist"))
                                         .font(AppTheme.fonts.title1)
                                         .bold()
                                         .foregroundColor(AppTheme.colors.textPrimary)
                                 } else {
-                                    Text(LocalizedStringKey("my_wishlist"))
+                                    Text(orderStateTitle)
                                         .font(AppTheme.fonts.title1)
                                         .bold()
                                         .foregroundColor(AppTheme.colors.textPrimary)
@@ -105,9 +111,7 @@ extension MarketingIndexPage {
                             
                             // 操作按钮区
                             HStack(spacing: 16) {
-                                if currentVehicleType == .ORDER {
-                                    orderActionButtons
-                                } else {
+                                if cardMode.isWishlist {
                                     RoundedCornerButton(
                                         nameLocal: LocalizedStringKey("order_now"),
                                         color: AppTheme.colors.onBrand,
@@ -115,16 +119,29 @@ extension MarketingIndexPage {
                                     ) {
                                         intent.onTapOrder()
                                     }
+                                } else {
+                                    orderActionButtons
                                 }
                             }
                             .padding(.top, 8)
+
+                            // 订购新车：任何状态都能回到购车页面（车型展示 + 立即订购）
+                            if !cardMode.isWishlist {
+                                RoundedCornerButton(
+                                    nameLocal: LocalizedStringKey("buy_new_vehicle"),
+                                    bgColor: AppTheme.colors.textTertiary
+                                ) {
+                                    intent.onTapBuyNewVehicle()
+                                }
+                                .padding(.top, 8)
+                            }
                         }
                         .appCardStyle()
                         .onTapGesture {
-                            if currentVehicleType == .ORDER {
-                                intent.onTapOrderDetail(orderState: orderState)
-                            } else {
+                            if cardMode.isWishlist {
                                 intent.onTapWishlistDetail()
+                            } else {
+                                intent.onTapOrderDetail(orderState: orderState)
                             }
                         }
                     }

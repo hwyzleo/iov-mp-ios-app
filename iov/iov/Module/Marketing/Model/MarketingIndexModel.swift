@@ -18,6 +18,8 @@ final class MarketingIndexModel: ObservableObject, MarketingIndexModelStateProto
     @Published var saleModelDesc: String = ""
     @Published var saleModelList: [SaleModelMp] = []
     @Published var selectedSaleModelIndex: Int = 0
+    /// 当前卡片展示的那台车/心愿单的 id（动作必须与展示一致，不能再去读全局当前车辆）
+    @Published private(set) var currentVehicleId: String?
 }
 
 // MARK: - Action Protocol
@@ -31,10 +33,12 @@ extension MarketingIndexModel: MarketingIndexModelActionProtocol {
     }
     func displayNoOrder() {
         self.hasOrder = false
+        self.currentVehicleId = nil
         contentState = .content
     }
     func displayMyVehicle(vehicle: MyVehicleVo) {
         self.hasOrder = true
+        self.currentVehicleId = vehicle.id
         // OTD-VSO-DSN-CR-009 / CR-016：650 已交付、900 已完成即进入车辆场景，不依赖云端 type 是否映射
         let vehicleType = VehicleType.resolve(cloudType: vehicle.type, state: vehicle.state)
         if vehicleType == .ACTIVATED {
@@ -69,6 +73,7 @@ extension MarketingIndexModel: MarketingIndexModelActionProtocol {
     }
     func displaySaleModelList(saleModelList: [SaleModelMp]) {
         self.saleModelList = saleModelList
+        self.currentVehicleId = nil
         // 静默刷新时保持当前选中车型（不再每次回到第一台车）
         if saleModelList.isEmpty || !saleModelList.indices.contains(selectedSaleModelIndex) {
             self.selectedSaleModelIndex = 0
@@ -105,5 +110,48 @@ extension MarketingTypes.Model {
         case loading
         case content
         case error(text: String)
+    }
+}
+
+// MARK: - 纯逻辑：卡片语义与心愿单取数
+
+/// 购车首页车辆卡片的语义分支。
+///
+/// 只有 `WISHLIST` 才是「我的心愿单 / 立即订购 / 心愿单详情」；
+/// `ORDER`（订单各阶段）与 `ACTIVATED`（650/900 已交付/已完成）一律按订单语义处理。
+/// 历史实现用 `currentVehicleType == .ORDER ? 订单 : 心愿单` 二分，导致已交付车辆被误判成心愿单，
+/// 进而用订单号去请求 `/wishlist/{id}`（服务端 201011 心愿单不存在）。
+enum MarketingIndexCardMode: Equatable {
+    case wishlist
+    case order
+
+    static func resolve(_ type: VehicleType) -> MarketingIndexCardMode {
+        return type == .WISHLIST ? .wishlist : .order
+    }
+
+    var isWishlist: Bool { self == .wishlist }
+}
+
+/// 心愿单详情取数 id：优先路由传入，其次当前选中车辆；空白一律视为不可用（不发请求）。
+enum MarketingWishlistLookup {
+    static func id(routeOrderNo: String, currentVehicleId: String?) -> String? {
+        let trimmedRoute = routeOrderNo.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !trimmedRoute.isEmpty { return trimmedRoute }
+        guard let current = currentVehicleId?.trimmingCharacters(in: .whitespacesAndNewlines),
+              !current.isEmpty else {
+            return nil
+        }
+        return current
+    }
+
+    /// 当前选中车辆**且确实是心愿单**时才返回 id。
+    /// 订单 / 已交付车辆返回 nil，避免用订单号去请求 `/wishlist/{id}`（服务端 201011）。
+    static func currentWishlistId() -> String? {
+        guard let vehicle = VehicleManager.shared.getCurrentVehicle(),
+              vehicle.type == .WISHLIST else {
+            return nil
+        }
+        let id = vehicle.id.trimmingCharacters(in: .whitespacesAndNewlines)
+        return id.isEmpty ? nil : id
     }
 }

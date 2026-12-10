@@ -168,62 +168,68 @@ private func convertToDynamicConfigs(configName: [String: String]?, configPrice:
     }
     
     private func handleWishlist() {
-        if let wishlistId = VehicleManager.shared.getCurrentVehicleId() {
-            ServiceContainer.marketingService.getWishlist(wishlistId: wishlistId) { (result: Result<TspResponse<Wishlist>, Error>) in
-                switch result {
-                case .success(let res):
-                    guard let wishlist = res.data else {
-                        self.modelAction?.displayError(text: "请求异常")
-                        return
-                    }
-                    
-                    // 更新车型图片
-                    self.modelAction?.updateSaleModelImages(saleModelImages: wishlist.saleModelImages ?? [])
-                    
-                    // 更新车型简介
-                    let saleModelName = wishlist.saleModelName ?? ""
-                    let modelMarketingName = wishlist.modelMarketingName ?? ""
-                    let variantMarketingName = wishlist.variantMarketingName ?? ""
-                    let displayName = [saleModelName, modelMarketingName, variantMarketingName]
-                        .filter { !$0.isEmpty }
-                        .joined(separator: " ")
-                    self.modelAction?.updateSaleModelIntro(
-                        saleModelName: displayName.isEmpty ? "心愿单配置" : displayName,
-                        saleModelDesc: "\(modelMarketingName) | \(variantMarketingName)"
-                    )
-                    
-                    // 更新总价
-                    self.modelAction?.updateTotalPrice(totalPrice: wishlist.totalPrice ?? 0)
-                    
-                    // 显示配置项
-                    var displayConfigs: [(String, String, Decimal)] = []
-                    
-                    // 先添加车型基础价格
-                    if let variantPrice = wishlist.variantPrice {
-                        displayConfigs.append((wishlist.variantMarketingName ?? "车型", wishlist.variantMarketingName ?? "车型", variantPrice))
-                    }
-                    
-                    // 添加选项配置
-                    if let optionDetails = wishlist.optionDetails {
-                        for option in optionDetails {
-                            let title = option.marketingTitle ?? option.optionCode
-                            let familyTitle = option.marketingTitle ?? option.optionFamilyCode
-                            displayConfigs.append((familyTitle, title, option.optionPrice ?? 0))
-                        }
-                    }
-                    
-                    self.modelAction?.updateDynamicConfigs(displayConfigs)
-                    
-                    self.modelAction?.displayWishlist()
-                case .failure(_):
-                    self.modelAction?.displayError(text: "请求异常")
+        // 取数 id 优先用路由传入（心愿单详情页可能被 push 到非当前车辆上），空白才回退当前选中车辆
+        guard let wishlistId = MarketingWishlistLookup.id(routeOrderNo: orderNo,
+                                                          currentVehicleId: VehicleManager.shared.getCurrentVehicleId()) else {
+            // 没有可用 id：不得拿空号/订单号去请求（否则 201011 且页面空白）
+            modelAction?.displayError(text: String(localized: "wishlist_unavailable"))
+            return
+        }
+        ServiceContainer.marketingService.getWishlist(wishlistId: wishlistId) { [weak self] (result: Result<TspResponse<Wishlist>, Error>) in
+            guard let self = self else { return }
+            switch result {
+            case .success(let res):
+                guard let wishlist = res.data else {
+                    // 透出服务端语义（如 201011「心愿单不存在」），不再统一吞成「请求异常」
+                    let message = (res.message?.trimmingCharacters(in: .whitespacesAndNewlines)).flatMap { $0.isEmpty ? nil : $0 }
+                    self.modelAction?.displayError(text: message ?? String(localized: "wishlist_unavailable"))
+                    return
                 }
+
+                // 更新车型图片
+                self.modelAction?.updateSaleModelImages(saleModelImages: wishlist.saleModelImages ?? [])
+
+                // 更新车型简介
+                let saleModelName = wishlist.saleModelName ?? ""
+                let modelMarketingName = wishlist.modelMarketingName ?? ""
+                let variantMarketingName = wishlist.variantMarketingName ?? ""
+                let displayName = [saleModelName, modelMarketingName, variantMarketingName]
+                    .filter { !$0.isEmpty }
+                    .joined(separator: " ")
+                self.modelAction?.updateSaleModelIntro(
+                    saleModelName: displayName.isEmpty ? "心愿单配置" : displayName,
+                    saleModelDesc: "\(modelMarketingName) | \(variantMarketingName)"
+                )
+
+                // 更新总价
+                self.modelAction?.updateTotalPrice(totalPrice: wishlist.totalPrice ?? 0)
+
+                // 显示配置项
+                var displayConfigs: [(String, String, Decimal)] = []
+
+                // 先添加车型基础价格
+                if let variantPrice = wishlist.variantPrice {
+                    displayConfigs.append((wishlist.variantMarketingName ?? "车型", wishlist.variantMarketingName ?? "车型", variantPrice))
+                }
+
+                // 添加选项配置
+                if let optionDetails = wishlist.optionDetails {
+                    for option in optionDetails {
+                        let title = option.marketingTitle ?? option.optionCode
+                        let familyTitle = option.marketingTitle ?? option.optionFamilyCode
+                        displayConfigs.append((familyTitle, title, option.optionPrice ?? 0))
+                    }
+                }
+
+                self.modelAction?.updateDynamicConfigs(displayConfigs)
+
+                self.modelAction?.displayWishlist()
+            case .failure(_):
+                self.modelAction?.displayError(text: String(localized: "wishlist_unavailable"))
             }
         }
     }
-    
 
-    
     private func handleOrder() {
         let saleModelCode = AppGlobalState.shared.parameters["saleModelCode"] as? String ?? ""
         loadPurchaseAgreements(saleModelCode: saleModelCode) { [weak self] in
@@ -1213,52 +1219,60 @@ extension VehicleOrderDetailIntent: VehicleOrderDetailIntentProtocol {
         
     }
     func onTapModifySaleModel() {
-        if let vehiclePo = VehicleManager.shared.getCurrentVehicle() {
-            modelAction?.displayLoading()
-            ServiceContainer.marketingService.getWishlist(wishlistId: vehiclePo.id) { (result: Result<TspResponse<Wishlist>, Error>) in
-                switch result {
-                case .success(let res):
-                    guard let wishlist = res.data else {
-                        self.modelAction?.displayError(text: "请求异常")
-                        return
-                    }
-                    AppGlobalState.shared.parameters["saleModelCode"] = wishlist.saleModelCode
-                    AppRouter.shared.push(.marketing(.modelConfig(saleModelCode: wishlist.saleModelCode ?? "")))
-                case .failure(_):
-                    self.modelAction?.displayError(text: "请求异常")
+        guard let wishlistId = MarketingWishlistLookup.id(routeOrderNo: orderNo,
+                                                         currentVehicleId: VehicleManager.shared.getCurrentVehicleId()) else {
+            modelAction?.displayError(text: String(localized: "wishlist_unavailable"))
+            return
+        }
+        modelAction?.displayLoading()
+        ServiceContainer.marketingService.getWishlist(wishlistId: wishlistId) { [weak self] (result: Result<TspResponse<Wishlist>, Error>) in
+            guard let self = self else { return }
+            switch result {
+            case .success(let res):
+                guard let wishlist = res.data else {
+                    let message = (res.message?.trimmingCharacters(in: .whitespacesAndNewlines)).flatMap { $0.isEmpty ? nil : $0 }
+                    self.modelAction?.displayError(text: message ?? String(localized: "wishlist_unavailable"))
+                    return
                 }
+                AppGlobalState.shared.parameters["saleModelCode"] = wishlist.saleModelCode
+                AppRouter.shared.push(.marketing(.modelConfig(saleModelCode: wishlist.saleModelCode ?? "")))
+            case .failure(_):
+                self.modelAction?.displayError(text: String(localized: "wishlist_unavailable"))
             }
-        } else {
-            self.modelAction?.displayError(text: "未找到当前车辆")
         }
     }
     func onTapOrder() {
-        if let vehiclePo = VehicleManager.shared.getCurrentVehicle() {
-            modelAction?.displayLoading()
-            ServiceContainer.marketingService.getWishlist(wishlistId: vehiclePo.id) { (result: Result<TspResponse<Wishlist>, Error>) in
-                switch result {
-                case .success(let res):
-                    guard let wishlist = res.data else {
-                        self.modelAction?.displayError(text: "请求异常")
-                        return
-                    }
-                    
-                    // 从 optionDetails 重建 saleModelConfigType 字典
-                    var featureCodes: [String: String] = [:]
-                    if let optionDetails = wishlist.optionDetails {
-                        for option in optionDetails {
-                            featureCodes[option.optionFamilyCode] = option.optionCode
-                        }
-                    }
-                    
-                    AppGlobalState.shared.parameters["saleModelCode"] = wishlist.saleModelCode
-                    AppGlobalState.shared.parameters["saleModelConfigType"] = featureCodes
-                    AppGlobalState.shared.parameters["orderDetailView"] = "ORDER"
-                    AppGlobalState.shared.parameters["lastView"] = "ORDER_DETAIL"
-                    self.viewOnAppear()
-                case .failure(_):
-                    self.modelAction?.displayError(text: "请求异常")
+        guard let wishlistId = MarketingWishlistLookup.id(routeOrderNo: orderNo,
+                                                         currentVehicleId: VehicleManager.shared.getCurrentVehicleId()) else {
+            modelAction?.displayError(text: String(localized: "wishlist_unavailable"))
+            return
+        }
+        modelAction?.displayLoading()
+        ServiceContainer.marketingService.getWishlist(wishlistId: wishlistId) { [weak self] (result: Result<TspResponse<Wishlist>, Error>) in
+            guard let self = self else { return }
+            switch result {
+            case .success(let res):
+                guard let wishlist = res.data else {
+                    let message = (res.message?.trimmingCharacters(in: .whitespacesAndNewlines)).flatMap { $0.isEmpty ? nil : $0 }
+                    self.modelAction?.displayError(text: message ?? String(localized: "wishlist_unavailable"))
+                    return
                 }
+
+                // 从 optionDetails 重建 saleModelConfigType 字典
+                var featureCodes: [String: String] = [:]
+                if let optionDetails = wishlist.optionDetails {
+                    for option in optionDetails {
+                        featureCodes[option.optionFamilyCode] = option.optionCode
+                    }
+                }
+
+                AppGlobalState.shared.parameters["saleModelCode"] = wishlist.saleModelCode
+                AppGlobalState.shared.parameters["saleModelConfigType"] = featureCodes
+                AppGlobalState.shared.parameters["orderDetailView"] = "ORDER"
+                AppGlobalState.shared.parameters["lastView"] = "ORDER_DETAIL"
+                self.viewOnAppear()
+            case .failure(_):
+                self.modelAction?.displayError(text: String(localized: "wishlist_unavailable"))
             }
         }
     }

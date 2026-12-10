@@ -77,7 +77,7 @@ class VehicleModelConfigIntent: MviIntentProtocol {
                 }
             }
         } else {
-            if let wishlistId = VehicleManager.shared.getCurrentVehicleId() {
+            if let wishlistId = MarketingWishlistLookup.currentWishlistId() {
                 TspApi.getWishlist(wishlistId: wishlistId) { (result: Result<TspResponse<Wishlist>, Error>) in
                     switch result {
                     case .success(let res):
@@ -164,7 +164,7 @@ class VehicleModelConfigIntent: MviIntentProtocol {
                     let basePrice = AppGlobalState.shared.parameters["selectedVariantPrice"] as? Decimal ?? 0
                     self.modelAction?.updateFeatureRanges(saleCode: saleCode, featureRanges: featureRanges, basePrice: basePrice)
                     
-                    if let wishlistId = VehicleManager.shared.getCurrentVehicleId() {
+                    if let wishlistId = MarketingWishlistLookup.currentWishlistId() {
                         TspApi.getWishlist(wishlistId: wishlistId) { (result: Result<TspResponse<Wishlist>, Error>) in
                             switch result {
                             case .success(let res):
@@ -314,7 +314,8 @@ extension VehicleModelConfigIntent: VehicleModelConfigIntentProtocol {
             }
         }
         
-        let currentId = VehicleManager.shared.getCurrentVehicleId()
+        // 只有当前选中车辆确实是心愿单时才走修改；订单/已交付车辆一律走新建（否则会拿订单号改心愿单 → 201011）
+        let currentId = MarketingWishlistLookup.currentWishlistId()
         
         if let wishlistId = currentId {
             TspApi.modifyWishlist(wishlistId: wishlistId, modelCode: modelCode, variantCode: variantCode, optionCodes: optionCodes) { [weak self] (result: Result<TspResponse<String>, Error>) in

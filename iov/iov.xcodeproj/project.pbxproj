@@ -501,6 +501,8 @@
 		BFE89D372FAB17E0007DECBE /* VehicleModelConfigPage_FeatureConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFE89D362FAB17E0007DECBE /* VehicleModelConfigPage_FeatureConfig.swift */; };
 		BFEB1A4A1725741B72FD05EB /* AvatarContractTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF20EC345383C95D87F4EC0E /* AvatarContractTests.swift */; };
 		C23815CC29FD9CED0ED4DEAA /* ExploreTargetResolverTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA07EA1B6D08EEBA92DEF751 /* ExploreTargetResolverTests.swift */; };
+		C0DEC02900000000000000B1 /* CommunityNativeRouteDispatchTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DEC02900000000000000F1 /* CommunityNativeRouteDispatchTests.swift */; };
+		C0DEC03000000000000000B1 /* MarketingIndexCardModeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DEC03000000000000000F1 /* MarketingIndexCardModeTests.swift */; };
 		CBD8C6E601110D152E3A73C4 /* RealmLegacyCredentialStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 55B349746EDC586EBE274625 /* RealmLegacyCredentialStore.swift */; };
 		CD445680488A5F07DD2ECF53 /* ExploreWebPolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = DF717E1E0A414F5D327CB78F /* ExploreWebPolicy.swift */; };
 		D040541A640424EFFB4F89D /* DownPaymentPayTypes.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9BBA82D75BF746C199F250 /* DownPaymentPayTypes.swift */; };
@@ -1194,6 +1196,8 @@
 		F5E5081447CFD92D18F7EB9D /* Pods_iov.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_iov.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		F78CAADEF561D9F991F7EEA1 /* ExploreWebPolicyTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ExploreWebPolicyTests.swift; sourceTree = "<group>"; };
 		FA07EA1B6D08EEBA92DEF751 /* ExploreTargetResolverTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ExploreTargetResolverTests.swift; sourceTree = "<group>"; };
+		C0DEC02900000000000000F1 /* CommunityNativeRouteDispatchTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CommunityNativeRouteDispatchTests.swift; sourceTree = "<group>"; };
+		C0DEC03000000000000000F1 /* MarketingIndexCardModeTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MarketingIndexCardModeTests.swift; sourceTree = "<group>"; };
 		439563B964A7E2D8755B7E02 /* MallBean.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MallBean.swift; sourceTree = "<group>"; };
 		228443794E7F83DE1DC95A00 /* MallFailure.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MallFailure.swift; sourceTree = "<group>"; };
 		79ECACAFBBE82483ACBD6C4D /* MallMoney.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MallMoney.swift; sourceTree = "<group>"; };
@@ -3525,6 +3529,8 @@
 				0BF960ECA1175F7DE626ACB1 /* ExploreDecodingTests.swift */,
 				02404D25D14665EDD5DECFDD /* ExploreViewStateMapperTests.swift */,
 				FA07EA1B6D08EEBA92DEF751 /* ExploreTargetResolverTests.swift */,
+				C0DEC02900000000000000F1 /* CommunityNativeRouteDispatchTests.swift */,
+				C0DEC03000000000000000F1 /* MarketingIndexCardModeTests.swift */,
 				F78CAADEF561D9F991F7EEA1 /* ExploreWebPolicyTests.swift */,
 				A931AD02E74955B658D0CA0B /* ExploreModelIntentTests.swift */,
 				8F094876FF30C2809A22A402 /* ExploreContractTests.swift */,
@@ -4641,6 +4647,8 @@
 				0F2179EB9DACDAC63F00CDB7 /* ExploreDecodingTests.swift in Sources */,
 				6682CABA85AAFD743B805CAE /* ExploreViewStateMapperTests.swift in Sources */,
 				C23815CC29FD9CED0ED4DEAA /* ExploreTargetResolverTests.swift in Sources */,
+				C0DEC02900000000000000B1 /* CommunityNativeRouteDispatchTests.swift in Sources */,
+				C0DEC03000000000000000B1 /* MarketingIndexCardModeTests.swift in Sources */,
 				4328530B674BDD7DEA973829 /* ExploreWebPolicyTests.swift in Sources */,
 				8FDE5D2B061BABE11CC83701 /* ExploreModelIntentTests.swift in Sources */,
 				D2F1484C90B9FB9C20A5073F /* ExploreContractTests.swift in Sources */,

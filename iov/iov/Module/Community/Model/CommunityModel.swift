@@ -313,6 +313,8 @@ extension CommunityModel: CommunityModelRouterProtocol {
         switch destination {
         case let .orderDetail(orderNo):
             routerSubject.screen.send(.nativeOrderDetail(orderNo: orderNo))
+        case .marketingIndex:
+            routerSubject.screen.send(.nativeMarketingIndex)
         }
     }
 

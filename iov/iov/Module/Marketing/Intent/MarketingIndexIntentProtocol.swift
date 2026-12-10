@@ -10,8 +10,10 @@ import Foundation
 protocol MarketingIndexIntentProtocol : MviIntentProtocol {
     /// 点击车型配置
     func onTapModelConfig()
-    /// 点击订购按钮
+    /// 点击订购按钮（心愿单 → 下单页；其他 → 购车页面）
     func onTapOrder()
+    /// 点击「订购新车」（回到购车页面：车型展示 + 立即订购）
+    func onTapBuyNewVehicle()
     /// 点击心愿单详情
     func onTapWishlistDetail()
     /// 点击订单详情
