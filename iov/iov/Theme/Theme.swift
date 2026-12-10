@@ -140,6 +140,8 @@ public protocol AppLayoutProtocol {
     // MARK: 圆角节奏
     /// Badge / 小标签 / 多图小格 8px
     var radiusBadge: CGFloat { get }
+    /// 媒体块统一圆角（轮播图 / 宫格图 / 卡片封面共用，不随布局尺寸变化）
+    var radiusMedia: CGFloat { get }
     /// 功能按键 / 卡片 16px
     var radiusCard: CGFloat { get }
     /// 顶层面板 24px
@@ -298,6 +300,8 @@ struct DefaultLayout: AppLayoutProtocol {
     let heroHeightLarge: CGFloat = 220
 
     let radiusBadge: CGFloat = 8
+    /// 媒体块统一圆角：与容器尺寸解耦，轮播 / 宫格 / 卡片封面统一 16，避免「大图圆角大 / 小图圆角小」
+    let radiusMedia: CGFloat = 16
     let radiusCard: CGFloat = 16
     let radiusPanel: CGFloat = 24
 

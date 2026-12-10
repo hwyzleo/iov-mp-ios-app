@@ -111,7 +111,7 @@ extension CommunityPage {
             VStack(alignment: .leading, spacing: 8) {
                 ExploreRemoteImage(image: item.cover,
                                    aspectRatio: 4.0 / 3.0,
-                                   cornerRadius: AppTheme.layout.radiusBadge,
+                                   cornerRadius: AppTheme.layout.radiusMedia,
                                    accessibilityLabel: item.title)
 
                 titleAndSummary

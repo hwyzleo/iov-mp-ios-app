@@ -33,9 +33,9 @@ extension CommunityPage {
                     }
                     .tabViewStyle(.page(indexDisplayMode: .never))
                     .frame(width: side, height: side)
-                    .clipShape(RoundedRectangle(cornerRadius: AppTheme.layout.radiusPanel, style: .continuous))
+                    .clipShape(RoundedRectangle(cornerRadius: AppTheme.layout.radiusMedia, style: .continuous))
                     .overlay(
-                        RoundedRectangle(cornerRadius: AppTheme.layout.radiusPanel, style: .continuous)
+                        RoundedRectangle(cornerRadius: AppTheme.layout.radiusMedia, style: .continuous)
                             .strokeBorder(AppTheme.colors.border, lineWidth: AppTheme.layout.borderWidth)
                     )
                 }
@@ -62,7 +62,7 @@ extension CommunityPage {
                 ZStack {
                     ExploreRemoteImage(image: item.cover,
                                        height: side,
-                                       cornerRadius: AppTheme.layout.radiusPanel,
+                                       cornerRadius: AppTheme.layout.radiusMedia,
                                        accessibilityLabel: item.name)
 
                     if count > 1 {

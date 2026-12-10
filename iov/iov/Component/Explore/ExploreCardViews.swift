@@ -16,7 +16,7 @@ struct ExploreRemoteImage: View {
     var height: CGFloat? = 160
     /// 自适应比例（例如 1 表示正方形），用于网格布局
     var aspectRatio: CGFloat?
-    var cornerRadius: CGFloat = AppTheme.layout.radiusCard
+    var cornerRadius: CGFloat = AppTheme.layout.radiusMedia
     /// 逐角圆角：多图拼接（宫格）时只给外侧角上圆角，接缝处保持直角
     var cornerRadii: RectangleCornerRadii?
     /// 填满父容器（忽略 `height` / `aspectRatio`）：用于左侧/顶部贴边的封面，高度由所在行决定
@@ -26,7 +26,7 @@ struct ExploreRemoteImage: View {
     init(image: ExploreImageViewState?,
          height: CGFloat? = 160,
          aspectRatio: CGFloat? = nil,
-         cornerRadius: CGFloat = AppTheme.layout.radiusCard,
+         cornerRadius: CGFloat = AppTheme.layout.radiusMedia,
          cornerRadii: RectangleCornerRadii? = nil,
          fillsContainer: Bool = false,
          accessibilityLabel: String? = nil) {
@@ -155,7 +155,7 @@ struct ExploreMediaGrid: View {
                 tappableCell(images[0],
                              index: 0,
                              height: 200,
-                             cornerRadius: AppTheme.layout.radiusCard)
+                             cornerRadius: AppTheme.layout.radiusMedia)
             case .twoColumns:
                 // 双图并排：统一 4:3，不再用固定高度造成行高跳动
                 HStack(spacing: spacing) {
@@ -163,7 +163,7 @@ struct ExploreMediaGrid: View {
                         tappableCell(image,
                                      index: index,
                                      aspectRatio: 4.0 / 3.0,
-                                     cornerRadius: AppTheme.layout.radiusBadge)
+                                     cornerRadius: AppTheme.layout.radiusMedia)
                     }
                 }
             case .oneLargeTwoSmall:
@@ -171,14 +171,14 @@ struct ExploreMediaGrid: View {
                     tappableCell(images[0],
                                  index: 0,
                                  height: 180,
-                                 cornerRadius: AppTheme.layout.radiusCard)
+                                 cornerRadius: AppTheme.layout.radiusMedia)
                     VStack(spacing: spacing) {
                         ForEach(Array(images.dropFirst().prefix(2).enumerated()), id: \.offset) { offset, image in
                             // 大图占 1 张，右侧两张从下标 1 起
                             tappableCell(image,
                                          index: offset + 1,
                                          height: 88,
-                                         cornerRadius: AppTheme.layout.radiusCard)
+                                         cornerRadius: AppTheme.layout.radiusMedia)
                         }
                     }
                     .frame(maxWidth: .infinity)
@@ -195,7 +195,7 @@ struct ExploreMediaGrid: View {
 
     private func grid(columns: Int, maxCount: Int, height: CGFloat? = nil, aspectRatio: CGFloat? = nil, overlayTotal: Int? = nil) -> some View {
         let displayImages = Array(images.prefix(maxCount))
-        let radius = AppTheme.layout.radiusBadge
+        let radius = AppTheme.layout.radiusMedia
         return LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: spacing), count: columns),
                          spacing: spacing) {
             ForEach(Array(displayImages.enumerated()), id: \.offset) { index, image in
@@ -243,7 +243,7 @@ struct ExploreMediaGrid: View {
                               index: Int,
                               height: CGFloat? = nil,
                               aspectRatio: CGFloat? = nil,
-                              cornerRadius: CGFloat = AppTheme.layout.radiusBadge,
+                              cornerRadius: CGFloat = AppTheme.layout.radiusMedia,
                               cornerRadii: RectangleCornerRadii? = nil) -> some View {
         if let onTapImage = onTapImage {
             cell(image,
@@ -267,7 +267,7 @@ struct ExploreMediaGrid: View {
     private func cell(_ image: ExploreImageViewState,
                       height: CGFloat? = nil,
                       aspectRatio: CGFloat? = nil,
-                      cornerRadius: CGFloat = AppTheme.layout.radiusBadge,
+                      cornerRadius: CGFloat = AppTheme.layout.radiusMedia,
                       cornerRadii: RectangleCornerRadii? = nil) -> some View {
         ExploreRemoteImage(image: image,
                            height: height,
@@ -516,7 +516,7 @@ struct ExploreCardArticleRow: View {
                 if let thumbnail = model.thumbnail {
                     ExploreRemoteImage(image: thumbnail,
                                        height: Self.thumbnailHeight,
-                                       cornerRadius: AppTheme.layout.radiusBadge,
+                                       cornerRadius: AppTheme.layout.radiusMedia,
                                        accessibilityLabel: model.title)
                         .frame(width: Self.thumbnailWidth, height: Self.thumbnailHeight)
                         .clipped()
@@ -594,9 +594,9 @@ struct ExploreMediaCarousel: View {
                 }
                 .tabViewStyle(.page(indexDisplayMode: .never))
                 .frame(height: AppTheme.layout.heroHeight)
-                .clipShape(RoundedRectangle(cornerRadius: AppTheme.layout.radiusPanel, style: .continuous))
+                .clipShape(RoundedRectangle(cornerRadius: AppTheme.layout.radiusMedia, style: .continuous))
                 .overlay(
-                    RoundedRectangle(cornerRadius: AppTheme.layout.radiusPanel, style: .continuous)
+                    RoundedRectangle(cornerRadius: AppTheme.layout.radiusMedia, style: .continuous)
                         .strokeBorder(AppTheme.colors.border, lineWidth: AppTheme.layout.borderWidth)
                 )
 
@@ -626,10 +626,10 @@ struct ExploreMediaCarousel: View {
     private func slide(_ image: ExploreImageViewState) -> some View {
         ExploreRemoteImage(image: image,
                            height: AppTheme.layout.heroHeight,
-                           cornerRadius: AppTheme.layout.radiusPanel,
+                           cornerRadius: AppTheme.layout.radiusMedia,
                            accessibilityLabel: accessibilityLabel)
             .overlay(
-                RoundedRectangle(cornerRadius: AppTheme.layout.radiusPanel, style: .continuous)
+                RoundedRectangle(cornerRadius: AppTheme.layout.radiusMedia, style: .continuous)
                     .strokeBorder(AppTheme.colors.border, lineWidth: AppTheme.layout.borderWidth)
             )
     }

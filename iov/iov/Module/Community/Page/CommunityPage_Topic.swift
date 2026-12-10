@@ -31,40 +31,48 @@ extension CommunityPage {
             }
         }
 
-        /// 自适应宫格：探索页核心服务入口（4 列图片 + 单行标签）
+        /// 自适应宫格：探索页核心服务入口（正方形图片 + 图内底部标题 + 底部渐变遮罩）
         private func adaptiveGrid(columns: Int) -> some View {
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: columns),
                       spacing: 10) {
                 ForEach(state.items) { item in
                     Button(action: { action(item.target) }) {
-                        VStack(alignment: .center, spacing: AppTheme.layout.compactPadding) {
-                            ExploreRemoteImage(image: item.cover,
-                                               height: nil,
-                                               aspectRatio: 1,
-                                               cornerRadius: AppTheme.layout.radiusBadge,
-                                               accessibilityLabel: item.name)
-                            if let name = item.name, !name.isEmpty {
-                                Text(name)
-                                    .font(AppTheme.fonts.subtext.weight(.semibold))
-                                    .foregroundColor(AppTheme.colors.textPrimary)
-                                    .multilineTextAlignment(.center)
-                                    .lineLimit(1)
-                                    .minimumScaleFactor(0.85)
-                                    .frame(maxWidth: .infinity)
+                        ExploreRemoteImage(image: item.cover,
+                                           height: nil,
+                                           aspectRatio: 1,
+                                           cornerRadius: AppTheme.layout.radiusMedia,
+                                           accessibilityLabel: item.name)
+                            .overlay(alignment: .bottom) {
+                                if let name = item.name, !name.isEmpty {
+                                    adaptiveGridTitle(name)
+                                }
                             }
-                        }
-                        .padding(AppTheme.layout.compactPadding)
-                        .background(AppTheme.surfaces.card)
-                        .clipShape(RoundedRectangle(cornerRadius: AppTheme.layout.radiusCard, style: .continuous))
-                        .overlay(
-                            RoundedRectangle(cornerRadius: AppTheme.layout.radiusCard, style: .continuous)
-                                .strokeBorder(AppTheme.colors.border, lineWidth: AppTheme.layout.borderWidth)
-                        )
+                            // 遮罩重贴一次圆角，避免渐变方角溢出图片圆角
+                            .clipShape(RoundedRectangle(cornerRadius: AppTheme.layout.radiusMedia, style: .continuous))
                     }
                     .buttonStyle(AppCardButtonStyle())
                     .accessibilityElement(children: .combine)
                 }
             }
+        }
+
+        /// 宫格图内标题：贴图底部居中单行白字，自带自下而上的黑色渐变遮罩保证对比度
+        private func adaptiveGridTitle(_ name: String) -> some View {
+            Text(name)
+                .font(AppTheme.fonts.subtext.weight(.semibold))
+                .foregroundColor(AppTheme.colors.textPrimary)
+                .multilineTextAlignment(.center)
+                .lineLimit(1)
+                .minimumScaleFactor(0.75)
+                .padding(.horizontal, 4)
+                .padding(.top, AppTheme.layout.compactPadding)
+                .padding(.bottom, 6)
+                .frame(maxWidth: .infinity)
+                .background(
+                    LinearGradient(colors: [Color.black.opacity(0), AppTheme.colors.maskOpaque],
+                                   startPoint: .top,
+                                   endPoint: .bottom)
+                )
         }
 
         private var horizontalScroll: some View {
@@ -75,7 +83,7 @@ extension CommunityPage {
                             VStack(alignment: .center, spacing: 8) {
                                 ExploreRemoteImage(image: item.cover,
                                                    height: 120,
-                                                   cornerRadius: AppTheme.layout.radiusBadge,
+                                                   cornerRadius: AppTheme.layout.radiusMedia,
                                                    accessibilityLabel: item.name)
                                     .frame(width: 134)
                                 if let name = item.name, !name.isEmpty {
@@ -105,7 +113,7 @@ extension CommunityPage {
                             ExploreRemoteImage(image: item.cover,
                                                height: nil,
                                                aspectRatio: 1,
-                                               cornerRadius: AppTheme.layout.radiusBadge,
+                                               cornerRadius: AppTheme.layout.radiusMedia,
                                                accessibilityLabel: item.name)
                                 .frame(width: 80)
                             VStack(alignment: .leading, spacing: 6) {

@@ -135,6 +135,12 @@ final class ThemeTokenTests: XCTestCase {
         XCTAssertEqual(AppTheme.layout.radiusPanel, 24, accuracy: 0.001)
     }
 
+    /// CR 口径：媒体块（轮播图 / 宫格图 / 卡片封面）圆角与布局尺寸解耦，统一到同一个 token
+    func testMediaRadiusIsSharedAcrossLayouts() {
+        XCTAssertEqual(AppTheme.layout.radiusMedia, AppTheme.layout.radiusCard, accuracy: 0.001)
+        XCTAssertEqual(AppTheme.layout.radiusMedia, 16, accuracy: 0.001)
+    }
+
     func testHardTierRadiusAndChamferScales() {
         XCTAssertTrue((2...4).contains(AppTheme.layout.radiusHardSmall))
         XCTAssertTrue((2...4).contains(AppTheme.layout.radiusHard))
