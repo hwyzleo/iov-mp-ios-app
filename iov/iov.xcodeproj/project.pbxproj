@@ -615,6 +615,7 @@
 		C0260000000000000000B006 /* CommunityViewStateMapper.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0260000000000000000A006 /* CommunityViewStateMapper.swift */; };
 		C0260000000000000000B007 /* CommunityLoginCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0260000000000000000A007 /* CommunityLoginCoordinator.swift */; };
 		C0260000000000000000B008 /* CommunityPage_Community.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0260000000000000000A008 /* CommunityPage_Community.swift */; };
+		C0300000000000000000B001 /* CommunityPage_Activity.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0300000000000000000A001 /* CommunityPage_Activity.swift */; };
 		C0280000000000000000B001 /* ExploreImageGalleryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0280000000000000000A001 /* ExploreImageGalleryView.swift */; };
 		C0280000000000000000B002 /* CommunityPostDetailHeader.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0280000000000000000A002 /* CommunityPostDetailHeader.swift */; };
 		C0260000000000000000B010 /* CommunityPostTypes.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0260000000000000000A010 /* CommunityPostTypes.swift */; };
@@ -645,6 +646,8 @@
 		C0260000000000000000E009 /* CommunityLoginGateTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0260000000000000000D009 /* CommunityLoginGateTests.swift */; };
 		C0260000000000000000E00A /* CommunitySourceScanTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0260000000000000000D00A /* CommunitySourceScanTests.swift */; };
 		C0280000000000000000E001 /* ExploreImageGalleryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0280000000000000000D001 /* ExploreImageGalleryTests.swift */; };
+		C0300000000000000000E002 /* ActivityFeedContractTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0300000000000000000D002 /* ActivityFeedContractTests.swift */; };
+		C0300000000000000000E001 /* ActivityFeedTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0300000000000000000D001 /* ActivityFeedTests.swift */; };
 		C0280000000000000000E002 /* CommunityPostDetailViewTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0280000000000000000D002 /* CommunityPostDetailViewTests.swift */; };
 		C0260000000000000000E00B /* CommunityFlowIntegrationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0260000000000000000D00B /* CommunityFlowIntegrationTests.swift */; };
 		C0270000000000000000B001 /* CommunityActivityTypes.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0270000000000000000A001 /* CommunityActivityTypes.swift */; };
@@ -1293,9 +1296,12 @@
 		C0260000000000000000A006 /* CommunityViewStateMapper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommunityViewStateMapper.swift; sourceTree = "<group>"; };
 		C0260000000000000000A007 /* CommunityLoginCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommunityLoginCoordinator.swift; sourceTree = "<group>"; };
 		C0260000000000000000A008 /* CommunityPage_Community.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommunityPage_Community.swift; sourceTree = "<group>"; };
+		C0300000000000000000A001 /* CommunityPage_Activity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommunityPage_Activity.swift; sourceTree = "<group>"; };
 		C0280000000000000000A001 /* ExploreImageGalleryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExploreImageGalleryView.swift; sourceTree = "<group>"; };
 		C0280000000000000000A002 /* CommunityPostDetailHeader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommunityPostDetailHeader.swift; sourceTree = "<group>"; };
 		C0280000000000000000D001 /* ExploreImageGalleryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExploreImageGalleryTests.swift; sourceTree = "<group>"; };
+		C0300000000000000000D002 /* ActivityFeedContractTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActivityFeedContractTests.swift; sourceTree = "<group>"; };
+		C0300000000000000000D001 /* ActivityFeedTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActivityFeedTests.swift; sourceTree = "<group>"; };
 		C0280000000000000000D002 /* CommunityPostDetailViewTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommunityPostDetailViewTests.swift; sourceTree = "<group>"; };
 		C0260000000000000000A010 /* CommunityPostTypes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommunityPostTypes.swift; sourceTree = "<group>"; };
 		C0260000000000000000A011 /* CommunityPostIntentProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommunityPostIntentProtocol.swift; sourceTree = "<group>"; };
@@ -1692,6 +1698,7 @@
 			isa = PBXGroup;
 			children = (
 				C0260000000000000000A008 /* CommunityPage_Community.swift */,
+				C0300000000000000000A001 /* CommunityPage_Activity.swift */,
 				BFA187852C832C58004D625D /* CommunityPage.swift */,
 				BFA18A812C8446A2004D625D /* CommunityPage_Carousel.swift */,
 				BFA18A852C8446F7004D625D /* CommunityPage_Topic.swift */,
@@ -3445,6 +3452,8 @@
 				C0260000000000000000D009 /* CommunityLoginGateTests.swift */,
 				C0260000000000000000D00A /* CommunitySourceScanTests.swift */,
 				C0280000000000000000D001 /* ExploreImageGalleryTests.swift */,
+				C0300000000000000000D002 /* ActivityFeedContractTests.swift */,
+				C0300000000000000000D001 /* ActivityFeedTests.swift */,
 				C0280000000000000000D002 /* CommunityPostDetailViewTests.swift */,
 				C0270000000000000000D002 /* ActivityDecodingTests.swift */,
 				C0270000000000000000D003 /* ActivityContractTests.swift */,
@@ -4015,6 +4024,7 @@
 				C0260000000000000000B006 /* CommunityViewStateMapper.swift in Sources */,
 				C0260000000000000000B007 /* CommunityLoginCoordinator.swift in Sources */,
 				C0260000000000000000B008 /* CommunityPage_Community.swift in Sources */,
+				C0300000000000000000B001 /* CommunityPage_Activity.swift in Sources */,
 				C0280000000000000000B001 /* ExploreImageGalleryView.swift in Sources */,
 				C0280000000000000000B002 /* CommunityPostDetailHeader.swift in Sources */,
 				C0260000000000000000B010 /* CommunityPostTypes.swift in Sources */,
@@ -4550,6 +4560,8 @@
 				C0260000000000000000E009 /* CommunityLoginGateTests.swift in Sources */,
 				C0260000000000000000E00A /* CommunitySourceScanTests.swift in Sources */,
 				C0280000000000000000E001 /* ExploreImageGalleryTests.swift in Sources */,
+				C0300000000000000000E002 /* ActivityFeedContractTests.swift in Sources */,
+				C0300000000000000000E001 /* ActivityFeedTests.swift in Sources */,
 				C0280000000000000000E002 /* CommunityPostDetailViewTests.swift in Sources */,
 				C0260000000000000000E00B /* CommunityFlowIntegrationTests.swift in Sources */,
 				C0220000000000000000D001 /* MessageTestSupport.swift in Sources */,

@@ -19,6 +19,8 @@ struct ExploreRemoteImage: View {
     var cornerRadius: CGFloat = AppTheme.layout.radiusCard
     /// 逐角圆角：多图拼接（宫格）时只给外侧角上圆角，接缝处保持直角
     var cornerRadii: RectangleCornerRadii?
+    /// 填满父容器（忽略 `height` / `aspectRatio`）：用于左侧/顶部贴边的封面，高度由所在行决定
+    var fillsContainer: Bool
     var accessibilityLabel: String?
 
     init(image: ExploreImageViewState?,
@@ -26,12 +28,14 @@ struct ExploreRemoteImage: View {
          aspectRatio: CGFloat? = nil,
          cornerRadius: CGFloat = AppTheme.layout.radiusCard,
          cornerRadii: RectangleCornerRadii? = nil,
+         fillsContainer: Bool = false,
          accessibilityLabel: String? = nil) {
         self.image = image
         self.height = height
         self.aspectRatio = aspectRatio
         self.cornerRadius = cornerRadius
         self.cornerRadii = cornerRadii
+        self.fillsContainer = fillsContainer
         self.accessibilityLabel = accessibilityLabel
     }
 
@@ -57,7 +61,10 @@ struct ExploreRemoteImage: View {
 
     @ViewBuilder
     private var sizedContent: some View {
-        if let aspectRatio = aspectRatio {
+        if fillsContainer {
+            // 高度由父容器（所在行）决定，宽度由外部 `.frame(width:)` 约束
+            imageContent
+        } else if let aspectRatio = aspectRatio {
             imageContent
                 .aspectRatio(aspectRatio, contentMode: .fit)
         } else {

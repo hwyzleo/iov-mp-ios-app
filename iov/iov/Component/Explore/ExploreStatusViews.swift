@@ -13,6 +13,8 @@ struct ExploreStatusView: View {
     let message: LocalizedStringKey
     let actionTitle: LocalizedStringKey
     var iconColor: Color = AppTheme.colors.brand
+    /// 是否撑满整屏：内容区（保留频道栏时）传 false
+    var fillsHeight: Bool = true
     let action: () -> Void
 
     var body: some View {
@@ -42,7 +44,7 @@ struct ExploreStatusView: View {
             .frame(maxWidth: 240)
         }
         .padding(AppTheme.layout.margin)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .frame(maxWidth: .infinity, maxHeight: fillsHeight ? .infinity : nil)
         .background(AppTheme.colors.background)
     }
 }

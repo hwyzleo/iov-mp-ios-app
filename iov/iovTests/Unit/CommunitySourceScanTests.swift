@@ -118,8 +118,14 @@ final class CommunitySourceScanTests: XCTestCase {
 
     func testExplorePageSubtreeIsKeyedByReleaseId() throws {
         let page = try source("iov/Module/Community/Page/CommunityPage.swift")
-        XCTAssertTrue(page.contains(".id(page?.releaseId ?? \"explore-empty\")"),
-                      "页面子树必须以 releaseId 作为身份，否则刷新后轮播等子视图会复用旧内容")
+        // CR-030：内容态仍以 releaseId 作为视图身份（下沉到 contentIdentity），
+        // 空态 / 错误态各自固定身份，不得因此影响发布版本重建
+        XCTAssertTrue(page.contains(".id(contentIdentity)"),
+                      "页面子树必须以发布版本作为身份，否则刷新后轮播等子视图会复用旧内容")
+        XCTAssertTrue(page.contains("return page?.releaseId ?? \"explore-content\""),
+                      "内容态身份必须是 releaseId")
+        XCTAssertTrue(page.contains("case .empty:") && page.contains("return \"explore-empty\""),
+                      "空态身份固定，不得与内容态混用")
     }
 
     // MARK: - 目标解析
@@ -138,12 +144,14 @@ final class CommunitySourceScanTests: XCTestCase {
 
     func testCommunityComponentsRenderConfiguredTitle() throws {
         let page = try source("iov/Module/Community/Page/CommunityPage.swift")
-        XCTAssertEqual(page.components(separatedBy: "title: component.title").count - 1, 2,
-                       "社区流 / 社群宫格都必须把组件标题传给视图")
+        // communityFeed / communityGroup（CR-026）+ activityFeed（CR-030）都必须传递组件标题
+        XCTAssertEqual(page.components(separatedBy: "title: component.title").count - 1, 3,
+                       "社区流 / 社群宫格 / 活动列表都必须把组件标题传给视图")
 
         let views = try source("iov/Module/Community/Page/CommunityPage_Community.swift")
-        XCTAssertEqual(views.components(separatedBy: "ExploreComponentHeader(title: title)").count - 1, 2,
-                       "社区流 / 社群宫格都必须渲染组件标题（为空时不显示）")
+            + source("iov/Module/Community/Page/CommunityPage_Activity.swift")
+        XCTAssertEqual(views.components(separatedBy: "ExploreComponentHeader(title: title)").count - 1, 3,
+                       "社区流 / 社群宫格 / 活动列表都必须渲染组件标题（为空时不显示）")
     }
 
     // MARK: - 探索页内容层只依赖值入参（刷新/分页不重绘缺陷的回归护栏）

@@ -44,6 +44,9 @@ protocol CommunityModelActionProtocol: MviModelActionProtocol {
     func applyCommunityFeedPage(_ page: ExploreCommunityFeedPageViewState)
     func applyCommunityGroupPage(_ page: ExploreCommunityGroupPageViewState)
 
+    /// 活动列表分页（CR-030，页码物理分页）
+    func applyActivityFeedPage(_ page: ExploreActivityFeedPageViewState)
+
     func setPresentationError(_ error: ExplorePresentationError?)
 }
 

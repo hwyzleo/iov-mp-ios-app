@@ -51,6 +51,7 @@ final class DesignHarnessSnapshotTests: XCTestCase {
                                             page: state.page,
                                             channels: state.channels,
                                             selectedChannelCode: state.selectedChannelCode,
+                                            contentState: state.contentState,
                                             loadingMoreComponentIds: state.loadingMoreComponentIds,
                                             lastRefreshedAt: state.lastRefreshedAt,
                                             isRefreshing: .constant(false))
@@ -121,6 +122,62 @@ final class DesignHarnessSnapshotTests: XCTestCase {
             return XCTFail("render failed")
         }
         try data.write(to: URL(fileURLWithPath: "/tmp/cr028-post-detail-header.png"))
+        XCTAssertGreaterThan(data.count, 10_000)
+    }
+
+    // MARK: - 活动列表走查（CR-030）
+
+    /// 左图右文（IMAGE_TEXT_LIST）：封面贴卡片左边缘并占满整行高度
+    func testRenderActivityFeedList() throws {
+        func image(_ index: Int) -> ExploreImageViewState {
+            ExploreImageViewState(url: URL(string: "https://example.com/activity-\(index).png"),
+                                  width: 1200,
+                                  height: 800,
+                                  mime: "image/png",
+                                  size: 1024)
+        }
+        func item(_ index: Int, unavailable: Bool) -> ExploreActivityItemViewState {
+            ExploreActivityItemViewState(id: "act-\(index)",
+                                         activityId: "act-\(index)",
+                                         title: "冬季雪地试驾体验营",
+                                         summary: "全地形雪地模式深度体验，含专业教练带教与雪地救援演练。",
+                                         cover: image(index),
+                                         regionText: "长白山",
+                                         startAt: Date(timeIntervalSince1970: 1_795_000_000),
+                                         endAt: Date(timeIntervalSince1970: 1_797_000_000),
+                                         phase: index == 1 ? .ongoing : .upcoming,
+                                         likeCount: unavailable ? nil : 12,
+                                         commentCount: unavailable ? nil : 3,
+                                         interactionsUnavailable: unavailable,
+                                         target: .activity(activityId: "act-\(index)"))
+        }
+
+        let feed = ExploreActivityFeedComponentViewState(style: .imageTextList,
+                                                         columns: nil,
+                                                         items: [item(1, unavailable: false),
+                                                                 item(2, unavailable: true)],
+                                                         total: 2,
+                                                         page: 0,
+                                                         size: 10,
+                                                         hasMore: false)
+
+        let renderer = ImageRenderer(content:
+            CommunityPage.ActivityFeed(componentId: "activity-1",
+                                       title: "活动",
+                                       state: feed,
+                                       isLoadingMore: false,
+                                       action: { _ in },
+                                       loadMore: {})
+                .padding(.horizontal, AppTheme.layout.margin)
+                .padding(.vertical, 20)
+                .frame(width: 393)
+                .background(AppTheme.colors.background)
+        )
+        renderer.scale = 2
+        guard let image = renderer.uiImage, let data = image.pngData() else {
+            return XCTFail("render failed")
+        }
+        try data.write(to: URL(fileURLWithPath: "/tmp/cr030-activity-feed.png"))
         XCTAssertGreaterThan(data.count, 10_000)
     }
 

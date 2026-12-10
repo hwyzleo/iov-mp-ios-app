@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import Kingfisher
 
 extension CommunityPage {
 
@@ -52,10 +53,14 @@ extension CommunityPage {
         }
     }
 
-    // MARK: - 社群宫格（COMMUNITY_GROUP）
+    // MARK: - 社群列表（COMMUNITY_GROUP）
 
-    /// 社群宫格组件：组件标题 + 网格 + 加载更多（物理分页）。
-    struct CommunityGroupGrid: View {
+    /// 社群列表组件：组件标题 + 左图右文列表 + 加载更多（物理分页）。
+    ///
+    /// 版式与活动列表 `IMAGE_TEXT_LIST` 保持一致：群头像贴卡片左边缘，右侧依次为
+    /// 群名 / 描述 / 车型与群类型标签 / 成员数。CMS 的 `columns` 不再参与布局
+    ///（左图右文为单列列表），保留在 ViewState 中以免改动解码与分页口径。
+    struct CommunityGroupList: View {
         let componentId: String
         /// 组件标题（CMS 配置 title）；为空时不渲染标题行
         let title: String?
@@ -71,11 +76,9 @@ extension CommunityPage {
                 if state.items.isEmpty {
                     CommunityEmptyHint(message: L10n.community_empty_group)
                 } else {
-                    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10),
-                                             count: max(state.columns, 2)),
-                              spacing: 10) {
+                    LazyVStack(spacing: 10) {
                         ForEach(state.items) { item in
-                            CommunityGroupCell(item: item, action: action)
+                            CommunityGroupRow(item: item, action: action)
                         }
                     }
                 }
@@ -277,50 +280,136 @@ struct CommunityPostCard: View {
     }
 }
 
-// MARK: - 社群格子
+// MARK: - 社群行
 
-struct CommunityGroupCell: View {
+/// 社群列表行：左图右文，与活动列表 `IMAGE_TEXT_LIST` 版式同参
+/// （封面贴卡片左边缘占满整行高度，文字区单独留白）。
+struct CommunityGroupRow: View {
     let item: ExploreGroupItemViewState
     let action: (ExploreTargetViewState) -> Void
 
+    /// 左侧封面宽度 / 最小行高：与活动列表左图右文保持一致
+    static let coverWidth: CGFloat = 112
+    static let minHeight: CGFloat = 96
+
     var body: some View {
         Button(action: { action(item.target) }) {
-            VStack(alignment: .center, spacing: 8) {
-                ExploreAvatarView(url: item.avatarURL, size: 56)
+            HStack(alignment: .top, spacing: 12) {
+                // 占位封面宽度：封面本体作为背景贴左侧卡片边缘，高度跟随文字内容
+                Color.clear
+                    .frame(width: Self.coverWidth)
 
-                if let name = item.name, !name.isEmpty {
-                    Text(name)
-                        .font(AppTheme.fonts.subtext.weight(.semibold))
-                        .foregroundColor(AppTheme.colors.textPrimary)
-                        .multilineTextAlignment(.center)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.85)
-                }
+                VStack(alignment: .leading, spacing: 6) {
+                    if let name = item.name, !name.isEmpty {
+                        Text(name)
+                            .font(AppTheme.fonts.body.weight(.semibold))
+                            .foregroundColor(AppTheme.colors.textPrimary)
+                            .lineLimit(1)
+                            .multilineTextAlignment(.leading)
+                    }
 
-                if let memberCount = item.memberCount {
-                    Text(String(format: NSLocalizedString("community_member_count", comment: ""), memberCount))
-                        .font(AppTheme.fonts.subtext)
-                        .foregroundColor(AppTheme.colors.textTertiary)
-                        .monospacedDigit()
-                        .lineLimit(1)
-                } else if let series = item.vehicleSeriesName, !series.isEmpty {
-                    Text(series)
-                        .font(AppTheme.fonts.subtext)
-                        .foregroundColor(AppTheme.colors.textTertiary)
-                        .lineLimit(1)
+                    if let description = item.description, !description.isEmpty {
+                        Text(description)
+                            .font(AppTheme.fonts.subtext)
+                            .foregroundColor(AppTheme.colors.textSecondary)
+                            .lineLimit(2)
+                            .multilineTextAlignment(.leading)
+                    }
+
+                    // 标签 / 成员数贴底：行高被最小高度撑开时由 Spacer 吸收剩余空间
+                    Spacer(minLength: 4)
+
+                    tagRow
+                    memberRow
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.vertical, AppTheme.layout.compactPadding)
+                .padding(.trailing, AppTheme.layout.compactPadding)
             }
-            .padding(AppTheme.layout.compactPadding)
-            .frame(maxWidth: .infinity)
-            .background(AppTheme.surfaces.card)
-            .clipShape(RoundedRectangle(cornerRadius: AppTheme.layout.radiusCard, style: .continuous))
-            .overlay(
-                RoundedRectangle(cornerRadius: AppTheme.layout.radiusCard, style: .continuous)
-                    .strokeBorder(AppTheme.colors.border, lineWidth: AppTheme.layout.borderWidth)
-            )
+            .frame(maxWidth: .infinity, minHeight: Self.minHeight, alignment: .leading)
+            .background(alignment: .leading) {
+                cover
+                    .frame(width: Self.coverWidth)
+            }
+            // 贴边卡：不加内边距，封面才能直抵卡片圆角边缘
+            .appBleedCardStyle(radius: AppTheme.layout.radiusCard)
         }
         .buttonStyle(AppCardButtonStyle())
         .accessibilityElement(children: .combine)
+        .accessibilityHint(Text(L10n.explore_open_content))
+    }
+
+    // MARK: 左侧封面
+
+    /// 群头像作为左侧封面：高度由所在行决定，宽度固定；缺图时保留底色与占位图标
+    private var cover: some View {
+        Color.clear
+            .overlay {
+                if let url = item.avatarURL {
+                    KFImage(url)
+                        .resizable()
+                        .scaledToFill()
+                } else {
+                    ZStack {
+                        AppTheme.colors.surface2
+                        AppIcon(systemName: "person.3.fill",
+                                size: 22,
+                                tint: AppTheme.colors.textTertiary)
+                    }
+                }
+            }
+            .clipped()
+    }
+
+    // MARK: 标签
+
+    /// 车型 / 群类型：两项都缺省时不渲染该行
+    @ViewBuilder
+    private var tagRow: some View {
+        if !tags.isEmpty {
+            HStack(spacing: 6) {
+                ForEach(tags, id: \.self) { text in
+                    Text(text)
+                        .font(AppTheme.fonts.subtext)
+                        .foregroundColor(AppTheme.colors.brand)
+                        .lineLimit(1)
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 2)
+                        .background(AppTheme.colors.brand.opacity(0.10))
+                        .clipShape(RoundedRectangle(cornerRadius: AppTheme.layout.radiusHardSmall,
+                                                    style: .continuous))
+                }
+                Spacer(minLength: 0)
+            }
+        }
+    }
+
+    private var tags: [String] {
+        var texts: [String] = []
+        if let series = item.vehicleSeriesName, !series.isEmpty {
+            texts.append(series)
+        }
+        if let groupType = item.groupType, !groupType.isEmpty {
+            texts.append(CommunityGroupView.groupTypeTitle(groupType))
+        }
+        return texts
+    }
+
+    // MARK: 成员数
+
+    /// 成员数缺失时不渲染（不用 0 冒充）
+    @ViewBuilder
+    private var memberRow: some View {
+        if let memberCount = item.memberCount {
+            HStack(spacing: 4) {
+                AppIcon(systemName: "person.2", size: 12, tint: AppTheme.colors.textTertiary)
+                Text(String(format: NSLocalizedString("community_member_count", comment: ""), memberCount))
+                    .font(AppTheme.fonts.subtext)
+                    .foregroundColor(AppTheme.colors.textTertiary)
+                    .monospacedDigit()
+                    .lineLimit(1)
+            }
+        }
     }
 }
 

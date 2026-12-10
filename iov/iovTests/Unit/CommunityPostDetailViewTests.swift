@@ -36,7 +36,7 @@ final class CommunityPostDetailViewTests: XCTestCase {
 
     func testPostCardSplitsImageTapFromDetailTap() throws {
         let page = try source("iov/Module/Community/Page/CommunityPage_Community.swift")
-        let card = try section(of: page, from: "struct CommunityPostCard: View {", to: "// MARK: - 社群格子")
+        let card = try section(of: page, from: "struct CommunityPostCard: View {", to: "// MARK: - 社群行")
 
         XCTAssertTrue(card.contains("ExploreMediaGrid("), "信息流仍使用多图布局")
         XCTAssertTrue(card.contains("onTapImage: { index in"), "图片区必须回传点击张")

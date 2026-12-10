@@ -537,6 +537,26 @@ class TspApi {
                              completion: completion)
     }
 
+    /// 活动列表页码物理分页（`page` 从 0 起，`size` 沿用首屏页大小）
+    static func getExploreActivityFeed(channelCode: String,
+                                       componentId: String,
+                                       releaseId: String,
+                                       page: Int,
+                                       size: Int,
+                                       completion: @escaping (Result<TspResponse<ExploreActivityFeedPageDTO>, Error>) -> Void) {
+        let parameters: Parameters = [
+            "channelCode": channelCode,
+            "componentId": componentId,
+            "releaseId": releaseId,
+            "page": max(page, 0),
+            "size": max(size, 1)
+        ]
+        TspManager.requestGet(path: "/api/mobile/explore/v1/activity-feed",
+                             parameters: parameters,
+                             logResponseBody: false,
+                             completion: completion)
+    }
+
     /// 指定文章修订详情
     static func getExploreArticleDetail(articleId: String,
                                         revisionId: String,

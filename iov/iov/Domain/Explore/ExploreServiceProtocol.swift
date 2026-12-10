@@ -44,6 +44,14 @@ protocol ExploreServiceProtocol {
                              size: Int,
                              completion: @escaping (Result<ExploreCommunityGroupPageViewState, ExploreFailure>) -> Void)
 
+    /// 活动列表页码物理分页（CR-030，page 0 基）
+    func loadActivityFeed(channelCode: String,
+                          componentId: String,
+                          releaseId: String,
+                          page: Int,
+                          size: Int,
+                          completion: @escaping (Result<ExploreActivityFeedPageViewState, ExploreFailure>) -> Void)
+
     func loadArticleDetail(articleId: String,
                            revisionId: String,
                            completion: @escaping (Result<ExploreArticleDetailViewState, ExploreFailure>) -> Void)

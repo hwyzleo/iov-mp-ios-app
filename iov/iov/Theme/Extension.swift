@@ -19,6 +19,16 @@ extension View {
             .shadow(color: AppTheme.colors.shadow, radius: 16, y: 8)
     }
 
+    /// 一级容器（无内边距）：用于左侧/顶部图片贴边的内容卡，图片可直接贴到卡片边缘
+    func appBleedCardStyle(radius: CGFloat = AppTheme.layout.radiusCard) -> some View {
+        let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
+        return self
+            .background(AppTheme.surfaces.card)
+            .clipShape(shape)
+            .overlay(shape.strokeBorder(AppTheme.colors.border, lineWidth: AppTheme.layout.borderWidth))
+            .shadow(color: AppTheme.colors.shadow, radius: 16, y: 8)
+    }
+
     /// 占位符修饰符
     func placeholder<Content: View>(
         when shouldShow: Bool,

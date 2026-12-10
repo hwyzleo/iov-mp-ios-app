@@ -167,6 +167,39 @@ enum ExploreViewStateMapper {
         ))
     }
 
+    // MARK: - 活动列表分页（CR-030）
+
+    /// 活动列表翻页映射：`releaseId` 变化即视为发布版本已变（需整页重载），
+    /// `componentId` 错配不得把其他组件的数据写回当前组件。
+    static func mapActivityFeedPage(
+        _ dto: ExploreActivityFeedPageDTO,
+        expectedReleaseId: String,
+        expectedComponentId: String
+    ) -> Result<ExploreActivityFeedPageViewState, ExploreFailure> {
+        guard let releaseId = nonEmpty(dto.releaseId),
+              let componentId = nonEmpty(dto.componentId) else {
+            return .failure(.invalidResponse)
+        }
+        guard releaseId == expectedReleaseId else {
+            return .failure(.releaseChanged)
+        }
+        guard componentId == expectedComponentId else {
+            return .failure(.invalidArgument)
+        }
+
+        let items = (dto.items ?? []).compactMap(mapActivityItem)
+        return .success(ExploreActivityFeedPageViewState(
+            releaseId: releaseId,
+            componentId: componentId,
+            items: items,
+            total: nonNegative(dto.total) ?? 0,
+            page: nonNegative(dto.page) ?? 0,
+            size: nonNegative(dto.size) ?? 0,
+            // 页码物理分页的 hasMore 由服务端按 total/offset 计算，客户端不二次推算
+            hasMore: dto.hasMore ?? false
+        ))
+    }
+
     // MARK: - 文章详情
 
     static func mapArticleDetail(
@@ -361,6 +394,28 @@ enum ExploreViewStateMapper {
         )
     }
 
+    /// 活动条目：CMS 读取时实时生成，**不带 `itemType` / `itemId`**，唯一必填为 `activityId`。
+    /// 互动计数不可用（`interactionsUnavailable`）时计数字段一律置 nil，由视图展示「-」。
+    static func mapActivityItem(_ dto: ExploreItemDTO) -> ExploreActivityItemViewState? {
+        guard let activityId = nonEmpty(dto.activityId) else { return nil }
+        let interactionsUnavailable = dto.interactionsUnavailable ?? false
+        return ExploreActivityItemViewState(
+            id: activityId,
+            activityId: activityId,
+            title: nonEmpty(dto.title),
+            summary: nonEmpty(dto.summary),
+            cover: mapImage(dto.cover),
+            regionText: nonEmpty(dto.regionText),
+            startAt: parseDate(dto.startAt),
+            endAt: parseDate(dto.endAt),
+            phase: ExploreActivityPhase.parse(dto.phase),
+            likeCount: interactionsUnavailable ? nil : nonNegative(dto.likeCount),
+            commentCount: interactionsUnavailable ? nil : nonNegative(dto.commentCount),
+            interactionsUnavailable: interactionsUnavailable,
+            target: mapTarget(dto.target)
+        )
+    }
+
     /// 话题标签：去空白、去空串、去重且保持服务端顺序
     static func mapTopics(_ topics: [String]?) -> [String] {
         var seen = Set<String>()
@@ -386,9 +441,47 @@ enum ExploreViewStateMapper {
             return .communityFeed(makeCommunityFeed(dto))
         case "COMMUNITY_GROUP":
             return .communityGroup(makeCommunityGroup(dto))
+        case "ACTIVITY_FEED":
+            return .activityFeed(makeActivityFeed(dto))
         default:
             return .unknown
         }
+    }
+
+    /// 活动列表首屏：样式只接受 ADAPTIVE_GRID / HORIZONTAL_SCROLL / IMAGE_TEXT_LIST，
+    /// 非法或缺失回退 `ADAPTIVE_GRID`；列数仅 2/3/4 有效，否则回退 2 列。
+    /// `maxItems` 为服务端首屏约束，客户端只透传不校验。
+    static func makeActivityFeed(_ dto: ExploreComponentDTO) -> ExploreActivityFeedComponentViewState {
+        let style: ExploreActivityFeedStyle
+        var columns: Int?
+        switch (dto.style ?? "ADAPTIVE_GRID").uppercased() {
+        case "HORIZONTAL_SCROLL":
+            style = .horizontalScroll
+        case "IMAGE_TEXT_LIST":
+            style = .imageTextList
+        case "ADAPTIVE_GRID":
+            let normalized = normalizedActivityColumns(dto.columns)
+            columns = normalized
+            style = .adaptiveGrid(columns: normalized)
+        default:
+            let normalized = normalizedActivityColumns(dto.columns)
+            columns = normalized
+            style = .adaptiveGrid(columns: normalized)
+        }
+        let items = (dto.items ?? []).compactMap(mapActivityItem)
+        return ExploreActivityFeedComponentViewState(style: style,
+                                                     columns: columns,
+                                                     items: items,
+                                                     total: nonNegative(dto.total) ?? 0,
+                                                     page: nonNegative(dto.page) ?? 0,
+                                                     size: nonNegative(dto.size) ?? 0,
+                                                     hasMore: dto.hasMore ?? false)
+    }
+
+    /// 活动列表网格列数：仅 2/3/4 有效（缺失 / 非法回退 2 列，与社群宫格同口径）
+    static func normalizedActivityColumns(_ columns: Int?) -> Int {
+        guard let columns = columns, [2, 3, 4].contains(columns) else { return 2 }
+        return columns
     }
 
     /// 社区流首屏：游标由服务端不透明下发，客户端不改写

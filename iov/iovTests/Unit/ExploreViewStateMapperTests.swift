@@ -210,6 +210,8 @@ final class ExploreViewStateMapperTests: XCTestCase {
                 XCTFail("unexpected community feed")
             case .communityGroup:
                 XCTFail("unexpected community group")
+            case .activityFeed:
+                XCTFail("unexpected activity feed")
             case .unknown:
                 XCTFail("unexpected unknown")
             }

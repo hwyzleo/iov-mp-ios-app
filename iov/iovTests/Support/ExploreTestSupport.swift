@@ -484,6 +484,22 @@ final class FakeExploreService: ExploreServiceProtocol {
     private(set) var communityFeedCalls: [CommunityFeedCall] = []
     private(set) var communityGroupCalls: [CommunityGroupCall] = []
 
+    // CR-030 活动列表（页码物理分页）
+    struct ActivityFeedCall: Equatable {
+        let channelCode: String
+        let componentId: String
+        let releaseId: String
+        let page: Int
+        let size: Int
+    }
+
+    var activityFeedResults: [Result<ExploreActivityFeedPageViewState, ExploreFailure>] = []
+    private(set) var activityFeedCalls: [ActivityFeedCall] = []
+
+    func enqueueActivityFeed(_ result: Result<ExploreActivityFeedPageViewState, ExploreFailure>) {
+        activityFeedResults.append(result)
+    }
+
     func enqueueCommunityFeed(_ result: Result<ExploreCommunityFeedPageViewState, ExploreFailure>) {
         communityFeedResults.append(result)
     }
@@ -526,6 +542,24 @@ final class FakeExploreService: ExploreServiceProtocol {
             return
         }
         completion(communityGroupResults.removeFirst())
+    }
+
+    func loadActivityFeed(channelCode: String,
+                          componentId: String,
+                          releaseId: String,
+                          page: Int,
+                          size: Int,
+                          completion: @escaping (Result<ExploreActivityFeedPageViewState, ExploreFailure>) -> Void) {
+        activityFeedCalls.append(ActivityFeedCall(channelCode: channelCode,
+                                                  componentId: componentId,
+                                                  releaseId: releaseId,
+                                                  page: page,
+                                                  size: size))
+        guard !activityFeedResults.isEmpty else {
+            completion(.failure(.invalidResponse))
+            return
+        }
+        completion(activityFeedResults.removeFirst())
     }
 
     func loadArticleDetail(articleId: String,

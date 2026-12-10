@@ -71,11 +71,14 @@ struct ExploreComponentDTO: Codable {
     var size: Int?
     /// 社区服务不可用时组件级降级标记（items 为空，不得伪造末页）
     var unavailable: Bool?
+    /// 活动列表首屏条数约束（仅 ACTIVITY_FEED，服务端已收敛到 1...20；客户端只透传不校验）
+    var maxItems: Int?
 
     enum CodingKeys: String, CodingKey {
         case type, componentId, sortNo, title, style, columns, intervalSeconds
         case items, hasMore, nextCursor
         case sort, groupType, total, page, size, unavailable
+        case maxItems
     }
 }
 
@@ -127,6 +130,18 @@ struct ExploreItemDTO: Codable {
     var vehicleSeriesId: String?
     var vehicleSeriesName: String?
 
+    // ACTIVITY（探索页活动列表条目，MKT-CMS-DSN-CR-009）
+    // 活动条目由 CMS 读取时实时生成，不带 itemType / itemId（标识见 activityId）。
+    var activityId: String?
+    /// 活动地区文案（服务端原值，客户端只展示）
+    var regionText: String?
+    var startAt: String?
+    var endAt: String?
+    /// UPCOMING / ONGOING / ENDED（服务端按 startAt/endAt 实时推导）
+    var phase: String?
+    /// 互动计数不可用（mkt-comm 降级）：为 true 时计数为 null，不得渲染 0
+    var interactionsUnavailable: Bool?
+
     enum CodingKeys: String, CodingKey {
         case schemaVersion, itemType, itemId, sortNo, target
         case articleId, revisionId, sourceType, title, summary, cover, images
@@ -135,6 +150,7 @@ struct ExploreItemDTO: Codable {
         case cardId, name
         case postId, userId, content, topics, groupId, viewCount, createdAt
         case groupType, avatar, description, memberCount, vehicleSeriesId, vehicleSeriesName
+        case activityId, regionText, startAt, endAt, phase, interactionsUnavailable
     }
 }
 
@@ -275,6 +291,23 @@ struct ExploreCommunityFeedPageDTO: Codable {
 
 /// 社群宫格翻页（`GET /api/mobile/explore/v1/community-groups`）
 struct ExploreCommunityGroupPageDTO: Codable {
+    var releaseId: String?
+    var componentId: String?
+    var items: [ExploreItemDTO]?
+    var total: Int?
+    var page: Int?
+    var size: Int?
+    var hasMore: Bool?
+
+    enum CodingKeys: String, CodingKey {
+        case releaseId, componentId, items, total, page, size, hasMore
+    }
+}
+
+// MARK: - 活动列表分页（IOS-APP-DSN-CR-030）
+
+/// 活动列表翻页（`GET /api/mobile/explore/v1/activity-feed`，页码物理分页，page 0 基）
+struct ExploreActivityFeedPageDTO: Codable {
     var releaseId: String?
     var componentId: String?
     var items: [ExploreItemDTO]?

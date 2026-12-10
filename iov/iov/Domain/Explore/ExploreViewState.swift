@@ -195,11 +195,59 @@ struct ExploreCommunityGroupComponentViewState: Equatable {
     let hasMore: Bool
 }
 
+// MARK: - 活动列表（CR-030）
+
+/// 活动列表展示样式（MKT-CMS-DSN-CR-009：仅 ADAPTIVE_GRID / HORIZONTAL_SCROLL / IMAGE_TEXT_LIST）
+enum ExploreActivityFeedStyle: Equatable {
+    case adaptiveGrid(columns: Int)
+    case horizontalScroll
+    case imageTextList
+}
+
+/// 活动列表条目：封面 / 标题 / 摘要 / 地区 / 起止时间 / phase / 只读计数。
+///
+/// 纪律：`interactionsUnavailable` 或计数缺失时展示「-」，不得渲染 0 也不得伪造读数。
+struct ExploreActivityItemViewState: Identifiable, Equatable {
+    let id: String
+    let activityId: String
+    let title: String?
+    let summary: String?
+    let cover: ExploreImageViewState?
+    let regionText: String?
+    let startAt: Date?
+    let endAt: Date?
+    let phase: ExploreActivityPhase
+    /// 缺失 / 互动不可用时为 nil（不渲染 0）
+    let likeCount: Int?
+    let commentCount: Int?
+    /// 互动服务降级标记：为 true 时计数一律展示「-」
+    let interactionsUnavailable: Bool
+    let target: ExploreTargetViewState
+
+    /// 是否展示只读计数行（互动不可用时也要展示占位「-」，以表达「计数不可用」而非「无互动」）
+    var showsMetrics: Bool {
+        return interactionsUnavailable || likeCount != nil || commentCount != nil
+    }
+}
+
+/// 活动列表组件（ACTIVITY_FEED）：页码物理分页（page 0 基，`size` 为服务端下发的页大小）。
+struct ExploreActivityFeedComponentViewState: Equatable {
+    let style: ExploreActivityFeedStyle
+    /// 网格列数：仅 `adaptiveGrid` 使用（CMS 配置 2/3/4，非法回退 2）
+    let columns: Int?
+    let items: [ExploreActivityItemViewState]
+    let total: Int
+    let page: Int
+    let size: Int
+    let hasMore: Bool
+}
+
 enum ExploreComponentContentViewState: Equatable {
     case cardGrid(ExploreCardGridComponentViewState)
     case articleFeed(ExploreArticleFeedComponentViewState)
     case communityFeed(ExploreCommunityFeedComponentViewState)
     case communityGroup(ExploreCommunityGroupComponentViewState)
+    case activityFeed(ExploreActivityFeedComponentViewState)
     case unknown
 }
 
@@ -252,6 +300,14 @@ struct ExplorePageViewState: Equatable {
             return nil
         }
         return group
+    }
+
+    func activityFeed(componentId: String) -> ExploreActivityFeedComponentViewState? {
+        guard let component = components.first(where: { $0.id == componentId }),
+              case let .activityFeed(feed) = component.content else {
+            return nil
+        }
+        return feed
     }
 }
 
@@ -395,6 +451,17 @@ struct ExploreCommunityGroupPageViewState: Equatable {
     let releaseId: String
     let componentId: String
     let items: [ExploreGroupItemViewState]
+    let total: Int
+    let page: Int
+    let size: Int
+    let hasMore: Bool
+}
+
+/// 活动列表翻页（CR-030）：页码物理分页，`hasMore` 以服务端字段为准。
+struct ExploreActivityFeedPageViewState: Equatable {
+    let releaseId: String
+    let componentId: String
+    let items: [ExploreActivityItemViewState]
     let total: Int
     let page: Int
     let size: Int

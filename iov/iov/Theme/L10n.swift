@@ -141,6 +141,9 @@ struct L10n {
     static let explore_publish = LocalizedStringKey("explore_publish")
     static let explore_like = LocalizedStringKey("explore_like")
     static let explore_comment = LocalizedStringKey("explore_comment")
+    // CR-030 探索页活动列表：组件内空态与「计数不可用」占位
+    static let explore_activity_empty = LocalizedStringKey("explore_activity_empty")
+    static let explore_activity_metric_unavailable = LocalizedStringKey("explore_activity_metric_unavailable")
 
     // CR-026 社区流 / 社群 / 帖子详情与评论
     static let community_post_title = LocalizedStringKey("community_post_title")

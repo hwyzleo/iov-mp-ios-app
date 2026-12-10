@@ -186,6 +186,42 @@ final class RealExploreService: ExploreServiceProtocol {
         }
     }
 
+    // MARK: - 活动列表（CR-030）
+
+    func loadActivityFeed(channelCode: String,
+                          componentId: String,
+                          releaseId: String,
+                          page: Int,
+                          size: Int,
+                          completion: @escaping (Result<ExploreActivityFeedPageViewState, ExploreFailure>) -> Void) {
+        guard !channelCode.isEmpty, !componentId.isEmpty, !releaseId.isEmpty else {
+            completion(.failure(.invalidArgument))
+            return
+        }
+        TspApi.getExploreActivityFeed(channelCode: channelCode,
+                                      componentId: componentId,
+                                      releaseId: releaseId,
+                                      page: page,
+                                      size: size) { result in
+            switch result {
+            case let .failure(error):
+                completion(.failure(Self.mapTransportError(error)))
+            case let .success(response):
+                guard response.isSuccess else {
+                    completion(.failure(Self.mapBusinessCode(response.code)))
+                    return
+                }
+                guard let dto = response.data else {
+                    completion(.failure(.invalidResponse))
+                    return
+                }
+                completion(ExploreViewStateMapper.mapActivityFeedPage(dto,
+                                                                      expectedReleaseId: releaseId,
+                                                                      expectedComponentId: componentId))
+            }
+        }
+    }
+
     // MARK: - 文章详情
 
     func loadArticleDetail(articleId: String,

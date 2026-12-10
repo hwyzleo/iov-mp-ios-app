@@ -95,6 +95,8 @@ extension CommunityIntent: CommunityIntentProtocol {
             loadMoreCommunityFeed(componentId: componentId, page: page, feed: feed)
         case let .communityGroup(group):
             loadMoreCommunityGroup(componentId: componentId, page: page, group: group)
+        case let .activityFeed(feed):
+            loadMoreActivityFeed(componentId: componentId, page: page, feed: feed)
         case .cardGrid, .unknown:
             return
         }
@@ -233,13 +235,45 @@ private extension CommunityIntent {
         }
     }
 
+    // MARK: - 活动列表（页码物理分页，CR-030）
+
+    func loadMoreActivityFeed(componentId: String,
+                              page: ExplorePageViewState,
+                              feed: ExploreActivityFeedComponentViewState) {
+        guard feed.hasMore else { return }
+        let nextPage = feed.page + 1
+        // 页大小沿用组件首屏下发的 size（= maxItems），缺失时回退默认页大小，避免 page 边界错位
+        let size = feed.size > 0 ? feed.size : pageSize
+
+        let generation = pageGeneration
+        let releaseId = page.releaseId
+        let channelCode = page.channelCode
+        beginLoadMore(componentId: componentId)
+
+        service.loadActivityFeed(channelCode: channelCode,
+                                 componentId: componentId,
+                                 releaseId: releaseId,
+                                 page: nextPage,
+                                 size: size) { [weak self] result in
+            guard let self = self else { return }
+            self.onMain {
+                self.finishLoadMore(componentId: componentId,
+                                    generation: generation,
+                                    channelCode: channelCode,
+                                    releaseId: releaseId,
+                                    result: result.map { .activityFeed($0) })
+            }
+        }
+    }
+
     // MARK: - 分页公共流程
 
-    /// 分页响应类型收敛：三类组件只共享“代次 + 上下文 + 错误降级”流程
+    /// 分页响应类型收敛：四类组件只共享“代次 + 上下文 + 错误降级”流程
     enum LoadMoreOutcome {
         case articleFeed(ExploreFeedPageViewState)
         case communityFeed(ExploreCommunityFeedPageViewState)
         case communityGroup(ExploreCommunityGroupPageViewState)
+        case activityFeed(ExploreActivityFeedPageViewState)
     }
 
     func beginLoadMore(componentId: String) {
@@ -273,6 +307,8 @@ private extension CommunityIntent {
                 modelAction?.applyCommunityFeedPage(feed)
             case let .communityGroup(group):
                 modelAction?.applyCommunityGroupPage(group)
+            case let .activityFeed(feed):
+                modelAction?.applyActivityFeedPage(feed)
             }
         case let .failure(failure):
             if failure == .releaseChanged {

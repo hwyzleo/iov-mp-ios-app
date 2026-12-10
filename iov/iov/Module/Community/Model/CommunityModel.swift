@@ -152,6 +152,19 @@ extension CommunityModel: CommunityModelActionProtocol {
                                                  sortNo: component.sortNo,
                                                  title: component.title,
                                                  content: .communityGroup(reset))
+            case let .activityFeed(feed):
+                // 页码物理分页：发布版本变化后旧页码已失效，保留已加载条目但停止继续翻页
+                let reset = ExploreActivityFeedComponentViewState(style: feed.style,
+                                                                   columns: feed.columns,
+                                                                   items: feed.items,
+                                                                   total: feed.total,
+                                                                   page: feed.page,
+                                                                   size: feed.size,
+                                                                   hasMore: false)
+                return ExploreComponentViewState(id: component.id,
+                                                 sortNo: component.sortNo,
+                                                 title: component.title,
+                                                 content: .activityFeed(reset))
             default:
                 return component
             }
@@ -268,6 +281,45 @@ extension CommunityModel: CommunityModelActionProtocol {
             content: .communityGroup(ExploreCommunityGroupComponentViewState(
                 groupType: group.groupType,
                 columns: group.columns,
+                items: merged,
+                total: page.total,
+                page: page.page,
+                size: page.size,
+                hasMore: page.hasMore
+            ))
+        )
+        self.page = ExplorePageViewState(schemaVersion: current.schemaVersion,
+                                         channelCode: current.channelCode,
+                                         channelName: current.channelName,
+                                         releaseId: current.releaseId,
+                                         publishedAt: current.publishedAt,
+                                         components: components)
+    }
+
+    /// 活动列表追加一页（页码物理分页）：按 activityId 去重，并同步 total/page/size/hasMore
+    func applyActivityFeedPage(_ page: ExploreActivityFeedPageViewState) {
+        loadingMoreComponentIds.remove(page.componentId)
+        guard let current = self.page, current.releaseId == page.releaseId else { return }
+        guard let index = current.components.firstIndex(where: { $0.id == page.componentId }),
+              case let .activityFeed(feed) = current.components[index].content else {
+            return
+        }
+
+        var seen = Set(feed.items.map(\.id))
+        var merged = feed.items
+        for item in page.items where !seen.contains(item.id) {
+            seen.insert(item.id)
+            merged.append(item)
+        }
+
+        var components = current.components
+        components[index] = ExploreComponentViewState(
+            id: components[index].id,
+            sortNo: components[index].sortNo,
+            title: components[index].title,
+            content: .activityFeed(ExploreActivityFeedComponentViewState(
+                style: feed.style,
+                columns: feed.columns,
                 items: merged,
                 total: page.total,
                 page: page.page,

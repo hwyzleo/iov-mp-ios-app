@@ -17,24 +17,39 @@ struct CommunityPage: View {
 
     var body: some View {
         ZStack(alignment: .top) {
-            switch state.contentState {
-            case .loading:
-                ProgressView()
-                    .progressViewStyle(.circular)
-                    .tint(AppTheme.colors.brand)
-                    .scaleEffect(1.6)
-            case .content:
+            if state.channels.isEmpty {
+                // 首屏尚无频道：整页状态（加载 / 空态 / 错误）
+                switch state.contentState {
+                case .loading:
+                    ProgressView()
+                        .progressViewStyle(.circular)
+                        .tint(AppTheme.colors.brand)
+                        .scaleEffect(1.6)
+                case .content:
+                    ContentView(intent: intent,
+                                page: state.page,
+                                channels: state.channels,
+                                selectedChannelCode: state.selectedChannelCode,
+                                contentState: state.contentState,
+                                loadingMoreComponentIds: state.loadingMoreComponentIds,
+                                lastRefreshedAt: state.lastRefreshedAt,
+                                isRefreshing: $isRefreshing)
+                case .empty:
+                    EmptyStateView(onRefresh: { intent.refresh() })
+                case let .error(failure):
+                    ErrorStateView(failure: failure, onRetry: { intent.retry() })
+                }
+            } else {
+                // 已有频道：保留搜索区 + 频道栏，仅内容区随 `.loading / .empty / .error` 变化
+                // （CR-030 §38.6：空态/错误态不得整页替换，否则频道栏一并消失，用户无法切频道自救）
                 ContentView(intent: intent,
                             page: state.page,
                             channels: state.channels,
                             selectedChannelCode: state.selectedChannelCode,
+                            contentState: state.contentState,
                             loadingMoreComponentIds: state.loadingMoreComponentIds,
                             lastRefreshedAt: state.lastRefreshedAt,
                             isRefreshing: $isRefreshing)
-            case .empty:
-                EmptyStateView(onRefresh: { intent.refresh() })
-            case let .error(failure):
-                ErrorStateView(failure: failure, onRetry: { intent.retry() })
             }
 
             if let error = state.presentationError {
@@ -74,6 +89,8 @@ extension CommunityPage {
         let page: ExplorePageViewState?
         let channels: [ExploreChannelViewState]
         let selectedChannelCode: String?
+        /// 内容区状态：已取到频道后，加载 / 空态 / 错误态只在内容区表达，频道栏保留
+        let contentState: ExploreContentState
         let loadingMoreComponentIds: Set<String>
         /// 最近一次刷新完成时间：时间戳由模型驱动，避免依赖 `isRefreshing` 的 onChange 而丢失
         let lastRefreshedAt: Date?
@@ -133,16 +150,50 @@ extension CommunityPage {
                                       isRefreshing = false
                                       intent.refresh()
                                   }) {
-                    // 发布版本号作为显式视图身份：CMS 重新发布后强制重建整棵页面子树，
-                    // 避免 TabView / 轮播等子视图复用旧内容（表现为下拉刷新“数据不变”）。
-                    Content(intent: intent,
-                            page: page,
-                            loadingMoreComponentIds: loadingMoreComponentIds)
-                        .id(page?.releaseId ?? "explore-empty")
+                    contentArea
+                        .id(contentIdentity)
                 }
                 .scrollIndicators(.hidden)
             }
             .background(AppTheme.colors.background)
+        }
+
+        /// 内容区视图身份：内容态按发布版本重建；空/错/加载态各自固定身份
+        private var contentIdentity: String {
+            switch contentState {
+            case .content:
+                return page?.releaseId ?? "explore-content"
+            case .loading:
+                return "explore-loading"
+            case .empty:
+                return "explore-empty"
+            case let .error(failure):
+                return "explore-error-\(failure)"
+            }
+        }
+
+        @ViewBuilder
+        private var contentArea: some View {
+            switch contentState {
+            case .loading:
+                ProgressView()
+                    .progressViewStyle(.circular)
+                    .tint(AppTheme.colors.brand)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 80)
+            case .content:
+                // 发布版本号作为显式视图身份：CMS 重新发布后强制重建整棵页面子树，
+                // 避免 TabView / 轮播等子视图复用旧内容（表现为下拉刷新“数据不变”）。
+                Content(intent: intent,
+                        page: page,
+                        loadingMoreComponentIds: loadingMoreComponentIds)
+            case .empty:
+                EmptyStateView(onRefresh: { intent.refresh() }, fillsHeight: false)
+                    .padding(.vertical, 32)
+            case let .error(failure):
+                ErrorStateView(failure: failure, onRetry: { intent.retry() }, fillsHeight: false)
+                    .padding(.vertical, 32)
+            }
         }
     }
 
@@ -219,10 +270,19 @@ extension CommunityPage {
                                 loadMore: { intent.loadMore(componentId: component.id) }
                             )
                         case let .communityGroup(group):
-                            CommunityPage.CommunityGroupGrid(
+                            CommunityPage.CommunityGroupList(
                                 componentId: component.id,
                                 title: component.title,
                                 state: group,
+                                isLoadingMore: loadingMoreComponentIds.contains(component.id),
+                                action: { intent.onTapItem(target: $0) },
+                                loadMore: { intent.loadMore(componentId: component.id) }
+                            )
+                        case let .activityFeed(feed):
+                            CommunityPage.ActivityFeed(
+                                componentId: component.id,
+                                title: component.title,
+                                state: feed,
                                 isLoadingMore: loadingMoreComponentIds.contains(component.id),
                                 action: { intent.onTapItem(target: $0) },
                                 loadMore: { intent.loadMore(componentId: component.id) }
@@ -248,11 +308,14 @@ extension CommunityPage {
 
     struct EmptyStateView: View {
         let onRefresh: () -> Void
+        /// 内容区空态时为 false：不再撑满整屏（频道栏保留在外层）
+        var fillsHeight: Bool = true
 
         var body: some View {
             ExploreStatusView(icon: "square.grid.2x2",
                               message: L10n.explore_empty_channels,
                               actionTitle: L10n.explore_refresh,
+                              fillsHeight: fillsHeight,
                               action: onRefresh)
         }
     }
@@ -260,12 +323,15 @@ extension CommunityPage {
     struct ErrorStateView: View {
         let failure: ExploreFailure
         let onRetry: () -> Void
+        /// 内容区错误态时为 false：不再撑满整屏（频道栏保留在外层）
+        var fillsHeight: Bool = true
 
         var body: some View {
             ExploreStatusView(icon: "exclamationmark.triangle",
                               message: failure.localizedKey,
                               actionTitle: L10n.explore_retry,
                               iconColor: AppTheme.colors.warning,
+                              fillsHeight: fillsHeight,
                               action: onRetry)
         }
     }
@@ -337,9 +403,14 @@ struct CommunityView_Previews: PreviewProvider {
                 )
             ]
         )
-        CommunityPage.Content(intent: PreviewCommunityIntent(),
-                              page: page,
-                              loadingMoreComponentIds: [])
+        CommunityPage.ContentView(intent: PreviewCommunityIntent(),
+                                  page: page,
+                                  channels: [ExploreChannelViewState(code: "recommend", name: "推荐", sortNo: 1)],
+                                  selectedChannelCode: "recommend",
+                                  contentState: .content,
+                                  loadingMoreComponentIds: [],
+                                  lastRefreshedAt: Date(),
+                                  isRefreshing: .constant(false))
             .background(AppTheme.colors.background)
             .previewLayout(.sizeThatFits)
             .preferredColorScheme(.dark)

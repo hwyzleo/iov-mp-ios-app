@@ -298,6 +298,9 @@
 "explore_publish" = "Publish";
 "explore_like" = "Likes";
 "explore_comment" = "Comments";
+// CR-030 探索页活动列表
+"explore_activity_empty" = "No activities yet";
+"explore_activity_metric_unavailable" = "-";
 
 "explore_web_title" = "Details";
 

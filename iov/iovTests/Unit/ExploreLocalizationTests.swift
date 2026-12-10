@@ -65,7 +65,10 @@ final class ExploreLocalizationTests: XCTestCase {
             "explore_error_unknown",
             "explore_publish",
             "explore_like",
-            "explore_comment"
+            "explore_comment",
+            // CR-030 探索页活动列表
+            "explore_activity_empty",
+            "explore_activity_metric_unavailable"
         ]
         for key in required {
             XCTAssertFalse((en[key] ?? "").isEmpty, "en 缺失: \(key)")
