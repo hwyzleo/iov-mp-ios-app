@@ -641,6 +641,21 @@
 		C0260000000000000000E009 /* CommunityLoginGateTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0260000000000000000D009 /* CommunityLoginGateTests.swift */; };
 		C0260000000000000000E00A /* CommunitySourceScanTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0260000000000000000D00A /* CommunitySourceScanTests.swift */; };
 		C0260000000000000000E00B /* CommunityFlowIntegrationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0260000000000000000D00B /* CommunityFlowIntegrationTests.swift */; };
+		C0270000000000000000B001 /* CommunityActivityTypes.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0270000000000000000A001 /* CommunityActivityTypes.swift */; };
+		C0270000000000000000B002 /* CommunityActivityIntentProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0270000000000000000A002 /* CommunityActivityIntentProtocol.swift */; };
+		C0270000000000000000B003 /* CommunityActivityIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0270000000000000000A003 /* CommunityActivityIntent.swift */; };
+		C0270000000000000000B004 /* CommunityActivityModelProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0270000000000000000A004 /* CommunityActivityModelProtocol.swift */; };
+		C0270000000000000000B005 /* CommunityActivityModelRouterProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0270000000000000000A005 /* CommunityActivityModelRouterProtocol.swift */; };
+		C0270000000000000000B006 /* CommunityActivityModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0270000000000000000A006 /* CommunityActivityModel.swift */; };
+		C0270000000000000000B007 /* CommunityActivityRouter.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0270000000000000000A007 /* CommunityActivityRouter.swift */; };
+		C0270000000000000000B008 /* CommunityActivityView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0270000000000000000A008 /* CommunityActivityView.swift */; };
+		C0270000000000000000B009 /* CommunityActivityView+Build.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0270000000000000000A009 /* CommunityActivityView+Build.swift */; };
+		C0270000000000000000E001 /* ActivityTestSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0270000000000000000D001 /* ActivityTestSupport.swift */; };
+		C0270000000000000000E002 /* ActivityDecodingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0270000000000000000D002 /* ActivityDecodingTests.swift */; };
+		C0270000000000000000E003 /* ActivityContractTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0270000000000000000D003 /* ActivityContractTests.swift */; };
+		C0270000000000000000E004 /* ActivityModelIntentTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0270000000000000000D004 /* ActivityModelIntentTests.swift */; };
+		C0270000000000000000E005 /* ActivitySourceScanTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0270000000000000000D005 /* ActivitySourceScanTests.swift */; };
+		C0270000000000000000E006 /* ActivityFlowIntegrationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0270000000000000000D006 /* ActivityFlowIntegrationTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -1298,6 +1313,21 @@
 		C0260000000000000000D009 /* CommunityLoginGateTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommunityLoginGateTests.swift; sourceTree = "<group>"; };
 		C0260000000000000000D00A /* CommunitySourceScanTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommunitySourceScanTests.swift; sourceTree = "<group>"; };
 		C0260000000000000000D00B /* CommunityFlowIntegrationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommunityFlowIntegrationTests.swift; sourceTree = "<group>"; };
+		C0270000000000000000A001 /* CommunityActivityTypes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CommunityActivityTypes.swift"; sourceTree = "<group>"; };
+		C0270000000000000000A002 /* CommunityActivityIntentProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CommunityActivityIntentProtocol.swift"; sourceTree = "<group>"; };
+		C0270000000000000000A003 /* CommunityActivityIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CommunityActivityIntent.swift"; sourceTree = "<group>"; };
+		C0270000000000000000A004 /* CommunityActivityModelProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CommunityActivityModelProtocol.swift"; sourceTree = "<group>"; };
+		C0270000000000000000A005 /* CommunityActivityModelRouterProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CommunityActivityModelRouterProtocol.swift"; sourceTree = "<group>"; };
+		C0270000000000000000A006 /* CommunityActivityModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CommunityActivityModel.swift"; sourceTree = "<group>"; };
+		C0270000000000000000A007 /* CommunityActivityRouter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CommunityActivityRouter.swift"; sourceTree = "<group>"; };
+		C0270000000000000000A008 /* CommunityActivityView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CommunityActivityView.swift"; sourceTree = "<group>"; };
+		C0270000000000000000A009 /* CommunityActivityView+Build.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CommunityActivityView+Build.swift"; sourceTree = "<group>"; };
+		C0270000000000000000D001 /* ActivityTestSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ActivityTestSupport.swift"; sourceTree = "<group>"; };
+		C0270000000000000000D002 /* ActivityDecodingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ActivityDecodingTests.swift"; sourceTree = "<group>"; };
+		C0270000000000000000D003 /* ActivityContractTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ActivityContractTests.swift"; sourceTree = "<group>"; };
+		C0270000000000000000D004 /* ActivityModelIntentTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ActivityModelIntentTests.swift"; sourceTree = "<group>"; };
+		C0270000000000000000D005 /* ActivitySourceScanTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ActivitySourceScanTests.swift"; sourceTree = "<group>"; };
+		C0270000000000000000D006 /* ActivityFlowIntegrationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ActivityFlowIntegrationTests.swift"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -1371,6 +1401,7 @@
 			isa = PBXGroup;
 			children = (
 				C0260000000000000000D00B /* CommunityFlowIntegrationTests.swift */,
+				C0270000000000000000D006 /* ActivityFlowIntegrationTests.swift */,
 				7C39ADB94F361EE7ABBFB537 /* MallFlowIntegrationTests.swift */,
 				D7C0FE8412C60DC77609FDDE /* LoginSessionIntegrationTests.swift */,
 				DC4A13E5A9ED81B55A07DF61 /* LoginFlowIntegrationTests.swift */,
@@ -1729,6 +1760,7 @@
 			children = (
 				C0260000000000000000C001 /* Post */,
 				C0260000000000000000C006 /* Group */,
+				C0270000000000000000C001 /* Activity */,
 				BFA187AA2C840AFC004D625D /* Article */,
 				BFA188852C841F5A004D625D /* Subject */,
 				BFA188962C842035004D625D /* Card */,
@@ -3355,6 +3387,7 @@
 			isa = PBXGroup;
 			children = (
 				C0260000000000000000D001 /* CommunityTestSupport.swift */,
+				C0270000000000000000D001 /* ActivityTestSupport.swift */,
 				F4DB9646074A21C262A167CD /* MallTestSupport.swift */,
 				98613AF2829248C504787682 /* RemoteControlTestSupport.swift */,
 				4F73433507C56644C74C0B21 /* PushEndpointTestSupport.swift */,
@@ -3398,6 +3431,10 @@
 				C0260000000000000000D008 /* CommunityGroupModelIntentTests.swift */,
 				C0260000000000000000D009 /* CommunityLoginGateTests.swift */,
 				C0260000000000000000D00A /* CommunitySourceScanTests.swift */,
+				C0270000000000000000D002 /* ActivityDecodingTests.swift */,
+				C0270000000000000000D003 /* ActivityContractTests.swift */,
+				C0270000000000000000D004 /* ActivityModelIntentTests.swift */,
+				C0270000000000000000D005 /* ActivitySourceScanTests.swift */,
 				37B072558A361BCE0DEA9F4D /* MallSourceScanTests.swift */,
 				C0190000000000000000D1 /* DesignHarnessSnapshotTests.swift */,
 				C0190000000000000000113 /* ThemeTokenTests.swift */,
@@ -3711,6 +3748,54 @@
 			children = (
 				C0260000000000000000A026 /* CommunityGroupView.swift */,
 				C0260000000000000000A027 /* CommunityGroupView+Build.swift */,
+			);
+			path = View;
+			sourceTree = "<group>";
+		};
+		C0270000000000000000C001 /* Activity */ = {
+			isa = PBXGroup;
+			children = (
+				C0270000000000000000C002 /* Intent */,
+				C0270000000000000000C003 /* Model */,
+				C0270000000000000000C004 /* Router */,
+				C0270000000000000000C005 /* View */,
+				C0270000000000000000A001 /* CommunityActivityTypes.swift */,
+			);
+			path = Activity;
+			sourceTree = "<group>";
+		};
+		C0270000000000000000C002 /* Intent */ = {
+			isa = PBXGroup;
+			children = (
+				C0270000000000000000A002 /* CommunityActivityIntentProtocol.swift */,
+				C0270000000000000000A003 /* CommunityActivityIntent.swift */,
+			);
+			path = Intent;
+			sourceTree = "<group>";
+		};
+		C0270000000000000000C003 /* Model */ = {
+			isa = PBXGroup;
+			children = (
+				C0270000000000000000A004 /* CommunityActivityModelProtocol.swift */,
+				C0270000000000000000A005 /* CommunityActivityModelRouterProtocol.swift */,
+				C0270000000000000000A006 /* CommunityActivityModel.swift */,
+			);
+			path = Model;
+			sourceTree = "<group>";
+		};
+		C0270000000000000000C004 /* Router */ = {
+			isa = PBXGroup;
+			children = (
+				C0270000000000000000A007 /* CommunityActivityRouter.swift */,
+			);
+			path = Router;
+			sourceTree = "<group>";
+		};
+		C0270000000000000000C005 /* View */ = {
+			isa = PBXGroup;
+			children = (
+				C0270000000000000000A008 /* CommunityActivityView.swift */,
+				C0270000000000000000A009 /* CommunityActivityView+Build.swift */,
 			);
 			path = View;
 			sourceTree = "<group>";
@@ -4418,6 +4503,15 @@
 				5323E3C9808F7360BFCF0402 /* ExploreWebViews.swift in Sources */,
 				602EFD892F2D5024E665EC18 /* ExploreBean.swift in Sources */,
 				710CAEE211FF9CDF2F488A6D /* ExploreStatusViews.swift in Sources */,
+				C0270000000000000000B001 /* CommunityActivityTypes.swift in Sources */,
+				C0270000000000000000B002 /* CommunityActivityIntentProtocol.swift in Sources */,
+				C0270000000000000000B003 /* CommunityActivityIntent.swift in Sources */,
+				C0270000000000000000B004 /* CommunityActivityModelProtocol.swift in Sources */,
+				C0270000000000000000B005 /* CommunityActivityModelRouterProtocol.swift in Sources */,
+				C0270000000000000000B006 /* CommunityActivityModel.swift in Sources */,
+				C0270000000000000000B007 /* CommunityActivityRouter.swift in Sources */,
+				C0270000000000000000B008 /* CommunityActivityView.swift in Sources */,
+				C0270000000000000000B009 /* CommunityActivityView+Build.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -4538,6 +4632,12 @@
 				9B73CC431C906A0A557ED85E /* ExploreLocalizationTests.swift in Sources */,
 				895C9AA2484A81990C94A398 /* ExploreFlowIntegrationTests.swift in Sources */,
 				C0DEC01700000000000000D1 /* SaleModelMediaFlowIntegrationTests.swift in Sources */,
+				C0270000000000000000E001 /* ActivityTestSupport.swift in Sources */,
+				C0270000000000000000E002 /* ActivityDecodingTests.swift in Sources */,
+				C0270000000000000000E003 /* ActivityContractTests.swift in Sources */,
+				C0270000000000000000E004 /* ActivityModelIntentTests.swift in Sources */,
+				C0270000000000000000E005 /* ActivitySourceScanTests.swift in Sources */,
+				C0270000000000000000E006 /* ActivityFlowIntegrationTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

@@ -53,4 +53,8 @@ protocol ExploreServiceProtocol {
                         cursor: String?,
                         pageSize: Int,
                         completion: @escaping (Result<ExploreCardDetailViewState, ExploreFailure>) -> Void)
+
+    /// 活动详情（CR-027）：内容与开关以 CMS 为准，互动计数为 CMS 降级快照
+    func loadActivityDetail(activityId: String,
+                            completion: @escaping (Result<ExploreActivityDetailViewState, ExploreFailure>) -> Void)
 }

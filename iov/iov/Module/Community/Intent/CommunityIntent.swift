@@ -118,6 +118,8 @@ extension CommunityIntent: CommunityIntentProtocol {
             modelRouter?.routeToCommunityPost(postId: postId)
         case let .success(.communityGroup(groupId)):
             modelRouter?.routeToCommunityGroup(groupId: groupId)
+        case let .success(.activity(activityId)):
+            modelRouter?.routeToActivity(activityId: activityId)
         case .failure:
             modelAction?.setPresentationError(.target(.invalidTarget))
         }

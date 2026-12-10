@@ -157,6 +157,11 @@ struct CommPostDTO: Codable {
 /// 评论（根评论 / 楼中楼回复）
 struct CommCommentDTO: Codable {
     var commentId: String
+    /// 互动目标类型（POST / ACTIVITY，MKT-COMM-DSN-CR-007）
+    var bizType: String?
+    /// 互动目标业务标识（与 bizType 共同构成唯一目标身份）
+    var bizId: String?
+    /// 【废弃·保留一版】帖子标识；活动评论为 nil（不得折叠为空串）
     var postId: String?
     var userId: String?
     var authorName: String?
@@ -172,11 +177,13 @@ struct CommCommentDTO: Codable {
     var createdAt: String?
 
     enum CodingKeys: String, CodingKey {
-        case commentId, postId, userId, authorName, authorAvatarUrl, content
+        case commentId, bizType, bizId, postId, userId, authorName, authorAvatarUrl, content
         case rootId, parentId, replyToUserId, likeCount, status, liked, replyCount, createdAt
     }
 
     init(commentId: String,
+         bizType: String? = nil,
+         bizId: String? = nil,
          postId: String? = nil,
          userId: String? = nil,
          authorName: String? = nil,
@@ -191,6 +198,8 @@ struct CommCommentDTO: Codable {
          replyCount: Int64 = 0,
          createdAt: String? = nil) {
         self.commentId = commentId
+        self.bizType = bizType
+        self.bizId = bizId
         self.postId = postId
         self.userId = userId
         self.authorName = authorName
@@ -209,6 +218,8 @@ struct CommCommentDTO: Codable {
     init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         commentId = TolerantNumber.nonEmptyString(container, forKey: .commentId) ?? ""
+        bizType = TolerantNumber.nonEmptyString(container, forKey: .bizType)
+        bizId = TolerantNumber.nonEmptyString(container, forKey: .bizId)
         postId = TolerantNumber.nonEmptyString(container, forKey: .postId)
         userId = TolerantNumber.nonEmptyString(container, forKey: .userId)
         authorName = TolerantNumber.nonEmptyString(container, forKey: .authorName)
@@ -348,13 +359,60 @@ struct CommGroupDTO: Codable {
 }
 
 /// 评论创建请求（`POST /comment`）
+///
+/// 活动评论使用 `bizType=ACTIVITY + bizId`；帖子评论保留 `postId` 兼容（等价 `bizType=POST,bizId=postId`）。
 struct CommCommentCreateRequest: Codable {
-    var postId: String
+    /// 互动目标类型（POST / ACTIVITY）；帖子评论可不传（服务端缺省 POST）
+    var bizType: String?
+    /// 互动目标业务标识（与 bizType 共同构成唯一目标身份）
+    var bizId: String?
+    /// 【兼容】帖子标识；与 bizId 二选一
+    var postId: String?
     var content: String
     /// 回复某条根评论时传该评论标识；一级评论不传
     var parentId: String?
 
     enum CodingKeys: String, CodingKey {
-        case postId, content, parentId
+        case bizType, bizId, postId, content, parentId
+    }
+
+    init(bizType: String? = nil,
+         bizId: String? = nil,
+         postId: String? = nil,
+         content: String,
+         parentId: String? = nil) {
+        self.bizType = bizType
+        self.bizId = bizId
+        self.postId = postId
+        self.content = content
+        self.parentId = parentId
+    }
+}
+
+/// 互动目标计数与互动状态（`GET /interaction/stat`，MKT-COMM-DSN-CR-007 §19.5.2）
+struct CommInteractionStatDTO: Codable, Equatable {
+    var bizType: String?
+    var bizId: String?
+    var likeCount: Int64?
+    var commentCount: Int64?
+    /// 当前用户是否已点赞（匿名恒 false）
+    var liked: Bool?
+    /// 目标可评论开关：活动为缓存快照或 null（读路径不调 CMS）
+    var commentable: Bool?
+    /// 目标可点赞开关：活动为缓存快照或 null
+    var likeable: Bool?
+
+    enum CodingKeys: String, CodingKey {
+        case bizType, bizId, likeCount, commentCount, liked, commentable, likeable
+    }
+}
+
+/// 点赞 / 取消点赞结果（`CommLikeView`）
+struct CommLikeDTO: Codable, Equatable {
+    var liked: Bool?
+    var likeCount: Int64?
+
+    enum CodingKeys: String, CodingKey {
+        case liked, likeCount
     }
 }

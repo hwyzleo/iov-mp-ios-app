@@ -9,11 +9,8 @@ import SwiftUI
 
 extension CommunityPage {
     /// CMS `CARD_GRID` style=CAROUSEL：探索页首屏焦点大图。
-    /// 一张大图 + 左上角功能徽标 + 左下角标题/副标题 + 右下角胶囊指示条，
-    /// 数据仍完全来自 CMS（徽标取组件标题，副标题取条目 `summary`），缺失时不占位。
+    /// 只显示图片（不叠加标题 / 副标题 / 徽标，避免图片被压暗）；多图时底部居中显示指示条。
     struct CardCarousel: View {
-        /// 组件标题，作为焦点卡左上角的功能徽标（如「专题 · 冰雪试驾」）
-        let badgeText: String?
         let state: ExploreCardGridComponentViewState
         let action: (ExploreTargetViewState) -> Void
 
@@ -25,19 +22,24 @@ extension CommunityPage {
             if count == 0 {
                 EmptyView()
             } else {
-                TabView(selection: $currentIndex) {
-                    ForEach(Array(state.items.enumerated()), id: \.element.id) { index, item in
-                        slide(item)
-                            .tag(index)
+                // 焦点大图改为 1:1（高度 = 宽度），随外层可用宽度自适应
+                GeometryReader { proxy in
+                    let side = proxy.size.width
+                    TabView(selection: $currentIndex) {
+                        ForEach(Array(state.items.enumerated()), id: \.element.id) { index, item in
+                            slide(item, side: side)
+                                .tag(index)
+                        }
                     }
+                    .tabViewStyle(.page(indexDisplayMode: .never))
+                    .frame(width: side, height: side)
+                    .clipShape(RoundedRectangle(cornerRadius: AppTheme.layout.radiusPanel, style: .continuous))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: AppTheme.layout.radiusPanel, style: .continuous)
+                            .strokeBorder(AppTheme.colors.border, lineWidth: AppTheme.layout.borderWidth)
+                    )
                 }
-                .tabViewStyle(.page(indexDisplayMode: .never))
-                .frame(height: AppTheme.layout.heroHeightLarge)
-                .clipShape(RoundedRectangle(cornerRadius: AppTheme.layout.radiusPanel, style: .continuous))
-                .overlay(
-                    RoundedRectangle(cornerRadius: AppTheme.layout.radiusPanel, style: .continuous)
-                        .strokeBorder(AppTheme.colors.border, lineWidth: AppTheme.layout.borderWidth)
-                )
+                .aspectRatio(1, contentMode: .fit)
                 .onReceive(Timer.publish(every: TimeInterval(state.intervalSeconds), on: .main, in: .common).autoconnect()) { _ in
                     guard count > 1 else { return }
                     withAnimation {
@@ -54,33 +56,22 @@ extension CommunityPage {
 
         // MARK: - 单页
 
-        private func slide(_ item: ExploreCardItemViewState) -> some View {
+        /// 只显示图片：不叠加标题、副标题、徽标与底部渐隐，避免图片被压暗
+        private func slide(_ item: ExploreCardItemViewState, side: CGFloat) -> some View {
             Button(action: { action(item.target) }) {
-                ZStack(alignment: .bottomLeading) {
+                ZStack {
                     ExploreRemoteImage(image: item.cover,
-                                       height: AppTheme.layout.heroHeightLarge,
+                                       height: side,
                                        cornerRadius: AppTheme.layout.radiusPanel,
                                        accessibilityLabel: item.name)
 
-                    // 由下至上的深色渐变，保证叠加文字在任意底图上可读
-                    LinearGradient(colors: [AppTheme.colors.background.opacity(0),
-                                            AppTheme.colors.background.opacity(0.45),
-                                            AppTheme.colors.background.opacity(0.95)],
-                                   startPoint: .top,
-                                   endPoint: .bottom)
-                        .allowsHitTesting(false)
-
-                    VStack(alignment: .leading, spacing: 0) {
-                        if let badgeText = badgeText, !badgeText.isEmpty {
-                            badge(badgeText)
-                        }
-                        Spacer(minLength: 0)
-                        bottomContent(item)
+                    if count > 1 {
+                        indicators
+                            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+                            .padding(.bottom, 12)
                     }
-                    .padding(12)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                 }
-                .frame(height: AppTheme.layout.heroHeightLarge)
+                .frame(height: side)
             }
             .buttonStyle(AppCardButtonStyle())
             .accessibilityElement(children: .combine)
@@ -88,62 +79,16 @@ extension CommunityPage {
             .accessibilityHint(Text(L10n.explore_open_content))
         }
 
-        // MARK: - 徽标
+        // MARK: - 指示条（底部居中）
 
-        private func badge(_ text: String) -> some View {
+        private var indicators: some View {
             HStack(spacing: 6) {
-                Circle()
-                    .fill(AppTheme.colors.brand)
-                    .frame(width: 6, height: 6)
-                Text(text)
-                    .font(AppTheme.fonts.subtext.weight(.semibold))
-                    .tracking(0.6)
-                    .foregroundColor(AppTheme.colors.brand)
-                    .lineLimit(1)
-            }
-            .padding(.horizontal, 10)
-            .padding(.vertical, 5)
-            .background(AppTheme.colors.background.opacity(0.80))
-            .clipShape(RoundedRectangle(cornerRadius: AppTheme.layout.radiusPanel, style: .continuous))
-            .overlay(
-                RoundedRectangle(cornerRadius: AppTheme.layout.radiusPanel, style: .continuous)
-                    .strokeBorder(AppTheme.colors.brand.opacity(0.30), lineWidth: AppTheme.layout.borderWidth)
-            )
-        }
-
-        // MARK: - 标题 / 副标题 / 指示条
-
-        private func bottomContent(_ item: ExploreCardItemViewState) -> some View {
-            HStack(alignment: .bottom, spacing: 12) {
-                VStack(alignment: .leading, spacing: 4) {
-                    if let name = item.name, !name.isEmpty {
-                        Text(name)
-                            .font(AppTheme.fonts.bigTitle)
-                            .foregroundColor(AppTheme.colors.textPrimary)
-                            .lineLimit(2)
-                            .multilineTextAlignment(.leading)
-                    }
-                    if let summary = item.summary, !summary.isEmpty {
-                        Text(summary)
-                            .font(AppTheme.fonts.subtext)
-                            .foregroundColor(AppTheme.colors.textSecondary)
-                            .lineLimit(1)
-                    }
-                }
-
-                Spacer(minLength: AppTheme.layout.compactPadding)
-
-                if count > 1 {
-                    HStack(spacing: 6) {
-                        ForEach(0..<count, id: \.self) { index in
-                            AppIndicatorBar(isActive: currentIndex == index,
-                                            activeWidth: 18,
-                                            inactiveColor: AppTheme.colors.textSecondary.opacity(0.40),
-                                            glowing: true)
-                                .animation(.spring(), value: currentIndex)
-                        }
-                    }
-                    .padding(.bottom, 6)
+                ForEach(0..<count, id: \.self) { index in
+                    AppIndicatorBar(isActive: currentIndex == index,
+                                    activeWidth: 18,
+                                    inactiveColor: AppTheme.colors.textPrimary.opacity(0.40),
+                                    glowing: true)
+                        .animation(.spring(), value: currentIndex)
                 }
             }
         }

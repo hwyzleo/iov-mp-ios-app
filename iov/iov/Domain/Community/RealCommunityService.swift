@@ -197,7 +197,160 @@ final class RealCommunityService: CommunityServiceProtocol {
         }
     }
 
+    // MARK: - 通用互动（bizType + bizId，CR-027）
+
+    func loadComments(bizType: String,
+                      bizId: String,
+                      page: Int,
+                      size: Int,
+                      completion: @escaping (Result<CommunityCommentPageViewState, CommunityFailure>) -> Void) {
+        guard let bizType = normalized(bizType), let bizId = normalized(bizId) else {
+            completion(.failure(.invalidArgument))
+            return
+        }
+        api.commCommentList(bizType: bizType,
+                            bizId: bizId,
+                            page: max(page, 0),
+                            size: max(size, 1)) { result in
+            switch result {
+            case let .success(payload):
+                if let failure = Self.envelopeFailure(payload.metadata.statusCode,
+                                                      payload.response.code,
+                                                      hasData: payload.response.data != nil) {
+                    completion(.failure(failure))
+                    return
+                }
+                guard let dto = payload.response.data else {
+                    completion(.failure(.invalidResponse))
+                    return
+                }
+                completion(CommunityViewStateMapper.mapCommentsPage(dto, bizType: bizType, bizId: bizId))
+            case let .failure(error):
+                completion(.failure(CommunityFailure.from(error: error)))
+            }
+        }
+    }
+
+    func createComment(bizType: String,
+                       bizId: String,
+                       content: String,
+                       parentId: String?,
+                       completion: @escaping (Result<CommunityCommentViewState, CommunityFailure>) -> Void) {
+        guard let bizType = normalized(bizType), let bizId = normalized(bizId) else {
+            completion(.failure(.invalidArgument))
+            return
+        }
+        let trimmed = content.trimmingCharacters(in: .whitespacesAndNewlines)
+        // 空内容本地拦截，不发请求（服务端 104004 兜底）
+        guard !trimmed.isEmpty else {
+            completion(.failure(.invalidArgument))
+            return
+        }
+        let parent = parentId.flatMap { normalized($0) }
+        api.commCommentCreate(bizType: bizType, bizId: bizId, content: trimmed, parentId: parent) { result in
+            switch result {
+            case let .success(payload):
+                if let failure = Self.envelopeFailure(payload.metadata.statusCode,
+                                                      payload.response.code,
+                                                      hasData: payload.response.data != nil) {
+                    completion(.failure(failure))
+                    return
+                }
+                guard let dto = payload.response.data,
+                      let comment = CommunityViewStateMapper.mapComment(dto) else {
+                    completion(.failure(.invalidResponse))
+                    return
+                }
+                completion(.success(comment))
+            case let .failure(error):
+                completion(.failure(CommunityFailure.from(error: error)))
+            }
+        }
+    }
+
+    func loadInteractionStat(bizType: String,
+                             bizId: String,
+                             completion: @escaping (Result<CommunityInteractionStatViewState, CommunityFailure>) -> Void) {
+        guard let bizType = normalized(bizType), let bizId = normalized(bizId) else {
+            completion(.failure(.invalidArgument))
+            return
+        }
+        api.commInteractionStat(bizType: bizType, bizId: bizId) { result in
+            switch result {
+            case let .success(payload):
+                if let failure = Self.envelopeFailure(payload.metadata.statusCode,
+                                                      payload.response.code,
+                                                      hasData: payload.response.data != nil) {
+                    completion(.failure(failure))
+                    return
+                }
+                guard let dto = payload.response.data else {
+                    completion(.failure(.invalidResponse))
+                    return
+                }
+                completion(CommunityViewStateMapper.mapInteractionStat(dto, expectedBizId: bizId))
+            case let .failure(error):
+                completion(.failure(CommunityFailure.from(error: error)))
+            }
+        }
+    }
+
+    func like(targetType: String,
+              targetId: String,
+              completion: @escaping (Result<CommunityLikeResultViewState, CommunityFailure>) -> Void) {
+        guard let targetType = normalized(targetType), let targetId = normalized(targetId) else {
+            completion(.failure(.invalidArgument))
+            return
+        }
+        api.commLike(targetType: targetType, targetId: targetId) { [weak self] result in
+            self?.handleLikeResult(result, completion: completion)
+        }
+    }
+
+    func unlike(targetType: String,
+                targetId: String,
+                completion: @escaping (Result<CommunityLikeResultViewState, CommunityFailure>) -> Void) {
+        guard let targetType = normalized(targetType), let targetId = normalized(targetId) else {
+            completion(.failure(.invalidArgument))
+            return
+        }
+        api.commUnlike(targetType: targetType, targetId: targetId) { [weak self] result in
+            self?.handleLikeResult(result, completion: completion)
+        }
+    }
+
     // MARK: - Helpers
+
+    /// 点赞 / 取消点赞共用结果处理：服务端返回 `{liked, likeCount}`，不在本地推算
+    private func handleLikeResult(_ result: Result<TspManager.MetadataEnvelope<CommLikeDTO>, Error>,
+                                  completion: @escaping (Result<CommunityLikeResultViewState, CommunityFailure>) -> Void) {
+        switch result {
+        case let .success(payload):
+            if let failure = Self.envelopeFailure(payload.metadata.statusCode,
+                                                  payload.response.code,
+                                                  hasData: payload.response.data != nil) {
+                completion(.failure(failure))
+                return
+            }
+            guard let dto = payload.response.data else {
+                completion(.failure(.invalidResponse))
+                return
+            }
+            let rawCount = dto.likeCount ?? 0
+            let likeCount: Int
+            if rawCount <= 0 {
+                likeCount = 0
+            } else if rawCount > Int64(Int.max) {
+                likeCount = Int.max
+            } else {
+                likeCount = Int(rawCount)
+            }
+            completion(.success(CommunityLikeResultViewState(liked: dto.liked ?? false,
+                                                             likeCount: likeCount)))
+        case let .failure(error):
+            completion(.failure(CommunityFailure.from(error: error)))
+        }
+    }
 
     /// 包络判定：返回 nil 表示成功；返回 failure 时调用方不得消费 data
     private static func envelopeFailure(_ statusCode: Int?,

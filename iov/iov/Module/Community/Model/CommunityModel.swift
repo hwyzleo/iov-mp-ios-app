@@ -77,6 +77,8 @@ extension CommunityModel: CommunityModelActionProtocol {
     }
 
     func applyPage(_ page: ExplorePageViewState) {
+        // 排查辅助：刷新后确认服务端发布版本已应用到模型（不含任何业务敏感信息）
+        SafeLog.log("explore page applied:", page.releaseId, "components:", page.components.count)
         self.page = page
         selectedChannelCode = page.channelCode
         contentState = page.hasRenderableComponent ? .content : .empty
@@ -86,6 +88,7 @@ extension CommunityModel: CommunityModelActionProtocol {
     }
 
     func applyNotModified() {
+        SafeLog.log("explore page not modified: 304, keep release:", page?.releaseId ?? "-")
         isRefreshing = false
         if page == nil {
             contentState = .empty
@@ -314,5 +317,9 @@ extension CommunityModel: CommunityModelRouterProtocol {
 
     func routeToCommunityGroup(groupId: String) {
         routerSubject.screen.send(.communityGroup(groupId: groupId))
+    }
+
+    func routeToActivity(activityId: String) {
+        routerSubject.screen.send(.activity(activityId: activityId))
     }
 }

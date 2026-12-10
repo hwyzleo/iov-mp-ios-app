@@ -641,3 +641,16 @@
 "community_error_invalid_response" = "服务响应异常，请稍后再试";
 "community_error_network" = "网络异常，请稍后重试";
 "community_error_unknown" = "操作失败，请稍后重试";
+"community_activity_title" = "活动详情";
+"community_activity_phase_upcoming" = "未开始";
+"community_activity_phase_ongoing" = "进行中";
+"community_activity_phase_ended" = "已结束";
+"community_activity_phase_unknown" = "状态未知";
+"community_activity_like" = "点赞";
+"community_activity_liked" = "已点赞";
+"community_activity_like_count" = "点赞 %ld";
+"community_activity_comment_count" = "评论 %ld";
+"community_activity_comments_title" = "评论";
+"community_activity_comments_closed" = "活动暂不支持评论";
+"community_activity_pending_review" = "审核中";
+"community_back" = "返回";

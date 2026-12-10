@@ -21,12 +21,14 @@ extension CommunityCardRouter {
     enum ScreenType: RouterScreenProtocol {
         case article(articleId: String, revisionId: String)
         case card(cardId: String, revisionId: String)
+        /// 活动详情（CR-027）
+        case activity(activityId: String)
         case web(URL)
         case nativeOrderDetail(orderNo: String)
 
         var routeType: RouterScreenPresentationType {
             switch self {
-            case .article, .card, .web, .nativeOrderDetail:
+            case .article, .card, .activity, .web, .nativeOrderDetail:
                 return .navigationLink
             }
         }
@@ -40,6 +42,9 @@ extension CommunityCardRouter {
                 .navigationBarHidden(true)
         case let .card(cardId, revisionId):
             CommunityCardView.build(cardId: cardId, revisionId: revisionId)
+                .navigationBarHidden(true)
+        case let .activity(activityId):
+            CommunityActivityView.build(activityId: activityId)
                 .navigationBarHidden(true)
         case let .web(url):
             ExploreManagedWebView(url: url)

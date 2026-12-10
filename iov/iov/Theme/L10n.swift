@@ -175,6 +175,18 @@ struct L10n {
     static let community_error_invalid_response = LocalizedStringKey("community_error_invalid_response")
     static let community_error_network = LocalizedStringKey("community_error_network")
     static let community_error_unknown = LocalizedStringKey("community_error_unknown")
+
+    // CR-027 活动详情、互动计数与先审后发标记
+    static let community_activity_title = LocalizedStringKey("community_activity_title")
+    static let community_activity_phase_upcoming = LocalizedStringKey("community_activity_phase_upcoming")
+    static let community_activity_phase_ongoing = LocalizedStringKey("community_activity_phase_ongoing")
+    static let community_activity_phase_ended = LocalizedStringKey("community_activity_phase_ended")
+    static let community_activity_phase_unknown = LocalizedStringKey("community_activity_phase_unknown")
+    static let community_activity_like = LocalizedStringKey("community_activity_like")
+    static let community_activity_liked = LocalizedStringKey("community_activity_liked")
+    static let community_activity_comments_title = LocalizedStringKey("community_activity_comments_title")
+    static let community_activity_comments_closed = LocalizedStringKey("community_activity_comments_closed")
+    static let community_activity_pending_review = LocalizedStringKey("community_activity_pending_review")
 }
 
 
@@ -232,6 +244,48 @@ extension CommunityFailure {
             return L10n.community_error_network
         case .unknown:
             return L10n.community_error_unknown
+        }
+    }
+}
+
+// MARK: - 活动展示状态文案（CR-027）
+
+extension ExploreActivityPhase {
+    var localizedKey: LocalizedStringKey {
+        switch self {
+        case .upcoming:
+            return L10n.community_activity_phase_upcoming
+        case .ongoing:
+            return L10n.community_activity_phase_ongoing
+        case .ended:
+            return L10n.community_activity_phase_ended
+        case .unknown:
+            return L10n.community_activity_phase_unknown
+        }
+    }
+
+    /// 徽标底色：未开始中性、进行中成功色、已结束辅助灰
+    var badgeColor: Color {
+        switch self {
+        case .upcoming:
+            return AppTheme.colors.brand.opacity(0.12)
+        case .ongoing:
+            return AppTheme.colors.electric.opacity(0.14)
+        case .ended:
+            return AppTheme.colors.fillSubtle
+        case .unknown:
+            return AppTheme.colors.fillSubtle
+        }
+    }
+
+    var foregroundColor: Color {
+        switch self {
+        case .upcoming:
+            return AppTheme.colors.brand
+        case .ongoing:
+            return AppTheme.colors.electric
+        case .ended, .unknown:
+            return AppTheme.colors.textTertiary
         }
     }
 }

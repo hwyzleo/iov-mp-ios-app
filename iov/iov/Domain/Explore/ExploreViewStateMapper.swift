@@ -486,6 +486,10 @@ enum ExploreViewStateMapper {
         case "GROUP":
             guard let groupId = nonEmpty(dto.groupId) else { return .invalid }
             return .group(groupId: groupId)
+        case "ACTIVITY":
+            // 活动目标不带 revisionId（MKT-CMS-DSN-CR-008 §7.1）
+            guard let activityId = nonEmpty(dto.activityId) else { return .invalid }
+            return .activity(activityId: activityId)
         case "H5":
             guard let raw = nonEmpty(dto.url), let url = URL(string: raw) else {
                 return .invalid
@@ -499,6 +503,54 @@ enum ExploreViewStateMapper {
         default:
             return .invalid
         }
+    }
+
+    // MARK: - 活动详情（CR-027）
+
+    /// 活动详情映射：`activityId` 必须与请求一致；`published` 缺失即不可读。
+    /// 正文缺失只隐藏正文区（标题/图集仍可展示），不虚构内容。
+    static func mapActivityDetail(
+        _ dto: ExploreActivityDetailDTO,
+        expectedActivityId: String
+    ) -> Result<ExploreActivityDetailViewState, ExploreFailure> {
+        guard let activityId = nonEmpty(dto.activityId) else {
+            return .failure(.invalidResponse)
+        }
+        guard activityId == expectedActivityId else {
+            // 服务端返回了不属于本次请求的活动：不得用错误内容覆盖页面
+            return .failure(.invalidResponse)
+        }
+        guard let published = dto.published,
+              let revisionId = nonEmpty(published.revisionId) else {
+            return .failure(.contentUnavailable)
+        }
+
+        let cover = mapImage(published.cover)
+        let images = mapDetailImages(published.images, cover: cover)
+        let imageCount = effectiveImageCount(declared: published.imageCount, images: images)
+        return .success(ExploreActivityDetailViewState(
+            activityId: activityId,
+            revisionId: revisionId,
+            revisionNo: published.revisionNo,
+            phase: ExploreActivityPhase.parse(dto.phase),
+            title: nonEmpty(published.title),
+            summary: nonEmpty(published.summary),
+            regionText: nonEmpty(published.regionText),
+            startAt: parseDate(published.startAt),
+            endAt: parseDate(published.endAt),
+            commentable: published.commentable,
+            likeable: published.likeable,
+            contentType: nonEmpty(published.contentType),
+            contentHash: nonEmpty(published.contentHash),
+            cover: cover,
+            images: images,
+            imageCount: imageCount,
+            imageLayout: images.isEmpty ? nil : resolveImageLayout(declared: published.imageLayout, count: imageCount),
+            bodyHTML: nonEmpty(published.body),
+            likeCount: nonNegative(dto.likeCount),
+            commentCount: nonNegative(dto.commentCount),
+            interactionsUnavailable: dto.interactionsUnavailable ?? false
+        ))
     }
 
     // MARK: - 图片与布局
@@ -581,6 +633,13 @@ enum ExploreViewStateMapper {
     static func nonNegative(_ value: Int?) -> Int? {
         guard let value = value, value >= 0 else { return nil }
         return value
+    }
+
+    /// 服务端 Long 计数（活动互动）：负值按缺失，溢出钳制
+    static func nonNegative(_ value: Int64?) -> Int? {
+        guard let value = value, value >= 0 else { return nil }
+        if value > Int64(Int.max) { return Int.max }
+        return Int(value)
     }
 
     static func nonEmpty(_ text: String?) -> String? {

@@ -240,6 +240,11 @@ final class FakeCommunityService: CommunityServiceProtocol {
     var deleteResults: [Result<Void, CommunityFailure>] = []
     var groupResults: [Result<CommunityGroupViewState, CommunityFailure>] = []
     var groupPostsResults: [Result<CommunityGroupPostsViewState, CommunityFailure>] = []
+    var commentsPageResults: [Result<CommunityCommentPageViewState, CommunityFailure>] = []
+    var bizCreateResults: [Result<CommunityCommentViewState, CommunityFailure>] = []
+    var statResults: [Result<CommunityInteractionStatViewState, CommunityFailure>] = []
+    var likeResults: [Result<CommunityLikeResultViewState, CommunityFailure>] = []
+
 
     private(set) var detailCalls: [String] = []
     private(set) var repliesCalls: [RepliesCall] = []
@@ -313,6 +318,92 @@ final class FakeCommunityService: CommunityServiceProtocol {
         }
         completion(groupPostsResults.removeFirst())
     }
+
+    // MARK: - 通用互动（CR-027）
+
+    struct BizCommentsCall: Equatable {
+        let bizType: String
+        let bizId: String
+        let page: Int
+        let size: Int
+    }
+
+    struct BizCreateCall: Equatable {
+        let bizType: String
+        let bizId: String
+        let content: String
+        let parentId: String?
+    }
+
+    struct LikeCall: Equatable {
+        let liked: Bool
+        let targetType: String
+        let targetId: String
+    }
+
+    private(set) var bizCommentsCalls: [BizCommentsCall] = []
+    private(set) var bizCreateCalls: [BizCreateCall] = []
+    private(set) var statCalls: [(bizType: String, bizId: String)] = []
+    private(set) var likeCalls: [LikeCall] = []
+
+    func loadComments(bizType: String,
+                      bizId: String,
+                      page: Int,
+                      size: Int,
+                      completion: @escaping (Result<CommunityCommentPageViewState, CommunityFailure>) -> Void) {
+        bizCommentsCalls.append(BizCommentsCall(bizType: bizType, bizId: bizId, page: page, size: size))
+        guard !commentsPageResults.isEmpty else {
+            completion(.failure(.invalidResponse))
+            return
+        }
+        completion(commentsPageResults.removeFirst())
+    }
+
+    func createComment(bizType: String,
+                       bizId: String,
+                       content: String,
+                       parentId: String?,
+                       completion: @escaping (Result<CommunityCommentViewState, CommunityFailure>) -> Void) {
+        bizCreateCalls.append(BizCreateCall(bizType: bizType, bizId: bizId, content: content, parentId: parentId))
+        guard !bizCreateResults.isEmpty else {
+            completion(.failure(.invalidResponse))
+            return
+        }
+        completion(bizCreateResults.removeFirst())
+    }
+
+    func loadInteractionStat(bizType: String,
+                             bizId: String,
+                             completion: @escaping (Result<CommunityInteractionStatViewState, CommunityFailure>) -> Void) {
+        statCalls.append((bizType, bizId))
+        guard !statResults.isEmpty else {
+            completion(.failure(.invalidResponse))
+            return
+        }
+        completion(statResults.removeFirst())
+    }
+
+    func like(targetType: String,
+              targetId: String,
+              completion: @escaping (Result<CommunityLikeResultViewState, CommunityFailure>) -> Void) {
+        likeCalls.append(LikeCall(liked: true, targetType: targetType, targetId: targetId))
+        guard !likeResults.isEmpty else {
+            completion(.failure(.invalidResponse))
+            return
+        }
+        completion(likeResults.removeFirst())
+    }
+
+    func unlike(targetType: String,
+                targetId: String,
+                completion: @escaping (Result<CommunityLikeResultViewState, CommunityFailure>) -> Void) {
+        likeCalls.append(LikeCall(liked: false, targetType: targetType, targetId: targetId))
+        guard !likeResults.isEmpty else {
+            completion(.failure(.invalidResponse))
+            return
+        }
+        completion(likeResults.removeFirst())
+    }
 }
 
 final class CommunityFakeLoginGate: LoginGateProviding {
@@ -379,6 +470,7 @@ func communityCommentState(_ commentId: String,
                               replyToUserId: nil,
                               likeCount: 0,
                               replyCount: replyCount,
+                              status: "VISIBLE",
                               createdAt: Date(timeIntervalSince1970: 1_700_000_100))
 }
 

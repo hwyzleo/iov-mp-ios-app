@@ -566,6 +566,21 @@ class TspApi {
         return value.addingPercentEncoding(withAllowedCharacters: allowed) ?? value
     }
 
+    // MARK: - 活动详情（IOS-APP-DSN-CR-027 §35）
+    //
+    // 契约（相对 `/api/mobile/activity/v1`，MKT-CMS-DSN-CR-008 §21）：
+    //   GET /activities/{activityId}   当前发布修订 + 图集 + 正文 + 只读互动计数
+    //
+    // 响应含实时计数，服务端 `Cache-Control: no-cache` 且不使用 ETag；
+    // 缺失/未发布/已下线 → 105019（不可读）。
+
+    /// 活动详情（`data` 为 `ExploreActivityDetailDTO`）
+    static func getActivityDetail(activityId: String,
+                                  completion: @escaping (Result<TspResponse<ExploreActivityDetailDTO>, Error>) -> Void) {
+        let path = "/api/mobile/activity/v1/activities/\(explorePathComponent(activityId))"
+        TspManager.requestGet(path: path, parameters: [:], logResponseBody: false, completion: completion)
+    }
+
     /// 获取内容块
     static func getContentBlock(channel: String, completion: @escaping (Result<TspResponse<Array<ContentBlock>>, Error>) -> Void) {
         if(!AppGlobalState.shared.isMock) {
@@ -1280,6 +1295,76 @@ class TspApi {
         TspManager.requestGetWithMetadata(path: commBasePath + "/group/" + encodePathSegment(groupId) + "/posts",
                                           parameters: ["page": max(page, 0), "size": max(size, 1)],
                                           completion: completion)
+    }
+
+    // MARK: - 通用互动（活动评论 / 点赞 / 计数，IOS-APP-DSN-CR-027 §35.5）
+    //
+    // 契约（相对 `/api/mobile/comm/v1`，MKT-COMM-DSN-CR-007 §19.5.2）：
+    //   GET    /comment/list?bizType=&bizId=&page=&size=   按目标取一级评论（page 0 基，本人待审可见）
+    //   POST   /comment                                    评论 / 回复（bizType + bizId，需登录）
+    //   GET    /interaction/stat?bizType=&bizId=           计数与点赞状态（匿名可读）
+    //   POST   /like   {targetType,targetId}              点赞（幂等，需登录）
+    //   DELETE /like?targetType=&targetId=                取消点赞（幂等，需登录）
+    //
+    // 读路径不调 CMS；活动下线后历史评论与计数仍可读。
+
+    /// 按互动目标取一级评论（`page` 从 0 起）
+    static func commCommentList(bizType: String,
+                               bizId: String,
+                               page: Int,
+                               size: Int,
+                               completion: @escaping (Result<TspManager.MetadataEnvelope<CommPageDTO<CommCommentDTO>>, Error>) -> Void) {
+        TspManager.requestGetWithMetadata(path: commBasePath + "/comment/list",
+                                          parameters: [
+                                              "bizType": bizType,
+                                              "bizId": bizId,
+                                              "page": max(page, 0),
+                                              "size": max(size, 1)
+                                          ],
+                                          completion: completion)
+    }
+
+    /// 按互动目标发表评论 / 回复（需登录）
+    static func commCommentCreate(bizType: String,
+                                  bizId: String,
+                                  content: String,
+                                  parentId: String?,
+                                  completion: @escaping (Result<TspManager.MetadataEnvelope<CommCommentDTO>, Error>) -> Void) {
+        var body: [String: Any] = ["bizType": bizType, "bizId": bizId, "content": content]
+        if let parentId = parentId, !parentId.isEmpty {
+            body["parentId"] = parentId
+        }
+        TspManager.requestPostWithMetadata(path: commBasePath + "/comment",
+                                           parameters: body,
+                                           completion: completion)
+    }
+
+    /// 互动计数与点赞状态（匿名可读；`liked` 匿名恒 false）
+    static func commInteractionStat(bizType: String,
+                                    bizId: String,
+                                    completion: @escaping (Result<TspManager.MetadataEnvelope<CommInteractionStatDTO>, Error>) -> Void) {
+        TspManager.requestGetWithMetadata(path: commBasePath + "/interaction/stat",
+                                          parameters: ["bizType": bizType, "bizId": bizId],
+                                          completion: completion)
+    }
+
+    /// 点赞（`targetType=ACTIVITY`，幂等，需登录）
+    static func commLike(targetType: String,
+                         targetId: String,
+                         completion: @escaping (Result<TspManager.MetadataEnvelope<CommLikeDTO>, Error>) -> Void) {
+        TspManager.requestPostWithMetadata(path: commBasePath + "/like",
+                                           parameters: ["targetType": targetType, "targetId": targetId],
+                                           completion: completion)
+    }
+
+    /// 取消点赞（服务端为 query 参数，DELETE 不走 JSON body）
+    static func commUnlike(targetType: String,
+                           targetId: String,
+                           completion: @escaping (Result<TspManager.MetadataEnvelope<CommLikeDTO>, Error>) -> Void) {
+        let type = targetType.addingPercentEncoding(withAllowedCharacters: pathSegmentAllowed) ?? targetType
+        let id = targetId.addingPercentEncoding(withAllowedCharacters: pathSegmentAllowed) ?? targetId
+        let path = commBasePath + "/like?targetType=" + type + "&targetId=" + id
+        TspManager.requestDeleteWithMetadata(path: path, parameters: [:], completion: completion)
     }
 
     /// 路径段严格百分号编码（`/` 不会改变路由层级）

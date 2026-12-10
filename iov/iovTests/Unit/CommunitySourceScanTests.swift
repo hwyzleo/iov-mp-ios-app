@@ -90,10 +90,11 @@ final class CommunitySourceScanTests: XCTestCase {
         XCTAssertTrue(api.contains("/comment"))
         XCTAssertTrue(api.contains("/group/"))
 
-        XCTAssertFalse(api.contains("commLike"), "本期不做点赞")
         XCTAssertFalse(api.contains("commFavorite"), "本期不做收藏")
         XCTAssertFalse(api.contains("commFollow"), "本期不做关注")
         XCTAssertFalse(api.contains("commPostCreate"), "本期不做发帖")
+        // 点赞由 CR-027（活动详情）引入：`commLike` 的 targetType 由 Activity Intent 常量约束为 ACTIVITY，
+        // 帖子 / 社区流不提供点赞入口（见 testNoInteractionEntrypointsInViews）
     }
 
     func testNoInteractionEntrypointsInViews() throws {
@@ -105,6 +106,14 @@ final class CommunitySourceScanTests: XCTestCase {
         XCTAssertFalse(views.contains("onTapFavorite"), "不提供收藏入口")
         XCTAssertFalse(views.contains("onTapFollow"), "不提供关注入口")
         XCTAssertFalse(views.contains("onCreatePost"), "不提供发帖入口")
+    }
+
+    // MARK: - 发布版本变化必须重建页面子树
+
+    func testExplorePageSubtreeIsKeyedByReleaseId() throws {
+        let page = try source("iov/Module/Community/Page/CommunityPage.swift")
+        XCTAssertTrue(page.contains(".id(state.page?.releaseId"),
+                      "页面子树必须以 releaseId 作为身份，否则刷新后轮播等子视图会复用旧内容")
     }
 
     // MARK: - 目标解析

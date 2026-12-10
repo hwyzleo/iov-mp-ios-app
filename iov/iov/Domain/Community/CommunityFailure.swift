@@ -39,15 +39,15 @@ enum CommunityFailure: Error, Equatable {
 
 extension CommunityFailure {
 
-    /// 业务码 → 失败语义（MKT-COMM `CommErrorCode` 104000~104028）
+    /// 业务码 → 失败语义（MKT-COMM `CommErrorCode` 104000~104031）
     static func from(code: String) -> CommunityFailure {
         let value = code.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
         switch value {
         case "104012", "701304", "701403", "SGW-401001":
             return .unauthorized
-        case "104000", "104001", "104013", "104019":
+        case "104000", "104001", "104013", "104019", "104030":
             return .notFound
-        case "104002", "104008", "104018", "104020", "104024", "104025", "104026":
+        case "104002", "104008", "104018", "104020", "104024", "104025", "104026", "104031":
             return .forbidden
         case "104017":
             return .serviceUnavailable
@@ -78,7 +78,9 @@ extension CommunityFailure {
             case 403:
                 return .forbidden
             case 404:
-                return .invalidResponse
+                // 互动目标不存在（104030）优先按业务语义；其余 404 视为响应异常（路由未登记）
+                let upper = (code ?? "").trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
+                return upper == "104030" ? .notFound : .invalidResponse
             case 429:
                 return .rateLimited
             case 500...599:

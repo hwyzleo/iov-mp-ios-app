@@ -61,6 +61,8 @@ enum ExploreTargetViewState: Equatable {
     case post(postId: String)
     /// 社群（MKT-CMS 输出 GROUP + groupId，不输出 refId）
     case group(groupId: String)
+    /// 活动详情（ACTIVITY，MKT-CMS 输出 activityId，不带 revisionId）
+    case activity(activityId: String)
     case invalid
 }
 
@@ -305,6 +307,68 @@ struct ExploreCardDetailViewState: Equatable {
     /// 详情顶部轮播用图：过滤非法 URL，避免占位图进入轮播
     var galleryImages: [ExploreImageViewState] {
         return images.filter(\.isAvailable)
+    }
+}
+
+// MARK: - 活动详情（IOS-APP-DSN-CR-027）
+
+/// 活动展示状态：服务端按 `startAt / endAt` 实时推导，客户端只做展示。
+enum ExploreActivityPhase: Equatable {
+    case upcoming
+    case ongoing
+    case ended
+    /// 未识别取值保留原值，不猜测为相邻状态
+    case unknown(raw: String)
+
+    static func parse(_ raw: String?) -> ExploreActivityPhase {
+        let value = (raw ?? "").trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
+        switch value {
+        case "UPCOMING": return .upcoming
+        case "ONGOING": return .ongoing
+        case "ENDED": return .ended
+        default: return .unknown(raw: value.isEmpty ? "-" : value)
+        }
+    }
+}
+
+/// 活动详情（`GET /api/mobile/activity/v1/activities/{activityId}`）。
+///
+/// 纪律：内容与 `commentable / likeable / phase` 以 CMS 详情为准；
+/// 实时计数与 `liked` 以 mkt-comm `interaction/stat` 为准；
+/// `interactionsUnavailable` 时计数为 nil，不得渲染成 0。
+struct ExploreActivityDetailViewState: Equatable {
+    let activityId: String
+    let revisionId: String
+    let revisionNo: Int?
+    let phase: ExploreActivityPhase
+    let title: String?
+    let summary: String?
+    let regionText: String?
+    let startAt: Date?
+    let endAt: Date?
+    /// CMS 权威开关（mkt-comm 快照为 nil 时回退值）
+    let commentable: Bool?
+    let likeable: Bool?
+    let contentType: String?
+    let contentHash: String?
+    let cover: ExploreImageViewState?
+    let images: [ExploreImageViewState]
+    let imageCount: Int
+    let imageLayout: ExploreImageLayout?
+    /// 官方正文（CMS 已清洗 HTML），nil 时不渲染正文区
+    let bodyHTML: String?
+    let likeCount: Int?
+    let commentCount: Int?
+    let interactionsUnavailable: Bool
+
+    /// 详情顶部轮播用图：过滤非法 URL
+    var galleryImages: [ExploreImageViewState] {
+        return images.filter(\.isAvailable)
+    }
+
+    /// 是否具备可展示的只读互动计数（缺失不渲染，不用 0 冒充）
+    var hasInteractionMetrics: Bool {
+        return likeCount != nil || commentCount != nil
     }
 }
 

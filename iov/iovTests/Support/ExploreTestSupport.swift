@@ -356,12 +356,14 @@ final class FakeExploreService: ExploreServiceProtocol {
     var feedResults: [Result<ExploreFeedPageViewState, ExploreFailure>] = []
     var articleResults: [Result<ExploreArticleDetailViewState, ExploreFailure>] = []
     var cardResults: [Result<ExploreCardDetailViewState, ExploreFailure>] = []
+    var activityResults: [Result<ExploreActivityDetailViewState, ExploreFailure>] = []
 
     private(set) var channelCallCount = 0
     private(set) var pageCalls: [PageCall] = []
     private(set) var feedCalls: [FeedCall] = []
     private(set) var articleCalls: [(articleId: String, revisionId: String)] = []
     private(set) var cardCalls: [CardCall] = []
+    private(set) var activityCalls: [String] = []
 
     var holdPage = false
     var holdFeed = false
@@ -389,6 +391,10 @@ final class FakeExploreService: ExploreServiceProtocol {
 
     func enqueueCard(_ result: Result<ExploreCardDetailViewState, ExploreFailure>) {
         cardResults.append(result)
+    }
+
+    func enqueueActivity(_ result: Result<ExploreActivityDetailViewState, ExploreFailure>) {
+        activityResults.append(result)
     }
 
     func completeHeldPage(_ result: Result<ExplorePageLoadOutcome, ExploreFailure>) {
@@ -547,5 +553,15 @@ final class FakeExploreService: ExploreServiceProtocol {
             return
         }
         completion(cardResults.removeFirst())
+    }
+
+    func loadActivityDetail(activityId: String,
+                            completion: @escaping (Result<ExploreActivityDetailViewState, ExploreFailure>) -> Void) {
+        activityCalls.append(activityId)
+        guard !activityResults.isEmpty else {
+            completion(.failure(.invalidResponse))
+            return
+        }
+        completion(activityResults.removeFirst())
     }
 }

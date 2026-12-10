@@ -249,6 +249,33 @@ final class RealExploreService: ExploreServiceProtocol {
         }
     }
 
+    // MARK: - 活动详情（CR-027）
+
+    func loadActivityDetail(activityId: String,
+                            completion: @escaping (Result<ExploreActivityDetailViewState, ExploreFailure>) -> Void) {
+        let id = activityId.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !id.isEmpty else {
+            completion(.failure(.invalidArgument))
+            return
+        }
+        TspApi.getActivityDetail(activityId: id) { result in
+            switch result {
+            case let .failure(error):
+                completion(.failure(Self.mapTransportError(error)))
+            case let .success(response):
+                guard response.isSuccess else {
+                    completion(.failure(Self.mapBusinessCode(response.code)))
+                    return
+                }
+                guard let dto = response.data else {
+                    completion(.failure(.invalidResponse))
+                    return
+                }
+                completion(ExploreViewStateMapper.mapActivityDetail(dto, expectedActivityId: id))
+            }
+        }
+    }
+
     // MARK: - 错误映射
 
     static func mapTransportError(_ error: Error) -> ExploreFailure {
@@ -273,6 +300,8 @@ final class RealExploreService: ExploreServiceProtocol {
         case "105011": return .noContent
         case "105016": return .serviceUnavailable
         case "105017": return .releaseChanged
+        /// 活动不存在 / 未发布 / 已下线（MKT-CMS-DSN-CR-008 §8）
+        case "105019": return .contentUnavailable
         default:
             if code.hasPrefix("401") { return .unauthorized }
             return .unknown

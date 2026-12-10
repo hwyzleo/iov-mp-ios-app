@@ -42,4 +42,35 @@ protocol CommunityServiceProtocol {
                         page: Int,
                         size: Int,
                         completion: @escaping (Result<CommunityGroupPostsViewState, CommunityFailure>) -> Void)
+
+    // MARK: - 通用互动（`bizType + bizId`，IOS-APP-DSN-CR-027 §35.5）
+
+    /// 按互动目标取一级评论物理分页（`page` 从 0 起，匿名可读；本人待审可见）
+    func loadComments(bizType: String,
+                      bizId: String,
+                      page: Int,
+                      size: Int,
+                      completion: @escaping (Result<CommunityCommentPageViewState, CommunityFailure>) -> Void)
+
+    /// 按互动目标发表评论 / 回复（需登录；`parentId` 为空表示一级评论）
+    func createComment(bizType: String,
+                       bizId: String,
+                       content: String,
+                       parentId: String?,
+                       completion: @escaping (Result<CommunityCommentViewState, CommunityFailure>) -> Void)
+
+    /// 互动计数与点赞状态（匿名可读；`commentable / likeable` 可能为 nil）
+    func loadInteractionStat(bizType: String,
+                             bizId: String,
+                             completion: @escaping (Result<CommunityInteractionStatViewState, CommunityFailure>) -> Void)
+
+    /// 点赞（需登录，幂等）
+    func like(targetType: String,
+              targetId: String,
+              completion: @escaping (Result<CommunityLikeResultViewState, CommunityFailure>) -> Void)
+
+    /// 取消点赞（需登录，幂等，服务端不校验目标快照）
+    func unlike(targetType: String,
+                targetId: String,
+                completion: @escaping (Result<CommunityLikeResultViewState, CommunityFailure>) -> Void)
 }

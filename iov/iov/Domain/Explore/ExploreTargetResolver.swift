@@ -17,6 +17,8 @@ enum ExploreRouteCommand: Equatable {
     case communityPost(postId: String)
     /// 社群详情（CR-026）
     case communityGroup(groupId: String)
+    /// 活动详情（CR-027）
+    case activity(activityId: String)
 }
 
 /// 纯逻辑目标解析器：只有明确合法的目标才会生成路由命令。
@@ -52,6 +54,11 @@ struct ExploreTargetResolver {
                 return .failure(.unavailable)
             }
             return .success(.communityGroup(groupId: groupId))
+        case let .activity(activityId):
+            guard !activityId.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+                return .failure(.unavailable)
+            }
+            return .success(.activity(activityId: activityId))
         case let .h5(url):
             guard ExploreWebPolicy.isAllowedH5URL(url) else {
                 return .failure(.insecureURL)

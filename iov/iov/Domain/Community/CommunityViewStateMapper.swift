@@ -59,6 +59,7 @@ enum CommunityViewStateMapper {
             replyToUserId: nonEmpty(dto.replyToUserId),
             likeCount: nonNegative(dto.likeCount),
             replyCount: nonNegative(dto.replyCount) ?? 0,
+            status: nonEmpty(dto.status),
             createdAt: parseDate(dto.createdAt)
         )
     }
@@ -111,6 +112,49 @@ enum CommunityViewStateMapper {
                                                  page: dto.page,
                                                  size: dto.size,
                                                  current: items.count)
+        ))
+    }
+
+    // MARK: - 互动目标评论分页 / 计数（CR-027）
+
+    /// 按互动目标（`bizType + bizId`）的一级评论物理分页
+    static func mapCommentsPage(
+        _ dto: CommPageDTO<CommCommentDTO>,
+        bizType: String,
+        bizId: String
+    ) -> Result<CommunityCommentPageViewState, CommunityFailure> {
+        let items = mapComments(dto.items)
+        let total = commentTotal(dto.total)
+        return .success(CommunityCommentPageViewState(
+            bizType: bizType,
+            bizId: bizId,
+            items: items,
+            total: total,
+            page: dto.page,
+            size: dto.size,
+            hasMore: CommunityPagingRule.hasMore(total: total,
+                                                 page: dto.page,
+                                                 size: dto.size,
+                                                 current: items.count)
+        ))
+    }
+
+    /// 互动计数与点赞状态：`bizId` 必须与请求一致；计数缺失按 0（服务端不回 null）
+    static func mapInteractionStat(
+        _ dto: CommInteractionStatDTO,
+        expectedBizId: String
+    ) -> Result<CommunityInteractionStatViewState, CommunityFailure> {
+        guard let bizId = nonEmpty(dto.bizId), bizId == expectedBizId else {
+            return .failure(.invalidResponse)
+        }
+        return .success(CommunityInteractionStatViewState(
+            bizType: nonEmpty(dto.bizType) ?? "",
+            bizId: bizId,
+            likeCount: nonNegative(dto.likeCount) ?? 0,
+            commentCount: nonNegative(dto.commentCount) ?? 0,
+            liked: dto.liked ?? false,
+            commentable: dto.commentable,
+            likeable: dto.likeable
         ))
     }
 

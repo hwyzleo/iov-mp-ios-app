@@ -118,7 +118,10 @@ extension CommunityPage {
                                       isRefreshing = false
                                       intent.refresh()
                                   }) {
+                    // 发布版本号作为显式视图身份：CMS 重新发布后强制重建整棵页面子树，
+                    // 避免 TabView / 轮播等子视图复用旧内容（表现为下拉刷新“数据不变”）。
                     Content(intent: intent, state: state)
+                        .id(state.page?.releaseId ?? "explore-empty")
                 }
                 .scrollIndicators(.hidden)
             }
@@ -172,9 +175,8 @@ extension CommunityPage {
                         case let .cardGrid(grid):
                             switch grid.style {
                             case .carousel:
-                                // 组件标题作为焦点卡徽标，避免再单独占一行板块标题
-                                CommunityPage.CardCarousel(badgeText: component.title,
-                                                           state: grid,
+                                // 焦点卡只显示图片（不叠加组件标题徽标），指示条底部居中
+                                CommunityPage.CardCarousel(state: grid,
                                                            action: { intent.onTapItem(target: $0) })
                             default:
                                 CommunityPage.CardGrid(state: grid,

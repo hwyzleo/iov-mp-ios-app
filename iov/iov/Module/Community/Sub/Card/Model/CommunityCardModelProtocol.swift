@@ -34,4 +34,6 @@ protocol CommunityCardModelRouterProtocol: MviModelRouterProtocol {
     func routeToCard(ref: CardRevisionRef)
     func routeToWeb(url: URL)
     func routeToNative(_ destination: ExploreNativeDestination)
+    /// 活动详情（CR-027）
+    func routeToActivity(activityId: String)
 }

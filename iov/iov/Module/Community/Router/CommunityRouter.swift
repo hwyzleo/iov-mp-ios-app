@@ -23,12 +23,14 @@ extension CommunityRouter {
         case card(cardId: String, revisionId: String)
         case communityPost(postId: String)
         case communityGroup(groupId: String)
+        /// 活动详情（CR-027）
+        case activity(activityId: String)
         case web(URL)
         case nativeOrderDetail(orderNo: String)
 
         var routeType: RouterScreenPresentationType {
             switch self {
-            case .article, .card, .communityPost, .communityGroup, .web, .nativeOrderDetail:
+            case .article, .card, .communityPost, .communityGroup, .activity, .web, .nativeOrderDetail:
                 return .navigationLink
             }
         }
@@ -48,6 +50,9 @@ extension CommunityRouter {
                 .navigationBarHidden(true)
         case let .communityGroup(groupId):
             CommunityGroupView.build(groupId: groupId)
+                .navigationBarHidden(true)
+        case let .activity(activityId):
+            CommunityActivityView.build(activityId: activityId)
                 .navigationBarHidden(true)
         case let .web(url):
             ExploreManagedWebView(url: url)

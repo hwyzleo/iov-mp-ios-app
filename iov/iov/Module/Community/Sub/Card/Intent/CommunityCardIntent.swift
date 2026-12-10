@@ -100,6 +100,9 @@ extension CommunityCardIntent: CommunityCardIntentProtocol {
         case .success(.communityPost), .success(.communityGroup):
             // 卡片详情内部只列 ARTICLE 条目，POST / GROUP 目标不会在此出现；若出现按不可用处理
             modelAction?.setPresentationError(.invalidTarget)
+        case let .success(.activity(activityId)):
+            // 卡片条目理论上不带 ACTIVITY，但目标链路仍需可解析（CR-027 §35.3）
+            modelRouter?.routeToActivity(activityId: activityId)
         case .failure:
             modelAction?.setPresentationError(.invalidTarget)
         }

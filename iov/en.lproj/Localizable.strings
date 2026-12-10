@@ -641,3 +641,16 @@
 "community_error_invalid_response" = "Unexpected service response, please try again later";
 "community_error_network" = "Network error, please try again later";
 "community_error_unknown" = "Operation failed, please try again later";
+"community_activity_title" = "Activity";
+"community_activity_phase_upcoming" = "Upcoming";
+"community_activity_phase_ongoing" = "Ongoing";
+"community_activity_phase_ended" = "Ended";
+"community_activity_phase_unknown" = "Status unavailable";
+"community_activity_like" = "Like";
+"community_activity_liked" = "Liked";
+"community_activity_like_count" = "%ld likes";
+"community_activity_comment_count" = "%ld comments";
+"community_activity_comments_title" = "Comments";
+"community_activity_comments_closed" = "Comments are closed for this activity";
+"community_activity_pending_review" = "Under review";
+"community_back" = "Back";

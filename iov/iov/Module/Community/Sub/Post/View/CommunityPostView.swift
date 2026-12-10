@@ -323,6 +323,8 @@ struct CommunityCommentRow: View {
     let currentUserId: String?
     var isReply = false
     var isDeleting = false
+    /// 待审标记：仅本人可见（服务端只对本人生成 PENDING，展示层再校验归属）
+    var showsPendingBadge = false
     let onReply: (() -> Void)?
     let onDelete: (() -> Void)?
 
@@ -344,6 +346,15 @@ struct CommunityCommentRow: View {
                             .font(AppTheme.fonts.subtext)
                             .monospacedDigit()
                             .foregroundColor(AppTheme.colors.textTertiary)
+                    }
+                    if showsPendingBadge {
+                        Text(L10n.community_activity_pending_review)
+                            .font(AppTheme.fonts.subtext)
+                            .foregroundColor(AppTheme.colors.warning)
+                            .padding(.horizontal, 6)
+                            .padding(.vertical, 2)
+                            .background(AppTheme.colors.warning.opacity(0.12))
+                            .clipShape(RoundedRectangle(cornerRadius: AppTheme.layout.radiusHardSmall, style: .continuous))
                     }
                     Spacer(minLength: 0)
                 }

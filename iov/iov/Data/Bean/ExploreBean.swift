@@ -161,12 +161,14 @@ struct ExploreTargetDTO: Codable {
     var postId: String?
     /// 社群目标标识（GROUP，MKT-CMS 输出 groupId，不输出 refId）
     var groupId: String?
+    /// 活动目标标识（ACTIVITY，MKT-CMS 输出 activityId，不带 revisionId）
+    var activityId: String?
     var url: String?
     var routeCode: String?
     var params: [String: String]?
 
     enum CodingKeys: String, CodingKey {
-        case type, articleId, revisionId, cardId, postId, groupId, url, routeCode, params
+        case type, articleId, revisionId, cardId, postId, groupId, activityId, url, routeCode, params
     }
 
     init(from decoder: Decoder) throws {
@@ -177,6 +179,7 @@ struct ExploreTargetDTO: Codable {
         cardId = try container.decodeIfPresent(String.self, forKey: .cardId)
         postId = try container.decodeIfPresent(String.self, forKey: .postId)
         groupId = try container.decodeIfPresent(String.self, forKey: .groupId)
+        activityId = try container.decodeIfPresent(String.self, forKey: .activityId)
         url = try container.decodeIfPresent(String.self, forKey: .url)
         routeCode = try container.decodeIfPresent(String.self, forKey: .routeCode)
         // 参数必须是字符串键值；非法结构只让目标不可解析，不让整页解析失败
@@ -282,5 +285,54 @@ struct ExploreCommunityGroupPageDTO: Codable {
 
     enum CodingKeys: String, CodingKey {
         case releaseId, componentId, items, total, page, size, hasMore
+    }
+}
+
+// MARK: - 活动详情（IOS-APP-DSN-CR-027）
+
+/// 活动当前发布修订（`data.published` 嵌套对象，MKT-CMS-DSN-CR-008 §21）。
+/// 字段与 CMS `ActivityWebAssembler#revisionView` 一一对应；全部按可选处理。
+struct ExploreActivityPublishedDTO: Codable {
+    var revisionId: String?
+    var revisionNo: Int?
+    var title: String?
+    var summary: String?
+    var regionText: String?
+    /// ISO-8601（CMS `write-dates-as-timestamps: false`），解析走 `TspManager.parseTimestamp`
+    var startAt: String?
+    var endAt: String?
+    var commentable: Bool?
+    var likeable: Bool?
+    var contentType: String?
+    var contentHash: String?
+    var cover: ExploreImageDTO?
+    var images: [ExploreImageDTO]?
+    var imageCount: Int?
+    var imageLayout: String?
+    var body: String?
+
+    enum CodingKeys: String, CodingKey {
+        case revisionId, revisionNo, title, summary, regionText, startAt, endAt
+        case commentable, likeable, contentType, contentHash
+        case cover, images, imageCount, imageLayout, body
+    }
+}
+
+/// 活动详情（`GET /api/mobile/activity/v1/activities/{activityId}`）。
+/// 互动计数由 CMS 批量读取 mkt-comm；不可用时为 nil 且 `interactionsUnavailable=true`，
+/// 客户端不得把 nil 渲染成 0。
+struct ExploreActivityDetailDTO: Codable {
+    var activityId: String?
+    /// UPCOMING / ONGOING / ENDED
+    var phase: String?
+    var published: ExploreActivityPublishedDTO?
+    /// 服务端为 Long；缺失/null 表示互动计数不可用（不得渲染为 0）
+    var likeCount: Int64?
+    var commentCount: Int64?
+    var interactionsUnavailable: Bool?
+
+    enum CodingKeys: String, CodingKey {
+        case activityId, phase, published
+        case likeCount, commentCount, interactionsUnavailable
     }
 }

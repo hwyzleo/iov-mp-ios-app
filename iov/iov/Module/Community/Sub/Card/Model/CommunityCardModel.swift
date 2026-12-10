@@ -109,4 +109,8 @@ extension CommunityCardModel: CommunityCardModelRouterProtocol {
             routerSubject.screen.send(.nativeOrderDetail(orderNo: orderNo))
         }
     }
+
+    func routeToActivity(activityId: String) {
+        routerSubject.screen.send(.activity(activityId: activityId))
+    }
 }

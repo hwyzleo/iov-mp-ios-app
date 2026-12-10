@@ -87,6 +87,24 @@ final class ExploreModelIntentTests: XCTestCase {
 
     // MARK: - 刷新
 
+    func testRefreshReplacesPageWithNewlyPublishedReleaseAndComponents() {
+        loadInitialPage(etag: "e1")
+        XCTAssertEqual(model.page?.components.first?.id, "feed-1")
+
+        service.enqueueChannels(.success([makeChannelState("a")]))
+        service.enqueuePage(.success(.loaded(page: makePageState(channelCode: "a",
+                                                                 releaseId: "release-2",
+                                                                 components: [makeFeedComponentState("feed-9",
+                                                                                                     items: [makeArticleCard("a9")])]),
+                                             etag: nil)))
+        intent.refresh()
+
+        XCTAssertEqual(model.page?.releaseId, "release-2")
+        XCTAssertEqual(model.page?.components.first?.id, "feed-9")
+        XCTAssertEqual(model.page?.components.first?.content, .articleFeed(ExploreArticleFeedComponentViewState(items: [makeArticleCard("a9")], hasMore: false, nextCursor: nil)))
+        XCTAssertFalse(model.isRefreshing)
+    }
+
     func testRefreshFailureKeepsContentAndReportsNonBlockingError() {
         loadInitialPage(etag: "e1")
 

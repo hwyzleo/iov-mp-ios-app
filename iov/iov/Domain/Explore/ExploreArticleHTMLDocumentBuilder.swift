@@ -18,6 +18,15 @@ enum ExploreArticleHTMLDocumentBuilder {
         guard case let .officialHTML(body) = detail.body else {
             return nil
         }
+        return makeDocument(html: body, locale: locale)
+    }
+
+    /// 活动正文（CR-027）：与官方文章共用同一只读文档模板（无脚本、仅 HTTPS 图片）
+    static func makeDocument(html: String, locale: Locale = .current) -> String? {
+        let body = html.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !body.isEmpty else {
+            return nil
+        }
 
         return """
         <!DOCTYPE html>

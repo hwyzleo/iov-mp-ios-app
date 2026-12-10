@@ -31,7 +31,18 @@ struct CommunityCommentViewState: Identifiable, Equatable {
     let replyToUserId: String?
     let likeCount: Int?
     let replyCount: Int
+    /// 审核状态（VISIBLE / PENDING / HIDDEN / DELETED）；活动评论先审后发，PENDING 为本人待审
+    let status: String?
     let createdAt: Date?
+
+    /// 待审标记：服务端只对本人下发 PENDING，展示层仍需校验归属（不向他人暴露审核态）
+    func showsPendingBadge(currentUserId: String?) -> Bool {
+        guard let status = status?.trimmingCharacters(in: .whitespacesAndNewlines).uppercased(),
+              status == "PENDING" else {
+            return false
+        }
+        return canDelete(currentUserId: currentUserId)
+    }
 
     /// 删除入口：仅本人评论（未登录 / 作者缺失一律不展示）
     func canDelete(currentUserId: String?) -> Bool {
@@ -65,6 +76,39 @@ struct CommunityReplyPageViewState: Equatable {
     let page: Int
     let size: Int
     let hasMore: Bool
+}
+
+// MARK: - 互动目标分页与计数（活动评论 / 点赞，CR-027）
+
+/// 按互动目标（`bizType + bizId`）取一级评论的物理分页
+struct CommunityCommentPageViewState: Equatable {
+    let bizType: String
+    let bizId: String
+    let items: [CommunityCommentViewState]
+    let total: Int
+    let page: Int
+    let size: Int
+    let hasMore: Bool
+}
+
+/// 互动目标计数与点赞状态（`GET /interaction/stat`）
+///
+/// `commentable / likeable` 对活动为目标侧缓存快照，可能为 nil（未知）；
+/// 为 nil 时由页面回退 CMS 详情开关，不猜测。
+struct CommunityInteractionStatViewState: Equatable {
+    let bizType: String
+    let bizId: String
+    let likeCount: Int
+    let commentCount: Int
+    let liked: Bool
+    let commentable: Bool?
+    let likeable: Bool?
+}
+
+/// 点赞 / 取消点赞的服务端确认结果
+struct CommunityLikeResultViewState: Equatable {
+    let liked: Bool
+    let likeCount: Int
 }
 
 // MARK: - 社群
