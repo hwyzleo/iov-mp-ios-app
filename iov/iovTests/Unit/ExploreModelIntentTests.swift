@@ -132,6 +132,27 @@ final class ExploreModelIntentTests: XCTestCase {
         XCTAssertFalse(model.isRefreshing)
     }
 
+    /// 下拉头部时间戳由模型驱动：成功（200 / 304）必须更新，失败不得更新。
+    func testLastRefreshedAtTracksSuccessfulRefreshOnly() {
+        loadInitialPage(etag: "e1")
+        guard let loadedAt = model.lastRefreshedAt else {
+            return XCTFail("初始加载成功应记录刷新完成时间")
+        }
+
+        service.enqueueChannels(.success([makeChannelState("a")]))
+        service.enqueuePage(.success(.notModified))
+        intent.refresh()
+        guard let notModifiedAt = model.lastRefreshedAt else {
+            return XCTFail("304 刷新成功应更新刷新完成时间")
+        }
+        XCTAssertGreaterThanOrEqual(notModifiedAt, loadedAt)
+
+        service.enqueueChannels(.success([makeChannelState("a")]))
+        service.enqueuePage(.failure(.network))
+        intent.refresh()
+        XCTAssertEqual(model.lastRefreshedAt, notModifiedAt, "刷新失败不得更新时间戳")
+    }
+
     func testRefreshFallsBackToFirstChannelWhenSelectionDisappears() {
         loadInitialPage(channelCode: "b", etag: "e1")
 

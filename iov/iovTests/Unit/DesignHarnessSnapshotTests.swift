@@ -48,7 +48,11 @@ final class DesignHarnessSnapshotTests: XCTestCase {
     func testRenderExplorePageContent() throws {
         let state = StubCommunityState(page: Self.sampleExplorePage())
         let root = CommunityPage.ContentView(intent: StubCommunityIntent(),
-                                            state: state,
+                                            page: state.page,
+                                            channels: state.channels,
+                                            selectedChannelCode: state.selectedChannelCode,
+                                            loadingMoreComponentIds: state.loadingMoreComponentIds,
+                                            lastRefreshedAt: state.lastRefreshedAt,
                                             isRefreshing: .constant(false))
             .frame(width: 390, height: 1180, alignment: .top)
             .preferredColorScheme(.dark)
@@ -265,6 +269,7 @@ final class StubCommunityState: CommunityModelStateProtocol {
     let contentState: ExploreContentState = .content
     let isRefreshing = false
     let page: ExplorePageViewState?
+    let lastRefreshedAt: Date? = nil
     let presentationError: ExplorePresentationError? = nil
     let loadingMoreComponentIds: Set<String> = []
     let routerSubject = CommunityRouter.Subjects()

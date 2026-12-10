@@ -112,7 +112,7 @@ final class CommunitySourceScanTests: XCTestCase {
 
     func testExplorePageSubtreeIsKeyedByReleaseId() throws {
         let page = try source("iov/Module/Community/Page/CommunityPage.swift")
-        XCTAssertTrue(page.contains(".id(state.page?.releaseId"),
+        XCTAssertTrue(page.contains(".id(page?.releaseId ?? \"explore-empty\")"),
                       "页面子树必须以 releaseId 作为身份，否则刷新后轮播等子视图会复用旧内容")
     }
 
@@ -138,6 +138,42 @@ final class CommunitySourceScanTests: XCTestCase {
         let views = try source("iov/Module/Community/Page/CommunityPage_Community.swift")
         XCTAssertEqual(views.components(separatedBy: "ExploreComponentHeader(title: title)").count - 1, 2,
                        "社区流 / 社群宫格都必须渲染组件标题（为空时不显示）")
+    }
+
+    // MARK: - 探索页内容层只依赖值入参（刷新/分页不重绘缺陷的回归护栏）
+
+    /// SwiftUI 只在子视图入参变化时重绘 body。
+    /// 内容层若持有 `CommunityModelStateProtocol` 引用，模型刷新后入参指针不变 → 内容被跳过重绘，
+    /// 表现为「下拉刷新成功但页面不变」「分页追加后列表不更新」。
+    func testExploreContentViewsTakeValueSnapshotsInsteadOfModelReference() throws {
+        let page = try source("iov/Module/Community/Page/CommunityPage.swift")
+
+        let contentView = try section(of: page,
+                                      from: "struct ContentView: View {",
+                                      to: "struct ChannelBar: View {")
+        XCTAssertFalse(contentView.contains("CommunityModelStateProtocol"),
+                       "ContentView 不得持有模型引用，必须以值入参")
+        XCTAssertTrue(contentView.contains("let page: ExplorePageViewState?"),
+                      "ContentView 必须以页面快照作为入参")
+        XCTAssertTrue(contentView.contains("lastUpdateTime: lastRefreshedAt"),
+                      "下拉头部时间戳必须由模型值驱动")
+
+        let content = try section(of: page,
+                                  from: "struct Content: View {",
+                                  to: "// MARK: - 状态视图")
+        XCTAssertFalse(content.contains("CommunityModelStateProtocol"),
+                       "Content 不得持有模型引用，必须以值入参")
+        XCTAssertTrue(content.contains("let loadingMoreComponentIds: Set<String>"),
+                      "分页加载态必须以值入参，保证追加后重绘")
+    }
+
+    private func section(of text: String, from start: String, to end: String) throws -> String {
+        guard let startRange = text.range(of: start),
+              let endRange = text.range(of: end, range: startRange.upperBound..<text.endIndex) else {
+            throw NSError(domain: "CommunitySourceScanTests", code: 1,
+                          userInfo: [NSLocalizedDescriptionKey: "找不到 \(start) / \(end) 片段"])
+        }
+        return String(text[startRange.lowerBound..<endRange.lowerBound])
     }
 
     // MARK: - 双语文案

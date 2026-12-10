@@ -15,6 +15,8 @@ protocol CommunityModelStateProtocol: AnyObject {
     var contentState: ExploreContentState { get }
     var isRefreshing: Bool { get }
     var page: ExplorePageViewState? { get }
+    /// 最近一次刷新成功完成的时间（下拉头部时间戳由模型驱动，避免视图 onChange 丢失）
+    var lastRefreshedAt: Date? { get }
     var presentationError: ExplorePresentationError? { get }
     var loadingMoreComponentIds: Set<String> { get }
     var routerSubject: CommunityRouter.Subjects { get }

@@ -13,6 +13,9 @@ final class CommunityModel: ObservableObject, CommunityModelStateProtocol {
     @Published private(set) var contentState: ExploreContentState = .loading
     @Published private(set) var isRefreshing = false
     @Published private(set) var page: ExplorePageViewState?
+    /// 最近一次刷新成功完成的时间
+    /// 头部时间戳由模型驱动：视图侧不再依赖 `isRefreshing` 的 onChange（快速响应/滚动追踪下 true→false 会被合并，导致时间戳不更新）。
+    @Published private(set) var lastRefreshedAt: Date?
     @Published private(set) var presentationError: ExplorePresentationError?
     @Published private(set) var loadingMoreComponentIds: Set<String> = []
 
@@ -82,6 +85,7 @@ extension CommunityModel: CommunityModelActionProtocol {
         self.page = page
         selectedChannelCode = page.channelCode
         contentState = page.hasRenderableComponent ? .content : .empty
+        lastRefreshedAt = Date()
         isRefreshing = false
         presentationError = nil
         loadingMoreComponentIds.removeAll()
@@ -89,6 +93,7 @@ extension CommunityModel: CommunityModelActionProtocol {
 
     func applyNotModified() {
         SafeLog.log("explore page not modified: 304, keep release:", page?.releaseId ?? "-")
+        lastRefreshedAt = Date()
         isRefreshing = false
         if page == nil {
             contentState = .empty

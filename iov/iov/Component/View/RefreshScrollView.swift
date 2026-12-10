@@ -57,6 +57,11 @@ struct RefreshScrollView<Content: View>: View {
     var threshold: CGFloat = 70
     @Binding var isRefreshing: Bool // 下拉刷新
     @Binding var isMore: Bool // 加载更多
+    /// 由外部（模型）提供的「最近一次刷新完成时间」。
+    /// 传值后时间戳以它为准：`updateTime` 只靠 `onChange(of: isRefreshing)` 更新，
+    /// 当 true→false 在同一个 SwiftUI 事务内被合并（响应很快 / 滚动追踪模式下通知被延后）时 onChange 不会触发，
+    /// 表现为头部一直显示旧时间。
+    var lastUpdateTime: Date?
     let content: Content
     
     // 下拉刷新出发回调
@@ -64,9 +69,10 @@ struct RefreshScrollView<Content: View>: View {
     // 上拉加载更多
     var moreTrigger: (() -> Void)?
     
-    init(_ threshold: CGFloat = 70, offDown: CGFloat, listH: CGFloat, refreshing: Binding<Bool>, refreshTrigger: @escaping () -> Void, @ViewBuilder content: () -> Content) {
+    init(_ threshold: CGFloat = 70, offDown: CGFloat, listH: CGFloat, refreshing: Binding<Bool>, lastUpdateTime: Date? = nil, refreshTrigger: @escaping () -> Void, @ViewBuilder content: () -> Content) {
         self.threshold = threshold
         self._isRefreshing = refreshing
+        self.lastUpdateTime = lastUpdateTime
         self.content = content()
         self.refreshTrigger = refreshTrigger
         self._isMore = .constant(false)
@@ -74,9 +80,10 @@ struct RefreshScrollView<Content: View>: View {
         self.listH = listH
     }
     
-    init(_ threshold: CGFloat = 70, offDown: CGFloat, listH: CGFloat, refreshing: Binding<Bool>, isMore: Binding<Bool>, refreshTrigger: @escaping () -> Void, moreTrigger: @escaping () -> Void, @ViewBuilder content: () -> Content) {
+    init(_ threshold: CGFloat = 70, offDown: CGFloat, listH: CGFloat, refreshing: Binding<Bool>, isMore: Binding<Bool>, lastUpdateTime: Date? = nil, refreshTrigger: @escaping () -> Void, moreTrigger: @escaping () -> Void, @ViewBuilder content: () -> Content) {
         self.threshold = threshold
         self._isRefreshing = refreshing
+        self.lastUpdateTime = lastUpdateTime
         self.content = content()
         self.refreshTrigger = refreshTrigger
         self.moreTrigger = moreTrigger
@@ -101,7 +108,7 @@ struct RefreshScrollView<Content: View>: View {
                                   loading: self.isRefreshing,
                                   frozen: self.frozen,
                                   rotation: self.rotation,
-                                  updateTime: self.updateTime)
+                                  updateTime: self.lastUpdateTime ?? self.updateTime)
                     
                 }
                 

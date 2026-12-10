@@ -24,7 +24,13 @@ struct CommunityPage: View {
                     .tint(AppTheme.colors.brand)
                     .scaleEffect(1.6)
             case .content:
-                ContentView(intent: intent, state: state, isRefreshing: $isRefreshing)
+                ContentView(intent: intent,
+                            page: state.page,
+                            channels: state.channels,
+                            selectedChannelCode: state.selectedChannelCode,
+                            loadingMoreComponentIds: state.loadingMoreComponentIds,
+                            lastRefreshedAt: state.lastRefreshedAt,
+                            isRefreshing: $isRefreshing)
             case .empty:
                 EmptyStateView(onRefresh: { intent.refresh() })
             case let .error(failure):
@@ -62,7 +68,15 @@ extension CommunityPage {
 
     struct ContentView: View {
         let intent: CommunityIntentProtocol
-        let state: CommunityModelStateProtocol
+        /// 页面快照：内容层只以**值类型**入参，不持有模型引用。
+        /// SwiftUI 仅依赖入参是否变化来决定是否重绘子视图：若传模型引用，模型刷新后入参指针不变，
+        /// 内容层会被跳过重绘（表现为「下拉刷新成功但页面不变」「分页追加后列表不更新」）。
+        let page: ExplorePageViewState?
+        let channels: [ExploreChannelViewState]
+        let selectedChannelCode: String?
+        let loadingMoreComponentIds: Set<String>
+        /// 最近一次刷新完成时间：时间戳由模型驱动，避免依赖 `isRefreshing` 的 onChange 而丢失
+        let lastRefreshedAt: Date?
         @Binding var isRefreshing: Bool
 
         @State private var searchText = ""
@@ -107,21 +121,24 @@ extension CommunityPage {
                 .padding(.top, 8)
                 .padding(.bottom, 12)
 
-                ChannelBar(channels: state.channels,
-                           selectedChannelCode: state.selectedChannelCode,
+                ChannelBar(channels: channels,
+                           selectedChannelCode: selectedChannelCode,
                            onSelect: { intent.selectChannel(code: $0) })
 
-                RefreshScrollView(offDown: CGFloat(state.page?.components.count ?? 0) * 220.0,
+                RefreshScrollView(offDown: CGFloat(page?.components.count ?? 0) * 220.0,
                                   listH: ScreenH - kNavHeight - kBottomSafeHeight - 100,
                                   refreshing: $isRefreshing,
+                                  lastUpdateTime: lastRefreshedAt,
                                   refreshTrigger: {
                                       isRefreshing = false
                                       intent.refresh()
                                   }) {
                     // 发布版本号作为显式视图身份：CMS 重新发布后强制重建整棵页面子树，
                     // 避免 TabView / 轮播等子视图复用旧内容（表现为下拉刷新“数据不变”）。
-                    Content(intent: intent, state: state)
-                        .id(state.page?.releaseId ?? "explore-empty")
+                    Content(intent: intent,
+                            page: page,
+                            loadingMoreComponentIds: loadingMoreComponentIds)
+                        .id(page?.releaseId ?? "explore-empty")
                 }
                 .scrollIndicators(.hidden)
             }
@@ -165,11 +182,13 @@ extension CommunityPage {
 
     struct Content: View {
         let intent: CommunityIntentProtocol
-        let state: CommunityModelStateProtocol
+        /// 与 `ContentView` 同理：页面与加载态全部以值入参，保证模型变更后本视图必然重绘
+        let page: ExplorePageViewState?
+        let loadingMoreComponentIds: Set<String>
 
         var body: some View {
             VStack(spacing: AppTheme.layout.sectionSpacing) {
-                if let page = state.page {
+                if let page {
                     ForEach(page.components) { component in
                         switch component.content {
                         case let .cardGrid(grid):
@@ -186,7 +205,7 @@ extension CommunityPage {
                             CommunityPage.ArticleFeed(
                                 componentId: component.id,
                                 state: feed,
-                                isLoadingMore: state.loadingMoreComponentIds.contains(component.id),
+                                isLoadingMore: loadingMoreComponentIds.contains(component.id),
                                 action: { intent.onTapItem(target: $0) },
                                 loadMore: { intent.loadMore(componentId: component.id) }
                             )
@@ -195,7 +214,7 @@ extension CommunityPage {
                                 componentId: component.id,
                                 title: component.title,
                                 state: feed,
-                                isLoadingMore: state.loadingMoreComponentIds.contains(component.id),
+                                isLoadingMore: loadingMoreComponentIds.contains(component.id),
                                 action: { intent.onTapItem(target: $0) },
                                 loadMore: { intent.loadMore(componentId: component.id) }
                             )
@@ -204,7 +223,7 @@ extension CommunityPage {
                                 componentId: component.id,
                                 title: component.title,
                                 state: group,
-                                isLoadingMore: state.loadingMoreComponentIds.contains(component.id),
+                                isLoadingMore: loadingMoreComponentIds.contains(component.id),
                                 action: { intent.onTapItem(target: $0) },
                                 loadMore: { intent.loadMore(componentId: component.id) }
                             )
@@ -318,26 +337,12 @@ struct CommunityView_Previews: PreviewProvider {
                 )
             ]
         )
-        let state = PreviewCommunityState(page: page)
-        CommunityPage.Content(intent: PreviewCommunityIntent(), state: state)
+        CommunityPage.Content(intent: PreviewCommunityIntent(),
+                              page: page,
+                              loadingMoreComponentIds: [])
             .background(AppTheme.colors.background)
             .previewLayout(.sizeThatFits)
             .preferredColorScheme(.dark)
-    }
-}
-
-private final class PreviewCommunityState: CommunityModelStateProtocol {
-    let channels: [ExploreChannelViewState] = [ExploreChannelViewState(code: "recommend", name: "推荐", sortNo: 1)]
-    let selectedChannelCode: String? = "recommend"
-    let contentState: ExploreContentState = .content
-    let isRefreshing = false
-    let page: ExplorePageViewState?
-    let presentationError: ExplorePresentationError? = nil
-    let loadingMoreComponentIds: Set<String> = []
-    let routerSubject = CommunityRouter.Subjects()
-
-    init(page: ExplorePageViewState?) {
-        self.page = page
     }
 }
 
