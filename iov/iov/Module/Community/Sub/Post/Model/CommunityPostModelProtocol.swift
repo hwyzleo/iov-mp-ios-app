@@ -21,6 +21,12 @@ protocol CommunityPostModelStateProtocol: AnyObject {
     var isSubmitting: Bool { get }
     var deletingCommentIds: Set<String> { get }
     var presentationError: CommunityFailure? { get }
+    /// 帖子删除进行中（CR-032）
+    var isDeletingPost: Bool { get }
+    /// 当前帖子已被作者删除（视图提示后关闭详情页）
+    var didDeletePost: Bool { get }
+    /// 来自编辑 / 转发页返回：需强制重载详情（重新进入待审核）
+    var needsRefreshAfterCompose: Bool { get }
     var routerSubject: CommunityPostRouter.Subjects { get }
 }
 
@@ -43,6 +49,15 @@ protocol CommunityPostModelActionProtocol: MviModelActionProtocol {
 
     func beginDeleteComment(commentId: String)
     func endDeleteComment(commentId: String, removed: Bool)
+
+    // MARK: 作者本人操作（CR-032）
+
+    func beginDeletePost()
+    /// 帖子删除结束（`removed == true` 时置删除成功标记）
+    func endDeletePost(removed: Bool)
+    /// 编辑 / 转发跳转前打标：返回详情页时强制重载一次
+    func markNeedsRefreshAfterCompose()
+    func clearNeedsRefreshAfterCompose()
 
     func setPresentationError(_ failure: CommunityFailure?)
 }

@@ -85,20 +85,45 @@ final class CommunitySourceScanTests: XCTestCase {
         }
     }
 
-    // MARK: - 只读范围
+    // MARK: - 写范围（CR-032 起发帖 / 编辑 / 删除 / 转发与图片上传）
 
-    func testNoInteractionWriteEndpoints() throws {
+    func testPostWriteEndpointsLiveInTspApi() throws {
         let api = try source("iov/Data/Http/TspApi.swift")
         XCTAssertTrue(api.contains("/api/mobile/comm/v1"))
         XCTAssertTrue(api.contains("\"/post/\""))
         XCTAssertTrue(api.contains("/comment"))
         XCTAssertTrue(api.contains("/group/"))
 
+        // 发帖 / 编辑 / 删除 / 转发 + 图片上传端点均集中在 TspApi（页面不得自拼 URL）
+        XCTAssertTrue(api.contains("commPostCreate"))
+        XCTAssertTrue(api.contains("commPostUpdate"))
+        XCTAssertTrue(api.contains("commPostDelete"))
+        XCTAssertTrue(api.contains("commPostRepost"))
+        XCTAssertTrue(api.contains("commImageUploadGenerate"))
+        XCTAssertTrue(api.contains("commImageUploadComplete"))
+        XCTAssertTrue(api.contains("commImagePutBinary"))
+
+        // 本期仍不做收藏 / 关注
         XCTAssertFalse(api.contains("commFavorite"), "本期不做收藏")
         XCTAssertFalse(api.contains("commFollow"), "本期不做关注")
-        XCTAssertFalse(api.contains("commPostCreate"), "本期不做发帖")
         // 点赞由 CR-027（活动详情）引入：`commLike` 的 targetType 由 Activity Intent 常量约束为 ACTIVITY，
         // 帖子 / 社区流不提供点赞入口（见 testNoInteractionEntrypointsInViews）
+    }
+
+    func testComposeEntrypointsGoThroughIntent() throws {
+        let page = try source("iov/Module/Community/Page/CommunityPage.swift")
+        XCTAssertTrue(page.contains("intent.onTapPublish()"), "发布键必须经 Intent 进入发帖页")
+
+        let postView = try source("iov/Module/Community/Sub/Post/View/CommunityPostView.swift")
+        XCTAssertTrue(postView.contains("intent.onTapEdit()"), "编辑入口必须经 Intent")
+        XCTAssertTrue(postView.contains("intent.onTapRepost()"), "转发入口必须经 Intent")
+        XCTAssertTrue(postView.contains("intent.deletePost()"), "删除必须经 Intent")
+        XCTAssertTrue(postView.contains("CommunityAuthorRule.isAuthor"), "作者本人判定必须走唯一入口")
+
+        // 页面不得自己拼发帖 / 上传请求，也不得自己比较 104xxx 业务码
+        let composeView = try source("iov/Module/Community/Sub/Compose/View/CommunityComposeView.swift")
+        XCTAssertFalse(composeView.contains("TspApi."), "Compose 视图不得直接访问网络层")
+        XCTAssertFalse(composeView.contains("\"1040"), "Compose 视图不得比较 104xxx 业务码")
     }
 
     func testNoInteractionEntrypointsInViews() throws {
@@ -111,7 +136,6 @@ final class CommunitySourceScanTests: XCTestCase {
         XCTAssertFalse(views.contains("onTapLike"), "不提供点赞入口")
         XCTAssertFalse(views.contains("onTapFavorite"), "不提供收藏入口")
         XCTAssertFalse(views.contains("onTapFollow"), "不提供关注入口")
-        XCTAssertFalse(views.contains("onCreatePost"), "不提供发帖入口")
     }
 
     // MARK: - 发布版本变化必须重建页面子树

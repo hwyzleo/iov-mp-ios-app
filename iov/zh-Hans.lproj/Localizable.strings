@@ -682,3 +682,34 @@
 "explore_search_empty" = "没有找到相关内容";
 "explore_search_user_unnamed" = "未设置昵称";
 "explore_search_topic_posts" = "%ld 篇帖子";
+
+/* CR-032 探索页发帖（含编辑 / 删除 / 转发 + 图片上传） */
+"community_post_edit" = "编辑";
+"community_post_delete" = "删除";
+"community_post_repost" = "转发";
+"community_post_delete_confirm" = "删除后不可恢复，确定删除这条帖子？";
+"community_post_delete_toast" = "已删除";
+"community_compose_title_create" = "发布动态";
+"community_compose_title_edit" = "编辑动态";
+"community_compose_title_repost" = "转发动态";
+"community_compose_placeholder" = "分享你的想法…";
+"community_compose_repost_placeholder" = "说点什么（可不填）";
+"community_compose_repost_original" = "转发内容";
+"community_compose_repost_no_image" = "转发不支持附加图片";
+"community_compose_counter" = "%ld/%ld";
+"community_compose_images_title" = "图片";
+"community_compose_image_count" = "%ld/%ld 张";
+"community_compose_add_image" = "添加图片";
+"community_compose_image_retry" = "重试";
+"community_compose_uploading" = "上传中";
+"community_compose_image_remove" = "移除图片";
+"community_compose_submit" = "发布";
+"community_compose_submit_edit" = "保存";
+"community_compose_submit_repost" = "转发";
+"community_compose_toast_submitted" = "已提交，待审核";
+"community_compose_toast_updated" = "已更新，待审核";
+"community_compose_error_text_too_long" = "正文最多 500 字";
+"community_compose_error_image_type" = "仅支持 JPEG / PNG / WebP 图片";
+"community_compose_error_image_size" = "单张图片不能超过 10 MB";
+"community_compose_error_image_count" = "最多选择 20 张图片";
+"community_compose_error_image_empty" = "图片内容为空，请重新选择";

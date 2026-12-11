@@ -285,6 +285,33 @@ class NetworkManager {
             }
     }
 
+    /// PUT 并保留状态码 / 响应头（社区帖子编辑，IOS-APP-DSN-CR-032 §40.3）
+    ///
+    /// 与 POST / DELETE 元信息变体同构：缺鉴权头是 HTTP 401，业务失败是 HTTP 200 + 业务码，
+    /// 只能靠状态码区分，因此不能复用不带元信息的 `requestPut`。
+    @discardableResult
+    func requestPutWithMetadata(path: String,
+                                parameters: Parameters?,
+                                headers: HTTPHeaders?,
+                                completion: @escaping (Result<HTTPResponseMetadata, Error>) -> Void) -> DataRequest {
+        logRequest(method: "PUT", url: path)
+        return session.request(path,
+                   method: .put,
+                   parameters: parameters,
+                   encoding: JSONEncoding.default,
+                   headers: headers,
+                   requestModifier: { $0.timeoutInterval = 30 })
+            .responseData(emptyResponseCodes: Set(200...599)) { response in
+                self.logResponse(method: "PUT", url: path, statusCode: response.response?.statusCode)
+                switch response.result {
+                case let .success(data):
+                    completion(.success(self.metadata(from: response.response, data: data)))
+                case let .failure(error):
+                    completion(.failure(self.mappedError(error)))
+                }
+            }
+    }
+
     private func metadata(from response: HTTPURLResponse?, data: Data) -> HTTPResponseMetadata {
         var headerMap: [String: String] = [:]
         if let rawHeaders = response?.allHeaderFields {

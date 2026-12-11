@@ -22,4 +22,6 @@ protocol CommunityIntentProtocol: MviIntentProtocol {
     func dismissPresentationError()
     /// 点击顶部搜索框：进入聚合搜索页（CR-031）
     func onTapSearch()
+    /// 点击右上角「+」发布键：进入发帖页（CR-032）
+    func onTapPublish()
 }

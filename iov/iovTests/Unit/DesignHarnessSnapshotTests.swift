@@ -390,4 +390,5 @@ struct StubCommunityIntent: CommunityIntentProtocol {
     func retryPresentationError() {}
     func dismissPresentationError() {}
     func onTapSearch() {}
+    func onTapPublish() {}
 }

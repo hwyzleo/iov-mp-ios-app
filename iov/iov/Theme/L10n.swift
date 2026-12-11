@@ -212,6 +212,31 @@ struct L10n {
     static let community_image_gallery_hint = LocalizedStringKey("community_image_gallery_hint")
     static let community_image_gallery_close = LocalizedStringKey("community_image_gallery_close")
     static let community_image_gallery_page = LocalizedStringKey("community_image_gallery_page")
+
+    // CR-032 探索页发帖（含编辑 / 删除 / 转发 + 图片上传）
+    static let community_post_edit = LocalizedStringKey("community_post_edit")
+    static let community_post_delete = LocalizedStringKey("community_post_delete")
+    static let community_post_repost = LocalizedStringKey("community_post_repost")
+    static let community_post_delete_confirm = LocalizedStringKey("community_post_delete_confirm")
+    static let community_post_delete_toast = LocalizedStringKey("community_post_delete_toast")
+    static let community_compose_title_create = LocalizedStringKey("community_compose_title_create")
+    static let community_compose_title_edit = LocalizedStringKey("community_compose_title_edit")
+    static let community_compose_title_repost = LocalizedStringKey("community_compose_title_repost")
+    static let community_compose_placeholder = LocalizedStringKey("community_compose_placeholder")
+    static let community_compose_repost_placeholder = LocalizedStringKey("community_compose_repost_placeholder")
+    static let community_compose_repost_original = LocalizedStringKey("community_compose_repost_original")
+    static let community_compose_repost_no_image = LocalizedStringKey("community_compose_repost_no_image")
+    static let community_compose_images_title = LocalizedStringKey("community_compose_images_title")
+    static let community_compose_add_image = LocalizedStringKey("community_compose_add_image")
+    static let community_compose_image_retry = LocalizedStringKey("community_compose_image_retry")
+    static let community_compose_uploading = LocalizedStringKey("community_compose_uploading")
+    static let community_compose_image_remove = LocalizedStringKey("community_compose_image_remove")
+    static let community_compose_submit = LocalizedStringKey("community_compose_submit")
+    static let community_compose_submit_edit = LocalizedStringKey("community_compose_submit_edit")
+    static let community_compose_submit_repost = LocalizedStringKey("community_compose_submit_repost")
+    static let community_compose_toast_submitted = LocalizedStringKey("community_compose_toast_submitted")
+    static let community_compose_toast_updated = LocalizedStringKey("community_compose_toast_updated")
+    static let community_compose_error_text_too_long = LocalizedStringKey("community_compose_error_text_too_long")
 }
 
 

@@ -21,7 +21,13 @@ struct CommunityPostView: View {
     @State private var draft = ""
     @State private var replyTarget: CommunityCommentViewState?
     @State private var pendingDeletion: CommunityCommentViewState?
+    /// 帖子删除二次确认（CR-032）
+    @State private var isConfirmingPostDeletion = false
+    /// 帖子已删除提示（提示约 1 秒后关闭详情页）
+    @State private var showsDeletedToast = false
     @FocusState private var inputFocused: Bool
+
+    @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         ZStack(alignment: .top) {
@@ -52,6 +58,20 @@ struct CommunityPostView: View {
         .animation(.easeInOut(duration: 0.2), value: state.presentationError)
         .background(AppTheme.colors.background)
         .onAppear { intent.viewOnAppear() }
+        .onChange(of: state.didDeletePost) { deleted in
+            guard deleted else { return }
+            withAnimation { showsDeletedToast = true }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
+                dismiss()
+            }
+        }
+        .overlay(alignment: .bottom) {
+            if showsDeletedToast {
+                CommunityToastView(message: L10n.community_post_delete_toast)
+                    .padding(.bottom, 96)
+                    .transition(.opacity)
+            }
+        }
         .onChange(of: state.isSubmitting) { submitting in
             guard !submitting, state.presentationError == nil else { return }
             // 提交成功：清空草稿与回复目标
@@ -87,6 +107,8 @@ struct CommunityPostView: View {
                     CommunityPostDetailHeader(post: detail.post,
                                               accessibilityLabel: detail.post.content)
 
+                    postActions(detail.post)
+
                     if let groupId = detail.post.groupId {
                         groupChip(groupId)
                     }
@@ -102,6 +124,74 @@ struct CommunityPostView: View {
             inputBar
         }
         .appScreenBackground()
+    }
+
+    /// 作者本人操作区（CR-032）：转发对所有人可见，编辑 / 删除仅作者本人
+    private func postActions(_ post: ExplorePostItemViewState) -> some View {
+        let currentUserId = UserManager.getUser()?.userId
+        let isAuthor = CommunityAuthorRule.isAuthor(postUserId: post.userId, currentUserId: currentUserId)
+        return HStack(spacing: 10) {
+            actionButton(title: L10n.community_post_repost,
+                         icon: "arrow.2.squarepath",
+                         tint: AppTheme.colors.brand) {
+                login.requireLogin { intent.onTapRepost() }
+            }
+
+            if isAuthor {
+                actionButton(title: L10n.community_post_edit,
+                             icon: "square.and.pencil",
+                             tint: AppTheme.colors.textPrimary) {
+                    login.requireLogin { intent.onTapEdit() }
+                }
+
+                if state.isDeletingPost {
+                    ProgressView()
+                        .progressViewStyle(.circular)
+                        .tint(AppTheme.colors.danger)
+                        .frame(height: 32)
+                        .padding(.horizontal, 12)
+                } else {
+                    actionButton(title: L10n.community_post_delete,
+                                 icon: "trash",
+                                 tint: AppTheme.colors.danger) {
+                        isConfirmingPostDeletion = true
+                    }
+                }
+            }
+
+            Spacer(minLength: 0)
+        }
+        .alert(isPresented: $isConfirmingPostDeletion) {
+            Alert(title: Text(L10n.community_post_delete_confirm),
+                  primaryButton: .destructive(Text(L10n.community_post_delete)) {
+                      login.requireLogin { intent.deletePost() }
+                  },
+                  secondaryButton: .cancel(Text(L10n.cancel)))
+        }
+        .padding(.top, 4)
+    }
+
+    private func actionButton(title: LocalizedStringKey,
+                              icon: String,
+                              tint: Color,
+                              action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 6) {
+                AppIcon(systemName: icon, size: 14, tint: tint)
+                Text(title)
+                    .font(AppTheme.fonts.subtext.weight(.semibold))
+                    .foregroundColor(tint)
+            }
+            .padding(.horizontal, 12)
+            .padding(.vertical, 8)
+            .background(AppTheme.colors.surface2)
+            .clipShape(RoundedRectangle(cornerRadius: AppTheme.layout.radiusBadge, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: AppTheme.layout.radiusBadge, style: .continuous)
+                    .strokeBorder(AppTheme.colors.border, lineWidth: AppTheme.layout.borderWidth)
+            )
+        }
+        .buttonStyle(.plain)
     }
 
     private func groupChip(_ groupId: String) -> some View {

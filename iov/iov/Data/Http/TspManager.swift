@@ -330,6 +330,36 @@ class TspManager {
         }
     }
 
+    /// PUT 并保留 HTTP 状态与响应头（社区帖子编辑，IOS-APP-DSN-CR-032 §40.3）
+    static func requestPutWithMetadata<T: Codable>(path: String,
+                                                   parameters: Parameters,
+                                                   completion: @escaping (Result<MetadataEnvelope<T>, Error>) -> Void) {
+        ensureTokenValid { result in
+            switch result {
+            case let .failure(error):
+                completion(.failure(error))
+            case .success:
+                SafeLog.log("request put tsp:", path, SafeLog.redacted(parameters: parameters), SafeLog.redacted(headers: tspHeaders))
+                networkManagerProvider().requestPutWithMetadata(path: AppGlobalState.shared.tspUrl + path,
+                                                                parameters: parameters,
+                                                                headers: tspHeaders) { requestResult in
+                    switch requestResult {
+                    case let .failure(error):
+                        completion(.failure(error))
+                    case let .success(metadata):
+                        let parsed: Result<TspResponse<T>, Error> = parseData(metadata.data)
+                        switch parsed {
+                        case let .success(response):
+                            completion(.success(MetadataEnvelope(response: response, metadata: metadata)))
+                        case let .failure(error):
+                            completion(.failure(error))
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     // json -> model
     static func parseData<T: Decodable>(_ data: Data, logResponseBody: Bool = true) -> Result<T, Error> {        let decoder = makeDecoder()
 

@@ -319,6 +319,182 @@ final class RealCommunityService: CommunityServiceProtocol {
         }
     }
 
+    // MARK: - 发帖 / 编辑 / 删除 / 转发（CR-032）
+
+    func createPost(content: String?,
+                    images: [String],
+                    completion: @escaping (Result<ExplorePostItemViewState, CommunityFailure>) -> Void) {
+        // 正文空且无图本地拦截，不发请求（服务端 104004 兜底）；正文超长同样不发请求（104003）
+        guard let payload = Self.normalizedPostPayload(content: content, images: images) else {
+            completion(.failure(.invalidArgument))
+            return
+        }
+        api.commPostCreate(content: payload.content, images: payload.images) { result in
+            Self.handlePostResult(result, completion: completion)
+        }
+    }
+
+    func updatePost(postId: String,
+                    content: String?,
+                    images: [String],
+                    completion: @escaping (Result<ExplorePostItemViewState, CommunityFailure>) -> Void) {
+        guard let postId = normalized(postId) else {
+            completion(.failure(.invalidArgument))
+            return
+        }
+        guard let payload = Self.normalizedPostPayload(content: content, images: images) else {
+            completion(.failure(.invalidArgument))
+            return
+        }
+        api.commPostUpdate(postId: postId, content: payload.content, images: payload.images) { result in
+            Self.handlePostResult(result, completion: completion)
+        }
+    }
+
+    func deletePost(postId: String,
+                    completion: @escaping (Result<Void, CommunityFailure>) -> Void) {
+        guard let postId = normalized(postId) else {
+            completion(.failure(.invalidArgument))
+            return
+        }
+        api.commPostDelete(postId: postId) { result in
+            switch result {
+            case let .success(payload):
+                if let failure = Self.envelopeFailure(payload.metadata.statusCode,
+                                                      payload.response.code,
+                                                      hasData: true) {
+                    completion(.failure(failure))
+                    return
+                }
+                completion(.success(()))
+            case let .failure(error):
+                completion(.failure(CommunityFailure.from(error: error)))
+            }
+        }
+    }
+
+    func repostPost(postId: String,
+                    content: String?,
+                    completion: @escaping (Result<ExplorePostItemViewState, CommunityFailure>) -> Void) {
+        guard let postId = normalized(postId) else {
+            completion(.failure(.invalidArgument))
+            return
+        }
+        let trimmed = content?.trimmingCharacters(in: .whitespacesAndNewlines)
+        let payload = (trimmed?.isEmpty ?? true) ? nil : trimmed
+        if let payload = payload, payload.count > CommunityComposeRules.maxContentLength {
+            completion(.failure(.invalidArgument))
+            return
+        }
+        api.commPostRepost(postId: postId, content: payload) { result in
+            Self.handlePostResult(result, completion: completion)
+        }
+    }
+
+    // MARK: - 图片上传（CR-032）
+
+    func requestImageUpload(filename: String,
+                            contentType: String,
+                            size: Int64,
+                            completion: @escaping (Result<CommunityImageUploadTaskViewState, CommunityFailure>) -> Void) {
+        guard let filename = normalized(filename) else {
+            completion(.failure(.invalidArgument))
+            return
+        }
+        let type = contentType.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        guard CommunityComposeRules.allowedImageContentTypes.contains(type),
+              size > 0,
+              size <= CommunityComposeRules.maxImageBytes else {
+            completion(.failure(.invalidArgument))
+            return
+        }
+        api.commImageUploadGenerate(originalFilename: filename,
+                                    contentType: type,
+                                    size: size) { result in
+            switch result {
+            case let .success(payload):
+                if let failure = Self.envelopeFailure(payload.metadata.statusCode,
+                                                      payload.response.code,
+                                                      hasData: payload.response.data != nil) {
+                    completion(.failure(failure))
+                    return
+                }
+                guard let dto = payload.response.data,
+                      let task = Self.uploadTask(from: dto) else {
+                    completion(.failure(.invalidResponse))
+                    return
+                }
+                completion(.success(task))
+            case let .failure(error):
+                completion(.failure(CommunityFailure.from(error: error)))
+            }
+        }
+    }
+
+    func uploadImageBinary(task: CommunityImageUploadTaskViewState,
+                           data: Data,
+                           completion: @escaping (Result<Void, CommunityFailure>) -> Void) {
+        guard !data.isEmpty else {
+            completion(.failure(.invalidArgument))
+            return
+        }
+        api.commImagePutBinary(url: task.uploadURL.absoluteString,
+                               data: data,
+                               contentType: task.contentType) { result in
+            switch result {
+            case let .success(status):
+                if (200...299).contains(status) {
+                    completion(.success(()))
+                    return
+                }
+                // COS / OSS 拒绝不是会话失效：不引导登录，按失败可重试处理
+                if status == 429 {
+                    completion(.failure(.rateLimited))
+                } else if (500...599).contains(status) {
+                    completion(.failure(.serviceUnavailable))
+                } else {
+                    completion(.failure(.invalidResponse))
+                }
+            case .failure:
+                completion(.failure(.network))
+            }
+        }
+    }
+
+    func completeImageUpload(objectId: String,
+                             completion: @escaping (Result<CommunityImageUploadResultViewState, CommunityFailure>) -> Void) {
+        guard let objectId = normalized(objectId) else {
+            completion(.failure(.invalidArgument))
+            return
+        }
+        api.commImageUploadComplete(objectId: objectId) { result in
+            switch result {
+            case let .success(payload):
+                if let failure = Self.envelopeFailure(payload.metadata.statusCode,
+                                                      payload.response.code,
+                                                      hasData: payload.response.data != nil) {
+                    completion(.failure(failure))
+                    return
+                }
+                guard let dto = payload.response.data,
+                      let accessURL = Self.validRemoteURL(dto.accessUrl) else {
+                    completion(.failure(.invalidResponse))
+                    return
+                }
+                completion(.success(CommunityImageUploadResultViewState(
+                    objectId: dto.objectId.isEmpty ? objectId : dto.objectId,
+                    objectKey: dto.objectKey,
+                    accessURL: accessURL,
+                    contentType: dto.contentType,
+                    size: dto.size.flatMap { $0 > Int64(Int.max) ? Int.max : Int($0) },
+                    status: dto.status
+                )))
+            case let .failure(error):
+                completion(.failure(CommunityFailure.from(error: error)))
+            }
+        }
+    }
+
     // MARK: - Helpers
 
     /// 点赞 / 取消点赞共用结果处理：服务端返回 `{liked, likeCount}`，不在本地推算
@@ -350,6 +526,77 @@ final class RealCommunityService: CommunityServiceProtocol {
         case let .failure(error):
             completion(.failure(CommunityFailure.from(error: error)))
         }
+    }
+
+    /// 发帖 / 编辑 / 转发共用结果处理：响应复用 `CommPostDTO`，映射为帖子卡片状态
+    private static func handlePostResult(_ result: Result<TspManager.MetadataEnvelope<CommPostDTO>, Error>,
+                                         completion: @escaping (Result<ExplorePostItemViewState, CommunityFailure>) -> Void) {
+        switch result {
+        case let .success(payload):
+            if let failure = envelopeFailure(payload.metadata.statusCode,
+                                             payload.response.code,
+                                             hasData: payload.response.data != nil) {
+                completion(.failure(failure))
+                return
+            }
+            guard let dto = payload.response.data,
+                  let post = CommunityViewStateMapper.mapPost(dto) else {
+                completion(.failure(.invalidResponse))
+                return
+            }
+            completion(.success(post))
+        case let .failure(error):
+            completion(.failure(CommunityFailure.from(error: error)))
+        }
+    }
+
+    /// 发帖 / 编辑请求体归一：正文去空白且空串即 nil；图片去空白 / 去非法 / 去重并保留顺序；
+    /// 正文与图片全空 → nil（本地拦截，服务端 104004 兜底）；正文超 500 字 → nil（104003 兜底）。
+    private static func normalizedPostPayload(content: String?,
+                                              images: [String]) -> (content: String?, images: [String])? {
+        let trimmed = content?.trimmingCharacters(in: .whitespacesAndNewlines)
+        let normalizedContent = (trimmed?.isEmpty ?? true) ? nil : trimmed
+        if let normalizedContent = normalizedContent,
+           normalizedContent.count > CommunityComposeRules.maxContentLength {
+            return nil
+        }
+        var seen = Set<String>()
+        var normalizedImages: [String] = []
+        for raw in images {
+            let value = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard validRemoteURL(value) != nil, !seen.contains(value) else { continue }
+            seen.insert(value)
+            normalizedImages.append(value)
+        }
+        guard normalizedContent != nil || !normalizedImages.isEmpty else { return nil }
+        return (normalizedContent, normalizedImages)
+    }
+
+    /// 预签名上传凭证严格校验（方法 / 绝对地址 / 过期时间），避免用失效凭证直传
+    private static func uploadTask(from dto: CommImageUploadTaskDTO) -> CommunityImageUploadTaskViewState? {
+        guard dto.isValid, let uploadURL = validRemoteURL(dto.uploadUrl) else { return nil }
+        let method = (dto.httpMethod ?? "PUT").trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
+        guard method == "PUT" else { return nil }
+        var expiresAt: Date?
+        if let raw = dto.expiresAt {
+            let date = Date(timeIntervalSince1970: TimeInterval(raw) / 1000.0)
+            guard date > Date() else { return nil }
+            expiresAt = date
+        }
+        let contentType = (dto.contentType ?? "").trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        guard CommunityComposeRules.allowedImageContentTypes.contains(contentType) else { return nil }
+        return CommunityImageUploadTaskViewState(objectId: dto.objectId,
+                                                 objectKey: dto.objectKey,
+                                                 uploadURL: uploadURL,
+                                                 httpMethod: method,
+                                                 contentType: contentType,
+                                                 expiresAt: expiresAt)
+    }
+
+    /// 仅接受绝对 http(s) 地址（预签名地址与 accessUrl 均为绝对地址）
+    private static func validRemoteURL(_ text: String?) -> URL? {
+        guard let raw = text?.trimmingCharacters(in: .whitespacesAndNewlines), !raw.isEmpty else { return nil }
+        return CommunityViewStateMapper.validRemoteURL(raw)
     }
 
     /// 包络判定：返回 nil 表示成功；返回 failure 时调用方不得消费 data

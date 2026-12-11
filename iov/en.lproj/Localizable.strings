@@ -682,3 +682,34 @@
 "explore_search_empty" = "No related results found";
 "explore_search_user_unnamed" = "Unnamed user";
 "explore_search_topic_posts" = "%ld posts";
+
+/* CR-032 Explore publishing (with edit / delete / repost + image upload) */
+"community_post_edit" = "Edit";
+"community_post_delete" = "Delete";
+"community_post_repost" = "Repost";
+"community_post_delete_confirm" = "This cannot be undone. Delete this post?";
+"community_post_delete_toast" = "Deleted";
+"community_compose_title_create" = "New post";
+"community_compose_title_edit" = "Edit post";
+"community_compose_title_repost" = "Repost";
+"community_compose_placeholder" = "Share your thoughts…";
+"community_compose_repost_placeholder" = "Add a comment (optional)";
+"community_compose_repost_original" = "Original post";
+"community_compose_repost_no_image" = "Reposts do not support images";
+"community_compose_counter" = "%ld/%ld";
+"community_compose_images_title" = "Images";
+"community_compose_image_count" = "%ld/%ld";
+"community_compose_add_image" = "Add image";
+"community_compose_image_retry" = "Retry";
+"community_compose_uploading" = "Uploading";
+"community_compose_image_remove" = "Remove image";
+"community_compose_submit" = "Publish";
+"community_compose_submit_edit" = "Save";
+"community_compose_submit_repost" = "Repost";
+"community_compose_toast_submitted" = "Submitted for review";
+"community_compose_toast_updated" = "Updated for review";
+"community_compose_error_text_too_long" = "Up to 500 characters";
+"community_compose_error_image_type" = "Only JPEG / PNG / WebP images are supported";
+"community_compose_error_image_size" = "Each image must be 10 MB or smaller";
+"community_compose_error_image_count" = "Up to 20 images";
+"community_compose_error_image_empty" = "The image is empty, please choose another one";

@@ -24,4 +24,10 @@ protocol CommunityPostIntentProtocol: MviIntentProtocol {
     func onTapGroup(groupId: String)
     /// 关闭非阻塞错误
     func dismissPresentationError()
+    /// 转发当前帖子（CR-032，视图层做登录门禁）
+    func onTapRepost()
+    /// 编辑当前帖子（CR-032，仅作者本人入口可见）
+    func onTapEdit()
+    /// 删除当前帖子（作者本人，CR-032，视图层二次确认后调用）
+    func deletePost()
 }

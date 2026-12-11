@@ -15,6 +15,9 @@ struct CommunityPage: View {
 
     @State private var isRefreshing = false
 
+    /// 发帖登录门禁：未登录先登录，登录成功后自动续跑一次（CR-032）
+    @StateObject private var login = CommunityLoginCoordinator()
+
     var body: some View {
         ZStack(alignment: .top) {
             if state.channels.isEmpty {
@@ -33,7 +36,8 @@ struct CommunityPage: View {
                                 contentState: state.contentState,
                                 loadingMoreComponentIds: state.loadingMoreComponentIds,
                                 lastRefreshedAt: state.lastRefreshedAt,
-                                isRefreshing: $isRefreshing)
+                                isRefreshing: $isRefreshing,
+                                onTapPublish: requestPublish)
                 case .empty:
                     EmptyStateView(onRefresh: { intent.refresh() })
                 case let .error(failure):
@@ -49,7 +53,8 @@ struct CommunityPage: View {
                             contentState: state.contentState,
                             loadingMoreComponentIds: state.loadingMoreComponentIds,
                             lastRefreshedAt: state.lastRefreshedAt,
-                            isRefreshing: $isRefreshing)
+                            isRefreshing: $isRefreshing,
+                            onTapPublish: requestPublish)
             }
 
             if let error = state.presentationError {
@@ -70,10 +75,22 @@ struct CommunityPage: View {
         .onAppear {
             intent.viewOnAppear()
         }
+        .fullScreenCover(isPresented: $login.showLogin, onDismiss: {
+            login.handleLoginDismissed()
+        }) {
+            LoginPage.buildMobileLogin()
+        }
         .modifier(CommunityRouter(
             subjects: state.routerSubject,
             intent: intent
         ))
+    }
+
+    /// 发布键：需登录；未登录先登录、成功后自动续跑一次（CR-032 §40.7）
+    private func requestPublish() {
+        login.requireLogin {
+            intent.onTapPublish()
+        }
     }
 }
 
@@ -95,6 +112,8 @@ extension CommunityPage {
         /// 最近一次刷新完成时间：时间戳由模型驱动，避免依赖 `isRefreshing` 的 onChange 而丢失
         let lastRefreshedAt: Date?
         @Binding var isRefreshing: Bool
+        /// 点击右上角「+」发布键（登录门禁由外层承担，CR-032）
+        var onTapPublish: () -> Void = {}
 
         var body: some View {
             VStack(spacing: 0) {
@@ -125,7 +144,7 @@ extension CommunityPage {
                     .accessibilityAddTraits(.isButton)
                     .accessibilityLabel(Text(LocalizedStringKey("search_explore_placeholder")))
 
-                    Button(action: { /* 发布逻辑不在本 CR 范围 */ }) {
+                    Button(action: { onTapPublish() }) {
                         AppIcon(systemName: "plus", size: 20, tint: AppTheme.colors.brand)
                             .frame(width: 44, height: 44)
                             .background(AppTheme.colors.surface2)
@@ -432,6 +451,7 @@ private final class PreviewCommunityIntent: CommunityIntentProtocol {
     func retryPresentationError() {}
     func dismissPresentationError() {}
     func onTapSearch() {}
+    func onTapPublish() {}
 }
 #endif
 

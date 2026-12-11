@@ -1,0 +1,185 @@
+//
+//  CommunityComposeModel.swift
+//  iov
+//
+//  Created by CR IOS-APP-DSN-CR-032 on 2026/12/11.
+//
+
+import SwiftUI
+
+final class CommunityComposeModel: ObservableObject, CommunityComposeModelStateProtocol {
+
+    let mode: CommunityComposeMode
+
+    @Published private(set) var contentState: CommunityComposeTypes.Model.ContentState
+    @Published private(set) var text: String = ""
+    @Published private(set) var images: [CommunityComposeImageViewState] = []
+    @Published private(set) var originalPost: ExplorePostItemViewState?
+    @Published private(set) var isSubmitting = false
+    @Published private(set) var imageRejection: CommunityComposeImageRejection?
+    @Published private(set) var presentationError: CommunityFailure?
+    @Published private(set) var toast: CommunityComposeTypes.Model.Toast?
+    @Published private(set) var isLoadingOriginalPost = false
+
+    let routerSubject = CommunityComposeRouter.Subjects()
+
+    /// 已预填过原帖：重复进入（视图重建）不再覆盖用户输入
+    private var didPrefill = false
+
+    init(mode: CommunityComposeMode) {
+        self.mode = mode
+        // 发帖模式无预填，直接进入可编辑态
+        self.contentState = mode.isCreate ? .content : .loading
+        self.isLoadingOriginalPost = !mode.isCreate
+    }
+
+    /// 规则唯一入口：正文 / 图片 / 提交态联合判定
+    var canSubmit: Bool {
+        return CommunityComposeRules.canSubmit(mode: mode,
+                                               text: text,
+                                               images: images,
+                                               isSubmitting: isSubmitting)
+    }
+
+    var remainingImageSlots: Int {
+        return CommunityComposeRules.remainingImageSlots(currentImageCount: images.count)
+    }
+}
+
+// MARK: - Action Protocol
+
+extension CommunityComposeModel: CommunityComposeModelActionProtocol {
+
+    func displayLoading() {
+        isLoadingOriginalPost = true
+        if originalPost == nil {
+            contentState = .loading
+        }
+    }
+
+    func displayError(text: String) {
+        displayLoadError(.unknown)
+    }
+
+    func updateText(_ text: String) {
+        self.text = text
+    }
+
+    func applyOriginalPost(_ post: ExplorePostItemViewState) {
+        originalPost = post
+        isLoadingOriginalPost = false
+        contentState = .content
+        presentationError = nil
+        prefetchIfNeeded(post)
+    }
+
+    func displayLoadError(_ failure: CommunityFailure) {
+        isLoadingOriginalPost = false
+        if originalPost == nil {
+            contentState = .error(failure)
+        } else {
+            presentationError = failure
+        }
+    }
+
+    func appendImages(_ images: [CommunityComposeImageViewState]) {
+        guard !images.isEmpty else { return }
+        let accepted = Array(images.prefix(remainingImageSlots))
+        self.images.append(contentsOf: accepted)
+        imageRejection = nil
+    }
+
+    func removeImage(id: String) {
+        images.removeAll { $0.id == id }
+    }
+
+    func beginImageUpload(id: String) {
+        updateImage(id: id) { image in
+            image.state = .uploading
+        }
+        presentationError = nil
+    }
+
+    func applyImageUploaded(id: String, accessURL: URL) {
+        updateImage(id: id) { image in
+            image.state = .uploaded(accessURL: accessURL)
+        }
+    }
+
+    func failImageUpload(id: String, failure: CommunityFailure) {
+        updateImage(id: id) { image in
+            image.state = .failed(failure)
+        }
+    }
+
+    func displayImageRejection(_ rejection: CommunityComposeImageRejection) {
+        imageRejection = rejection
+    }
+
+    func dismissImageRejection() {
+        imageRejection = nil
+    }
+
+    func beginSubmit() {
+        isSubmitting = true
+        presentationError = nil
+    }
+
+    func endSubmit() {
+        isSubmitting = false
+    }
+
+    func displaySubmitted(mode: CommunityComposeMode) {
+        isSubmitting = false
+        presentationError = nil
+        toast = mode.isEdit ? .updatedPending : .submittedPending
+    }
+
+    func displaySubmitError(_ failure: CommunityFailure) {
+        isSubmitting = false
+        presentationError = failure
+    }
+
+    func setPresentationError(_ failure: CommunityFailure?) {
+        presentationError = failure
+    }
+
+    func clearToast() {
+        toast = nil
+    }
+
+    // MARK: - Private
+
+    /// 编辑模式预填正文与原图（原图已是服务端 `accessUrl`，无需重新上传）
+    private func prefetchIfNeeded(_ post: ExplorePostItemViewState) {
+        guard mode.isEdit, !didPrefill else { return }
+        didPrefill = true
+        if text.isEmpty, let content = post.content {
+            text = content
+        }
+        guard images.isEmpty else { return }
+        images = post.images.compactMap { image in
+            guard let url = image.url else { return nil }
+            return CommunityComposeImageViewState(id: "prefill-\(images.count)-\(url.absoluteString)",
+                                                 data: Data(),
+                                                 filename: url.lastPathComponent,
+                                                 contentType: "",
+                                                 state: .uploaded(accessURL: url))
+        }
+    }
+
+    private func updateImage(id: String, mutate: (inout CommunityComposeImageViewState) -> Void) {
+        guard let index = images.firstIndex(where: { $0.id == id }) else { return }
+        var image = images[index]
+        mutate(&image)
+        images[index] = image
+    }
+}
+
+// MARK: - Route
+
+extension CommunityComposeModel: CommunityComposeModelRouterProtocol {
+    func closeScreen() {
+        routerSubject.close.send(())
+    }
+}

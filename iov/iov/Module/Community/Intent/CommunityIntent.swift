@@ -148,6 +148,11 @@ extension CommunityIntent: CommunityIntentProtocol {
     func onTapSearch() {
         modelRouter?.routeToSearch()
     }
+
+    /// 点击右上角「+」发布键：进入发帖页（CR-032；登录门禁由视图层承担）
+    func onTapPublish() {
+        modelRouter?.routeToCompose()
+    }
 }
 
 // MARK: - Private

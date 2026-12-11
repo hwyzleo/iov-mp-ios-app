@@ -65,4 +65,6 @@ protocol CommunityModelRouterProtocol: MviModelRouterProtocol {
     func routeToActivity(activityId: String)
     /// 聚合搜索页（CR-031）
     func routeToSearch()
+    /// 发帖页（CR-032）
+    func routeToCompose()
 }

@@ -73,4 +73,46 @@ protocol CommunityServiceProtocol {
     func unlike(targetType: String,
                 targetId: String,
                 completion: @escaping (Result<CommunityLikeResultViewState, CommunityFailure>) -> Void)
+
+    // MARK: - 发帖 / 编辑 / 删除 / 转发（IOS-APP-DSN-CR-032 §40.4）
+    //
+    // 发帖 / 编辑 / 删除 / 转发均需登录（登录门禁由视图层 `CommunityLoginCoordinator` 承担）；
+    // 响应复用既有 `CommPostDTO`，经 `CommunityViewStateMapper` 映射为帖子卡片状态。
+
+    /// 发帖（正文与图片不能同时为空；成功后进入待审核，不立即出现在信息流）
+    func createPost(content: String?,
+                    images: [String],
+                    completion: @escaping (Result<ExplorePostItemViewState, CommunityFailure>) -> Void)
+
+    /// 编辑自己的帖子（重新进入待审核）
+    func updatePost(postId: String,
+                    content: String?,
+                    images: [String],
+                    completion: @escaping (Result<ExplorePostItemViewState, CommunityFailure>) -> Void)
+
+    /// 删除自己的帖子
+    func deletePost(postId: String,
+                    completion: @escaping (Result<Void, CommunityFailure>) -> Void)
+
+    /// 转发帖子（附言可空、不传图片）
+    func repostPost(postId: String,
+                    content: String?,
+                    completion: @escaping (Result<ExplorePostItemViewState, CommunityFailure>) -> Void)
+
+    // MARK: - 图片上传（预签名直传，IOS-APP-DSN-CR-032 §40.4 / §40.8）
+
+    /// 申请图片上传（返回预签名 PUT 凭证，响应严格校验方法 / 地址 / 过期时间）
+    func requestImageUpload(filename: String,
+                            contentType: String,
+                            size: Int64,
+                            completion: @escaping (Result<CommunityImageUploadTaskViewState, CommunityFailure>) -> Void)
+
+    /// 预签名地址直传（不经 `TspManager`、不带业务凭证头）
+    func uploadImageBinary(task: CommunityImageUploadTaskViewState,
+                           data: Data,
+                           completion: @escaping (Result<Void, CommunityFailure>) -> Void)
+
+    /// 完成图片上传确认（返回可访问地址 `accessUrl`）
+    func completeImageUpload(objectId: String,
+                             completion: @escaping (Result<CommunityImageUploadResultViewState, CommunityFailure>) -> Void)
 }

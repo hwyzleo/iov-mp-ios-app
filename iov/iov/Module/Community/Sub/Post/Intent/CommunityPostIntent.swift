@@ -32,6 +32,12 @@ final class CommunityPostIntent: MviIntentProtocol {
     }
 
     func viewOnAppear() {
+        // 从编辑 / 转发页返回：强制重载一次详情（帖子重新进入待审核，服务端状态已变）
+        if modelState?.needsRefreshAfterCompose ?? false {
+            modelAction?.clearNeedsRefreshAfterCompose()
+            loadDetail()
+            return
+        }
         guard modelState?.detail == nil, !isDetailLoading else { return }
         loadDetail()
     }
@@ -116,6 +122,38 @@ extension CommunityPostIntent: CommunityPostIntentProtocol {
 
     func onTapGroup(groupId: String) {
         modelRouter?.routeToGroup(groupId: groupId)
+    }
+
+    // MARK: 作者本人操作（CR-032）
+
+    func onTapEdit() {
+        guard let post = modelState?.detail?.post else { return }
+        modelAction?.markNeedsRefreshAfterCompose()
+        modelRouter?.routeToEdit(postId: post.postId)
+    }
+
+    func onTapRepost() {
+        guard let post = modelState?.detail?.post else { return }
+        modelAction?.markNeedsRefreshAfterCompose()
+        modelRouter?.routeToRepost(postId: post.postId)
+    }
+
+    func deletePost() {
+        guard let post = modelState?.detail?.post else { return }
+        guard !(modelState?.isDeletingPost ?? false) else { return }
+        modelAction?.beginDeletePost()
+        service.deletePost(postId: post.postId) { [weak self] result in
+            guard let self = self else { return }
+            self.onMain {
+                switch result {
+                case .success:
+                    self.modelAction?.endDeletePost(removed: true)
+                case let .failure(failure):
+                    self.modelAction?.endDeletePost(removed: false)
+                    self.handleFailure(failure)
+                }
+            }
+        }
     }
 }
 

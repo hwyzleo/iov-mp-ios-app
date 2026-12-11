@@ -385,4 +385,8 @@ extension CommunityModel: CommunityModelRouterProtocol {
     func routeToSearch() {
         routerSubject.screen.send(.search)
     }
+
+    func routeToCompose() {
+        routerSubject.screen.send(.compose)
+    }
 }

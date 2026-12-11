@@ -1411,6 +1411,105 @@ class TspApi {
         TspManager.requestDeleteWithMetadata(path: path, parameters: [:], completion: completion)
     }
 
+    // MARK: - 社区帖子写操作与图片上传（IOS-APP-DSN-CR-032 §40.3）
+    //
+    // 契约（相对 `/api/mobile/comm/v1`，均需登录）：
+    //   POST   /post                            发帖（进入待审核）
+    //   PUT    /post/{postId}                   编辑（重新进入待审核）
+    //   DELETE /post/{postId}                   删除（仅作者）
+    //   POST   /post/{postId}/repost            转发（附言可空）
+    //   POST   /image/uploads                   申请图片预签名直传
+    //   PUT    <uploadUrl>                      直传二进制（不经 TspManager、无鉴权头）
+    //   POST   /image/uploads/{objectId}/complete 完成确认取 accessUrl
+    //
+    // 全部保留 HTTP 状态码：缺鉴权头是 HTTP 401，业务失败是 HTTP 200 + 业务码（104xxx）。
+
+    /// 发帖（`content` 可空：仅图片）
+    static func commPostCreate(content: String?,
+                               images: [String],
+                               completion: @escaping (Result<TspManager.MetadataEnvelope<CommPostDTO>, Error>) -> Void) {
+        TspManager.requestPostWithMetadata(path: commBasePath + "/post",
+                                           parameters: postBody(content: content, images: images),
+                                           completion: completion)
+    }
+
+    /// 编辑帖子（重新进入待审核）
+    static func commPostUpdate(postId: String,
+                               content: String?,
+                               images: [String],
+                               completion: @escaping (Result<TspManager.MetadataEnvelope<CommPostDTO>, Error>) -> Void) {
+        TspManager.requestPutWithMetadata(path: commBasePath + "/post/" + encodePathSegment(postId),
+                                          parameters: postBody(content: content, images: images),
+                                          completion: completion)
+    }
+
+    /// 删除自己的帖子
+    static func commPostDelete(postId: String,
+                               completion: @escaping (Result<TspManager.MetadataEnvelope<NoReply>, Error>) -> Void) {
+        TspManager.requestDeleteWithMetadata(path: commBasePath + "/post/" + encodePathSegment(postId),
+                                             parameters: [:],
+                                             completion: completion)
+    }
+
+    /// 转发帖子（仅附言，不传图片）
+    static func commPostRepost(postId: String,
+                               content: String?,
+                               completion: @escaping (Result<TspManager.MetadataEnvelope<CommPostDTO>, Error>) -> Void) {
+        var body: [String: Any] = [:]
+        if let content = content, !content.isEmpty {
+            body["content"] = content
+        }
+        TspManager.requestPostWithMetadata(path: commBasePath + "/post/" + encodePathSegment(postId) + "/repost",
+                                           parameters: body,
+                                           completion: completion)
+    }
+
+    /// 申请图片上传（返回 EDD-OSS 预签名 PUT 地址）
+    static func commImageUploadGenerate(originalFilename: String,
+                                        contentType: String,
+                                        size: Int64,
+                                        completion: @escaping (Result<TspManager.MetadataEnvelope<CommImageUploadTaskDTO>, Error>) -> Void) {
+        TspManager.requestPostWithMetadata(path: commBasePath + "/image/uploads",
+                                           parameters: [
+                                               "originalFilename": originalFilename,
+                                               "contentType": contentType,
+                                               "size": size
+                                           ],
+                                           completion: completion)
+    }
+
+    /// 完成图片上传确认（返回可访问地址 accessUrl）
+    static func commImageUploadComplete(objectId: String,
+                                        completion: @escaping (Result<TspManager.MetadataEnvelope<CommImageUploadedImageDTO>, Error>) -> Void) {
+        TspManager.requestPostWithMetadata(path: commBasePath + "/image/uploads/" + encodePathSegment(objectId) + "/complete",
+                                           parameters: [:],
+                                           completion: completion)
+    }
+
+    /// 预签名地址直传（IOS-APP-DSN-CR-003 RD-003-3 / CR-032 §40.3）
+    ///
+    /// - 使用**绝对** `uploadUrl` 原值，不做 `tspUrl` 拼接、不改写 query；
+    /// - 不经 `TspManager`，不携带 `Authorization` / `X-Client-Id` / `X-Device-Id`；
+    /// - 仅发送 `Content-Type`（与申请响应值一致），非 2xx 由调用方判定为失败。
+    static func commImagePutBinary(url: String,
+                                   data: Data,
+                                   contentType: String,
+                                   completion: @escaping (Result<Int, Error>) -> Void) {
+        TspManager.networkManagerProvider().putBinary(url: url,
+                                                      data: data,
+                                                      contentType: contentType,
+                                                      completion: completion)
+    }
+
+    /// 发帖 / 编辑共用请求体：`images` 恒存在（空数组也是明确事实），`content` 为空则不传
+    private static func postBody(content: String?, images: [String]) -> [String: Any] {
+        var body: [String: Any] = ["images": images]
+        if let content = content, !content.isEmpty {
+            body["content"] = content
+        }
+        return body
+    }
+
     /// 路径段严格百分号编码（`/` 不会改变路由层级）
     private static func encodePathSegment(_ value: String) -> String {
         let trimmed = value.trimmingCharacters(in: .whitespacesAndNewlines)

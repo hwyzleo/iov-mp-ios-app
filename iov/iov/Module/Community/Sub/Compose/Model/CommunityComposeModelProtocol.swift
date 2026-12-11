@@ -1,0 +1,68 @@
+//
+//  CommunityComposeModelProtocol.swift
+//  iov
+//
+//  Created by CR IOS-APP-DSN-CR-032 on 2026/12/11.
+//
+
+import SwiftUI
+
+// MARK: - View State
+
+protocol CommunityComposeModelStateProtocol: AnyObject {
+    /// 页面模式（发帖 / 编辑 / 转发）
+    var mode: CommunityComposeMode { get }
+    var contentState: CommunityComposeTypes.Model.ContentState { get }
+    /// 正文（发帖 / 编辑必填其一，转发可空）
+    var text: String { get }
+    /// 已选图片（含预填的已上传图片）
+    var images: [CommunityComposeImageViewState] { get }
+    /// 编辑 / 转发模式下的原帖（编辑用于预填、转发用于摘要）
+    var originalPost: ExplorePostItemViewState? { get }
+    var isSubmitting: Bool { get }
+    /// 图片被本地校验拒绝的原因（提示后自动清除）
+    var imageRejection: CommunityComposeImageRejection? { get }
+    /// 非阻塞错误（提交失败 / 上传失败）
+    var presentationError: CommunityFailure? { get }
+    /// 成功提示
+    var toast: CommunityComposeTypes.Model.Toast? { get }
+    /// 页面派生：是否可提交（规则唯一入口 `CommunityComposeRules`）
+    var canSubmit: Bool { get }
+    /// 是否仍在加载原帖（编辑 / 转发）
+    var isLoadingOriginalPost: Bool { get }
+    /// 剩余可选图片张数
+    var remainingImageSlots: Int { get }
+    var routerSubject: CommunityComposeRouter.Subjects { get }
+}
+
+// MARK: - Intent Action
+
+protocol CommunityComposeModelActionProtocol: MviModelActionProtocol {
+    func updateText(_ text: String)
+
+    /// 原帖加载成功：编辑模式预填正文与图片；转发模式只记录摘要
+    func applyOriginalPost(_ post: ExplorePostItemViewState)
+    /// 原帖加载失败
+    func displayLoadError(_ failure: CommunityFailure)
+
+    func appendImages(_ images: [CommunityComposeImageViewState])
+    func removeImage(id: String)
+    func beginImageUpload(id: String)
+    func applyImageUploaded(id: String, accessURL: URL)
+    func failImageUpload(id: String, failure: CommunityFailure)
+    func displayImageRejection(_ rejection: CommunityComposeImageRejection)
+    func dismissImageRejection()
+
+    func beginSubmit()
+    func endSubmit()
+    /// 提交成功：结束提交态并给出对应提示（不自动关页，由视图计时后调用 Intent）
+    func displaySubmitted(mode: CommunityComposeMode)
+    func displaySubmitError(_ failure: CommunityFailure)
+
+    func setPresentationError(_ failure: CommunityFailure?)
+    func clearToast()
+}
+
+// MARK: - Route
+
+protocol CommunityComposeModelRouterProtocol: MviModelRouterProtocol {}

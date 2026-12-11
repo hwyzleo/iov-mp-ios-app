@@ -8,6 +8,7 @@
 import Foundation
 import XCTest
 import Combine
+import UIKit
 @testable import iov
 
 // MARK: - 响应包络
@@ -404,6 +405,125 @@ final class FakeCommunityService: CommunityServiceProtocol {
         }
         completion(likeResults.removeFirst())
     }
+
+    // MARK: - 发帖 / 编辑 / 删除 / 转发与图片上传（CR-032）
+
+    struct CreatePostCall: Equatable {
+        let content: String?
+        let images: [String]
+    }
+
+    struct UpdatePostCall: Equatable {
+        let postId: String
+        let content: String?
+        let images: [String]
+    }
+
+    struct RepostCall: Equatable {
+        let postId: String
+        let content: String?
+    }
+
+    struct ImageUploadRequestCall: Equatable {
+        let filename: String
+        let contentType: String
+        let size: Int64
+    }
+
+    var createPostResults: [Result<ExplorePostItemViewState, CommunityFailure>] = []
+    var updatePostResults: [Result<ExplorePostItemViewState, CommunityFailure>] = []
+    var deletePostResults: [Result<Void, CommunityFailure>] = []
+    var repostResults: [Result<ExplorePostItemViewState, CommunityFailure>] = []
+    var imageUploadTaskResults: [Result<CommunityImageUploadTaskViewState, CommunityFailure>] = []
+    var imageUploadBinaryResults: [Result<Void, CommunityFailure>] = []
+    var imageCompleteResults: [Result<CommunityImageUploadResultViewState, CommunityFailure>] = []
+
+    private(set) var createPostCalls: [CreatePostCall] = []
+    private(set) var updatePostCalls: [UpdatePostCall] = []
+    private(set) var deletePostCalls: [String] = []
+    private(set) var repostCalls: [RepostCall] = []
+    private(set) var imageUploadRequestCalls: [ImageUploadRequestCall] = []
+    private(set) var imageUploadBinaryCalls: [String] = []
+    private(set) var imageCompleteCalls: [String] = []
+
+    func createPost(content: String?,
+                    images: [String],
+                    completion: @escaping (Result<ExplorePostItemViewState, CommunityFailure>) -> Void) {
+        createPostCalls.append(CreatePostCall(content: content, images: images))
+        guard !createPostResults.isEmpty else {
+            completion(.failure(.invalidResponse))
+            return
+        }
+        completion(createPostResults.removeFirst())
+    }
+
+    func updatePost(postId: String,
+                    content: String?,
+                    images: [String],
+                    completion: @escaping (Result<ExplorePostItemViewState, CommunityFailure>) -> Void) {
+        updatePostCalls.append(UpdatePostCall(postId: postId, content: content, images: images))
+        guard !updatePostResults.isEmpty else {
+            completion(.failure(.invalidResponse))
+            return
+        }
+        completion(updatePostResults.removeFirst())
+    }
+
+    func deletePost(postId: String,
+                    completion: @escaping (Result<Void, CommunityFailure>) -> Void) {
+        deletePostCalls.append(postId)
+        guard !deletePostResults.isEmpty else {
+            completion(.failure(.invalidResponse))
+            return
+        }
+        completion(deletePostResults.removeFirst())
+    }
+
+    func repostPost(postId: String,
+                    content: String?,
+                    completion: @escaping (Result<ExplorePostItemViewState, CommunityFailure>) -> Void) {
+        repostCalls.append(RepostCall(postId: postId, content: content))
+        guard !repostResults.isEmpty else {
+            completion(.failure(.invalidResponse))
+            return
+        }
+        completion(repostResults.removeFirst())
+    }
+
+    func requestImageUpload(filename: String,
+                            contentType: String,
+                            size: Int64,
+                            completion: @escaping (Result<CommunityImageUploadTaskViewState, CommunityFailure>) -> Void) {
+        imageUploadRequestCalls.append(ImageUploadRequestCall(filename: filename,
+                                                            contentType: contentType,
+                                                            size: size))
+        guard !imageUploadTaskResults.isEmpty else {
+            completion(.failure(.invalidResponse))
+            return
+        }
+        completion(imageUploadTaskResults.removeFirst())
+    }
+
+    func uploadImageBinary(task: CommunityImageUploadTaskViewState,
+                           data: Data,
+                           completion: @escaping (Result<Void, CommunityFailure>) -> Void) {
+        imageUploadBinaryCalls.append(task.objectId)
+        guard !imageUploadBinaryResults.isEmpty else {
+            completion(.success(()))
+            return
+        }
+        completion(imageUploadBinaryResults.removeFirst())
+    }
+
+    func completeImageUpload(objectId: String,
+                             completion: @escaping (Result<CommunityImageUploadResultViewState, CommunityFailure>) -> Void) {
+        imageCompleteCalls.append(objectId)
+        guard !imageCompleteResults.isEmpty else {
+            completion(.failure(.invalidResponse))
+            return
+        }
+        completion(imageCompleteResults.removeFirst())
+    }
 }
 
 final class CommunityFakeLoginGate: LoginGateProviding {
@@ -523,4 +643,49 @@ func communityGroupPostsState(_ groupId: String,
                                  page: page,
                                  size: size,
                                  hasMore: hasMore)
+}
+
+// MARK: - 发帖 / 图片上传夹具（CR-032）
+
+func communityImageUploadTask(objectId: String = "obj-1",
+                              uploadURL: String = "https://cos.example.com/upload/obj-1?sig=abc",
+                              httpMethod: String = "PUT",
+                              contentType: String = "image/jpeg",
+                              expiresAt: Date? = Date().addingTimeInterval(600)) -> CommunityImageUploadTaskViewState {
+    return CommunityImageUploadTaskViewState(objectId: objectId,
+                                             objectKey: "comm/images/obj-1.jpg",
+                                             uploadURL: URL(string: uploadURL)!,
+                                             httpMethod: httpMethod,
+                                             contentType: contentType,
+                                             expiresAt: expiresAt)
+}
+
+func communityImageUploadResult(objectId: String = "obj-1",
+                                accessURL: String = "https://cdn.example.com/comm/images/obj-1.jpg") -> CommunityImageUploadResultViewState {
+    return CommunityImageUploadResultViewState(objectId: objectId,
+                                              objectKey: "comm/images/obj-1.jpg",
+                                              accessURL: URL(string: accessURL)!,
+                                              contentType: "image/jpeg",
+                                              size: 12_345,
+                                              status: "READY")
+}
+
+func communityComposeImage(id: String,
+                           state: CommunityComposeImageState,
+                           data: Data = Data([0x01])) -> CommunityComposeImageViewState {
+    return CommunityComposeImageViewState(id: id,
+                                          data: data,
+                                          filename: "\(id).jpg",
+                                          contentType: "image/jpeg",
+                                          state: state)
+}
+
+/// 本地图片字节（真实可解码 PNG，供选图 / 上传链路用例使用）
+func communityImageData(size: Int = 8) -> Data {
+    let renderer = UIGraphicsImageRenderer(size: CGSize(width: size, height: size))
+    let image = renderer.image { context in
+        UIColor.systemTeal.setFill()
+        context.fill(CGRect(x: 0, y: 0, width: size, height: size))
+    }
+    return image.pngData() ?? Data([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A])
 }

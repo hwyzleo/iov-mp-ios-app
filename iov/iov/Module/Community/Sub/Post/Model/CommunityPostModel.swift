@@ -17,6 +17,12 @@ final class CommunityPostModel: ObservableObject, CommunityPostModelStateProtoco
     @Published private(set) var isSubmitting = false
     @Published private(set) var deletingCommentIds: Set<String> = []
     @Published private(set) var presentationError: CommunityFailure?
+    /// 帖子删除进行中（CR-032）
+    @Published private(set) var isDeletingPost = false
+    /// 帖子已删除：视图提示后关闭详情页
+    @Published private(set) var didDeletePost = false
+    /// 从编辑 / 转发页返回后需重载详情一次
+    @Published private(set) var needsRefreshAfterCompose = false
 
     let routerSubject = CommunityPostRouter.Subjects()
 
@@ -193,6 +199,29 @@ extension CommunityPostModel: CommunityPostModelActionProtocol {
     func setPresentationError(_ failure: CommunityFailure?) {
         presentationError = failure
     }
+
+    // MARK: 作者本人操作（CR-032）
+
+    func beginDeletePost() {
+        isDeletingPost = true
+        presentationError = nil
+    }
+
+    func endDeletePost(removed: Bool) {
+        isDeletingPost = false
+        if removed {
+            didDeletePost = true
+            presentationError = nil
+        }
+    }
+
+    func markNeedsRefreshAfterCompose() {
+        needsRefreshAfterCompose = true
+    }
+
+    func clearNeedsRefreshAfterCompose() {
+        needsRefreshAfterCompose = false
+    }
 }
 
 // MARK: - Route
@@ -203,5 +232,15 @@ extension CommunityPostModel: CommunityPostModelRouterProtocol {
     func routeToGroup(groupId: String) {
         guard !groupId.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
         routerSubject.screen.send(.communityGroup(groupId: groupId))
+    }
+
+    func routeToEdit(postId: String) {
+        guard !postId.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
+        routerSubject.screen.send(.edit(postId: postId))
+    }
+
+    func routeToRepost(postId: String) {
+        guard !postId.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
+        routerSubject.screen.send(.repost(postId: postId))
     }
 }

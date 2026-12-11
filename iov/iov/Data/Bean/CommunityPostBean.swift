@@ -416,3 +416,165 @@ struct CommLikeDTO: Codable, Equatable {
         case liked, likeCount
     }
 }
+
+// MARK: - 帖子写操作（IOS-APP-DSN-CR-032 §40.3，mkt-comm 已实现契约）
+//
+// 契约（相对 `/api/mobile/comm/v1`，均需登录）：
+//   POST   /post                     {content, images:[accessUrl]} → CommPostDTO
+//   PUT    /post/{postId}            {content, images}             → CommPostDTO
+//   DELETE /post/{postId}                                          → data 为空
+//   POST   /post/{postId}/repost     {content?}                    → CommPostDTO
+//
+// 字段纪律：`content` 可空（仅图片或纯转发）；`images` 为 mkt-comm 已确认的 EDD-OSS `accessUrl`，
+// 不是预签名 `uploadUrl`；本地按服务端口径做前置拦截（正文 ≤500 字、正文与图片不能同时为空）。
+
+/// 发帖请求（`POST /post`）
+struct CommPostCreateRequest: Codable, Equatable {
+    /// 正文（≤500 字，可空：仅图片）
+    var content: String?
+    /// 图片访问地址（EDD-OSS accessUrl），服务端按顺序落库
+    var images: [String]
+
+    enum CodingKeys: String, CodingKey {
+        case content, images
+    }
+
+    init(content: String? = nil, images: [String] = []) {
+        self.content = content
+        self.images = images
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        content = TolerantNumber.nonEmptyString(container, forKey: .content)
+        if let values = try? container.decode([AnyCodable].self, forKey: .images) {
+            images = values.compactMap { $0.value as? String }
+        } else {
+            images = []
+        }
+    }
+}
+
+/// 编辑请求（`PUT /post/{postId}`）
+struct CommPostUpdateRequest: Codable, Equatable {
+    var content: String?
+    var images: [String]
+
+    enum CodingKeys: String, CodingKey {
+        case content, images
+    }
+
+    init(content: String? = nil, images: [String] = []) {
+        self.content = content
+        self.images = images
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        content = TolerantNumber.nonEmptyString(container, forKey: .content)
+        if let values = try? container.decode([AnyCodable].self, forKey: .images) {
+            images = values.compactMap { $0.value as? String }
+        } else {
+            images = []
+        }
+    }
+}
+
+/// 转发请求（`POST /post/{postId}/repost`）：仅附言，不传图片
+struct CommRepostRequest: Codable, Equatable {
+    /// 转发附言（可空：纯转发）
+    var content: String?
+
+    enum CodingKeys: String, CodingKey {
+        case content
+    }
+
+    init(content: String? = nil) {
+        self.content = content
+    }
+}
+
+/// 图片上传申请请求（`POST /image/uploads`）
+struct CommImageUploadRequest: Codable, Equatable {
+    var originalFilename: String
+    /// 仅 `image/jpeg` / `image/png` / `image/webp`
+    var contentType: String
+    /// 字节数（服务端上限默认 10 MiB，按配置下发校验）
+    var size: Int64
+
+    enum CodingKeys: String, CodingKey {
+        case originalFilename, contentType, size
+    }
+}
+
+/// 图片上传任务（`POST /image/uploads` 的 `data`）
+///
+/// 预签名直传凭证：`uploadUrl` 为绝对地址且含签名 query，日志只记录 host + path。
+struct CommImageUploadTaskDTO: Codable, Equatable {
+    var objectId: String
+    var objectKey: String?
+    var uploadUrl: String?
+    var httpMethod: String?
+    var contentType: String?
+    /// 过期时刻（epoch 毫秒）
+    var expiresAt: Int64?
+
+    enum CodingKeys: String, CodingKey {
+        case objectId, objectKey, uploadUrl, httpMethod, contentType, expiresAt
+    }
+
+    init(objectId: String,
+         objectKey: String? = nil,
+         uploadUrl: String? = nil,
+         httpMethod: String? = nil,
+         contentType: String? = nil,
+         expiresAt: Int64? = nil) {
+        self.objectId = objectId
+        self.objectKey = objectKey
+        self.uploadUrl = uploadUrl
+        self.httpMethod = httpMethod
+        self.contentType = contentType
+        self.expiresAt = expiresAt
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        objectId = TolerantNumber.nonEmptyString(container, forKey: .objectId) ?? ""
+        objectKey = TolerantNumber.nonEmptyString(container, forKey: .objectKey)
+        uploadUrl = TolerantNumber.nonEmptyString(container, forKey: .uploadUrl)
+        httpMethod = TolerantNumber.nonEmptyString(container, forKey: .httpMethod)
+        contentType = TolerantNumber.nonEmptyString(container, forKey: .contentType)
+        expiresAt = TolerantNumber.int64(container, forKey: .expiresAt)
+    }
+
+    /// 可用凭证：缺 objectId / uploadUrl 的任务无法直传，列表层直接判定失败
+    var isValid: Bool { !objectId.isEmpty && uploadUrl != nil }
+}
+
+/// 已完成上传的图片（`POST /image/uploads/{objectId}/complete` 的 `data`）
+struct CommImageUploadedImageDTO: Codable, Equatable {
+    var objectId: String
+    var objectKey: String?
+    /// 可访问地址，发帖 / 编辑直接作为 `images[]` 元素提交
+    var accessUrl: String?
+    var contentType: String?
+    var size: Int64?
+    var status: String?
+
+    enum CodingKeys: String, CodingKey {
+        case objectId, objectKey, accessUrl, contentType, size, status
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        objectId = TolerantNumber.nonEmptyString(container, forKey: .objectId) ?? ""
+        objectKey = TolerantNumber.nonEmptyString(container, forKey: .objectKey)
+        accessUrl = TolerantNumber.nonEmptyString(container, forKey: .accessUrl)
+        contentType = TolerantNumber.nonEmptyString(container, forKey: .contentType)
+        size = TolerantNumber.int64(container, forKey: .size)
+        status = TolerantNumber.nonEmptyString(container, forKey: .status)
+    }
+
+    /// 可用结果：缺 accessUrl 视为确认失败（不得把空地址当图片提交）
+    var isValid: Bool { !objectId.isEmpty && accessUrl != nil }
+}
