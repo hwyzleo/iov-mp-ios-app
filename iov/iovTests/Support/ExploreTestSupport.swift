@@ -598,4 +598,42 @@ final class FakeExploreService: ExploreServiceProtocol {
         }
         completion(activityResults.removeFirst())
     }
+
+    // MARK: - 聚合搜索（CR-031）
+
+    struct SearchCall: Equatable {
+        let keyword: String
+        let pages: [ExploreSearchDomain: Int]
+        let sizes: [ExploreSearchDomain: Int]
+    }
+
+    var searchResults: [Result<ExploreSearchViewState, ExploreFailure>] = []
+    private(set) var searchCalls: [SearchCall] = []
+    var holdSearch = false
+    private var heldSearch: [(Result<ExploreSearchViewState, ExploreFailure>) -> Void] = []
+
+    func enqueueSearch(_ result: Result<ExploreSearchViewState, ExploreFailure>) {
+        searchResults.append(result)
+    }
+
+    func completeHeldSearch(_ result: Result<ExploreSearchViewState, ExploreFailure>) {
+        guard !heldSearch.isEmpty else { return }
+        heldSearch.removeFirst()(result)
+    }
+
+    func search(keyword: String,
+                pages: [ExploreSearchDomain: Int],
+                sizes: [ExploreSearchDomain: Int],
+                completion: @escaping (Result<ExploreSearchViewState, ExploreFailure>) -> Void) {
+        searchCalls.append(SearchCall(keyword: keyword, pages: pages, sizes: sizes))
+        if holdSearch {
+            heldSearch.append(completion)
+            return
+        }
+        guard !searchResults.isEmpty else {
+            completion(.failure(.invalidResponse))
+            return
+        }
+        completion(searchResults.removeFirst())
+    }
 }

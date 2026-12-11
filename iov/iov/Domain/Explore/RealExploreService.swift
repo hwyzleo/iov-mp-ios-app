@@ -13,6 +13,13 @@ final class RealExploreService: ExploreServiceProtocol {
 
     static let defaultPageSize = 10
 
+    /// 聚合搜索关键词长度上限（服务端 trim 后 1~64，非法 105009）
+    static let searchKeywordMaxLength = 64
+
+    /// 聚合搜索分域页大小：缺省 10，上限 50（服务端 1~50）
+    static let searchPageSize = 10
+    static let searchPageSizeMax = 50
+
     // MARK: - 频道
 
     func loadChannels(completion: @escaping (Result<[ExploreChannelViewState], ExploreFailure>) -> Void) {
@@ -312,8 +319,38 @@ final class RealExploreService: ExploreServiceProtocol {
         }
     }
 
-    // MARK: - 错误映射
+    // MARK: - 聚合搜索（CR-031）
 
+    /// 聚合搜索：`keyword` trim 后 1~64，否则本地拦截（零请求）。
+    /// 错误复用 `ExploreFailure` 既有分类（105009 → invalidArgument、105016 → serviceUnavailable）。
+    func search(keyword: String,
+                pages: [ExploreSearchDomain: Int],
+                sizes: [ExploreSearchDomain: Int],
+                completion: @escaping (Result<ExploreSearchViewState, ExploreFailure>) -> Void) {
+        let trimmed = keyword.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty, trimmed.count <= Self.searchKeywordMaxLength else {
+            completion(.failure(.invalidArgument))
+            return
+        }
+        TspApi.getExploreSearch(keyword: trimmed, pages: pages, sizes: sizes) { result in
+            switch result {
+            case let .failure(error):
+                completion(.failure(Self.mapTransportError(error)))
+            case let .success(response):
+                guard response.isSuccess else {
+                    completion(.failure(Self.mapBusinessCode(response.code)))
+                    return
+                }
+                guard let dto = response.data else {
+                    completion(.failure(.invalidResponse))
+                    return
+                }
+                completion(.success(ExploreSearchMapper.mapSearch(dto)))
+            }
+        }
+    }
+
+    // MARK: - 错误映射
     static func mapTransportError(_ error: Error) -> ExploreFailure {
         if let failure = error as? ExploreFailure {
             return failure

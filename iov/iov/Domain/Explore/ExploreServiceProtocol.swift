@@ -65,4 +65,11 @@ protocol ExploreServiceProtocol {
     /// 活动详情（CR-027）：内容与开关以 CMS 为准，互动计数为 CMS 降级快照
     func loadActivityDetail(activityId: String,
                             completion: @escaping (Result<ExploreActivityDetailViewState, ExploreFailure>) -> Void)
+
+    /// 聚合搜索（CR-031）：五域分域独立分页；`keyword` trim 后 1~64，空 / 超限本地拦截。
+    /// 未传入的分域不携带 `{domain}Page / {domain}Size`（服务端按缺省值处理）。
+    func search(keyword: String,
+                pages: [ExploreSearchDomain: Int],
+                sizes: [ExploreSearchDomain: Int],
+                completion: @escaping (Result<ExploreSearchViewState, ExploreFailure>) -> Void)
 }

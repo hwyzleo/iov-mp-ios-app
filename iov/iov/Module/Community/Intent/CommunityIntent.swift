@@ -143,6 +143,11 @@ extension CommunityIntent: CommunityIntentProtocol {
     func dismissPresentationError() {
         modelAction?.setPresentationError(nil)
     }
+
+    /// 点击顶部搜索框：进入聚合搜索页（CR-031）
+    func onTapSearch() {
+        modelRouter?.routeToSearch()
+    }
 }
 
 // MARK: - Private

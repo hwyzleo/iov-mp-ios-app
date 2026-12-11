@@ -25,6 +25,8 @@ extension CommunityRouter {
         case communityGroup(groupId: String)
         /// 活动详情（CR-027）
         case activity(activityId: String)
+        /// 聚合搜索页（CR-031）
+        case search
         case web(URL)
         case nativeOrderDetail(orderNo: String)
         /// 购车首页（推荐页 NATIVE 目标，CR-029）
@@ -32,7 +34,7 @@ extension CommunityRouter {
 
         var routeType: RouterScreenPresentationType {
             switch self {
-            case .article, .card, .communityPost, .communityGroup, .activity, .web, .nativeOrderDetail, .nativeMarketingIndex:
+            case .article, .card, .communityPost, .communityGroup, .activity, .search, .web, .nativeOrderDetail, .nativeMarketingIndex:
                 return .navigationLink
             }
         }
@@ -55,6 +57,9 @@ extension CommunityRouter {
                 .navigationBarHidden(true)
         case let .activity(activityId):
             CommunityActivityView.build(activityId: activityId)
+                .navigationBarHidden(true)
+        case .search:
+            CommunitySearchView.build()
                 .navigationBarHidden(true)
         case let .web(url):
             ExploreManagedWebView(url: url)

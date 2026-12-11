@@ -145,6 +145,25 @@ struct L10n {
     static let explore_activity_empty = LocalizedStringKey("explore_activity_empty")
     static let explore_activity_metric_unavailable = LocalizedStringKey("explore_activity_metric_unavailable")
 
+    // CR-031 探索页聚合搜索
+    static let explore_search_back = LocalizedStringKey("explore_search_back")
+    static let explore_search_clear = LocalizedStringKey("explore_search_clear")
+    static let explore_search_hint = LocalizedStringKey("explore_search_hint")
+    static let explore_search_keyword_invalid = LocalizedStringKey("explore_search_keyword_invalid")
+    static let explore_search_history_title = LocalizedStringKey("explore_search_history_title")
+    static let explore_search_history_clear = LocalizedStringKey("explore_search_history_clear")
+    static let explore_search_tab_all = LocalizedStringKey("explore_search_tab_all")
+    static let explore_search_tab_posts = LocalizedStringKey("explore_search_tab_posts")
+    static let explore_search_tab_users = LocalizedStringKey("explore_search_tab_users")
+    static let explore_search_tab_topics = LocalizedStringKey("explore_search_tab_topics")
+    static let explore_search_tab_groups = LocalizedStringKey("explore_search_tab_groups")
+    static let explore_search_tab_activities = LocalizedStringKey("explore_search_tab_activities")
+    static let explore_search_view_more = LocalizedStringKey("explore_search_view_more")
+    static let explore_search_domain_unavailable = LocalizedStringKey("explore_search_domain_unavailable")
+    static let explore_search_domain_empty = LocalizedStringKey("explore_search_domain_empty")
+    static let explore_search_empty = LocalizedStringKey("explore_search_empty")
+    static let explore_search_user_unnamed = LocalizedStringKey("explore_search_user_unnamed")
+
     // CR-026 社区流 / 社群 / 帖子详情与评论
     static let community_post_title = LocalizedStringKey("community_post_title")
     static let community_group_title = LocalizedStringKey("community_group_title")

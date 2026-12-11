@@ -96,29 +96,34 @@ extension CommunityPage {
         let lastRefreshedAt: Date?
         @Binding var isRefreshing: Bool
 
-        @State private var searchText = ""
-
         var body: some View {
             VStack(spacing: 0) {
-                // 顶部搜索区（搜索执行不在本 CR 范围）：胶囊输入框 + 发光圆形发布键
+                // 顶部搜索区：胶囊搜索入口（点击进入聚合搜索页，CR-031）+ 发光圆形发布键
                 HStack(spacing: 12) {
-                    HStack(spacing: 10) {
-                        AppIcon(systemName: "magnifyingglass",
-                                size: 18,
-                                tint: AppTheme.colors.textSecondary)
-                        TextField(LocalizedStringKey("search_explore_placeholder"), text: $searchText)
-                            .font(AppTheme.fonts.body)
-                            .foregroundColor(AppTheme.colors.textPrimary)
-                            .tint(AppTheme.colors.brand)
+                    Button(action: { intent.onTapSearch() }) {
+                        HStack(spacing: 10) {
+                            AppIcon(systemName: "magnifyingglass",
+                                    size: 18,
+                                    tint: AppTheme.colors.textSecondary)
+                            Text(LocalizedStringKey("search_explore_placeholder"))
+                                .font(AppTheme.fonts.body)
+                                .foregroundColor(AppTheme.colors.textSecondary)
+                                .lineLimit(1)
+                            Spacer(minLength: 0)
+                        }
+                        .padding(.horizontal, AppTheme.layout.margin)
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                        .contentShape(Rectangle())
                     }
-                    .padding(.horizontal, AppTheme.layout.margin)
-                    .frame(minHeight: 44)
+                    .buttonStyle(.plain)
                     .background(AppTheme.colors.surface2)
                     .clipShape(RoundedRectangle(cornerRadius: AppTheme.layout.radiusPanel, style: .continuous))
                     .overlay(
                         RoundedRectangle(cornerRadius: AppTheme.layout.radiusPanel, style: .continuous)
                             .strokeBorder(AppTheme.colors.border, lineWidth: AppTheme.layout.borderWidth)
                     )
+                    .accessibilityAddTraits(.isButton)
+                    .accessibilityLabel(Text(LocalizedStringKey("search_explore_placeholder")))
 
                     Button(action: { /* 发布逻辑不在本 CR 范围 */ }) {
                         AppIcon(systemName: "plus", size: 20, tint: AppTheme.colors.brand)
@@ -426,6 +431,7 @@ private final class PreviewCommunityIntent: CommunityIntentProtocol {
     func onTapItem(target: ExploreTargetViewState) {}
     func retryPresentationError() {}
     func dismissPresentationError() {}
+    func onTapSearch() {}
 }
 #endif
 

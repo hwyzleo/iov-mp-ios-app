@@ -381,4 +381,8 @@ extension CommunityModel: CommunityModelRouterProtocol {
     func routeToActivity(activityId: String) {
         routerSubject.screen.send(.activity(activityId: activityId))
     }
+
+    func routeToSearch() {
+        routerSubject.screen.send(.search)
+    }
 }

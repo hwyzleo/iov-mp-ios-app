@@ -662,3 +662,23 @@
 "community_image_gallery_hint" = "查看大图";
 "community_image_gallery_close" = "关闭";
 "community_image_gallery_page" = "页码";
+
+/* CR-031 探索页聚合搜索 */
+"explore_search_back" = "返回";
+"explore_search_clear" = "清空输入";
+"explore_search_hint" = "输入关键词，搜索帖子、用户、话题、群组与活动";
+"explore_search_keyword_invalid" = "请输入 1~64 个字符";
+"explore_search_history_title" = "最近搜索";
+"explore_search_history_clear" = "清空历史";
+"explore_search_tab_all" = "综合";
+"explore_search_tab_posts" = "帖子";
+"explore_search_tab_users" = "用户";
+"explore_search_tab_topics" = "话题";
+"explore_search_tab_groups" = "群组";
+"explore_search_tab_activities" = "活动";
+"explore_search_view_more" = "查看更多";
+"explore_search_domain_unavailable" = "该分类暂不可用";
+"explore_search_domain_empty" = "暂无内容";
+"explore_search_empty" = "没有找到相关内容";
+"explore_search_user_unnamed" = "未设置昵称";
+"explore_search_topic_posts" = "%ld 篇帖子";

@@ -557,6 +557,30 @@ class TspApi {
                              completion: completion)
     }
 
+    /// 探索页聚合搜索（MKT-CMS-DSN-CR-011 / D-031）。
+    ///
+    /// - `keyword` 必填（服务端 trim 后 1~64，非法 105009）；
+    /// - 五域各自可选 `{domain}Page`（0 基）/ `{domain}Size`（缺省 10、上限 50）；
+    /// - 与发布版本无关：不带 `releaseId / componentId / cursor`，不写 ETag。
+    static func getExploreSearch(keyword: String,
+                                 pages: [ExploreSearchDomain: Int],
+                                 sizes: [ExploreSearchDomain: Int],
+                                 completion: @escaping (Result<TspResponse<ExploreSearchDTO>, Error>) -> Void) {
+        var parameters: Parameters = ["keyword": keyword]
+        for domain in ExploreSearchDomain.allCases {
+            if let page = pages[domain] {
+                parameters["\(domain.queryKey)Page"] = max(page, 0)
+            }
+            if let size = sizes[domain] {
+                parameters["\(domain.queryKey)Size"] = min(max(size, 1), 50)
+            }
+        }
+        TspManager.requestGet(path: "/api/mobile/explore/v1/search",
+                             parameters: parameters,
+                             logResponseBody: false,
+                             completion: completion)
+    }
+
     /// 指定文章修订详情
     static func getExploreArticleDetail(articleId: String,
                                         revisionId: String,

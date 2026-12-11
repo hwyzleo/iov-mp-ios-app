@@ -20,4 +20,6 @@ protocol CommunityIntentProtocol: MviIntentProtocol {
     func retryPresentationError()
     /// 关闭非阻塞错误
     func dismissPresentationError()
+    /// 点击顶部搜索框：进入聚合搜索页（CR-031）
+    func onTapSearch()
 }

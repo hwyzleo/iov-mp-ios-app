@@ -662,3 +662,23 @@
 "community_image_gallery_hint" = "View full image";
 "community_image_gallery_close" = "Close";
 "community_image_gallery_page" = "Page";
+
+/* CR-031 Explore aggregated search */
+"explore_search_back" = "Back";
+"explore_search_clear" = "Clear input";
+"explore_search_hint" = "Enter keywords to search posts, users, topics, groups and activities";
+"explore_search_keyword_invalid" = "Please enter 1-64 characters";
+"explore_search_history_title" = "Recent searches";
+"explore_search_history_clear" = "Clear history";
+"explore_search_tab_all" = "All";
+"explore_search_tab_posts" = "Posts";
+"explore_search_tab_users" = "Users";
+"explore_search_tab_topics" = "Topics";
+"explore_search_tab_groups" = "Groups";
+"explore_search_tab_activities" = "Activities";
+"explore_search_view_more" = "View more";
+"explore_search_domain_unavailable" = "This category is temporarily unavailable";
+"explore_search_domain_empty" = "No content";
+"explore_search_empty" = "No related results found";
+"explore_search_user_unnamed" = "Unnamed user";
+"explore_search_topic_posts" = "%ld posts";

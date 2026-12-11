@@ -389,4 +389,5 @@ struct StubCommunityIntent: CommunityIntentProtocol {
     func onTapItem(target: ExploreTargetViewState) {}
     func retryPresentationError() {}
     func dismissPresentationError() {}
+    func onTapSearch() {}
 }
