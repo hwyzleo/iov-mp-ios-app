@@ -713,3 +713,6 @@
 "community_compose_error_image_size" = "单张图片不能超过 10 MB";
 "community_compose_error_image_count" = "最多选择 20 张图片";
 "community_compose_error_image_empty" = "图片内容为空，请重新选择";
+"my_posts_title" = "我发布的帖子";
+"my_posts_empty" = "暂无发布内容";
+"my_posts_load_more" = "加载更多";

@@ -42,6 +42,8 @@ protocol MyModelRouterProtocol: MviModelRouterProtocol {
     func routeToProfile()
     /// 跳转至我的作品
     func routeToMyArticle()
+    /// 跳转至我发布的帖子
+    func routeToMyPosts()
     /// 跳转至我的积分
     func routeToMyPoints()
     /// 跳转至我的权益

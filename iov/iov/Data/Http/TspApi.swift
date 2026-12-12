@@ -1270,6 +1270,20 @@ class TspApi {
                                           completion: completion)
     }
 
+    /// 用户发布的帖子分页（`GET /user/{userId}/posts`，page 0 基）
+    ///
+    /// 契约（MKT-COMM 已实现，IOS-APP-DSN-CR-033）：返回 `CommPageView<CommPostView>`，
+    /// 仅含已发布帖子、排除拉黑关系；查看本人帖子需登录，账号由 SGW 从 Token 解析。
+    /// `userId` 作为路径段严格编码（`/` 不改变路由层级）。
+    static func commUserPosts(userId: String,
+                              page: Int,
+                              size: Int,
+                              completion: @escaping (Result<TspManager.MetadataEnvelope<CommPageDTO<CommPostDTO>>, Error>) -> Void) {
+        TspManager.requestGetWithMetadata(path: commBasePath + "/user/" + encodePathSegment(userId) + "/posts",
+                                          parameters: ["page": max(page, 0), "size": max(size, 1)],
+                                          completion: completion)
+    }
+
     // MARK: - 社区帖子 / 评论 / 社群（IOS-APP-DSN-CR-026 §34.4）
     //
     // 契约（相对 `/api/mobile/comm/v1`，MKT-COMM-DSN-CR-005）：

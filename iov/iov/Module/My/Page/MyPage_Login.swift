@@ -15,6 +15,8 @@ extension MyPage {
         var tapMessageAction: (() -> Void)?
         var tapSettingAction: (() -> Void)?
         var tapUserAction: (() -> Void)?
+        /// 统计项「发布」→ 我发布的帖子（仅该统计项可点）
+        var tapPostsAction: (() -> Void)?
         var tapOrderAction: (() -> Void)?
         var tapChargingPileAction: (() -> Void)?
         var tapPointsAction: (() -> Void)?
@@ -67,7 +69,7 @@ extension MyPage {
                             HStack(spacing: 0) {
                                 StatItem(count: user.followingCount, labelKey: "following")
                                 StatItem(count: user.followerCount, labelKey: "followers")
-                                StatItem(count: user.postCount, labelKey: "posts")
+                                StatItem(count: user.postCount, labelKey: "posts", action: tapPostsAction)
                                 StatItem(count: user.collectionCount, labelKey: "favorites")
                             }
                         }
@@ -158,7 +160,21 @@ extension MyPage {
 private struct StatItem: View {
     let count: Int
     let labelKey: String
+    /// 仅有落地页的统计项可点击；其余保持纯展示（不伪造可点反馈）
+    var action: (() -> Void)?
+
     var body: some View {
+        if let action = action {
+            Button(action: action) {
+                content
+            }
+            .buttonStyle(.plain)
+        } else {
+            content
+        }
+    }
+
+    private var content: some View {
         VStack(spacing: 4) {
             Text("\(count)")
                 .font(.system(size: 18, weight: .bold))
@@ -168,6 +184,7 @@ private struct StatItem: View {
                 .foregroundColor(AppTheme.colors.textSecondary)
         }
         .frame(maxWidth: .infinity)
+        .contentShape(Rectangle())
     }
 }
 

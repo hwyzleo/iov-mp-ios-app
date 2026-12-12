@@ -59,6 +59,9 @@ extension MyModel: MyModelRouterProtocol {
     func routeToMyArticle() {
         routerSubject.screen.send(.myArticle)
     }
+    func routeToMyPosts() {
+        routerSubject.screen.send(.myPosts)
+    }
     func routeToMyPoints() {
         routerSubject.screen.send(.myPoints)
     }

@@ -237,6 +237,11 @@ struct L10n {
     static let community_compose_toast_submitted = LocalizedStringKey("community_compose_toast_submitted")
     static let community_compose_toast_updated = LocalizedStringKey("community_compose_toast_updated")
     static let community_compose_error_text_too_long = LocalizedStringKey("community_compose_error_text_too_long")
+
+    // MARK: - 我发布的帖子（IOS-APP-DSN-CR-033）
+    static let my_posts_title = LocalizedStringKey("my_posts_title")
+    static let my_posts_empty = LocalizedStringKey("my_posts_empty")
+    static let my_posts_load_more = LocalizedStringKey("my_posts_load_more")
 }
 
 

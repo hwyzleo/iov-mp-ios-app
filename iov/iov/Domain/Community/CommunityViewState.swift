@@ -137,6 +137,18 @@ struct CommunityGroupPostsViewState: Equatable {
     let hasMore: Bool
 }
 
+// MARK: - 用户帖子分页（IOS-APP-DSN-CR-033 §41）
+
+/// 用户发布的帖子分页（「我发布的帖子」列表）
+struct CommunityUserPostsViewState: Equatable {
+    let userId: String
+    let items: [ExplorePostItemViewState]
+    let total: Int
+    let page: Int
+    let size: Int
+    let hasMore: Bool
+}
+
 // MARK: - 分页判定
 
 enum CommunityPagingRule {

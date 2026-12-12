@@ -320,6 +320,45 @@ final class FakeCommunityService: CommunityServiceProtocol {
         completion(groupPostsResults.removeFirst())
     }
 
+    // MARK: - 用户帖子分页（CR-033）
+
+    struct UserPostsCall: Equatable {
+        let userId: String
+        let page: Int
+        let size: Int
+    }
+
+    var userPostsResults: [Result<CommunityUserPostsViewState, CommunityFailure>] = []
+    private(set) var userPostsCalls: [UserPostsCall] = []
+    /// 延迟完成模式：为 true 时把结果挂起，由用例调 `flushUserPosts(at:)` 触发（迟到响应用例）
+    var defersUserPostsCompletion = false
+    private(set) var pendingUserPosts: [(result: Result<CommunityUserPostsViewState, CommunityFailure>,
+                                        completion: (Result<CommunityUserPostsViewState, CommunityFailure>) -> Void)] = []
+
+    func loadUserPosts(userId: String,
+                       page: Int,
+                       size: Int,
+                       completion: @escaping (Result<CommunityUserPostsViewState, CommunityFailure>) -> Void) {
+        userPostsCalls.append(UserPostsCall(userId: userId, page: page, size: size))
+        guard !userPostsResults.isEmpty else {
+            completion(.failure(.invalidResponse))
+            return
+        }
+        let result = userPostsResults.removeFirst()
+        if defersUserPostsCompletion {
+            pendingUserPosts.append((result: result, completion: completion))
+            return
+        }
+        completion(result)
+    }
+
+    /// 手动触发挂起的用户帖子响应（按挂起顺序下标）
+    func flushUserPosts(at index: Int = 0) {
+        guard pendingUserPosts.indices.contains(index) else { return }
+        let pending = pendingUserPosts.remove(at: index)
+        pending.completion(pending.result)
+    }
+
     // MARK: - 通用互动（CR-027）
 
     struct BizCommentsCall: Equatable {
@@ -643,6 +682,22 @@ func communityGroupPostsState(_ groupId: String,
                                  page: page,
                                  size: size,
                                  hasMore: hasMore)
+}
+
+// MARK: - 用户帖子分页夹具（CR-033）
+
+func communityUserPostsState(_ userId: String = "u-1",
+                             items: [ExplorePostItemViewState],
+                             total: Int,
+                             page: Int,
+                             size: Int,
+                             hasMore: Bool) -> CommunityUserPostsViewState {
+    CommunityUserPostsViewState(userId: userId,
+                                items: items,
+                                total: total,
+                                page: page,
+                                size: size,
+                                hasMore: hasMore)
 }
 
 // MARK: - 发帖 / 图片上传夹具（CR-032）

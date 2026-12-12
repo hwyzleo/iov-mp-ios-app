@@ -22,6 +22,8 @@ protocol MyIntentProtocol : MviIntentProtocol {
     func onTapProfile()
     /// 点击我的作品
     func onTapMyArticle()
+    /// 点击我发布的帖子
+    func onTapMyPosts()
     /// 点击我的积分
     func onTapMyPoints()
     /// 点击我的权益

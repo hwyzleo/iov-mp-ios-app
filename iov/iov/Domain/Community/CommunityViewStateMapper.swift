@@ -199,6 +199,36 @@ enum CommunityViewStateMapper {
         ))
     }
 
+    // MARK: - 用户帖子分页（IOS-APP-DSN-CR-033）
+
+    /// 用户发布帖子分页 → 视图状态。
+    ///
+    /// `hasMore` 按设计 / 需求口径 `(page + 1) * size < total`（本页专用；
+    /// `CommunityPagingRule` 是 `page * size + current < total` 的按条数口径，二者不混用）。
+    static func mapUserPosts(_ dto: CommPageDTO<CommPostDTO>,
+                             userId: String) -> Result<CommunityUserPostsViewState, CommunityFailure> {
+        let items = dto.items.compactMap(mapPost)
+        let total = nonNegative(dto.total) ?? 0
+        let page = max(dto.page, 0)
+        let size = max(dto.size, 0)
+        return .success(CommunityUserPostsViewState(userId: userId,
+                                                    items: items,
+                                                    total: total,
+                                                    page: page,
+                                                    size: size,
+                                                    hasMore: hasMoreUserPosts(page: page, size: size, total: total)))
+    }
+
+    /// 用户帖子分页是否还有下一页：`(page + 1) * size < total`
+    static func hasMoreUserPosts(page: Int, size: Int, total: Int) -> Bool {
+        guard size > 0, page >= 0 else { return false }
+        let (nextPage, addOverflow) = page.addingReportingOverflow(1)
+        if addOverflow { return false }
+        let (product, multiplyOverflow) = nextPage.multipliedReportingOverflow(by: size)
+        if multiplyOverflow { return false }
+        return product < total
+    }
+
     // MARK: - Helpers
 
     /// 图片 URL 列表：非法 / 非 http(s) 丢弃（不占位、不错位）

@@ -43,6 +43,17 @@ protocol CommunityServiceProtocol {
                         size: Int,
                         completion: @escaping (Result<CommunityGroupPostsViewState, CommunityFailure>) -> Void)
 
+    // MARK: - 用户帖子分页（IOS-APP-DSN-CR-033 §41）
+    //
+    // 只消费 mkt-comm 已实现契约 `GET /user/{userId}/posts`（仅已发布帖子、排除拉黑关系）。
+    // 查看本人帖子需登录，登录门禁由「我的」页已登录场景承担；无 mock 成功实现。
+
+    /// 用户发布的帖子分页（`page` 从 0 起）
+    func loadUserPosts(userId: String,
+                       page: Int,
+                       size: Int,
+                       completion: @escaping (Result<CommunityUserPostsViewState, CommunityFailure>) -> Void)
+
     // MARK: - 通用互动（`bizType + bizId`，IOS-APP-DSN-CR-027 §35.5）
 
     /// 按互动目标取一级评论物理分页（`page` 从 0 起，匿名可读；本人待审可见）

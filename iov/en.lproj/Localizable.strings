@@ -713,3 +713,6 @@
 "community_compose_error_image_size" = "Each image must be 10 MB or smaller";
 "community_compose_error_image_count" = "Up to 20 images";
 "community_compose_error_image_empty" = "The image is empty, please choose another one";
+"my_posts_title" = "My Posts";
+"my_posts_empty" = "No posts yet";
+"my_posts_load_more" = "Load more";

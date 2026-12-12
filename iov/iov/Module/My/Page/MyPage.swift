@@ -69,6 +69,7 @@ struct MyPage: View {
             tapMessageAction: { intent.onTapMessage() },
             tapSettingAction: { intent.onTapSetting() },
             tapUserAction: { intent.onTapProfile() },
+            tapPostsAction: { intent.onTapMyPosts() },
             tapOrderAction: { intent.onTapMyOrder() },
             tapChargingPileAction: { intent.onTapChargingPile() },
             tapPointsAction: { intent.onTapMyPoints() },

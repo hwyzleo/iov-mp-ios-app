@@ -197,6 +197,37 @@ final class RealCommunityService: CommunityServiceProtocol {
         }
     }
 
+    // MARK: - 用户帖子分页（CR-033）
+
+    func loadUserPosts(userId: String,
+                       page: Int,
+                       size: Int,
+                       completion: @escaping (Result<CommunityUserPostsViewState, CommunityFailure>) -> Void) {
+        guard let userId = normalized(userId) else {
+            // 缺 userId 说明会话 / 资料不可用：本地拦截，零请求
+            completion(.failure(.invalidArgument))
+            return
+        }
+        api.commUserPosts(userId: userId, page: max(page, 0), size: max(size, 1)) { result in
+            switch result {
+            case let .success(payload):
+                if let failure = Self.envelopeFailure(payload.metadata.statusCode,
+                                                      payload.response.code,
+                                                      hasData: payload.response.data != nil) {
+                    completion(.failure(failure))
+                    return
+                }
+                guard let dto = payload.response.data else {
+                    completion(.failure(.invalidResponse))
+                    return
+                }
+                completion(CommunityViewStateMapper.mapUserPosts(dto, userId: userId))
+            case let .failure(error):
+                completion(.failure(CommunityFailure.from(error: error)))
+            }
+        }
+    }
+
     // MARK: - 通用互动（bizType + bizId，CR-027）
 
     func loadComments(bizType: String,

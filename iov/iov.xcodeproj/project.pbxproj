@@ -20,6 +20,20 @@
 		C0320000000000000000E004 /* CommunityPostAuthorActionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0320000000000000000D004 /* CommunityPostAuthorActionTests.swift */; };
 		C0320000000000000000E005 /* CommunityComposeImageProcessorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0320000000000000000D005 /* CommunityComposeImageProcessorTests.swift */; };
 		C0320000000000000000E011 /* CommunityComposeFlowIntegrationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0320000000000000000D011 /* CommunityComposeFlowIntegrationTests.swift */; };
+		C0330000000000000000B001 /* MyPostsTypes.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0330000000000000000A001 /* MyPostsTypes.swift */; };
+		C0330000000000000000B002 /* MyPostsIntentProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0330000000000000000A002 /* MyPostsIntentProtocol.swift */; };
+		C0330000000000000000B003 /* MyPostsIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0330000000000000000A003 /* MyPostsIntent.swift */; };
+		C0330000000000000000B004 /* MyPostsModelProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0330000000000000000A004 /* MyPostsModelProtocol.swift */; };
+		C0330000000000000000B005 /* MyPostsModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0330000000000000000A005 /* MyPostsModel.swift */; };
+		C0330000000000000000B006 /* MyPostsRouter.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0330000000000000000A006 /* MyPostsRouter.swift */; };
+		C0330000000000000000B007 /* MyPostsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0330000000000000000A007 /* MyPostsView.swift */; };
+		C0330000000000000000B008 /* MyPostsView+Build.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0330000000000000000A008 /* MyPostsView+Build.swift */; };
+		C0330000000000000000E001 /* MyPostsDecodingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0330000000000000000D001 /* MyPostsDecodingTests.swift */; };
+		C0330000000000000000E002 /* MyPostsMapperTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0330000000000000000D002 /* MyPostsMapperTests.swift */; };
+		C0330000000000000000E003 /* MyPostsContractTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0330000000000000000D003 /* MyPostsContractTests.swift */; };
+		C0330000000000000000E004 /* MyPostsModelIntentTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0330000000000000000D004 /* MyPostsModelIntentTests.swift */; };
+		C0330000000000000000E005 /* MyPostsSourceScanTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0330000000000000000D005 /* MyPostsSourceScanTests.swift */; };
+		C0330000000000000000E006 /* MyPostsFlowIntegrationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0330000000000000000D006 /* MyPostsFlowIntegrationTests.swift */; };
 		C0310000000000000000E008 /* ExploreSearchFlowIntegrationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0310000000000000000D008 /* ExploreSearchFlowIntegrationTests.swift */; };
 		C0310000000000000000B001 /* ExploreSearchBean.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0310000000000000000A001 /* ExploreSearchBean.swift */; };
 		C0310000000000000000B002 /* ExploreSearchViewState.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0310000000000000000A002 /* ExploreSearchViewState.swift */; };
@@ -728,6 +742,20 @@
 		C0320000000000000000D004 /* CommunityPostAuthorActionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CommunityPostAuthorActionTests.swift"; sourceTree = "<group>"; };
 		C0320000000000000000D005 /* CommunityComposeImageProcessorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CommunityComposeImageProcessorTests.swift"; sourceTree = "<group>"; };
 		C0320000000000000000D011 /* CommunityComposeFlowIntegrationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CommunityComposeFlowIntegrationTests.swift"; sourceTree = "<group>"; };
+		C0330000000000000000A001 /* MyPostsTypes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyPostsTypes.swift; sourceTree = "<group>"; };
+		C0330000000000000000A002 /* MyPostsIntentProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyPostsIntentProtocol.swift; sourceTree = "<group>"; };
+		C0330000000000000000A003 /* MyPostsIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyPostsIntent.swift; sourceTree = "<group>"; };
+		C0330000000000000000A004 /* MyPostsModelProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyPostsModelProtocol.swift; sourceTree = "<group>"; };
+		C0330000000000000000A005 /* MyPostsModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyPostsModel.swift; sourceTree = "<group>"; };
+		C0330000000000000000A006 /* MyPostsRouter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyPostsRouter.swift; sourceTree = "<group>"; };
+		C0330000000000000000A007 /* MyPostsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyPostsView.swift; sourceTree = "<group>"; };
+		C0330000000000000000A008 /* MyPostsView+Build.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MyPostsView+Build.swift"; sourceTree = "<group>"; };
+		C0330000000000000000D001 /* MyPostsDecodingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyPostsDecodingTests.swift; sourceTree = "<group>"; };
+		C0330000000000000000D002 /* MyPostsMapperTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyPostsMapperTests.swift; sourceTree = "<group>"; };
+		C0330000000000000000D003 /* MyPostsContractTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyPostsContractTests.swift; sourceTree = "<group>"; };
+		C0330000000000000000D004 /* MyPostsModelIntentTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyPostsModelIntentTests.swift; sourceTree = "<group>"; };
+		C0330000000000000000D005 /* MyPostsSourceScanTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyPostsSourceScanTests.swift; sourceTree = "<group>"; };
+		C0330000000000000000D006 /* MyPostsFlowIntegrationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyPostsFlowIntegrationTests.swift; sourceTree = "<group>"; };
 		C0310000000000000000D008 /* ExploreSearchFlowIntegrationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ExploreSearchFlowIntegrationTests.swift"; sourceTree = "<group>"; };
 		C0310000000000000000A001 /* ExploreSearchBean.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ExploreSearchBean.swift"; sourceTree = "<group>"; };
 		C0310000000000000000A002 /* ExploreSearchViewState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ExploreSearchViewState.swift"; sourceTree = "<group>"; };
@@ -1496,6 +1524,7 @@
 				C0270000000000000000D006 /* ActivityFlowIntegrationTests.swift */,
 				C0310000000000000000D008 /* ExploreSearchFlowIntegrationTests.swift */,
 				C0320000000000000000D011 /* CommunityComposeFlowIntegrationTests.swift */,
+				C0330000000000000000D006 /* MyPostsFlowIntegrationTests.swift */,
 				7C39ADB94F361EE7ABBFB537 /* MallFlowIntegrationTests.swift */,
 				D7C0FE8412C60DC77609FDDE /* LoginSessionIntegrationTests.swift */,
 				DC4A13E5A9ED81B55A07DF61 /* LoginFlowIntegrationTests.swift */,
@@ -2123,6 +2152,7 @@
 				BFA189F62C8433CB004D625D /* ChargingPile */,
 				BFD4AE432F6C37FC009CA7E6 /* AccountQrcode */,
 				C0240000000000000000E002 /* PointsLedger */,
+				C0330000000000000000C001 /* MyPosts */,
 			);
 			path = Sub;
 			sourceTree = "<group>";
@@ -3641,6 +3671,11 @@
 				C0320000000000000000D003 /* CommunityComposeModelIntentTests.swift */,
 				C0320000000000000000D004 /* CommunityPostAuthorActionTests.swift */,
 				C0320000000000000000D005 /* CommunityComposeImageProcessorTests.swift */,
+				C0330000000000000000D001 /* MyPostsDecodingTests.swift */,
+				C0330000000000000000D002 /* MyPostsMapperTests.swift */,
+				C0330000000000000000D003 /* MyPostsContractTests.swift */,
+				C0330000000000000000D004 /* MyPostsModelIntentTests.swift */,
+				C0330000000000000000D005 /* MyPostsSourceScanTests.swift */,
 			);
 			path = Unit;
 			sourceTree = "<group>";
@@ -3776,6 +3811,53 @@
 			isa = PBXGroup;
 			children = (
 				C0240000000000000000A015 /* MyPointsLedgerRouter.swift */,
+			);
+			path = Router;
+			sourceTree = "<group>";
+		};
+		C0330000000000000000C001 /* MyPosts */ = {
+			isa = PBXGroup;
+			children = (
+				C0330000000000000000A001 /* MyPostsTypes.swift */,
+				C0330000000000000000C003 /* Intent */,
+				C0330000000000000000C004 /* Model */,
+				C0330000000000000000C005 /* Router */,
+				C0330000000000000000C002 /* View */,
+			);
+			path = MyPosts;
+			sourceTree = "<group>";
+		};
+		C0330000000000000000C002 /* View */ = {
+			isa = PBXGroup;
+			children = (
+				C0330000000000000000A007 /* MyPostsView.swift */,
+				C0330000000000000000A008 /* MyPostsView+Build.swift */,
+			);
+			path = View;
+			sourceTree = "<group>";
+		};
+		C0330000000000000000C003 /* Intent */ = {
+			isa = PBXGroup;
+			children = (
+				C0330000000000000000A002 /* MyPostsIntentProtocol.swift */,
+				C0330000000000000000A003 /* MyPostsIntent.swift */,
+			);
+			path = Intent;
+			sourceTree = "<group>";
+		};
+		C0330000000000000000C004 /* Model */ = {
+			isa = PBXGroup;
+			children = (
+				C0330000000000000000A004 /* MyPostsModelProtocol.swift */,
+				C0330000000000000000A005 /* MyPostsModel.swift */,
+			);
+			path = Model;
+			sourceTree = "<group>";
+		};
+		C0330000000000000000C005 /* Router */ = {
+			isa = PBXGroup;
+			children = (
+				C0330000000000000000A006 /* MyPostsRouter.swift */,
 			);
 			path = Router;
 			sourceTree = "<group>";
@@ -4285,6 +4367,14 @@
 				C0240000000000000000B015 /* MyPointsLedgerRouter.swift in Sources */,
 				C0240000000000000000B016 /* MyPointsLedgerView.swift in Sources */,
 				C0240000000000000000B017 /* MyPointsLedgerView+Build.swift in Sources */,
+				C0330000000000000000B001 /* MyPostsTypes.swift in Sources */,
+				C0330000000000000000B002 /* MyPostsIntentProtocol.swift in Sources */,
+				C0330000000000000000B003 /* MyPostsIntent.swift in Sources */,
+				C0330000000000000000B004 /* MyPostsModelProtocol.swift in Sources */,
+				C0330000000000000000B005 /* MyPostsModel.swift in Sources */,
+				C0330000000000000000B006 /* MyPostsRouter.swift in Sources */,
+				C0330000000000000000B007 /* MyPostsView.swift in Sources */,
+				C0330000000000000000B008 /* MyPostsView+Build.swift in Sources */,
 				5D71627A0F50C56C4093F432 /* TopicPage.swift in Sources */,
 				C2FEF40FE57D7762EA328CBE /* CheckoutPage.swift in Sources */,
 				CF8D2B5CA647BCB875BF0191 /* CartPage.swift in Sources */,
@@ -4777,6 +4867,12 @@
 				C0320000000000000000E004 /* CommunityPostAuthorActionTests.swift in Sources */,
 				C0320000000000000000E005 /* CommunityComposeImageProcessorTests.swift in Sources */,
 				C0320000000000000000E011 /* CommunityComposeFlowIntegrationTests.swift in Sources */,
+				C0330000000000000000E001 /* MyPostsDecodingTests.swift in Sources */,
+				C0330000000000000000E002 /* MyPostsMapperTests.swift in Sources */,
+				C0330000000000000000E003 /* MyPostsContractTests.swift in Sources */,
+				C0330000000000000000E004 /* MyPostsModelIntentTests.swift in Sources */,
+				C0330000000000000000E005 /* MyPostsSourceScanTests.swift in Sources */,
+				C0330000000000000000E006 /* MyPostsFlowIntegrationTests.swift in Sources */,
 				C0310000000000000000E008 /* ExploreSearchFlowIntegrationTests.swift in Sources */,
 				C0260000000000000000E001 /* CommunityTestSupport.swift in Sources */,
 				C0260000000000000000E002 /* CommunityDecodingTests.swift in Sources */,
