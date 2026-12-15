@@ -225,4 +225,65 @@ final class CommunityPostModelIntentTests: XCTestCase {
         intent.onTapGroup(groupId: "group-1")
         XCTAssertEqual(routes, [.communityGroup(groupId: "group-1")])
     }
+
+    // MARK: - 详情作者关注 / 取关（CR-034）
+
+    func testFollowInDetailUsesServerStateAndUpdatesHeader() {
+        service.detailResults.append(.success(communityDetailState("post-1")))
+        intent.viewOnAppear()
+        service.followResults = [.success(CommunityFollowResultViewState(followed: true, followerCount: 9))]
+
+        intent.onTapFollow(userId: " u-1 ")
+
+        XCTAssertEqual(service.followCalls, [.init(targetUserId: "u-1", follow: true)])
+        XCTAssertEqual(model.detail?.post.followed, true, "回写详情头部关注态")
+        XCTAssertEqual(service.detailCalls.count, 1, "不重拉详情（避免浏览量累加）")
+        XCTAssertNil(model.presentationError)
+        XCTAssertFalse(model.followingUserIds.contains("u-1"))
+    }
+
+    func testUnfollowInDetailUsesCurrentFollowedState() {
+        let followedPost = communityPostState("post-1", followed: true)
+        service.detailResults.append(.success(CommunityPostDetailViewState(post: followedPost,
+                                                                           comments: [],
+                                                                           commentTotal: 0,
+                                                                           commentPage: 0,
+                                                                           commentSize: 20)))
+        intent.viewOnAppear()
+        service.followResults = [.success(CommunityFollowResultViewState(followed: false, followerCount: 8))]
+
+        intent.onTapFollow(userId: "u-1")
+
+        XCTAssertEqual(service.followCalls, [.init(targetUserId: "u-1", follow: false)], "已关注状态点击走取关")
+        XCTAssertEqual(model.detail?.post.followed, false)
+    }
+
+    func testFollowInDetailInFlightIsDeduplicated() {
+        service.detailResults.append(.success(communityDetailState("post-1")))
+        intent.viewOnAppear()
+        service.defersFollowCompletion = true
+        service.followResults = [.success(CommunityFollowResultViewState(followed: true, followerCount: 9))]
+
+        intent.onTapFollow(userId: "u-1")
+        intent.onTapFollow(userId: "u-1")
+
+        XCTAssertEqual(service.followCalls.count, 1, "在途时防重复请求")
+        XCTAssertTrue(model.followingUserIds.contains("u-1"))
+
+        service.flushFollow()
+
+        XCTAssertFalse(model.followingUserIds.contains("u-1"))
+        XCTAssertEqual(model.detail?.post.followed, true)
+    }
+
+    func testFollowInDetailFailureShowsBannerAndKeepsState() {
+        service.detailResults.append(.success(communityDetailState("post-1")))
+        intent.viewOnAppear()
+        service.followResults = [.failure(.serviceUnavailable)]
+
+        intent.onTapFollow(userId: "u-1")
+
+        XCTAssertEqual(model.presentationError, .serviceUnavailable)
+        XCTAssertNotEqual(model.detail?.post.followed, true, "失败不改写关注态")
+    }
 }

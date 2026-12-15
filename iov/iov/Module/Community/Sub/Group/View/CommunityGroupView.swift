@@ -15,9 +15,14 @@ import Kingfisher
 /// 公开只读：非成员与匿名均可浏览；群内发帖、置顶、成员治理由服务端限制，客户端不提供入口。
 struct CommunityGroupView: View {
     @StateObject var container: MviContainer<CommunityGroupIntentProtocol, CommunityGroupModelStateProtocol>
+    /// 关注 / 取关登录门禁（CR-034）
+    @StateObject private var login = CommunityLoginCoordinator()
 
     private var intent: CommunityGroupIntentProtocol { container.intent }
     private var state: CommunityGroupModelStateProtocol { container.model }
+
+    /// 取关二次确认目标作者
+    @State private var pendingUnfollowUserId: String?
 
     @Environment(\.dismiss) private var dismiss
 
@@ -50,7 +55,36 @@ struct CommunityGroupView: View {
         .animation(.easeInOut(duration: 0.2), value: state.presentationError)
         .background(AppTheme.colors.background)
         .onAppear { intent.viewOnAppear() }
+        .fullScreenCover(isPresented: $login.showLogin, onDismiss: {
+            login.handleLoginDismissed()
+        }) {
+            LoginPage.buildMobileLogin()
+        }
+        .alert(L10n.community_user_unfollow_confirm,
+               isPresented: Binding(get: { pendingUnfollowUserId != nil },
+                                    set: { if !$0 { pendingUnfollowUserId = nil } })) {
+            Button(L10n.cancel, role: .cancel) { pendingUnfollowUserId = nil }
+            Button(L10n.community_user_unfollow, role: .destructive) {
+                if let userId = pendingUnfollowUserId {
+                    intent.onTapFollow(userId: userId)
+                }
+                pendingUnfollowUserId = nil
+            }
+        }
         .modifier(CommunityGroupRouter(subjects: state.routerSubject, intent: intent))
+    }
+
+    // MARK: - 动作
+
+    /// 关注按钮：未登录先登录并续跑一次；已关注走二次确认后取关
+    private func requestFollow(_ userId: String, isFollowed: Bool) {
+        login.requireLogin {
+            if isFollowed {
+                pendingUnfollowUserId = userId
+            } else {
+                intent.onTapFollow(userId: userId)
+            }
+        }
     }
 
     // MARK: - 内容
@@ -222,7 +256,10 @@ struct CommunityGroupView: View {
                     LazyVStack(spacing: 10) {
                         ForEach(posts.items) { item in
                             CommunityPostCard(item: item,
-                                              action: { _ in intent.onTapPost(postId: item.postId) })
+                                              action: { _ in intent.onTapPost(postId: item.postId) },
+                                              onTapAuthor: { intent.onTapUser($0) },
+                                              onTapFollow: { userId, followed in requestFollow(userId, isFollowed: followed) },
+                                              isFollowBusy: state.followingUserIds.contains(item.userId ?? ""))
                         }
                     }
 

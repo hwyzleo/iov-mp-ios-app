@@ -85,6 +85,24 @@ struct ExploreSearchDomainsViewState: Equatable {
             && groups.items.isEmpty && activities.items.isEmpty
     }
 
+    /// 回写帖子结果中某个作者的关注态（CR-034：搜索帖子卡片作者关注按钮，不整页重载）
+    func applyingPostFollow(followed: Bool, userId: String) -> ExploreSearchDomainsViewState {
+        guard !posts.unavailable else { return self }
+        let updatedPosts = ExploreSearchPostsViewState(
+            items: posts.items.map { $0.userId == userId ? $0.withFollowed(followed) : $0 },
+            total: posts.total,
+            page: posts.page,
+            size: posts.size,
+            hasMore: posts.hasMore,
+            unavailable: posts.unavailable
+        )
+        return ExploreSearchDomainsViewState(posts: updatedPosts,
+                                             users: users,
+                                             topics: topics,
+                                             groups: groups,
+                                             activities: activities)
+    }
+
     func totalItemCount() -> Int {
         posts.items.count + users.items.count + topics.items.count
             + groups.items.count + activities.items.count

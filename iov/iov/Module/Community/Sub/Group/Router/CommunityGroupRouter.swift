@@ -20,10 +20,12 @@ struct CommunityGroupRouter: RouterProtocol {
 extension CommunityGroupRouter {
     enum ScreenType: RouterScreenProtocol, Equatable {
         case communityPost(postId: String)
+        /// 群帖子卡作者主页（CR-034）
+        case userProfile(userId: String)
 
         var routeType: RouterScreenPresentationType {
             switch self {
-            case .communityPost:
+            case .communityPost, .userProfile:
                 return .navigationLink
             }
         }
@@ -34,6 +36,9 @@ extension CommunityGroupRouter {
         switch type {
         case let .communityPost(postId):
             CommunityPostView.build(postId: postId)
+                .navigationBarHidden(true)
+        case let .userProfile(userId):
+            CommunityUserProfileView.build(userId: userId)
                 .navigationBarHidden(true)
         }
     }

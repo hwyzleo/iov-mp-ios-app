@@ -17,6 +17,8 @@ final class CommunitySearchModel: ObservableObject, CommunitySearchModelStatePro
     @Published private(set) var isKeywordInvalid = false
     @Published private(set) var loadingMoreTabs: Set<ExploreSearchTab> = []
     @Published private(set) var presentationError: ExploreFailure?
+    @Published private(set) var followingUserIds: Set<String> = []
+    @Published private(set) var followError: CommunityFailure?
 
     let routerSubject = CommunitySearchRouter.Subjects()
 }
@@ -78,6 +80,23 @@ extension CommunitySearchModel: CommunitySearchModelActionProtocol {
     func beginLoadMore(tab: ExploreSearchTab) {
         loadingMoreTabs.insert(tab)
         presentationError = nil
+    }
+
+    func beginFollow(userId: String) {
+        followingUserIds.insert(userId)
+    }
+
+    func endFollow(userId: String) {
+        followingUserIds.remove(userId)
+    }
+
+    func applyFollowResult(userId: String, followed: Bool) {
+        guard let current = domains else { return }
+        domains = current.applyingPostFollow(followed: followed, userId: userId)
+    }
+
+    func setFollowError(_ failure: CommunityFailure?) {
+        followError = failure
     }
 
     func applyDomainPage(_ page: CommunitySearchDomainPage) {
@@ -172,6 +191,12 @@ extension CommunitySearchModel: CommunitySearchModelRouterProtocol {
 
     func routeToCommunityGroup(groupId: String) {
         routerSubject.screen.send(.communityGroup(groupId: groupId))
+    }
+
+    func routeToUserProfile(userId: String) {
+        let trimmed = userId.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return }
+        routerSubject.screen.send(.userProfile(userId: trimmed))
     }
 
     func routeToActivity(activityId: String) {

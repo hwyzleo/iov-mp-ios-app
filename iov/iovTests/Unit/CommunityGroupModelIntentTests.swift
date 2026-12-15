@@ -130,4 +130,83 @@ final class CommunityGroupModelIntentTests: XCTestCase {
         XCTAssertEqual(model.contentState, .error(.invalidArgument))
         XCTAssertTrue(service.groupCalls.isEmpty)
     }
+
+    // MARK: - 群帖子卡片关注 / 取关（CR-034）
+
+    func testGroupPostFollowUsesServerStateAndUpdatesRow() {
+        service.groupResults.append(.success(communityGroupState("group-1")))
+        service.groupPostsResults.append(.success(communityGroupPostsState("group-1",
+                                                                           items: [communityPostState("p1", followed: false)],
+                                                                           total: 1,
+                                                                           page: 0,
+                                                                           size: 20,
+                                                                           hasMore: false)))
+        intent.viewOnAppear()
+        service.followResults = [.success(CommunityFollowResultViewState(followed: true, followerCount: 3))]
+
+        intent.onTapFollow(userId: " u-1 ")
+
+        XCTAssertEqual(service.followCalls, [.init(targetUserId: "u-1", follow: true)])
+        XCTAssertEqual(model.posts?.items.first?.followed, true, "成功只回写该卡片关注态")
+        XCTAssertFalse(model.followingUserIds.contains("u-1"))
+        XCTAssertNil(model.presentationError)
+    }
+
+    func testGroupPostUnfollowUsesCurrentFollowedState() {
+        service.groupResults.append(.success(communityGroupState("group-1")))
+        service.groupPostsResults.append(.success(communityGroupPostsState("group-1",
+                                                                           items: [communityPostState("p1", followed: true)],
+                                                                           total: 1,
+                                                                           page: 0,
+                                                                           size: 20,
+                                                                           hasMore: false)))
+        intent.viewOnAppear()
+        service.followResults = [.success(CommunityFollowResultViewState(followed: false, followerCount: 2))]
+
+        intent.onTapFollow(userId: "u-1")
+
+        XCTAssertEqual(service.followCalls, [.init(targetUserId: "u-1", follow: false)], "已关注状态点击走取关")
+        XCTAssertEqual(model.posts?.items.first?.followed, false)
+    }
+
+    func testGroupPostFollowInFlightIsDeduplicated() {
+        service.groupResults.append(.success(communityGroupState("group-1")))
+        service.groupPostsResults.append(.success(communityGroupPostsState("group-1",
+                                                                           items: [communityPostState("p1", followed: false)],
+                                                                           total: 1,
+                                                                           page: 0,
+                                                                           size: 20,
+                                                                           hasMore: false)))
+        intent.viewOnAppear()
+        service.defersFollowCompletion = true
+        service.followResults = [.success(CommunityFollowResultViewState(followed: true, followerCount: 3))]
+
+        intent.onTapFollow(userId: "u-1")
+        intent.onTapFollow(userId: "u-1")
+
+        XCTAssertEqual(service.followCalls.count, 1, "在途时防重复请求")
+        XCTAssertTrue(model.followingUserIds.contains("u-1"))
+
+        service.flushFollow()
+
+        XCTAssertFalse(model.followingUserIds.contains("u-1"))
+        XCTAssertEqual(model.posts?.items.first?.followed, true)
+    }
+
+    func testGroupPostFollowFailureShowsBannerAndKeepsState() {
+        service.groupResults.append(.success(communityGroupState("group-1")))
+        service.groupPostsResults.append(.success(communityGroupPostsState("group-1",
+                                                                           items: [communityPostState("p1", followed: false)],
+                                                                           total: 1,
+                                                                           page: 0,
+                                                                           size: 20,
+                                                                           hasMore: false)))
+        intent.viewOnAppear()
+        service.followResults = [.failure(.serviceUnavailable)]
+
+        intent.onTapFollow(userId: "u-1")
+
+        XCTAssertEqual(model.presentationError, .serviceUnavailable)
+        XCTAssertEqual(model.posts?.items.first?.followed, false, "失败不本地改写关注态")
+    }
 }

@@ -26,6 +26,8 @@ extension MyRouter {
         case myQrCode
         case profile
         case myArticle
+        case myFollowing
+        case myFollowers
         case myPosts
         case myPoints
         case myPointsLedger
@@ -53,6 +55,10 @@ extension MyRouter {
             case .profile:
                 return .navigationLink
             case .myArticle:
+                return .navigationLink
+            case .myFollowing:
+                return .navigationLink
+            case .myFollowers:
                 return .navigationLink
             case .myPosts:
                 return .navigationLink
@@ -102,6 +108,12 @@ extension MyRouter {
                 .navigationBarHidden(true)
         case .myArticle:
             MyArticleView.build()
+                .navigationBarHidden(true)
+        case .myFollowing:
+            MyFollowingView.build()
+                .navigationBarHidden(true)
+        case .myFollowers:
+            MyFollowersView.build()
                 .navigationBarHidden(true)
         case .myPosts:
             MyPostsView.build()

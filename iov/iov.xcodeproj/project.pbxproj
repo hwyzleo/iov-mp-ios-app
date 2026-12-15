@@ -34,6 +34,42 @@
 		C0330000000000000000E004 /* MyPostsModelIntentTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0330000000000000000D004 /* MyPostsModelIntentTests.swift */; };
 		C0330000000000000000E005 /* MyPostsSourceScanTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0330000000000000000D005 /* MyPostsSourceScanTests.swift */; };
 		C0330000000000000000E006 /* MyPostsFlowIntegrationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0330000000000000000D006 /* MyPostsFlowIntegrationTests.swift */; };
+		C0340000000000000000E001 /* CommunityFollowTestSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0340000000000000000D001 /* CommunityFollowTestSupport.swift */; };
+		C0340000000000000000E002 /* CommunityFollowDecodingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0340000000000000000D002 /* CommunityFollowDecodingTests.swift */; };
+		C0340000000000000000E003 /* CommunityFollowMapperTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0340000000000000000D003 /* CommunityFollowMapperTests.swift */; };
+		C0340000000000000000E004 /* CommunityFollowContractTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0340000000000000000D004 /* CommunityFollowContractTests.swift */; };
+		C0340000000000000000E005 /* CommunityUserProfileModelIntentTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0340000000000000000D005 /* CommunityUserProfileModelIntentTests.swift */; };
+		C0340000000000000000E006 /* MyFollowListModelIntentTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0340000000000000000D006 /* MyFollowListModelIntentTests.swift */; };
+		C0340000000000000000E007 /* CommunityFollowSourceScanTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0340000000000000000D007 /* CommunityFollowSourceScanTests.swift */; };
+		C0340000000000000000E008 /* CommunityFollowFlowIntegrationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0340000000000000000D008 /* CommunityFollowFlowIntegrationTests.swift */; };
+		C0340000000000000000B001 /* CommunityPostSummaryRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0340000000000000000A001 /* CommunityPostSummaryRow.swift */; };
+		C0340000000000000000B002 /* CommunityUserRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0340000000000000000A002 /* CommunityUserRow.swift */; };
+		C0340000000000000000B003 /* CommunityUserProfileTypes.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0340000000000000000A003 /* CommunityUserProfileTypes.swift */; };
+		C0340000000000000000B004 /* CommunityUserProfileIntentProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0340000000000000000A004 /* CommunityUserProfileIntentProtocol.swift */; };
+		C0340000000000000000B005 /* CommunityUserProfileIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0340000000000000000A005 /* CommunityUserProfileIntent.swift */; };
+		C0340000000000000000B006 /* CommunityUserProfileModelProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0340000000000000000A006 /* CommunityUserProfileModelProtocol.swift */; };
+		C0340000000000000000B007 /* CommunityUserProfileModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0340000000000000000A007 /* CommunityUserProfileModel.swift */; };
+		C0340000000000000000B008 /* CommunityUserProfileRouter.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0340000000000000000A008 /* CommunityUserProfileRouter.swift */; };
+		C0340000000000000000B009 /* CommunityUserProfileView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0340000000000000000A009 /* CommunityUserProfileView.swift */; };
+		C0340000000000000000B00A /* CommunityUserProfileView+Build.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0340000000000000000A00A /* CommunityUserProfileView+Build.swift */; };
+		C0340000000000000000B00B /* MyFollowingTypes.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0340000000000000000A00B /* MyFollowingTypes.swift */; };
+		C0340000000000000000B00C /* MyFollowingIntentProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0340000000000000000A00C /* MyFollowingIntentProtocol.swift */; };
+		C0340000000000000000B00D /* MyFollowingIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0340000000000000000A00D /* MyFollowingIntent.swift */; };
+		C0340000000000000000B00E /* MyFollowingModelProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0340000000000000000A00E /* MyFollowingModelProtocol.swift */; };
+		C0340000000000000000B00F /* MyFollowingModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0340000000000000000A00F /* MyFollowingModel.swift */; };
+		C0340000000000000000B010 /* MyFollowingRouter.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0340000000000000000A010 /* MyFollowingRouter.swift */; };
+		C0340000000000000000B011 /* MyFollowingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0340000000000000000A011 /* MyFollowingView.swift */; };
+		C0340000000000000000B012 /* MyFollowingView+Build.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0340000000000000000A012 /* MyFollowingView+Build.swift */; };
+		C0340000000000000000B013 /* MyFollowersTypes.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0340000000000000000A013 /* MyFollowersTypes.swift */; };
+		C0340000000000000000B014 /* MyFollowersIntentProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0340000000000000000A014 /* MyFollowersIntentProtocol.swift */; };
+		C0340000000000000000B015 /* MyFollowersIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0340000000000000000A015 /* MyFollowersIntent.swift */; };
+		C0340000000000000000B016 /* MyFollowersModelProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0340000000000000000A016 /* MyFollowersModelProtocol.swift */; };
+		C0340000000000000000B017 /* MyFollowersModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0340000000000000000A017 /* MyFollowersModel.swift */; };
+		C0340000000000000000B018 /* MyFollowersRouter.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0340000000000000000A018 /* MyFollowersRouter.swift */; };
+		C0340000000000000000B019 /* MyFollowersView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0340000000000000000A019 /* MyFollowersView.swift */; };
+		C0340000000000000000B01A /* MyFollowersView+Build.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0340000000000000000A01A /* MyFollowersView+Build.swift */; };
+		C0340000000000000000B01B /* CommunityFollowButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0340000000000000000A01B /* CommunityFollowButton.swift */; };
+		C0340000000000000000B01C /* CommunityFollowStateCache.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0340000000000000000A01C /* CommunityFollowStateCache.swift */; };
 		C0310000000000000000E008 /* ExploreSearchFlowIntegrationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0310000000000000000D008 /* ExploreSearchFlowIntegrationTests.swift */; };
 		C0310000000000000000B001 /* ExploreSearchBean.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0310000000000000000A001 /* ExploreSearchBean.swift */; };
 		C0310000000000000000B002 /* ExploreSearchViewState.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0310000000000000000A002 /* ExploreSearchViewState.swift */; };
@@ -756,6 +792,42 @@
 		C0330000000000000000D004 /* MyPostsModelIntentTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyPostsModelIntentTests.swift; sourceTree = "<group>"; };
 		C0330000000000000000D005 /* MyPostsSourceScanTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyPostsSourceScanTests.swift; sourceTree = "<group>"; };
 		C0330000000000000000D006 /* MyPostsFlowIntegrationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyPostsFlowIntegrationTests.swift; sourceTree = "<group>"; };
+		C0340000000000000000D001 /* CommunityFollowTestSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CommunityFollowTestSupport.swift"; sourceTree = "<group>"; };
+		C0340000000000000000D002 /* CommunityFollowDecodingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CommunityFollowDecodingTests.swift"; sourceTree = "<group>"; };
+		C0340000000000000000D003 /* CommunityFollowMapperTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CommunityFollowMapperTests.swift"; sourceTree = "<group>"; };
+		C0340000000000000000D004 /* CommunityFollowContractTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CommunityFollowContractTests.swift"; sourceTree = "<group>"; };
+		C0340000000000000000D005 /* CommunityUserProfileModelIntentTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CommunityUserProfileModelIntentTests.swift"; sourceTree = "<group>"; };
+		C0340000000000000000D006 /* MyFollowListModelIntentTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MyFollowListModelIntentTests.swift"; sourceTree = "<group>"; };
+		C0340000000000000000D007 /* CommunityFollowSourceScanTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CommunityFollowSourceScanTests.swift"; sourceTree = "<group>"; };
+		C0340000000000000000D008 /* CommunityFollowFlowIntegrationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CommunityFollowFlowIntegrationTests.swift"; sourceTree = "<group>"; };
+		C0340000000000000000A001 /* CommunityPostSummaryRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CommunityPostSummaryRow.swift"; sourceTree = "<group>"; };
+		C0340000000000000000A002 /* CommunityUserRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CommunityUserRow.swift"; sourceTree = "<group>"; };
+		C0340000000000000000A003 /* CommunityUserProfileTypes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CommunityUserProfileTypes.swift"; sourceTree = "<group>"; };
+		C0340000000000000000A004 /* CommunityUserProfileIntentProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CommunityUserProfileIntentProtocol.swift"; sourceTree = "<group>"; };
+		C0340000000000000000A005 /* CommunityUserProfileIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CommunityUserProfileIntent.swift"; sourceTree = "<group>"; };
+		C0340000000000000000A006 /* CommunityUserProfileModelProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CommunityUserProfileModelProtocol.swift"; sourceTree = "<group>"; };
+		C0340000000000000000A007 /* CommunityUserProfileModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CommunityUserProfileModel.swift"; sourceTree = "<group>"; };
+		C0340000000000000000A008 /* CommunityUserProfileRouter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CommunityUserProfileRouter.swift"; sourceTree = "<group>"; };
+		C0340000000000000000A009 /* CommunityUserProfileView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CommunityUserProfileView.swift"; sourceTree = "<group>"; };
+		C0340000000000000000A00A /* CommunityUserProfileView+Build.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CommunityUserProfileView+Build.swift"; sourceTree = "<group>"; };
+		C0340000000000000000A00B /* MyFollowingTypes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MyFollowingTypes.swift"; sourceTree = "<group>"; };
+		C0340000000000000000A00C /* MyFollowingIntentProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MyFollowingIntentProtocol.swift"; sourceTree = "<group>"; };
+		C0340000000000000000A00D /* MyFollowingIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MyFollowingIntent.swift"; sourceTree = "<group>"; };
+		C0340000000000000000A00E /* MyFollowingModelProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MyFollowingModelProtocol.swift"; sourceTree = "<group>"; };
+		C0340000000000000000A00F /* MyFollowingModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MyFollowingModel.swift"; sourceTree = "<group>"; };
+		C0340000000000000000A010 /* MyFollowingRouter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MyFollowingRouter.swift"; sourceTree = "<group>"; };
+		C0340000000000000000A011 /* MyFollowingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MyFollowingView.swift"; sourceTree = "<group>"; };
+		C0340000000000000000A012 /* MyFollowingView+Build.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MyFollowingView+Build.swift"; sourceTree = "<group>"; };
+		C0340000000000000000A013 /* MyFollowersTypes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MyFollowersTypes.swift"; sourceTree = "<group>"; };
+		C0340000000000000000A014 /* MyFollowersIntentProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MyFollowersIntentProtocol.swift"; sourceTree = "<group>"; };
+		C0340000000000000000A015 /* MyFollowersIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MyFollowersIntent.swift"; sourceTree = "<group>"; };
+		C0340000000000000000A016 /* MyFollowersModelProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MyFollowersModelProtocol.swift"; sourceTree = "<group>"; };
+		C0340000000000000000A017 /* MyFollowersModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MyFollowersModel.swift"; sourceTree = "<group>"; };
+		C0340000000000000000A018 /* MyFollowersRouter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MyFollowersRouter.swift"; sourceTree = "<group>"; };
+		C0340000000000000000A019 /* MyFollowersView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MyFollowersView.swift"; sourceTree = "<group>"; };
+		C0340000000000000000A01A /* MyFollowersView+Build.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MyFollowersView+Build.swift"; sourceTree = "<group>"; };
+		C0340000000000000000A01B /* CommunityFollowButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CommunityFollowButton.swift"; sourceTree = "<group>"; };
+		C0340000000000000000A01C /* CommunityFollowStateCache.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CommunityFollowStateCache.swift"; sourceTree = "<group>"; };
 		C0310000000000000000D008 /* ExploreSearchFlowIntegrationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ExploreSearchFlowIntegrationTests.swift"; sourceTree = "<group>"; };
 		C0310000000000000000A001 /* ExploreSearchBean.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ExploreSearchBean.swift"; sourceTree = "<group>"; };
 		C0310000000000000000A002 /* ExploreSearchViewState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ExploreSearchViewState.swift"; sourceTree = "<group>"; };
@@ -1525,6 +1597,7 @@
 				C0310000000000000000D008 /* ExploreSearchFlowIntegrationTests.swift */,
 				C0320000000000000000D011 /* CommunityComposeFlowIntegrationTests.swift */,
 				C0330000000000000000D006 /* MyPostsFlowIntegrationTests.swift */,
+				C0340000000000000000D008 /* CommunityFollowFlowIntegrationTests.swift */,
 				7C39ADB94F361EE7ABBFB537 /* MallFlowIntegrationTests.swift */,
 				D7C0FE8412C60DC77609FDDE /* LoginSessionIntegrationTests.swift */,
 				DC4A13E5A9ED81B55A07DF61 /* LoginFlowIntegrationTests.swift */,
@@ -1781,6 +1854,7 @@
 				BFA1881B2C841488004D625D /* Tip */,
 				BFA188772C841E0B004D625D /* View */,
 				72E0B1D179D7E97DC9E876CB /* Explore */,
+				C0340000000000000000C011 /* Community */,
 				BFD292D03D4CD5EE3370539E /* Web */,
 			);
 			path = Component;
@@ -1890,6 +1964,7 @@
 				BFA188962C842035004D625D /* Card */,
 				C0310000000000000000C001 /* Search */,
 				C0320000000000000000C001 /* Compose */,
+				C0340000000000000000C001 /* UserProfile */,
 			);
 			path = Sub;
 			sourceTree = "<group>";
@@ -2153,6 +2228,8 @@
 				BFD4AE432F6C37FC009CA7E6 /* AccountQrcode */,
 				C0240000000000000000E002 /* PointsLedger */,
 				C0330000000000000000C001 /* MyPosts */,
+				C0340000000000000000C006 /* MyFollowing */,
+				C0340000000000000000C00B /* MyFollowers */,
 			);
 			path = Sub;
 			sourceTree = "<group>";
@@ -3531,6 +3608,7 @@
 				C0230000000000000000C001 /* CommTestSupport.swift */,
 				C0240000000000000000C007 /* PointsTestSupport.swift */,
 				C0310000000000000000D001 /* ExploreSearchTestSupport.swift */,
+				C0340000000000000000D001 /* CommunityFollowTestSupport.swift */,
 			);
 			path = Support;
 			sourceTree = "<group>";
@@ -3676,6 +3754,12 @@
 				C0330000000000000000D003 /* MyPostsContractTests.swift */,
 				C0330000000000000000D004 /* MyPostsModelIntentTests.swift */,
 				C0330000000000000000D005 /* MyPostsSourceScanTests.swift */,
+				C0340000000000000000D002 /* CommunityFollowDecodingTests.swift */,
+				C0340000000000000000D003 /* CommunityFollowMapperTests.swift */,
+				C0340000000000000000D004 /* CommunityFollowContractTests.swift */,
+				C0340000000000000000D005 /* CommunityUserProfileModelIntentTests.swift */,
+				C0340000000000000000D006 /* MyFollowListModelIntentTests.swift */,
+				C0340000000000000000D007 /* CommunityFollowSourceScanTests.swift */,
 			);
 			path = Unit;
 			sourceTree = "<group>";
@@ -3748,6 +3832,7 @@
 				C0260000000000000000A004 /* RealCommunityService.swift */,
 				C0260000000000000000A005 /* CommunityViewState.swift */,
 				C0260000000000000000A006 /* CommunityViewStateMapper.swift */,
+				C0340000000000000000A01C /* CommunityFollowStateCache.swift */,
 				C0260000000000000000A007 /* CommunityLoginCoordinator.swift */,
 				C0230000000000000000A002 /* CommunityProfileServiceProtocol.swift */,
 				C0230000000000000000A003 /* RealCommunityProfileService.swift */,
@@ -3860,6 +3945,157 @@
 				C0330000000000000000A006 /* MyPostsRouter.swift */,
 			);
 			path = Router;
+			sourceTree = "<group>";
+		};
+		C0340000000000000000C001 /* UserProfile */ = {
+			isa = PBXGroup;
+			children = (
+				C0340000000000000000A003 /* CommunityUserProfileTypes.swift */,
+				C0340000000000000000C002 /* Intent */,
+				C0340000000000000000C003 /* Model */,
+				C0340000000000000000C004 /* Router */,
+				C0340000000000000000C005 /* View */,
+			);
+			path = UserProfile;
+			sourceTree = "<group>";
+		};
+		C0340000000000000000C002 /* Intent */ = {
+			isa = PBXGroup;
+			children = (
+				C0340000000000000000A004 /* CommunityUserProfileIntentProtocol.swift */,
+				C0340000000000000000A005 /* CommunityUserProfileIntent.swift */,
+			);
+			path = Intent;
+			sourceTree = "<group>";
+		};
+		C0340000000000000000C003 /* Model */ = {
+			isa = PBXGroup;
+			children = (
+				C0340000000000000000A006 /* CommunityUserProfileModelProtocol.swift */,
+				C0340000000000000000A007 /* CommunityUserProfileModel.swift */,
+			);
+			path = Model;
+			sourceTree = "<group>";
+		};
+		C0340000000000000000C004 /* Router */ = {
+			isa = PBXGroup;
+			children = (
+				C0340000000000000000A008 /* CommunityUserProfileRouter.swift */,
+			);
+			path = Router;
+			sourceTree = "<group>";
+		};
+		C0340000000000000000C005 /* View */ = {
+			isa = PBXGroup;
+			children = (
+				C0340000000000000000A009 /* CommunityUserProfileView.swift */,
+				C0340000000000000000A00A /* CommunityUserProfileView+Build.swift */,
+			);
+			path = View;
+			sourceTree = "<group>";
+		};
+		C0340000000000000000C006 /* MyFollowing */ = {
+			isa = PBXGroup;
+			children = (
+				C0340000000000000000A00B /* MyFollowingTypes.swift */,
+				C0340000000000000000C007 /* Intent */,
+				C0340000000000000000C008 /* Model */,
+				C0340000000000000000C009 /* Router */,
+				C0340000000000000000C00A /* View */,
+			);
+			path = MyFollowing;
+			sourceTree = "<group>";
+		};
+		C0340000000000000000C007 /* Intent */ = {
+			isa = PBXGroup;
+			children = (
+				C0340000000000000000A00C /* MyFollowingIntentProtocol.swift */,
+				C0340000000000000000A00D /* MyFollowingIntent.swift */,
+			);
+			path = Intent;
+			sourceTree = "<group>";
+		};
+		C0340000000000000000C008 /* Model */ = {
+			isa = PBXGroup;
+			children = (
+				C0340000000000000000A00E /* MyFollowingModelProtocol.swift */,
+				C0340000000000000000A00F /* MyFollowingModel.swift */,
+			);
+			path = Model;
+			sourceTree = "<group>";
+		};
+		C0340000000000000000C009 /* Router */ = {
+			isa = PBXGroup;
+			children = (
+				C0340000000000000000A010 /* MyFollowingRouter.swift */,
+			);
+			path = Router;
+			sourceTree = "<group>";
+		};
+		C0340000000000000000C00A /* View */ = {
+			isa = PBXGroup;
+			children = (
+				C0340000000000000000A011 /* MyFollowingView.swift */,
+				C0340000000000000000A012 /* MyFollowingView+Build.swift */,
+			);
+			path = View;
+			sourceTree = "<group>";
+		};
+		C0340000000000000000C00B /* MyFollowers */ = {
+			isa = PBXGroup;
+			children = (
+				C0340000000000000000A013 /* MyFollowersTypes.swift */,
+				C0340000000000000000C00C /* Intent */,
+				C0340000000000000000C00D /* Model */,
+				C0340000000000000000C00E /* Router */,
+				C0340000000000000000C00F /* View */,
+			);
+			path = MyFollowers;
+			sourceTree = "<group>";
+		};
+		C0340000000000000000C00C /* Intent */ = {
+			isa = PBXGroup;
+			children = (
+				C0340000000000000000A014 /* MyFollowersIntentProtocol.swift */,
+				C0340000000000000000A015 /* MyFollowersIntent.swift */,
+			);
+			path = Intent;
+			sourceTree = "<group>";
+		};
+		C0340000000000000000C00D /* Model */ = {
+			isa = PBXGroup;
+			children = (
+				C0340000000000000000A016 /* MyFollowersModelProtocol.swift */,
+				C0340000000000000000A017 /* MyFollowersModel.swift */,
+			);
+			path = Model;
+			sourceTree = "<group>";
+		};
+		C0340000000000000000C00E /* Router */ = {
+			isa = PBXGroup;
+			children = (
+				C0340000000000000000A018 /* MyFollowersRouter.swift */,
+			);
+			path = Router;
+			sourceTree = "<group>";
+		};
+		C0340000000000000000C00F /* View */ = {
+			isa = PBXGroup;
+			children = (
+				C0340000000000000000A019 /* MyFollowersView.swift */,
+				C0340000000000000000A01A /* MyFollowersView+Build.swift */,
+			);
+			path = View;
+			sourceTree = "<group>";
+		};
+		C0340000000000000000C011 /* Community */ = {
+			isa = PBXGroup;
+			children = (
+				C0340000000000000000A001 /* CommunityPostSummaryRow.swift */,
+				C0340000000000000000A01B /* CommunityFollowButton.swift */,
+				C0340000000000000000A002 /* CommunityUserRow.swift */,
+			);
+			path = Community;
 			sourceTree = "<group>";
 		};
 		C0260000000000000000C001 /* Post */ = {
@@ -4847,6 +5083,34 @@
 				C0270000000000000000B007 /* CommunityActivityRouter.swift in Sources */,
 				C0270000000000000000B008 /* CommunityActivityView.swift in Sources */,
 				C0270000000000000000B009 /* CommunityActivityView+Build.swift in Sources */,
+				C0340000000000000000B001 /* CommunityPostSummaryRow.swift in Sources */,
+				C0340000000000000000B002 /* CommunityUserRow.swift in Sources */,
+				C0340000000000000000B003 /* CommunityUserProfileTypes.swift in Sources */,
+				C0340000000000000000B004 /* CommunityUserProfileIntentProtocol.swift in Sources */,
+				C0340000000000000000B005 /* CommunityUserProfileIntent.swift in Sources */,
+				C0340000000000000000B006 /* CommunityUserProfileModelProtocol.swift in Sources */,
+				C0340000000000000000B007 /* CommunityUserProfileModel.swift in Sources */,
+				C0340000000000000000B008 /* CommunityUserProfileRouter.swift in Sources */,
+				C0340000000000000000B009 /* CommunityUserProfileView.swift in Sources */,
+				C0340000000000000000B00A /* CommunityUserProfileView+Build.swift in Sources */,
+				C0340000000000000000B00B /* MyFollowingTypes.swift in Sources */,
+				C0340000000000000000B00C /* MyFollowingIntentProtocol.swift in Sources */,
+				C0340000000000000000B00D /* MyFollowingIntent.swift in Sources */,
+				C0340000000000000000B00E /* MyFollowingModelProtocol.swift in Sources */,
+				C0340000000000000000B00F /* MyFollowingModel.swift in Sources */,
+				C0340000000000000000B010 /* MyFollowingRouter.swift in Sources */,
+				C0340000000000000000B011 /* MyFollowingView.swift in Sources */,
+				C0340000000000000000B012 /* MyFollowingView+Build.swift in Sources */,
+				C0340000000000000000B013 /* MyFollowersTypes.swift in Sources */,
+				C0340000000000000000B014 /* MyFollowersIntentProtocol.swift in Sources */,
+				C0340000000000000000B015 /* MyFollowersIntent.swift in Sources */,
+				C0340000000000000000B016 /* MyFollowersModelProtocol.swift in Sources */,
+				C0340000000000000000B017 /* MyFollowersModel.swift in Sources */,
+				C0340000000000000000B018 /* MyFollowersRouter.swift in Sources */,
+				C0340000000000000000B019 /* MyFollowersView.swift in Sources */,
+				C0340000000000000000B01A /* MyFollowersView+Build.swift in Sources */,
+				C0340000000000000000B01B /* CommunityFollowButton.swift in Sources */,
+				C0340000000000000000B01C /* CommunityFollowStateCache.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -4873,6 +5137,14 @@
 				C0330000000000000000E004 /* MyPostsModelIntentTests.swift in Sources */,
 				C0330000000000000000E005 /* MyPostsSourceScanTests.swift in Sources */,
 				C0330000000000000000E006 /* MyPostsFlowIntegrationTests.swift in Sources */,
+				C0340000000000000000E001 /* CommunityFollowTestSupport.swift in Sources */,
+				C0340000000000000000E002 /* CommunityFollowDecodingTests.swift in Sources */,
+				C0340000000000000000E003 /* CommunityFollowMapperTests.swift in Sources */,
+				C0340000000000000000E004 /* CommunityFollowContractTests.swift in Sources */,
+				C0340000000000000000E005 /* CommunityUserProfileModelIntentTests.swift in Sources */,
+				C0340000000000000000E006 /* MyFollowListModelIntentTests.swift in Sources */,
+				C0340000000000000000E007 /* CommunityFollowSourceScanTests.swift in Sources */,
+				C0340000000000000000E008 /* CommunityFollowFlowIntegrationTests.swift in Sources */,
 				C0310000000000000000E008 /* ExploreSearchFlowIntegrationTests.swift in Sources */,
 				C0260000000000000000E001 /* CommunityTestSupport.swift in Sources */,
 				C0260000000000000000E002 /* CommunityDecodingTests.swift in Sources */,

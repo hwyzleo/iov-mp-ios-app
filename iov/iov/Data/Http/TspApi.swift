@@ -1284,6 +1284,51 @@ class TspApi {
                                           completion: completion)
     }
 
+    // MARK: - 社区关注 / 粉丝（IOS-APP-DSN-CR-034 §42.2，MKT-COMM-DSN-CR-009/010）
+    //
+    // 契约（相对 `/api/mobile/comm/v1`）：
+    //   POST   /follow                        关注（body `{targetUserId}`，幂等）
+    //   DELETE /follow?targetUserId=          取消关注（服务端为 query 参数，DELETE 不走 JSON body）
+    //   GET    /user/{userId}/followers       粉丝列表（page 0 基）
+    //   GET    /user/{userId}/following       关注列表（page 0 基）
+    //
+    // 关注 / 取关需登录；列表与主页匿名可读。缺鉴权头是 HTTP 401，业务失败是 HTTP 200 + 业务码（104xxx）。
+
+    /// 关注（幂等，需登录）
+    static func commFollow(targetUserId: String,
+                           completion: @escaping (Result<TspManager.MetadataEnvelope<CommFollowDTO>, Error>) -> Void) {
+        TspManager.requestPostWithMetadata(path: commBasePath + "/follow",
+                                           parameters: ["targetUserId": targetUserId],
+                                           completion: completion)
+    }
+
+    /// 取消关注（幂等，需登录；服务端为 query 参数）
+    static func commUnfollow(targetUserId: String,
+                             completion: @escaping (Result<TspManager.MetadataEnvelope<CommFollowDTO>, Error>) -> Void) {
+        let path = commBasePath + "/follow?targetUserId=" + encodePathSegment(targetUserId)
+        TspManager.requestDeleteWithMetadata(path: path, parameters: [:], completion: completion)
+    }
+
+    /// 粉丝列表分页（匿名可读，page 0 基）
+    static func commFollowers(userId: String,
+                              page: Int,
+                              size: Int,
+                              completion: @escaping (Result<TspManager.MetadataEnvelope<CommPageDTO<CommUserRefDTO>>, Error>) -> Void) {
+        TspManager.requestGetWithMetadata(path: commBasePath + "/user/" + encodePathSegment(userId) + "/followers",
+                                          parameters: ["page": max(page, 0), "size": max(size, 1)],
+                                          completion: completion)
+    }
+
+    /// 关注列表分页（匿名可读，page 0 基）
+    static func commFollowing(userId: String,
+                              page: Int,
+                              size: Int,
+                              completion: @escaping (Result<TspManager.MetadataEnvelope<CommPageDTO<CommUserRefDTO>>, Error>) -> Void) {
+        TspManager.requestGetWithMetadata(path: commBasePath + "/user/" + encodePathSegment(userId) + "/following",
+                                          parameters: ["page": max(page, 0), "size": max(size, 1)],
+                                          completion: completion)
+    }
+
     // MARK: - 社区帖子 / 评论 / 社群（IOS-APP-DSN-CR-026 §34.4）
     //
     // 契约（相对 `/api/mobile/comm/v1`，MKT-COMM-DSN-CR-005）：

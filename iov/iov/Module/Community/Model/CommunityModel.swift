@@ -17,6 +17,8 @@ final class CommunityModel: ObservableObject, CommunityModelStateProtocol {
     /// 头部时间戳由模型驱动：视图侧不再依赖 `isRefreshing` 的 onChange（快速响应/滚动追踪下 true→false 会被合并，导致时间戳不更新）。
     @Published private(set) var lastRefreshedAt: Date?
     @Published private(set) var presentationError: ExplorePresentationError?
+    @Published private(set) var followingUserIds: Set<String> = []
+    @Published private(set) var followError: CommunityFailure?
     @Published private(set) var loadingMoreComponentIds: Set<String> = []
 
     let routerSubject = CommunityRouter.Subjects()
@@ -342,6 +344,23 @@ extension CommunityModel: CommunityModelActionProtocol {
     func setPresentationError(_ error: ExplorePresentationError?) {
         presentationError = error
     }
+
+    func beginFollow(userId: String) {
+        followingUserIds.insert(userId)
+    }
+
+    func endFollow(userId: String) {
+        followingUserIds.remove(userId)
+    }
+
+    func applyFollowResult(userId: String, followed: Bool) {
+        guard let page = page else { return }
+        self.page = page.applyingAuthorFollow(followed: followed, userId: userId)
+    }
+
+    func setFollowError(_ failure: CommunityFailure?) {
+        followError = failure
+    }
 }
 
 // MARK: - Route
@@ -384,6 +403,12 @@ extension CommunityModel: CommunityModelRouterProtocol {
 
     func routeToSearch() {
         routerSubject.screen.send(.search)
+    }
+
+    func routeToUserProfile(userId: String) {
+        let trimmed = userId.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return }
+        routerSubject.screen.send(.userProfile(userId: trimmed))
     }
 
     func routeToCompose() {

@@ -22,6 +22,8 @@ protocol CommunityPostIntentProtocol: MviIntentProtocol {
     func deleteComment(commentId: String)
     /// 点击帖子所属群标签：进入社群详情
     func onTapGroup(groupId: String)
+    /// 点击作者 / 评论作者：进入该用户他人主页（CR-034）
+    func onTapUser(_ userId: String)
     /// 关闭非阻塞错误
     func dismissPresentationError()
     /// 转发当前帖子（CR-032，视图层做登录门禁）
@@ -30,4 +32,6 @@ protocol CommunityPostIntentProtocol: MviIntentProtocol {
     func onTapEdit()
     /// 删除当前帖子（作者本人，CR-032，视图层二次确认后调用）
     func deletePost()
+    /// 点击作者右侧关注按钮（CR-034；未登录门禁与取关二次确认由视图层承担）
+    func onTapFollow(userId: String)
 }

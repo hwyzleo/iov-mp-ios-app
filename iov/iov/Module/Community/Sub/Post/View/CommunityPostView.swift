@@ -23,6 +23,8 @@ struct CommunityPostView: View {
     @State private var pendingDeletion: CommunityCommentViewState?
     /// 帖子删除二次确认（CR-032）
     @State private var isConfirmingPostDeletion = false
+    /// 作者取关二次确认（CR-034）
+    @State private var pendingUnfollowUserId: String?
     /// 帖子已删除提示（提示约 1 秒后关闭详情页）
     @State private var showsDeletedToast = false
     @FocusState private var inputFocused: Bool
@@ -104,8 +106,23 @@ struct CommunityPostView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: AppTheme.layout.spacing) {
                     // CR-028：详情头部独立布局（正文不限行 + 全宽逐张大图 + 分层分割线，不套卡片框）
+                    // CR-034：作者行昵称右侧关注按钮（登录门禁 + 取关二次确认由本页承担）
                     CommunityPostDetailHeader(post: detail.post,
-                                              accessibilityLabel: detail.post.content)
+                                              accessibilityLabel: detail.post.content,
+                                              onTapAuthor: authorTap(detail.post.userId),
+                                              onTapFollow: requestFollow,
+                                              isFollowBusy: state.followingUserIds.contains(detail.post.userId ?? ""))
+                        .alert(L10n.community_user_unfollow_confirm,
+                               isPresented: Binding(get: { pendingUnfollowUserId != nil },
+                                                    set: { if !$0 { pendingUnfollowUserId = nil } })) {
+                            Button(L10n.cancel, role: .cancel) { pendingUnfollowUserId = nil }
+                            Button(L10n.community_user_unfollow, role: .destructive) {
+                                if let userId = pendingUnfollowUserId {
+                                    intent.onTapFollow(userId: userId)
+                                }
+                                pendingUnfollowUserId = nil
+                            }
+                        }
 
                     postActions(detail.post)
 
@@ -239,6 +256,7 @@ struct CommunityPostView: View {
         CommunityCommentRow(comment: comment,
                             currentUserId: UserManager.getUser()?.userId,
                             isDeleting: state.deletingCommentIds.contains(comment.id),
+                            onTapAuthor: authorTap(comment.userId),
                             onReply: {
                                 replyTarget = comment
                                 inputFocused = true
@@ -276,6 +294,7 @@ struct CommunityPostView: View {
                                         currentUserId: UserManager.getUser()?.userId,
                                         isReply: true,
                                         isDeleting: state.deletingCommentIds.contains(reply.id),
+                                        onTapAuthor: authorTap(reply.userId),
                                         onReply: nil,
                                         onDelete: { pendingDeletion = reply })
                 }
@@ -378,6 +397,23 @@ struct CommunityPostView: View {
 
     // MARK: - 动作
 
+    /// 详情头部关注按钮：未登录先登录并续跑一次；已关注走二次确认后取关（CR-034）
+    private func requestFollow(_ userId: String, isFollowed: Bool) {
+        login.requireLogin {
+            if isFollowed {
+                pendingUnfollowUserId = userId
+            } else {
+                intent.onTapFollow(userId: userId)
+            }
+        }
+    }
+
+    /// 作者 / 评论作者点击：userId 缺失时不提供可点行为（不回退 userId）
+    private func authorTap(_ userId: String?) -> (() -> Void)? {
+        guard let raw = userId?.trimmingCharacters(in: .whitespacesAndNewlines), !raw.isEmpty else { return nil }
+        return { intent.onTapUser(raw) }
+    }
+
     private func send() {
         let content = draft.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !content.isEmpty else { return }
@@ -417,6 +453,8 @@ struct CommunityCommentRow: View {
     var isDeleting = false
     /// 待审标记：仅本人可见（服务端只对本人生成 PENDING，展示层再校验归属）
     var showsPendingBadge = false
+    /// 点击作者进入他人主页（CR-034）
+    var onTapAuthor: (() -> Void)?
     let onReply: (() -> Void)?
     let onDelete: (() -> Void)?
 
@@ -424,6 +462,7 @@ struct CommunityCommentRow: View {
         HStack(alignment: .top, spacing: 10) {
             ExploreAvatarView(url: comment.authorAvatarURL, size: isReply ? 24 : 32)
                 .padding(.leading, isReply ? 32 : 0)
+                .onTapGesture { onTapAuthor?() }
 
             VStack(alignment: .leading, spacing: 4) {
                 HStack(spacing: 6) {
@@ -432,6 +471,7 @@ struct CommunityCommentRow: View {
                             .font(AppTheme.fonts.subtext.weight(.semibold))
                             .foregroundColor(AppTheme.colors.textPrimary)
                             .lineLimit(1)
+                            .onTapGesture { onTapAuthor?() }
                     }
                     if let createdAt = comment.createdAt {
                         Text(CommunityDateFormatter.string(from: createdAt))

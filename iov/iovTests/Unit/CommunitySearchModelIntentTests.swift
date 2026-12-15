@@ -336,4 +336,20 @@ final class CommunitySearchModelIntentTests: XCTestCase {
         for domain in ExploreSearchDomain.allCases { sizes[domain] = RealExploreService.searchPageSize }
         return sizes
     }
+
+    // MARK: - 帖子结果作者关注态（CR-034）
+
+    func testApplyFollowResultUpdatesPostResultInPlace() {
+        model.applySearch(makeSearchViewState(posts: makeSearchPage([makeSearchPostItem("p1")])))
+
+        model.beginFollow(userId: "u1")
+        XCTAssertTrue(model.followingUserIds.contains("u1"))
+
+        model.applyFollowResult(userId: "u1", followed: true)
+
+        XCTAssertEqual(model.domains?.posts.items.first?.followed, true, "只回写该卡片的关注态")
+        model.endFollow(userId: "u1")
+        XCTAssertFalse(model.followingUserIds.contains("u1"))
+        XCTAssertEqual(model.domains?.posts.items.first?.postId, "p1", "结果条目本身不被替换")
+    }
 }

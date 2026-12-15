@@ -16,6 +16,10 @@ protocol CommunityGroupIntentProtocol: MviIntentProtocol {
     func loadMorePosts()
     /// 点击群内帖子：进入帖子详情
     func onTapPost(postId: String)
+    /// 点击群帖子卡作者：进入他人主页（CR-034）
+    func onTapUser(_ userId: String)
+    /// 群帖子卡作者关注 / 取关（CR-034；未登录由视图层门禁，已关注由视图层二次确认）
+    func onTapFollow(userId: String)
     /// 关闭非阻塞错误
     func dismissPresentationError()
 }

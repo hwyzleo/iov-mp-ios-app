@@ -81,23 +81,30 @@ final class MyPostsSourceScanTests: XCTestCase {
 
     func testViewReusesCommunityPostDetailAndDateFormatter() throws {
         let view = try source("iov/Module/My/Sub/MyPosts/View/MyPostsView.swift")
+        let row = try source("iov/Component/Community/CommunityPostSummaryRow.swift")
         let router = try source("iov/Module/My/Sub/MyPosts/Router/MyPostsRouter.swift")
 
-        XCTAssertTrue(view.contains("CommunityDateFormatter.string(from: createdAt)"))
+        XCTAssertTrue(view.contains("CommunityPostSummaryRow(item: item)"), "复用共享帖子摘要行（CR-034）")
+        XCTAssertTrue(row.contains("CommunityDateFormatter.string(from: createdAt)"))
         XCTAssertTrue(router.contains("CommunityPostView.build(postId: postId)"), "点击行复用社区帖子详情")
     }
 
     // MARK: - 入口纪律
 
-    func testOnlyPostsStatItemIsTappable() throws {
+    func testOnlyStatsWithLandingPagesAreTappable() throws {
         let login = try source("iov/Module/My/Page/MyPage_Login.swift")
 
+        XCTAssertTrue(login.contains("tapFollowingAction"))
+        XCTAssertTrue(login.contains("tapFollowersAction"))
         XCTAssertTrue(login.contains("tapPostsAction"))
+        XCTAssertTrue(login.contains("StatItem(count: user.followingCount, labelKey: \"following\", action: tapFollowingAction)"),
+                      "「关注」统计项可点（CR-034）")
+        XCTAssertTrue(login.contains("StatItem(count: user.followerCount, labelKey: \"followers\", action: tapFollowersAction)"),
+                      "「粉丝」统计项可点（CR-034）")
         XCTAssertTrue(login.contains("StatItem(count: user.postCount, labelKey: \"posts\", action: tapPostsAction)"),
-                      "仅「发布」统计项可点")
-        XCTAssertTrue(login.contains("StatItem(count: user.followingCount, labelKey: \"following\")"))
-        XCTAssertTrue(login.contains("StatItem(count: user.followerCount, labelKey: \"followers\")"))
-        XCTAssertTrue(login.contains("StatItem(count: user.collectionCount, labelKey: \"favorites\")"))
+                      "「发布」统计项可点")
+        XCTAssertTrue(login.contains("StatItem(count: user.collectionCount, labelKey: \"favorites\")"),
+                      "「收藏」统计项仍为纯展示（本期无落地页）")
     }
 
     func testMyPageWiresPostsEntryToRouter() throws {

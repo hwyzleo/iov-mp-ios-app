@@ -373,7 +373,8 @@ enum ExploreViewStateMapper {
             likeCount: nonNegative(dto.likeCount),
             commentCount: nonNegative(dto.commentCount),
             createdAt: parseDate(dto.createdAt),
-            target: mapTarget(dto.target)
+            target: mapTarget(dto.target),
+            followed: dto.followed
         )
     }
 

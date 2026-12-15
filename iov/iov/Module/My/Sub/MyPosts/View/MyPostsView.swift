@@ -33,6 +33,8 @@ struct MyPostsView: View {
 
             content
         }
+        // 撑满安全区（空态 / 加载态不得回缩为固有高度，否则整页会在屏幕中央塌陷）
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .background(AppTheme.colors.background)
         .navigationBarHidden(true)
         .onAppear { intent.viewOnAppear() }
@@ -74,7 +76,7 @@ struct MyPostsView: View {
             ScrollView {
                 LazyVStack(spacing: 10) {
                     ForEach(state.items) { item in
-                        Row(item: item) { intent.onTapPost(item.postId) }
+                        CommunityPostSummaryRow(item: item) { intent.onTapPost(item.postId) }
                             .onAppear {
                                 // 末条出现时按 page 递增追加（去重与防重复由 Intent 保证）
                                 guard state.hasMore,
@@ -98,54 +100,6 @@ struct MyPostsView: View {
 // MARK: - 组件
 
 extension MyPostsView {
-
-    /// 帖子行：正文摘要 + 首图缩略（缺失省略）+ 发布时间
-    struct Row: View {
-        let item: ExplorePostItemViewState
-        let action: () -> Void
-
-        var body: some View {
-            Button(action: action) {
-                HStack(alignment: .top, spacing: 12) {
-                    VStack(alignment: .leading, spacing: 8) {
-                        if let content = item.content, !content.isEmpty {
-                            Text(content)
-                                .font(AppTheme.fonts.body)
-                                .foregroundColor(AppTheme.colors.textPrimary)
-                                .lineLimit(3)
-                                .multilineTextAlignment(.leading)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
-
-                        if let createdAt = item.createdAt {
-                            Text(CommunityDateFormatter.string(from: createdAt))
-                                .font(.system(size: 11))
-                                .monospacedDigit()
-                                .foregroundColor(AppTheme.colors.textTertiary)
-                                .lineLimit(1)
-                        }
-                    }
-
-                    Spacer(minLength: 0)
-
-                    if let url = item.cover?.url {
-                        KFImage(url)
-                            .placeholder { AppTheme.colors.surface2 }
-                            .resizable()
-                            .aspectRatio(contentMode: .fill)
-                            .frame(width: 84, height: 84)
-                            .clipShape(RoundedRectangle(cornerRadius: AppTheme.layout.radiusBadge,
-                                                        style: .continuous))
-                    }
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .appCardStyle()
-                .contentShape(RoundedRectangle(cornerRadius: AppTheme.layout.radiusCard,
-                                               style: .continuous))
-            }
-            .buttonStyle(.plain)
-        }
-    }
 
     struct EmptyState: View {
         var body: some View {

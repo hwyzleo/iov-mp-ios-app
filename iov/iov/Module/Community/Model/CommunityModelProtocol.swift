@@ -18,6 +18,10 @@ protocol CommunityModelStateProtocol: AnyObject {
     /// 最近一次刷新成功完成的时间（下拉头部时间戳由模型驱动，避免视图 onChange 丢失）
     var lastRefreshedAt: Date? { get }
     var presentationError: ExplorePresentationError? { get }
+    /// 关注 / 取关在途的作者（该卡片按钮置灰，其余卡片不受影响；CR-034）
+    var followingUserIds: Set<String> { get }
+    /// 关注 / 取关失败提示（非阻塞，CR-034）
+    var followError: CommunityFailure? { get }
     var loadingMoreComponentIds: Set<String> { get }
     var routerSubject: CommunityRouter.Subjects { get }
 }
@@ -48,6 +52,13 @@ protocol CommunityModelActionProtocol: MviModelActionProtocol {
     func applyActivityFeedPage(_ page: ExploreActivityFeedPageViewState)
 
     func setPresentationError(_ error: ExplorePresentationError?)
+
+    // 信息流卡片关注（CR-034）
+    func beginFollow(userId: String)
+    func endFollow(userId: String)
+    /// 关注 / 取关成功：局部回写社区流内该作者的卡片关注态（不整页重载）
+    func applyFollowResult(userId: String, followed: Bool)
+    func setFollowError(_ failure: CommunityFailure?)
 }
 
 // MARK: - Route
@@ -67,4 +78,6 @@ protocol CommunityModelRouterProtocol: MviModelRouterProtocol {
     func routeToSearch()
     /// 发帖页（CR-032）
     func routeToCompose()
+    /// 他人主页（CR-034）
+    func routeToUserProfile(userId: String)
 }

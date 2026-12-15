@@ -63,17 +63,17 @@ final class CommunitySearchSourceScanTests: XCTestCase {
         XCTAssertFalse(sources.contains("mapBusinessCode"))
     }
 
-    // MARK: - 用户 / 话题本期不可点
+    // MARK: - 用户行可点（CR-034），话题行仍不可点
 
-    func testUserAndTopicRowsAreNotTappable() throws {
+    func testUserRowIsTappableWhileTopicRowStaysReadOnly() throws {
         let view = try source("iov/Module/Community/Sub/Search/View/CommunitySearchView.swift")
 
         let userRow = try slice(view, from: "struct SearchUserRow: View", to: "/// 话题结果行")
-        XCTAssertFalse(userRow.contains("Button("))
-        XCTAssertFalse(userRow.contains("onTapResult"))
+        XCTAssertTrue(userRow.contains("Button("), "用户条目点击进入他人主页（CR-034）")
+        XCTAssertTrue(view.contains("intent.onTapUser(item.userId)"))
 
         let topicRow = try slice(view, from: "struct SearchTopicRow: View", to: "// MARK: - Tab 文案")
-        XCTAssertFalse(topicRow.contains("Button("))
+        XCTAssertFalse(topicRow.contains("Button("), "话题仍为只读展示")
         XCTAssertFalse(topicRow.contains("onTapResult"))
     }
 
@@ -92,14 +92,14 @@ final class CommunitySearchSourceScanTests: XCTestCase {
         XCTAssertTrue(router.contains("CommunitySearchView.build()"))
     }
 
-    func testSearchRouterOnlyRoutesPostsGroupsAndActivities() throws {
+    func testSearchRouterRoutesPostsGroupsActivitiesAndUserProfile() throws {
         let router = try source("iov/Module/Community/Sub/Search/Router/CommunitySearchRouter.swift")
 
         XCTAssertTrue(router.contains("case communityPost(postId: String)"))
         XCTAssertTrue(router.contains("case communityGroup(groupId: String)"))
         XCTAssertTrue(router.contains("case activity(activityId: String)"))
-        XCTAssertFalse(router.contains("case user"))
-        XCTAssertFalse(router.contains("case topic"))
+        XCTAssertTrue(router.contains("case userProfile(userId: String)"), "用户条目进入他人主页（CR-034）")
+        XCTAssertFalse(router.contains("case topic"), "话题结果仍不提供落地页")
     }
 
     // MARK: - 双语 key 齐全

@@ -121,6 +121,8 @@ struct ExploreItemDTO: Codable {
     var groupId: String?
     var viewCount: Int?
     var createdAt: String?
+    /// 作者关注态（可选；CMS 契约暂未下发，缺失即 nil → 卡片不渲染关注按钮、不伪造）
+    var followed: Bool?
 
     // GROUP（社群，MKT-CMS-DSN-CR-007）
     var groupType: String?
@@ -148,7 +150,7 @@ struct ExploreItemDTO: Codable {
         case imageCount, imageLayout, authorName, authorAvatarUrl, displayAt
         case authorBadge, likeCount, commentCount
         case cardId, name
-        case postId, userId, content, topics, groupId, viewCount, createdAt
+        case postId, userId, content, topics, groupId, viewCount, createdAt, followed
         case groupType, avatar, description, memberCount, vehicleSeriesId, vehicleSeriesName
         case activityId, regionText, startAt, endAt, phase, interactionsUnavailable
     }

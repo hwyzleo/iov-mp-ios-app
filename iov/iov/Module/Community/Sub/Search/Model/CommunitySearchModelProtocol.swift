@@ -25,6 +25,10 @@ protocol CommunitySearchModelStateProtocol: AnyObject {
     /// 正在加载更多的分域 Tab
     var loadingMoreTabs: Set<ExploreSearchTab> { get }
     var presentationError: ExploreFailure? { get }
+    /// 关注 / 取关在途的作者（CR-034）
+    var followingUserIds: Set<String> { get }
+    /// 关注 / 取关失败提示（非阻塞，CR-034）
+    var followError: CommunityFailure? { get }
     var routerSubject: CommunitySearchRouter.Subjects { get }
 }
 
@@ -42,6 +46,12 @@ protocol CommunitySearchModelActionProtocol: MviModelActionProtocol {
     func failLoadMore(tab: ExploreSearchTab, failure: ExploreFailure)
     func applyHistory(_ history: [String])
     func setPresentationError(_ failure: ExploreFailure?)
+    /// 关注 / 取关在途标记（CR-034）
+    func beginFollow(userId: String)
+    func endFollow(userId: String)
+    /// 关注 / 取关成功：局部回写帖子结果内该作者的关注态（不整页重载）
+    func applyFollowResult(userId: String, followed: Bool)
+    func setFollowError(_ failure: CommunityFailure?)
 }
 
 // MARK: - Route
@@ -53,4 +63,6 @@ protocol CommunitySearchModelRouterProtocol: MviModelRouterProtocol {
     func routeToCommunityGroup(groupId: String)
     /// 活动详情（复用活动路由）
     func routeToActivity(activityId: String)
+    /// 用户主页（CR-034）
+    func routeToUserProfile(userId: String)
 }

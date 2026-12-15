@@ -23,6 +23,8 @@ final class CommunityPostModel: ObservableObject, CommunityPostModelStateProtoco
     @Published private(set) var didDeletePost = false
     /// 从编辑 / 转发页返回后需重载详情一次
     @Published private(set) var needsRefreshAfterCompose = false
+    /// 关注 / 取关在途（CR-034）
+    @Published private(set) var followingUserIds: Set<String> = []
 
     let routerSubject = CommunityPostRouter.Subjects()
 
@@ -196,6 +198,23 @@ extension CommunityPostModel: CommunityPostModelActionProtocol {
         commentCountDelta -= 1
     }
 
+    func beginFollow(userId: String) {
+        followingUserIds.insert(userId)
+    }
+
+    func endFollow(userId: String) {
+        followingUserIds.remove(userId)
+    }
+
+    func applyFollowResult(userId: String, followed: Bool) {
+        guard let current = detail, current.post.userId == userId else { return }
+        detail = CommunityPostDetailViewState(post: current.post.withFollowed(followed),
+                                              comments: current.comments,
+                                              commentTotal: current.commentTotal,
+                                              commentPage: current.commentPage,
+                                              commentSize: current.commentSize)
+    }
+
     func setPresentationError(_ failure: CommunityFailure?) {
         presentationError = failure
     }
@@ -232,6 +251,11 @@ extension CommunityPostModel: CommunityPostModelRouterProtocol {
     func routeToGroup(groupId: String) {
         guard !groupId.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
         routerSubject.screen.send(.communityGroup(groupId: groupId))
+    }
+
+    func routeToUserProfile(userId: String) {
+        guard !userId.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
+        routerSubject.screen.send(.userProfile(userId: userId))
     }
 
     func routeToEdit(postId: String) {

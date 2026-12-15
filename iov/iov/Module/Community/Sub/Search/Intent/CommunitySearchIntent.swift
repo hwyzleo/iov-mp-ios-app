@@ -13,6 +13,12 @@ final class CommunitySearchIntent: MviIntentProtocol {
     private weak var modelState: CommunitySearchModelStateProtocol?
 
     private let service: ExploreServiceProtocol
+    /// 社区服务（关注 / 取关 + 作者关注态兜底解析，CR-034）
+    private let communityService: CommunityServiceProtocol
+    /// 当前登录用户（匿名 nil）
+    private let viewerProvider: () -> String?
+    /// 会话内作者关注态缓存（CMS 搜索结果不含关注态时的兜底）
+    private let followStateCache: CommunityFollowStateCache
     private let resolver: ExploreTargetResolver
     private let historyStore: ExploreSearchHistoryStore
 
@@ -20,15 +26,29 @@ final class CommunitySearchIntent: MviIntentProtocol {
     private var generation = 0
     private var currentKeyword: String?
     private var isLoadingMore = false
+    /// 作者关注态兜底解析在途 / 匿名已回写（CR-034）
+    private var resolvingFollowAuthors: Set<String> = []
+    private var anonymousResolvedAuthors: Set<String> = []
 
     init(model: CommunitySearchModelActionProtocol & CommunitySearchModelRouterProtocol & CommunitySearchModelStateProtocol,
          service: ExploreServiceProtocol = RealExploreService(),
+         communityService: CommunityServiceProtocol = RealCommunityService(),
+         viewerProvider: @escaping () -> String? = {
+             guard AppGlobalState.shared.isLogin else { return nil }
+             guard let raw = UserManager.getUser()?.userId else { return nil }
+             let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+             return trimmed.isEmpty ? nil : trimmed
+         },
+         followStateCache: CommunityFollowStateCache = .shared,
          resolver: ExploreTargetResolver = ExploreTargetResolver(),
          historyStore: ExploreSearchHistoryStore = ExploreSearchHistoryStore()) {
         self.modelAction = model
         self.modelRouter = model
         self.modelState = model
         self.service = service
+        self.communityService = communityService
+        self.viewerProvider = viewerProvider
+        self.followStateCache = followStateCache
         self.resolver = resolver
         self.historyStore = historyStore
     }
@@ -79,6 +99,7 @@ extension CommunitySearchIntent: CommunitySearchIntentProtocol {
                     // 上下文已由代次 + currentKeyword 保证新鲜度；回显可能被网关二次编码或做规范化，
                     // 以回显差异判失败会把可用结果误判为整页错误（CR-031 缺陷修复，见设计 §39.11）。
                     self.modelAction?.applySearch(search)
+                    self.resolvePostFollowStatesIfNeeded()
                 case let .failure(failure):
                     self.modelAction?.displaySearchError(failure)
                 }
@@ -147,6 +168,7 @@ extension CommunitySearchIntent: CommunitySearchIntentProtocol {
                 switch result {
                 case let .success(search):
                     self.modelAction?.applyDomainPage(Self.page(tab: tab, search: search))
+                    self.resolvePostFollowStatesIfNeeded()
                 case let .failure(failure):
                     self.modelAction?.failLoadMore(tab: tab, failure: failure)
                 }
@@ -180,6 +202,93 @@ extension CommunitySearchIntent: CommunitySearchIntentProtocol {
             break
         case .failure:
             modelAction?.setPresentationError(.invalidTarget)
+        }
+    }
+
+    func onTapUser(_ userId: String) {
+        let trimmed = userId.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return }
+        modelRouter?.routeToUserProfile(userId: trimmed)
+    }
+
+    /// 帖子结果卡片作者关注 / 取关：状态以服务端返回为准，只回写该卡片
+    func onTapFollow(userId: String) {
+        let trimmed = userId.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return }
+        guard modelState?.followingUserIds.contains(trimmed) != true else { return }
+        let isFollowed = currentPostFollowed(userId: trimmed) ?? false
+        modelAction?.beginFollow(userId: trimmed)
+        let finish: (Result<CommunityFollowResultViewState, CommunityFailure>) -> Void = { [weak self] result in
+            guard let self = self else { return }
+            self.modelAction?.endFollow(userId: trimmed)
+            switch result {
+            case let .success(view):
+                if let viewerId = self.viewerProvider() {
+                    self.followStateCache.store(userId: trimmed, followed: view.followed, viewerId: viewerId)
+                }
+                self.modelAction?.applyFollowResult(userId: trimmed, followed: view.followed)
+                self.modelAction?.setFollowError(nil)
+            case let .failure(failure):
+                if failure == .unauthorized {
+                    AuthEnvironment.shared.handleSessionExpired()
+                }
+                self.modelAction?.setFollowError(failure)
+            }
+        }
+        if isFollowed {
+            communityService.unfollow(targetUserId: trimmed, completion: finish)
+        } else {
+            communityService.follow(targetUserId: trimmed, completion: finish)
+        }
+    }
+
+    func dismissFollowError() {
+        modelAction?.setFollowError(nil)
+    }
+
+    private func currentPostFollowed(userId: String) -> Bool? {
+        modelState?.domains?.posts.items.first { $0.userId == userId }?.followed
+    }
+
+    /// 补齐帖子结果卡片的作者关注态（同社区流口径：匿名按 false；已登录按作者解析一次并缓存）
+    private func resolvePostFollowStatesIfNeeded() {
+        guard let posts = modelState?.domains?.posts, !posts.unavailable else { return }
+        var authorIds: [String] = []
+        var seen = Set<String>()
+        for item in posts.items {
+            guard let raw = item.userId?.trimmingCharacters(in: .whitespacesAndNewlines),
+                  !raw.isEmpty, !seen.contains(raw) else { continue }
+            seen.insert(raw)
+            authorIds.append(raw)
+        }
+        guard !authorIds.isEmpty else { return }
+
+        guard let viewerId = viewerProvider() else {
+            for id in authorIds where !anonymousResolvedAuthors.contains(id) {
+                anonymousResolvedAuthors.insert(id)
+                modelAction?.applyFollowResult(userId: id, followed: false)
+            }
+            return
+        }
+        anonymousResolvedAuthors.removeAll()
+
+        for id in authorIds {
+            if let cached = followStateCache.followed(userId: id, viewerId: viewerId) {
+                modelAction?.applyFollowResult(userId: id, followed: cached)
+                continue
+            }
+            guard !resolvingFollowAuthors.contains(id) else { continue }
+            resolvingFollowAuthors.insert(id)
+            communityService.profile(userId: id) { [weak self] result in
+                guard let self = self else { return }
+                let apply: () -> Void = {
+                    self.resolvingFollowAuthors.remove(id)
+                    guard case let .success(profile) = result, profile.profileVisible else { return }
+                    self.followStateCache.store(userId: id, followed: profile.followed, viewerId: viewerId)
+                    self.modelAction?.applyFollowResult(userId: id, followed: profile.followed)
+                }
+                if Thread.isMainThread { apply() } else { DispatchQueue.main.async(execute: apply) }
+            }
         }
     }
 

@@ -17,6 +17,12 @@ struct CommunityPostDetailHeader: View {
     let post: ExplorePostItemViewState
     /// 图集文案（沿用正文，仅用于无障碍标签）
     var accessibilityLabel: String?
+    /// 点击作者进入他人主页（CR-034；作者 userID 缺失时由调用方传 nil）
+    var onTapAuthor: (() -> Void)?
+    /// 点击作者昵称右侧关注按钮（CR-034）；参数：作者 userId + 当前是否已关注
+    var onTapFollow: ((String, Bool) -> Void)?
+    /// 关注 / 取关在途（按钮 loading 且禁用）
+    var isFollowBusy: Bool = false
 
     @State private var gallery: ExploreImageGalleryContext?
 
@@ -69,20 +75,46 @@ struct CommunityPostDetailHeader: View {
     }
 
     private var authorRow: some View {
-        HStack(spacing: 10) {
-            ExploreAvatarView(url: post.authorAvatarURL,
-                              size: 36,
-                              borderColor: AppTheme.colors.brand.opacity(0.45))
+        HStack(spacing: 8) {
+            HStack(spacing: 10) {
+                ExploreAvatarView(url: post.authorAvatarURL,
+                                  size: 36,
+                                  borderColor: AppTheme.colors.brand.opacity(0.45))
 
-            if let author = post.authorName {
-                Text(author)
-                    .font(AppTheme.fonts.body.weight(.semibold))
-                    .foregroundColor(AppTheme.colors.textPrimary)
-                    .lineLimit(1)
+                if let author = post.authorName {
+                    Text(author)
+                        .font(AppTheme.fonts.body.weight(.semibold))
+                        .foregroundColor(AppTheme.colors.textPrimary)
+                        .lineLimit(1)
+                }
             }
+            .contentShape(Rectangle())
+            .onTapGesture { onTapAuthor?() }
 
-            Spacer(minLength: 0)
+            Spacer(minLength: 8)
+
+            followButton
         }
+    }
+
+    /// 作者行最右侧关注按钮（居右）：仅当服务端下发作者关注态、非本人帖子且提供回调时渲染
+    @ViewBuilder
+    private var followButton: some View {
+        if let followed = post.followed,
+           let onTapFollow = onTapFollow,
+           let userId = post.userId?.trimmingCharacters(in: .whitespacesAndNewlines),
+           !userId.isEmpty,
+           userId != currentUserID {
+            CommunityFollowButton(followed: followed,
+                                  isBusy: isFollowBusy,
+                                  action: { onTapFollow(userId, followed) })
+        }
+    }
+
+    private var currentUserID: String? {
+        guard let raw = UserManager.getUser()?.userId else { return nil }
+        let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        return trimmed.isEmpty ? nil : trimmed
     }
 
     // MARK: - 图集（全宽逐张）
@@ -131,14 +163,12 @@ struct CommunityPostDetailHeader: View {
     // MARK: - 只读指标
 
     private var hasMetrics: Bool {
-        return post.viewCount != nil || post.likeCount != nil || post.commentCount != nil
+        return post.likeCount != nil || post.commentCount != nil
     }
 
+    /// 只读计数：仅点赞数 + 评论数（浏览数不进展示，与信息流卡片同口径；仅作者侧 / 运营侧使用）
     private var metricsRow: some View {
         HStack(spacing: AppTheme.layout.sectionSpacing) {
-            if let viewCount = post.viewCount {
-                metric(icon: "eye", count: viewCount, label: L10n.community_view)
-            }
             if let likeCount = post.likeCount {
                 metric(icon: "heart", count: likeCount, label: L10n.community_like)
             }

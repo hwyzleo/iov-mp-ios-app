@@ -88,10 +88,22 @@ struct ExplorePostItemViewState: Identifiable, Equatable {
     let commentCount: Int?
     let createdAt: Date?
     let target: ExploreTargetViewState
+    /// 当前登录用户是否已关注作者（IOS-APP-DSN-CR-034）。
+    ///
+    /// `nil` = 服务端未提供作者关注态（CMS 探索页信息流 / 搜索结果契约不含个性化状态），
+    /// 此时卡片不渲染关注按钮，也不本地猜测；群帖子等 mkt-comm 直连列表由服务端下发真实状态。
+    var followed: Bool? = nil
 
     /// 是否具备可展示的只读计数（缺失不渲染，不用 0 冒充）
     var hasMetrics: Bool {
         return likeCount != nil || commentCount != nil
+    }
+
+    /// 回写作者关注态（关注 / 取关成功后局部更新，不整页重载）
+    func withFollowed(_ value: Bool?) -> ExplorePostItemViewState {
+        var copy = self
+        copy.followed = value
+        return copy
     }
 }
 
@@ -284,6 +296,29 @@ struct ExplorePageViewState: Equatable {
             return nil
         }
         return feed
+    }
+
+    /// 回写社区流中某个作者的关注态（关注 / 取关成功后局部更新卡片，不整页重载）
+    func applyingAuthorFollow(followed: Bool, userId: String) -> ExplorePageViewState {
+        let updated = components.map { component -> ExploreComponentViewState in
+            guard case let .communityFeed(feed) = component.content else { return component }
+            let updatedFeed = ExploreCommunityFeedComponentViewState(
+                sort: feed.sort,
+                items: feed.items.map { $0.userId == userId ? $0.withFollowed(followed) : $0 },
+                hasMore: feed.hasMore,
+                nextCursor: feed.nextCursor
+            )
+            return ExploreComponentViewState(id: component.id,
+                                             sortNo: component.sortNo,
+                                             title: component.title,
+                                             content: .communityFeed(updatedFeed))
+        }
+        return ExplorePageViewState(schemaVersion: schemaVersion,
+                                    channelCode: channelCode,
+                                    channelName: channelName,
+                                    releaseId: releaseId,
+                                    publishedAt: publishedAt,
+                                    components: updated)
     }
 
     func communityFeed(componentId: String) -> ExploreCommunityFeedComponentViewState? {

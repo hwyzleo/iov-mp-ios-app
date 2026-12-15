@@ -21,6 +21,8 @@ extension CommunityPostRouter {
     enum ScreenType: RouterScreenProtocol, Equatable {
         /// 帖子详情内的群标签跳转到社群详情
         case communityGroup(groupId: String)
+        /// 作者 / 评论作者的他人主页（CR-034）
+        case userProfile(userId: String)
         /// 编辑帖子（CR-032）
         case edit(postId: String)
         /// 转发帖子（CR-032）
@@ -28,7 +30,7 @@ extension CommunityPostRouter {
 
         var routeType: RouterScreenPresentationType {
             switch self {
-            case .communityGroup, .edit, .repost:
+            case .communityGroup, .userProfile, .edit, .repost:
                 return .navigationLink
             }
         }
@@ -39,6 +41,9 @@ extension CommunityPostRouter {
         switch type {
         case let .communityGroup(groupId):
             CommunityGroupView.build(groupId: groupId)
+                .navigationBarHidden(true)
+        case let .userProfile(userId):
+            CommunityUserProfileView.build(userId: userId)
                 .navigationBarHidden(true)
         case let .edit(postId):
             CommunityComposeView.build(mode: .edit(postId: postId))

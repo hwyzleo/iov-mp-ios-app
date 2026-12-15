@@ -716,3 +716,16 @@
 "my_posts_title" = "My Posts";
 "my_posts_empty" = "No posts yet";
 "my_posts_load_more" = "Load more";
+"community_user_profile_title" = "User profile";
+"community_user_follow" = "Follow";
+"community_user_following" = "Following";
+"community_user_unfollow" = "Unfollow";
+"community_user_unfollow_confirm" = "Unfollow this user?";
+"community_user_profile_invisible" = "This profile is not visible";
+"community_user_profile_empty_posts" = "No posts yet";
+"community_user_posts_title" = "Posts";
+"my_following_title" = "My following";
+"my_followers_title" = "My followers";
+"my_follow_list_empty" = "No users yet";
+"my_follow_list_follow" = "Follow";
+"my_follow_list_follow_back" = "Follow back";

@@ -15,7 +15,11 @@ extension MyPage {
         var tapMessageAction: (() -> Void)?
         var tapSettingAction: (() -> Void)?
         var tapUserAction: (() -> Void)?
-        /// 统计项「发布」→ 我发布的帖子（仅该统计项可点）
+        /// 统计项「关注」→ 我的关注（CR-034）
+        var tapFollowingAction: (() -> Void)?
+        /// 统计项「粉丝」→ 我的粉丝（CR-034）
+        var tapFollowersAction: (() -> Void)?
+        /// 统计项「发布」→ 我发布的帖子
         var tapPostsAction: (() -> Void)?
         var tapOrderAction: (() -> Void)?
         var tapChargingPileAction: (() -> Void)?
@@ -67,8 +71,8 @@ extension MyPage {
                             }
                             
                             HStack(spacing: 0) {
-                                StatItem(count: user.followingCount, labelKey: "following")
-                                StatItem(count: user.followerCount, labelKey: "followers")
+                                StatItem(count: user.followingCount, labelKey: "following", action: tapFollowingAction)
+                                StatItem(count: user.followerCount, labelKey: "followers", action: tapFollowersAction)
                                 StatItem(count: user.postCount, labelKey: "posts", action: tapPostsAction)
                                 StatItem(count: user.collectionCount, labelKey: "favorites")
                             }

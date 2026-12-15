@@ -22,10 +22,12 @@ extension CommunitySearchRouter {
         case communityPost(postId: String)
         case communityGroup(groupId: String)
         case activity(activityId: String)
+        /// 用户主页（CR-034）
+        case userProfile(userId: String)
 
         var routeType: RouterScreenPresentationType {
             switch self {
-            case .communityPost, .communityGroup, .activity:
+            case .communityPost, .communityGroup, .activity, .userProfile:
                 return .navigationLink
             }
         }
@@ -42,6 +44,9 @@ extension CommunitySearchRouter {
                 .navigationBarHidden(true)
         case let .activity(activityId):
             CommunityActivityView.build(activityId: activityId)
+                .navigationBarHidden(true)
+        case let .userProfile(userId):
+            CommunityUserProfileView.build(userId: userId)
                 .navigationBarHidden(true)
         }
     }

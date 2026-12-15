@@ -15,8 +15,11 @@ struct CommunityPage: View {
 
     @State private var isRefreshing = false
 
-    /// 发帖登录门禁：未登录先登录，登录成功后自动续跑一次（CR-032）
+    /// 发帖 / 关注登录门禁：未登录先登录，登录成功后自动续跑一次（CR-032 / CR-034）
     @StateObject private var login = CommunityLoginCoordinator()
+
+    /// 信息流卡片取关二次确认目标作者（CR-034）
+    @State private var pendingUnfollowUserId: String?
 
     var body: some View {
         ZStack(alignment: .top) {
@@ -35,9 +38,11 @@ struct CommunityPage: View {
                                 selectedChannelCode: state.selectedChannelCode,
                                 contentState: state.contentState,
                                 loadingMoreComponentIds: state.loadingMoreComponentIds,
+                                followingUserIds: state.followingUserIds,
                                 lastRefreshedAt: state.lastRefreshedAt,
                                 isRefreshing: $isRefreshing,
-                                onTapPublish: requestPublish)
+                                onTapPublish: requestPublish,
+                                onTapFollow: requestFollow)
                 case .empty:
                     EmptyStateView(onRefresh: { intent.refresh() })
                 case let .error(failure):
@@ -52,9 +57,11 @@ struct CommunityPage: View {
                             selectedChannelCode: state.selectedChannelCode,
                             contentState: state.contentState,
                             loadingMoreComponentIds: state.loadingMoreComponentIds,
+                            followingUserIds: state.followingUserIds,
                             lastRefreshedAt: state.lastRefreshedAt,
                             isRefreshing: $isRefreshing,
-                            onTapPublish: requestPublish)
+                            onTapPublish: requestPublish,
+                            onTapFollow: requestFollow)
             }
 
             if let error = state.presentationError {
@@ -66,8 +73,19 @@ struct CommunityPage: View {
                     .padding(.top, 8)
                     .transition(.move(edge: .top).combined(with: .opacity))
             }
+
+            if let failure = state.followError {
+                ExploreInlineErrorBanner(message: failure.localizedKey,
+                                         canRetry: false,
+                                         onRetry: {},
+                                         onDismiss: { intent.dismissFollowError() })
+                    .padding(.horizontal, AppTheme.layout.margin)
+                    .padding(.top, 8)
+                    .transition(.move(edge: .top).combined(with: .opacity))
+            }
         }
         .animation(.easeInOut(duration: 0.2), value: state.presentationError)
+        .animation(.easeInOut(duration: 0.2), value: state.followError)
         .background(AppTheme.colors.background)
         .onChange(of: state.isRefreshing) { refreshing in
             isRefreshing = refreshing
@@ -80,6 +98,17 @@ struct CommunityPage: View {
         }) {
             LoginPage.buildMobileLogin()
         }
+        .alert(L10n.community_user_unfollow_confirm,
+               isPresented: Binding(get: { pendingUnfollowUserId != nil },
+                                    set: { if !$0 { pendingUnfollowUserId = nil } })) {
+            Button(L10n.cancel, role: .cancel) { pendingUnfollowUserId = nil }
+            Button(L10n.community_user_unfollow, role: .destructive) {
+                if let userId = pendingUnfollowUserId {
+                    intent.onTapFollow(userId: userId)
+                }
+                pendingUnfollowUserId = nil
+            }
+        }
         .modifier(CommunityRouter(
             subjects: state.routerSubject,
             intent: intent
@@ -90,6 +119,17 @@ struct CommunityPage: View {
     private func requestPublish() {
         login.requireLogin {
             intent.onTapPublish()
+        }
+    }
+
+    /// 信息流卡片关注按钮：未登录先登录并续跑一次；已关注走二次确认后取关（CR-034）
+    private func requestFollow(_ userId: String, isFollowed: Bool) {
+        login.requireLogin {
+            if isFollowed {
+                pendingUnfollowUserId = userId
+            } else {
+                intent.onTapFollow(userId: userId)
+            }
         }
     }
 }
@@ -109,11 +149,15 @@ extension CommunityPage {
         /// 内容区状态：已取到频道后，加载 / 空态 / 错误态只在内容区表达，频道栏保留
         let contentState: ExploreContentState
         let loadingMoreComponentIds: Set<String>
+        /// 关注 / 取关在途的作者（CR-034）
+        var followingUserIds: Set<String> = []
         /// 最近一次刷新完成时间：时间戳由模型驱动，避免依赖 `isRefreshing` 的 onChange 而丢失
         let lastRefreshedAt: Date?
         @Binding var isRefreshing: Bool
         /// 点击右上角「+」发布键（登录门禁由外层承担，CR-032）
         var onTapPublish: () -> Void = {}
+        /// 点击信息流卡片作者关注按钮（登录门禁与取关二次确认由外层承担，CR-034）
+        var onTapFollow: (String, Bool) -> Void = { _, _ in }
 
         var body: some View {
             VStack(spacing: 0) {
@@ -210,7 +254,9 @@ extension CommunityPage {
                 // 避免 TabView / 轮播等子视图复用旧内容（表现为下拉刷新“数据不变”）。
                 Content(intent: intent,
                         page: page,
-                        loadingMoreComponentIds: loadingMoreComponentIds)
+                        loadingMoreComponentIds: loadingMoreComponentIds,
+                        followingUserIds: followingUserIds,
+                        onTapFollow: onTapFollow)
             case .empty:
                 EmptyStateView(onRefresh: { intent.refresh() }, fillsHeight: false)
                     .padding(.vertical, 32)
@@ -260,6 +306,10 @@ extension CommunityPage {
         /// 与 `ContentView` 同理：页面与加载态全部以值入参，保证模型变更后本视图必然重绘
         let page: ExplorePageViewState?
         let loadingMoreComponentIds: Set<String>
+        /// 关注 / 取关在途的作者（CR-034）
+        var followingUserIds: Set<String> = []
+        /// 信息流卡片作者关注按钮（登录门禁与二次确认由外层承担，CR-034）
+        var onTapFollow: (String, Bool) -> Void = { _, _ in }
 
         var body: some View {
             VStack(spacing: AppTheme.layout.sectionSpacing) {
@@ -291,6 +341,9 @@ extension CommunityPage {
                                 state: feed,
                                 isLoadingMore: loadingMoreComponentIds.contains(component.id),
                                 action: { intent.onTapItem(target: $0) },
+                                onTapAuthor: { intent.onTapUser($0) },
+                                onTapFollow: onTapFollow,
+                                followingUserIds: followingUserIds,
                                 loadMore: { intent.loadMore(componentId: component.id) }
                             )
                         case let .communityGroup(group):
@@ -448,10 +501,13 @@ private final class PreviewCommunityIntent: CommunityIntentProtocol {
     func selectChannel(code: String) {}
     func loadMore(componentId: String) {}
     func onTapItem(target: ExploreTargetViewState) {}
+    func onTapUser(_ userId: String) {}
     func retryPresentationError() {}
     func dismissPresentationError() {}
     func onTapSearch() {}
     func onTapPublish() {}
+    func onTapFollow(userId: String) {}
+    func dismissFollowError() {}
 }
 #endif
 

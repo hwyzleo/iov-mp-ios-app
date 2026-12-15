@@ -14,6 +14,8 @@ protocol CommunityGroupModelStateProtocol: AnyObject {
     var group: CommunityGroupViewState? { get }
     var posts: CommunityGroupPostsViewState? { get }
     var isLoadingMore: Bool { get }
+    /// 关注 / 取关在途的作者（该卡片按钮置灰，其余卡片不受影响）
+    var followingUserIds: Set<String> { get }
     var presentationError: CommunityFailure? { get }
     var routerSubject: CommunityGroupRouter.Subjects { get }
 }
@@ -28,6 +30,11 @@ protocol CommunityGroupModelActionProtocol: MviModelActionProtocol {
     func appendPosts(_ posts: CommunityGroupPostsViewState)
     func displayPostsError(_ failure: CommunityFailure)
     func beginLoadMore()
+    /// 关注 / 取关在途标记
+    func beginFollow(userId: String)
+    func endFollow(userId: String)
+    /// 关注 / 取关成功：局部回写群帖子内该作者的关注态（不整页重载）
+    func applyFollowResult(userId: String, followed: Bool)
     func setPresentationError(_ failure: CommunityFailure?)
 }
 
@@ -35,4 +42,6 @@ protocol CommunityGroupModelActionProtocol: MviModelActionProtocol {
 
 protocol CommunityGroupModelRouterProtocol: MviModelRouterProtocol {
     func routeToCommunityPost(postId: String)
+    /// 他人主页（CR-034）
+    func routeToUserProfile(userId: String)
 }

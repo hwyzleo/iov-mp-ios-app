@@ -716,3 +716,16 @@
 "my_posts_title" = "我发布的帖子";
 "my_posts_empty" = "暂无发布内容";
 "my_posts_load_more" = "加载更多";
+"community_user_profile_title" = "用户主页";
+"community_user_follow" = "关注";
+"community_user_following" = "已关注";
+"community_user_unfollow" = "取消关注";
+"community_user_unfollow_confirm" = "确定取消关注？";
+"community_user_profile_invisible" = "该用户主页不可见";
+"community_user_profile_empty_posts" = "暂无发布内容";
+"community_user_posts_title" = "发布的帖子";
+"my_following_title" = "我的关注";
+"my_followers_title" = "我的粉丝";
+"my_follow_list_empty" = "暂无用户";
+"my_follow_list_follow" = "关注";
+"my_follow_list_follow_back" = "回关";

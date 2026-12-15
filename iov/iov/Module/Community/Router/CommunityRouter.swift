@@ -29,6 +29,8 @@ extension CommunityRouter {
         case search
         /// 发帖页（CR-032）
         case compose
+        /// 他人主页（CR-034）
+        case userProfile(userId: String)
         case web(URL)
         case nativeOrderDetail(orderNo: String)
         /// 购车首页（推荐页 NATIVE 目标，CR-029）
@@ -36,7 +38,7 @@ extension CommunityRouter {
 
         var routeType: RouterScreenPresentationType {
             switch self {
-            case .article, .card, .communityPost, .communityGroup, .activity, .search, .compose, .web, .nativeOrderDetail, .nativeMarketingIndex:
+            case .article, .card, .communityPost, .communityGroup, .activity, .search, .compose, .userProfile, .web, .nativeOrderDetail, .nativeMarketingIndex:
                 return .navigationLink
             }
         }
@@ -65,6 +67,9 @@ extension CommunityRouter {
                 .navigationBarHidden(true)
         case .compose:
             CommunityComposeView.build(mode: .create)
+                .navigationBarHidden(true)
+        case let .userProfile(userId):
+            CommunityUserProfileView.build(userId: userId)
                 .navigationBarHidden(true)
         case let .web(url):
             ExploreManagedWebView(url: url)

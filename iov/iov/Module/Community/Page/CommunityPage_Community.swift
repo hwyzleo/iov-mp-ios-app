@@ -20,6 +20,12 @@ extension CommunityPage {
         let state: ExploreCommunityFeedComponentViewState
         let isLoadingMore: Bool
         let action: (ExploreTargetViewState) -> Void
+        /// 点击卡片作者进入他人主页
+        let onTapAuthor: (String) -> Void
+        /// 点击卡片作者右侧关注按钮（CR-034）
+        let onTapFollow: (String, Bool) -> Void
+        /// 关注 / 取关在途的作者
+        let followingUserIds: Set<String>
         let loadMore: () -> Void
 
         var body: some View {
@@ -30,7 +36,11 @@ extension CommunityPage {
                     CommunityEmptyHint(message: L10n.community_empty_feed)
                 } else {
                     ForEach(state.items) { item in
-                        CommunityPostCard(item: item, action: action)
+                        CommunityPostCard(item: item,
+                                          action: action,
+                                          onTapAuthor: onTapAuthor,
+                                          onTapFollow: onTapFollow,
+                                          isFollowBusy: followingUserIds.contains(item.userId ?? ""))
                     }
                 }
 
@@ -135,6 +145,13 @@ extension CommunityPage {
 struct CommunityPostCard: View {
     let item: ExplorePostItemViewState
     let action: (ExploreTargetViewState) -> Void
+    /// 点击作者（头像 / 昵称）进入他人主页（CR-034）；`nil` 时作者行不可点
+    var onTapAuthor: ((String) -> Void)?
+    /// 点击作者昵称右侧的关注按钮（CR-034）；与 `item.followed` 同时存在时才渲染按钮。
+    /// 回调参数：目标作者 userId + 当前是否为已关注（用于视图层决定是否二次确认）。
+    var onTapFollow: ((String, Bool) -> Void)?
+    /// 该卡片的关注 / 取关请求在途（按钮置灰防重复）
+    var isFollowBusy: Bool = false
 
     /// 图集呈现状态：点击图片时写入，非空即全屏打开
     @State private var gallery: ExploreImageGalleryContext?
@@ -206,6 +223,57 @@ struct CommunityPostCard: View {
     }
 
     private var authorRow: some View {
+        HStack(spacing: 8) {
+            authorButton
+
+            Spacer(minLength: 8)
+
+            followButton
+        }
+    }
+
+    /// 作者行最右侧的关注 / 已关注按钮（居右，不跟在昵称后）。
+    ///
+    /// 仅在「服务端下发了作者关注态」且「不是本人帖子」时渲染；
+    /// 关注态未知（`followed == nil`）时不渲染、不伪造。
+    @ViewBuilder
+    private var followButton: some View {
+        if let followed = item.followed,
+           let onTapFollow = onTapFollow,
+           let userId = item.userId?.trimmingCharacters(in: .whitespacesAndNewlines),
+           !userId.isEmpty,
+           userId != currentUserID {
+            CommunityFollowButton(followed: followed,
+                                  isBusy: isFollowBusy,
+                                  action: { onTapFollow(userId, followed) })
+        }
+    }
+
+    /// 当前登录用户（本人帖子不展示关注按钮）
+    private var currentUserID: String? {
+        guard let raw = UserManager.getUser()?.userId else { return nil }
+        let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        return trimmed.isEmpty ? nil : trimmed
+    }
+
+    /// 作者区（头像 + 昵称）：有 userId 且提供了回调时可点进入他人主页（时间不在此点击区）
+    @ViewBuilder
+    private var authorButton: some View {
+        if let raw = item.userId?.trimmingCharacters(in: .whitespacesAndNewlines),
+           !raw.isEmpty,
+           let onTapAuthor = onTapAuthor {
+            Button(action: { onTapAuthor(raw) }) {
+                authorIdentity
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint(Text(L10n.community_user_profile_title))
+        } else {
+            authorIdentity
+        }
+    }
+
+    private var authorIdentity: some View {
         HStack(spacing: 10) {
             ExploreAvatarView(url: item.authorAvatarURL,
                               size: 36,
@@ -215,16 +283,6 @@ struct CommunityPostCard: View {
                 Text(author)
                     .font(AppTheme.fonts.body.weight(.semibold))
                     .foregroundColor(AppTheme.colors.textPrimary)
-                    .lineLimit(1)
-            }
-
-            Spacer(minLength: AppTheme.layout.compactPadding)
-
-            if let createdAt = item.createdAt {
-                Text(CommunityDateFormatter.string(from: createdAt))
-                    .font(AppTheme.fonts.subtext)
-                    .monospacedDigit()
-                    .foregroundColor(AppTheme.colors.textTertiary)
                     .lineLimit(1)
             }
         }
@@ -250,18 +308,28 @@ struct CommunityPostCard: View {
 
     // MARK: 只读指标
 
+    /// 底部信息行：左侧发布时间，右侧评论数 + 点赞数。
+    ///
+    /// 浏览数不进卡片（浏览量属作者侧 / 运营侧指标，新势力社区卡片普遍不展示）；
+    /// 计数缺失不渲染、不用 0 冒充。
     private var footer: some View {
         HStack(spacing: AppTheme.layout.sectionSpacing) {
-            if let viewCount = item.viewCount {
-                metric(icon: "eye", count: viewCount, label: L10n.community_view)
+            if let createdAt = item.createdAt {
+                Text(CommunityDateFormatter.string(from: createdAt))
+                    .font(AppTheme.fonts.subtext)
+                    .monospacedDigit()
+                    .foregroundColor(AppTheme.colors.textTertiary)
+                    .lineLimit(1)
+            }
+
+            Spacer(minLength: AppTheme.layout.compactPadding)
+
+            if let commentCount = item.commentCount {
+                metric(icon: "bubble.left", count: commentCount, label: L10n.community_comment)
             }
             if let likeCount = item.likeCount {
                 metric(icon: "heart", count: likeCount, label: L10n.community_like)
             }
-            if let commentCount = item.commentCount {
-                metric(icon: "bubble.left", count: commentCount, label: L10n.community_comment)
-            }
-            Spacer(minLength: 0)
         }
         .accessibilityElement(children: .contain)
     }

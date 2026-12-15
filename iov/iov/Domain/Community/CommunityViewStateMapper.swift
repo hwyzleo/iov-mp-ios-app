@@ -39,7 +39,8 @@ enum CommunityViewStateMapper {
             likeCount: nonNegative(dto.stat?.likeCount),
             commentCount: nonNegative(dto.stat?.commentCount),
             createdAt: parseDate(dto.createdAt),
-            target: .post(postId: dto.postId)
+            target: .post(postId: dto.postId),
+            followed: dto.followed
         )
     }
 
@@ -227,6 +228,59 @@ enum CommunityViewStateMapper {
         let (product, multiplyOverflow) = nextPage.multipliedReportingOverflow(by: size)
         if multiplyOverflow { return false }
         return product < total
+    }
+
+    // MARK: - 关注 / 粉丝（IOS-APP-DSN-CR-034 §42.4）
+
+    /// 关注 / 取关结果：`followed` 与 `followerCount` 一律取自服务端，负值归 0、溢出钳 `Int.max`
+    static func mapFollowResult(_ dto: CommFollowDTO) -> CommunityFollowResultViewState {
+        return CommunityFollowResultViewState(followed: dto.followed,
+                                              followerCount: nonNegative(dto.followerCount) ?? 0)
+    }
+
+    /// 他人主页头部。
+    ///
+    /// - 回显 `userId` 非空且与请求不一致 → `.invalidResponse`（不得用错误对象的内容覆盖页面）；
+    /// - 昵称 / 头像空白归一为 `nil`（不伪造占位串）；计数负值归 0、缺失按 0（契约保证恒返回）。
+    static func mapUserProfile(_ dto: CommProfile,
+                               expectedUserId: String) -> Result<CommunityUserProfileViewState, CommunityFailure> {
+        let target = expectedUserId.trimmingCharacters(in: .whitespacesAndNewlines)
+        if let echoed = nonEmpty(dto.userId), echoed != target {
+            return .failure(.invalidResponse)
+        }
+        return .success(CommunityUserProfileViewState(userId: target,
+                                                      nickname: nonEmpty(dto.nickname),
+                                                      avatarURL: validRemoteURL(dto.avatarUrl),
+                                                      followerCount: nonNegative(dto.followerCount) ?? 0,
+                                                      followeeCount: nonNegative(dto.followeeCount) ?? 0,
+                                                      postCount: nonNegative(dto.postCount) ?? 0,
+                                                      followed: dto.followed,
+                                                      isSelf: dto.isSelf,
+                                                      profileVisible: true))
+    }
+
+    /// 用户引用条目：缺 `userId` 丢弃（不渲染空行）
+    static func mapUserRef(_ dto: CommUserRefDTO) -> CommunityUserRefViewState? {
+        guard let userId = nonEmpty(dto.userId) else { return nil }
+        return CommunityUserRefViewState(userId: userId,
+                                         nickname: nonEmpty(dto.nickname),
+                                         avatarURL: validRemoteURL(dto.avatarUrl),
+                                         followed: dto.followed)
+    }
+
+    /// 粉丝 / 关注列表分页
+    static func mapUserRefPage(_ dto: CommPageDTO<CommUserRefDTO>,
+                               userId: String) -> Result<CommunityFollowPageViewState, CommunityFailure> {
+        let items = dto.items.compactMap(mapUserRef)
+        let total = nonNegative(dto.total) ?? 0
+        let page = max(dto.page, 0)
+        let size = max(dto.size, 0)
+        return .success(CommunityFollowPageViewState(userId: userId,
+                                                     items: items,
+                                                     total: total,
+                                                     page: page,
+                                                     size: size,
+                                                     hasMore: hasMoreUserPosts(page: page, size: size, total: total)))
     }
 
     // MARK: - Helpers

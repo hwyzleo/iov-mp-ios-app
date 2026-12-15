@@ -24,8 +24,14 @@ protocol CommunitySearchIntentProtocol: MviIntentProtocol {
     func retry()
     /// 清空本地搜索历史
     func clearHistory()
-    /// 点击结果：帖子 / 群组 / 活动复用既有路由；用户 / 话题不可点
+    /// 点击结果：帖子 / 群组 / 活动复用既有路由
     func onTapResult(target: ExploreTargetViewState)
+    /// 点击用户结果条目：进入该用户他人主页（CR-034）；话题仍不可点
+    func onTapUser(_ userId: String)
+    /// 帖子结果卡片作者关注 / 取关（CR-034；登录门禁与取关二次确认由视图层承担）
+    func onTapFollow(userId: String)
+    /// 关闭关注失败提示
+    func dismissFollowError()
     /// 关闭非阻塞错误
     func dismissPresentationError()
 }

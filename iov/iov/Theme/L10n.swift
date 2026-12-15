@@ -242,6 +242,20 @@ struct L10n {
     static let my_posts_title = LocalizedStringKey("my_posts_title")
     static let my_posts_empty = LocalizedStringKey("my_posts_empty")
     static let my_posts_load_more = LocalizedStringKey("my_posts_load_more")
+
+    static let community_user_profile_title = LocalizedStringKey("community_user_profile_title")
+    static let community_user_follow = LocalizedStringKey("community_user_follow")
+    static let community_user_following = LocalizedStringKey("community_user_following")
+    static let community_user_unfollow = LocalizedStringKey("community_user_unfollow")
+    static let community_user_unfollow_confirm = LocalizedStringKey("community_user_unfollow_confirm")
+    static let community_user_profile_invisible = LocalizedStringKey("community_user_profile_invisible")
+    static let community_user_profile_empty_posts = LocalizedStringKey("community_user_profile_empty_posts")
+    static let community_user_posts_title = LocalizedStringKey("community_user_posts_title")
+    static let my_following_title = LocalizedStringKey("my_following_title")
+    static let my_followers_title = LocalizedStringKey("my_followers_title")
+    static let my_follow_list_empty = LocalizedStringKey("my_follow_list_empty")
+    static let my_follow_list_follow = LocalizedStringKey("my_follow_list_follow")
+    static let my_follow_list_follow_back = LocalizedStringKey("my_follow_list_follow_back")
 }
 
 

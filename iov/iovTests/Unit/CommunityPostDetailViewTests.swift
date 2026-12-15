@@ -95,14 +95,18 @@ final class CommunityPostDetailViewTests: XCTestCase {
         XCTAssertFalse(header.contains("appCardStyle"), "详情不得套卡片框（R-028-4）")
         XCTAssertTrue(header.contains("AppTheme.layout.borderWidth"), "分层需使用细分割线")
         XCTAssertTrue(header.contains("Rectangle()"), "分割线为细线")
-        XCTAssertTrue(header.contains("L10n.community_view"), "只读计数保持原口径")
+        XCTAssertFalse(header.contains("L10n.community_view"), "浏览数不进详情（CR-034 口径）")
+        XCTAssertFalse(header.contains("post.viewCount"), "详情不再渲染浏览数")
+        XCTAssertTrue(header.contains("L10n.community_like"), "点赞数保留")
+        XCTAssertTrue(header.contains("L10n.community_comment"), "评论数保留")
         XCTAssertTrue(header.contains("CommunityDateFormatter.string(from: createdAt)"), "时间独立成行")
     }
 
     func testDetailHeaderKeepsOptionalFieldsHonest() throws {
         let header = try source("iov/Module/Community/Sub/Post/View/CommunityPostDetailHeader.swift")
 
-        XCTAssertTrue(header.contains("if let viewCount = post.viewCount"), "计数缺失不渲染")
+        XCTAssertTrue(header.contains("if let likeCount = post.likeCount"), "计数缺失不渲染")
+        XCTAssertTrue(header.contains("if let commentCount = post.commentCount"), "计数缺失不渲染")
         XCTAssertTrue(header.contains("if let createdAt = post.createdAt"), "时间缺失不渲染")
         XCTAssertFalse(header.contains("?? 0"), "缺失计数不用 0 冒充（INV-028-1）")
     }

@@ -54,6 +54,37 @@ protocol CommunityServiceProtocol {
                        size: Int,
                        completion: @escaping (Result<CommunityUserPostsViewState, CommunityFailure>) -> Void)
 
+    // MARK: - 关注 / 粉丝 / 他人主页（IOS-APP-DSN-CR-034 §42.3）
+    //
+    // 只消费 mkt-comm 已实现契约：`POST|DELETE /follow`、`GET /user/{userId}/followers|following`、
+    // 以及既有 `GET /user/{userId}/profile`（上游已补齐 nickname/avatarUrl）。
+    // 关注 / 取关需登录（视图层 `CommunityLoginCoordinator` 承担）；主页与列表匿名可读。
+    // 无 mock 成功实现（沿用既有纪律，源码扫描守护）。
+
+    /// 关注（幂等，需登录）
+    func follow(targetUserId: String,
+                completion: @escaping (Result<CommunityFollowResultViewState, CommunityFailure>) -> Void)
+
+    /// 取消关注（幂等，需登录）
+    func unfollow(targetUserId: String,
+                  completion: @escaping (Result<CommunityFollowResultViewState, CommunityFailure>) -> Void)
+
+    /// 他人主页头部（`profileVisible == false` 表示后端拒绝可见，降级为不可见事实而非页面级错误）
+    func profile(userId: String,
+                 completion: @escaping (Result<CommunityUserProfileViewState, CommunityFailure>) -> Void)
+
+    /// 粉丝列表分页（`page` 从 0 起）
+    func loadFollowers(userId: String,
+                       page: Int,
+                       size: Int,
+                       completion: @escaping (Result<CommunityFollowPageViewState, CommunityFailure>) -> Void)
+
+    /// 关注列表分页（`page` 从 0 起）
+    func loadFollowing(userId: String,
+                       page: Int,
+                       size: Int,
+                       completion: @escaping (Result<CommunityFollowPageViewState, CommunityFailure>) -> Void)
+
     // MARK: - 通用互动（`bizType + bizId`，IOS-APP-DSN-CR-027 §35.5）
 
     /// 按互动目标取一级评论物理分页（`page` 从 0 起，匿名可读；本人待审可见）

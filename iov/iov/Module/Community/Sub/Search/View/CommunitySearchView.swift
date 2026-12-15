@@ -19,6 +19,10 @@ struct CommunitySearchView: View {
 
     @Environment(\.dismiss) private var dismiss
     @FocusState private var isFieldFocused: Bool
+    /// 帖子卡片作者关注 / 取关登录门禁（CR-034）
+    @StateObject private var login = CommunityLoginCoordinator()
+    /// 取关二次确认目标作者
+    @State private var pendingUnfollowUserId: String?
 
     var body: some View {
         VStack(spacing: 0) {
@@ -51,8 +55,35 @@ struct CommunitySearchView: View {
                     .padding(.top, 8)
                     .transition(.move(edge: .top).combined(with: .opacity))
             }
+
+            if let failure = state.followError {
+                ExploreInlineErrorBanner(message: failure.localizedKey,
+                                         canRetry: false,
+                                         onRetry: {},
+                                         onDismiss: { intent.dismissFollowError() })
+                    .padding(.horizontal, AppTheme.layout.margin)
+                    .padding(.top, 8)
+                    .transition(.move(edge: .top).combined(with: .opacity))
+            }
         }
         .animation(.easeInOut(duration: 0.2), value: state.presentationError)
+        .animation(.easeInOut(duration: 0.2), value: state.followError)
+        .fullScreenCover(isPresented: $login.showLogin, onDismiss: {
+            login.handleLoginDismissed()
+        }) {
+            LoginPage.buildMobileLogin()
+        }
+        .alert(L10n.community_user_unfollow_confirm,
+               isPresented: Binding(get: { pendingUnfollowUserId != nil },
+                                    set: { if !$0 { pendingUnfollowUserId = nil } })) {
+            Button(L10n.cancel, role: .cancel) { pendingUnfollowUserId = nil }
+            Button(L10n.community_user_unfollow, role: .destructive) {
+                if let userId = pendingUnfollowUserId {
+                    intent.onTapFollow(userId: userId)
+                }
+                pendingUnfollowUserId = nil
+            }
+        }
         .modifier(CommunitySearchRouter(subjects: state.routerSubject, intent: intent))
         .onAppear {
             intent.viewOnAppear()
@@ -375,7 +406,10 @@ private extension CommunitySearchView {
             VStack(spacing: 12) {
                 ForEach(items(domain.items, limit: limit)) { item in
                     CommunityPostCard(item: item,
-                                      action: { intent.onTapResult(target: $0) })
+                                      action: { intent.onTapResult(target: $0) },
+                                      onTapAuthor: { intent.onTapUser($0) },
+                                      onTapFollow: requestFollow,
+                                      isFollowBusy: state.followingUserIds.contains(item.userId ?? ""))
                 }
                 loadMoreRow(tab: .posts, hasMore: domain.hasMore, limit: limit)
             }
@@ -420,7 +454,7 @@ private extension CommunitySearchView {
         } else {
             VStack(spacing: 12) {
                 ForEach(items(domain.items, limit: limit)) { item in
-                    SearchUserRow(item: item)
+                    SearchUserRow(item: item) { intent.onTapUser(item.userId) }
                 }
                 loadMoreRow(tab: .users, hasMore: domain.hasMore, limit: limit)
             }
@@ -465,6 +499,17 @@ private extension CommunitySearchView {
         }
     }
 
+    /// 帖子卡片作者关注按钮：未登录先登录并续跑一次；已关注走二次确认后取关（CR-034）
+    func requestFollow(_ userId: String, isFollowed: Bool) {
+        login.requireLogin {
+            if isFollowed {
+                pendingUnfollowUserId = userId
+            } else {
+                intent.onTapFollow(userId: userId)
+            }
+        }
+    }
+
     func items<Item>(_ items: [Item], limit: Int?) -> [Item] {
         guard let limit = limit else { return items }
         return Array(items.prefix(limit))
@@ -473,28 +518,33 @@ private extension CommunitySearchView {
 
 // MARK: - 用户 / 话题行
 
-/// 用户结果行：仅展示（本期不做用户主页，点击无动作，不渲染可点样式）。
+/// 用户结果行：点击进入该用户他人主页（CR-034；话题行仍不可点）。
 struct SearchUserRow: View {
     let item: ExploreSearchUserItemViewState
+    let action: () -> Void
 
     var body: some View {
-        HStack(spacing: 12) {
-            ExploreAvatarView(url: item.avatarURL, size: 40)
-            Group {
-                if let nickname = item.nickname {
-                    Text(nickname)
-                } else {
-                    Text(L10n.explore_search_user_unnamed)
+        Button(action: action) {
+            HStack(spacing: 12) {
+                ExploreAvatarView(url: item.avatarURL, size: 40)
+                Group {
+                    if let nickname = item.nickname {
+                        Text(nickname)
+                    } else {
+                        Text(L10n.explore_search_user_unnamed)
+                    }
                 }
+                .font(AppTheme.fonts.body)
+                .foregroundColor(AppTheme.colors.textPrimary)
+                .lineLimit(1)
+                Spacer(minLength: 0)
             }
-            .font(AppTheme.fonts.body)
-            .foregroundColor(AppTheme.colors.textPrimary)
-            .lineLimit(1)
-            Spacer(minLength: 0)
+            .padding(AppTheme.layout.cardPadding)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .appCardStyle(radius: AppTheme.layout.radiusCard)
+            .contentShape(RoundedRectangle(cornerRadius: AppTheme.layout.radiusCard, style: .continuous))
         }
-        .padding(AppTheme.layout.cardPadding)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .appCardStyle(radius: AppTheme.layout.radiusCard)
+        .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
     }
 }

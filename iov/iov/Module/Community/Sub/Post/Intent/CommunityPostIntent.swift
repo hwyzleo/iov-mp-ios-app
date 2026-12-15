@@ -124,6 +124,40 @@ extension CommunityPostIntent: CommunityPostIntentProtocol {
         modelRouter?.routeToGroup(groupId: groupId)
     }
 
+    func onTapUser(_ userId: String) {
+        let trimmed = userId.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return }
+        modelRouter?.routeToUserProfile(userId: trimmed)
+    }
+
+    /// 详情作者关注 / 取关（CR-034）：状态以服务端返回为准，只回写详情头部（不重拉详情）
+    func onTapFollow(userId: String) {
+        let trimmed = userId.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return }
+        guard modelState?.followingUserIds.contains(trimmed) != true else { return }
+        let isFollowed = modelState?.detail?.post.followed ?? false
+        modelAction?.beginFollow(userId: trimmed)
+        let finish: (Result<CommunityFollowResultViewState, CommunityFailure>) -> Void = { [weak self] result in
+            guard let self = self else { return }
+            self.modelAction?.endFollow(userId: trimmed)
+            switch result {
+            case let .success(view):
+                self.modelAction?.applyFollowResult(userId: trimmed, followed: view.followed)
+                self.modelAction?.setPresentationError(nil)
+            case let .failure(failure):
+                if failure == .unauthorized {
+                    AuthEnvironment.shared.handleSessionExpired()
+                }
+                self.modelAction?.setPresentationError(failure)
+            }
+        }
+        if isFollowed {
+            service.unfollow(targetUserId: trimmed, completion: finish)
+        } else {
+            service.follow(targetUserId: trimmed, completion: finish)
+        }
+    }
+
     // MARK: 作者本人操作（CR-032）
 
     func onTapEdit() {

@@ -149,6 +149,69 @@ struct CommunityUserPostsViewState: Equatable {
     let hasMore: Bool
 }
 
+// MARK: - 关注 / 粉丝（IOS-APP-DSN-CR-034 §42.4）
+
+/// 关注 / 取关的服务端确认结果（唯一权威，客户端不本地推算）
+struct CommunityFollowResultViewState: Equatable {
+    let followed: Bool
+    let followerCount: Int
+}
+
+/// 用户引用（粉丝 / 关注列表条目）
+///
+/// 纪律：昵称 / 头像缺失即 `nil`（不回退 userId、不补占位串）；缺 userId 的条目在映射层过滤。
+struct CommunityUserRefViewState: Identifiable, Equatable {
+    var id: String { userId }
+    let userId: String
+    let nickname: String?
+    let avatarURL: URL?
+    /// 当前登录用户是否已关注该用户（未登录恒 false）
+    let followed: Bool
+}
+
+/// 用户关注 / 粉丝分页
+struct CommunityFollowPageViewState: Equatable {
+    let userId: String
+    let items: [CommunityUserRefViewState]
+    let total: Int
+    let page: Int
+    let size: Int
+    let hasMore: Bool
+}
+
+/// 他人主页头部（IOS-APP-DSN-CR-034 §42.4）
+///
+/// `profileVisible == false`（服务端 104002 / 104018）时仅展示「主页不可见」态：
+/// 不展示计数、帖子与关注入口，不伪造内容。
+struct CommunityUserProfileViewState: Equatable {
+    let userId: String
+    let nickname: String?
+    let avatarURL: URL?
+    let followerCount: Int
+    let followeeCount: Int
+    let postCount: Int
+    let followed: Bool
+    /// 是否为本人主页（本人主页不展示关注按钮）
+    let isSelf: Bool
+    let profileVisible: Bool
+
+    /// 主页不可见（后端权限拒绝 / 拉黑关系）
+    static func invisible(userId: String) -> CommunityUserProfileViewState {
+        return CommunityUserProfileViewState(userId: userId,
+                                             nickname: nil,
+                                             avatarURL: nil,
+                                             followerCount: 0,
+                                             followeeCount: 0,
+                                             postCount: 0,
+                                             followed: false,
+                                             isSelf: false,
+                                             profileVisible: false)
+    }
+
+    /// 关注按钮只对「可见的非本人主页」展示
+    var showsFollowButton: Bool { profileVisible && !isSelf }
+}
+
 // MARK: - 分页判定
 
 enum CommunityPagingRule {

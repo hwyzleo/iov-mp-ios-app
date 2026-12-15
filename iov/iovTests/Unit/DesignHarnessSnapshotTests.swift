@@ -372,6 +372,8 @@ final class StubCommunityState: CommunityModelStateProtocol {
     let page: ExplorePageViewState?
     let lastRefreshedAt: Date? = nil
     let presentationError: ExplorePresentationError? = nil
+    let followingUserIds: Set<String> = []
+    let followError: CommunityFailure? = nil
     let loadingMoreComponentIds: Set<String> = []
     let routerSubject = CommunityRouter.Subjects()
 
@@ -387,8 +389,11 @@ struct StubCommunityIntent: CommunityIntentProtocol {
     func selectChannel(code: String) {}
     func loadMore(componentId: String) {}
     func onTapItem(target: ExploreTargetViewState) {}
+    func onTapUser(_ userId: String) {}
     func retryPresentationError() {}
     func dismissPresentationError() {}
     func onTapSearch() {}
     func onTapPublish() {}
+    func onTapFollow(userId: String) {}
+    func dismissFollowError() {}
 }

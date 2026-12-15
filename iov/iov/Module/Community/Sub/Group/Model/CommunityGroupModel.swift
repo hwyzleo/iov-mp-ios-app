@@ -12,6 +12,7 @@ final class CommunityGroupModel: ObservableObject, CommunityGroupModelStateProto
     @Published private(set) var group: CommunityGroupViewState?
     @Published private(set) var posts: CommunityGroupPostsViewState?
     @Published private(set) var isLoadingMore = false
+    @Published private(set) var followingUserIds: Set<String> = []
     @Published private(set) var presentationError: CommunityFailure?
 
     let routerSubject = CommunityGroupRouter.Subjects()
@@ -79,6 +80,25 @@ extension CommunityGroupModel: CommunityGroupModelActionProtocol {
         presentationError = nil
     }
 
+    func beginFollow(userId: String) {
+        followingUserIds.insert(userId)
+    }
+
+    func endFollow(userId: String) {
+        followingUserIds.remove(userId)
+    }
+
+    func applyFollowResult(userId: String, followed: Bool) {
+        guard let current = posts else { return }
+        let items = current.items.map { $0.userId == userId ? $0.withFollowed(followed) : $0 }
+        posts = CommunityGroupPostsViewState(groupId: current.groupId,
+                                             items: items,
+                                             total: current.total,
+                                             page: current.page,
+                                             size: current.size,
+                                             hasMore: current.hasMore)
+    }
+
     func setPresentationError(_ failure: CommunityFailure?) {
         presentationError = failure
     }
@@ -91,5 +111,11 @@ extension CommunityGroupModel: CommunityGroupModelRouterProtocol {
 
     func routeToCommunityPost(postId: String) {
         routerSubject.screen.send(.communityPost(postId: postId))
+    }
+
+    func routeToUserProfile(userId: String) {
+        let trimmed = userId.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return }
+        routerSubject.screen.send(.userProfile(userId: trimmed))
     }
 }

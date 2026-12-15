@@ -73,6 +73,12 @@ extension MyIntent: MyIntentProtocol {
     func onTapMyArticle() {
         modelRouter?.routeToMyArticle()
     }
+    func onTapMyFollowing() {
+        modelRouter?.routeToMyFollowing()
+    }
+    func onTapMyFollowers() {
+        modelRouter?.routeToMyFollowers()
+    }
     func onTapMyPosts() {
         modelRouter?.routeToMyPosts()
     }

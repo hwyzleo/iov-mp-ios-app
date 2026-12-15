@@ -103,9 +103,10 @@ final class CommunitySourceScanTests: XCTestCase {
         XCTAssertTrue(api.contains("commImageUploadComplete"))
         XCTAssertTrue(api.contains("commImagePutBinary"))
 
-        // 本期仍不做收藏 / 关注
+        // 关注由 CR-034 引入（他人主页 + 关注/取关 + 我的关注/粉丝列表）；收藏仍不做
         XCTAssertFalse(api.contains("commFavorite"), "本期不做收藏")
-        XCTAssertFalse(api.contains("commFollow"), "本期不做关注")
+        XCTAssertTrue(api.contains("commFollow"), "CR-034 引入关注接口")
+        XCTAssertTrue(api.contains("commUnfollow"), "CR-034 引入取关接口")
         // 点赞由 CR-027（活动详情）引入：`commLike` 的 targetType 由 Activity Intent 常量约束为 ACTIVITY，
         // 帖子 / 社区流不提供点赞入口（见 testNoInteractionEntrypointsInViews）
     }
@@ -135,7 +136,9 @@ final class CommunitySourceScanTests: XCTestCase {
 
         XCTAssertFalse(views.contains("onTapLike"), "不提供点赞入口")
         XCTAssertFalse(views.contains("onTapFavorite"), "不提供收藏入口")
-        XCTAssertFalse(views.contains("onTapFollow"), "不提供关注入口")
+        // 关注入口由 CR-034 引入（作者右侧按钮 / 他人主页），纪律改为「关注态未知不渲染、必须经 Intent」
+        XCTAssertTrue(views.contains("onTapFollow"), "CR-034 引入卡片关注入口")
+        XCTAssertTrue(views.contains("item.followed"), "关注按钮只在服务端下发关注态时渲染")
     }
 
     // MARK: - 发布版本变化必须重建页面子树

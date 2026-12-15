@@ -228,6 +228,144 @@ final class RealCommunityService: CommunityServiceProtocol {
         }
     }
 
+    // MARK: - 关注 / 粉丝 / 他人主页（IOS-APP-DSN-CR-034 §42.3）
+
+    func follow(targetUserId: String,
+                completion: @escaping (Result<CommunityFollowResultViewState, CommunityFailure>) -> Void) {
+        guard let target = normalized(targetUserId) else {
+            // 缺目标用户：本地拦截，零请求
+            completion(.failure(.invalidArgument))
+            return
+        }
+        api.commFollow(targetUserId: target) { result in
+            switch result {
+            case let .success(payload):
+                if let failure = Self.envelopeFailure(payload.metadata.statusCode,
+                                                      payload.response.code,
+                                                      hasData: payload.response.data != nil) {
+                    completion(.failure(failure))
+                    return
+                }
+                guard let dto = payload.response.data else {
+                    completion(.failure(.invalidResponse))
+                    return
+                }
+                completion(.success(CommunityViewStateMapper.mapFollowResult(dto)))
+            case let .failure(error):
+                completion(.failure(CommunityFailure.from(error: error)))
+            }
+        }
+    }
+
+    func unfollow(targetUserId: String,
+                  completion: @escaping (Result<CommunityFollowResultViewState, CommunityFailure>) -> Void) {
+        guard let target = normalized(targetUserId) else {
+            completion(.failure(.invalidArgument))
+            return
+        }
+        api.commUnfollow(targetUserId: target) { result in
+            switch result {
+            case let .success(payload):
+                if let failure = Self.envelopeFailure(payload.metadata.statusCode,
+                                                      payload.response.code,
+                                                      hasData: payload.response.data != nil) {
+                    completion(.failure(failure))
+                    return
+                }
+                guard let dto = payload.response.data else {
+                    completion(.failure(.invalidResponse))
+                    return
+                }
+                completion(.success(CommunityViewStateMapper.mapFollowResult(dto)))
+            case let .failure(error):
+                completion(.failure(CommunityFailure.from(error: error)))
+            }
+        }
+    }
+
+    func profile(userId: String,
+                 completion: @escaping (Result<CommunityUserProfileViewState, CommunityFailure>) -> Void) {
+        guard let userId = normalized(userId) else {
+            completion(.failure(.invalidArgument))
+            return
+        }
+        api.commProfile(userId: userId) { result in
+            switch result {
+            case let .success(payload):
+                if let failure = Self.envelopeFailure(payload.metadata.statusCode,
+                                                      payload.response.code,
+                                                      hasData: payload.response.data != nil) {
+                    // 104002 主页不可见 / 104018 拉黑关系（均归 forbidden）：
+                    // 属于「主页不可见」这个业务事实，不是页面级错误，不伪造计数与帖子。
+                    if failure == .forbidden {
+                        completion(.success(.invisible(userId: userId)))
+                        return
+                    }
+                    completion(.failure(failure))
+                    return
+                }
+                guard let dto = payload.response.data else {
+                    completion(.failure(.invalidResponse))
+                    return
+                }
+                completion(CommunityViewStateMapper.mapUserProfile(dto, expectedUserId: userId))
+            case let .failure(error):
+                completion(.failure(CommunityFailure.from(error: error)))
+            }
+        }
+    }
+
+    func loadFollowers(userId: String,
+                       page: Int,
+                       size: Int,
+                       completion: @escaping (Result<CommunityFollowPageViewState, CommunityFailure>) -> Void) {
+        loadFollowPage(userId: userId, page: page, size: size, followers: true, completion: completion)
+    }
+
+    func loadFollowing(userId: String,
+                       page: Int,
+                       size: Int,
+                       completion: @escaping (Result<CommunityFollowPageViewState, CommunityFailure>) -> Void) {
+        loadFollowPage(userId: userId, page: page, size: size, followers: false, completion: completion)
+    }
+
+    /// 粉丝 / 关注列表共用流程（仅端点不同）
+    private func loadFollowPage(userId: String,
+                                page: Int,
+                                size: Int,
+                                followers: Bool,
+                                completion: @escaping (Result<CommunityFollowPageViewState, CommunityFailure>) -> Void) {
+        guard let userId = normalized(userId) else {
+            completion(.failure(.invalidArgument))
+            return
+        }
+        let handler: (@escaping (Result<TspManager.MetadataEnvelope<CommPageDTO<CommUserRefDTO>>, Error>) -> Void) -> Void = { [api] done in
+            if followers {
+                api.commFollowers(userId: userId, page: max(page, 0), size: max(size, 1), completion: done)
+            } else {
+                api.commFollowing(userId: userId, page: max(page, 0), size: max(size, 1), completion: done)
+            }
+        }
+        handler { result in
+            switch result {
+            case let .success(payload):
+                if let failure = Self.envelopeFailure(payload.metadata.statusCode,
+                                                      payload.response.code,
+                                                      hasData: payload.response.data != nil) {
+                    completion(.failure(failure))
+                    return
+                }
+                guard let dto = payload.response.data else {
+                    completion(.failure(.invalidResponse))
+                    return
+                }
+                completion(CommunityViewStateMapper.mapUserRefPage(dto, userId: userId))
+            case let .failure(error):
+                completion(.failure(CommunityFailure.from(error: error)))
+            }
+        }
+    }
+
     // MARK: - 通用互动（bizType + bizId，CR-027）
 
     func loadComments(bizType: String,

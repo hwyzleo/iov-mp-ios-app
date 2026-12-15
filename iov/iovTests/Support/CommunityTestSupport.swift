@@ -563,6 +563,123 @@ final class FakeCommunityService: CommunityServiceProtocol {
         }
         completion(imageCompleteResults.removeFirst())
     }
+
+    // MARK: - 关注 / 粉丝 / 他人主页（CR-034）
+
+    struct FollowCall: Equatable {
+        let targetUserId: String
+        /// true = 关注，false = 取关
+        let follow: Bool
+    }
+
+    struct FollowPageCall: Equatable {
+        let userId: String
+        let page: Int
+        let size: Int
+    }
+
+    var followResults: [Result<CommunityFollowResultViewState, CommunityFailure>] = []
+    var profileResults: [Result<CommunityUserProfileViewState, CommunityFailure>] = []
+    var followersResults: [Result<CommunityFollowPageViewState, CommunityFailure>] = []
+    var followingResults: [Result<CommunityFollowPageViewState, CommunityFailure>] = []
+
+    private(set) var followCalls: [FollowCall] = []
+    private(set) var profileCalls: [String] = []
+    private(set) var followersCalls: [FollowPageCall] = []
+    private(set) var followingCalls: [FollowPageCall] = []
+
+    /// 延迟完成模式：为 true 时把关注 / 取关结果挂起，由用例手动触发（防重复 / 迟到响应用例）
+    var defersFollowCompletion = false
+    private(set) var pendingFollows: [(result: Result<CommunityFollowResultViewState, CommunityFailure>,
+                                       completion: (Result<CommunityFollowResultViewState, CommunityFailure>) -> Void)] = []
+
+    /// 延迟完成模式：为 true 时把主页头部结果挂起
+    var defersProfileCompletion = false
+    private(set) var pendingProfiles: [(result: Result<CommunityUserProfileViewState, CommunityFailure>,
+                                         completion: (Result<CommunityUserProfileViewState, CommunityFailure>) -> Void)] = []
+
+    func follow(targetUserId: String,
+                completion: @escaping (Result<CommunityFollowResultViewState, CommunityFailure>) -> Void) {
+        followCalls.append(FollowCall(targetUserId: targetUserId, follow: true))
+        guard !followResults.isEmpty else {
+            completion(.failure(.invalidResponse))
+            return
+        }
+        let result = followResults.removeFirst()
+        if defersFollowCompletion {
+            pendingFollows.append((result, completion))
+            return
+        }
+        completion(result)
+    }
+
+    func unfollow(targetUserId: String,
+                  completion: @escaping (Result<CommunityFollowResultViewState, CommunityFailure>) -> Void) {
+        followCalls.append(FollowCall(targetUserId: targetUserId, follow: false))
+        guard !followResults.isEmpty else {
+            completion(.failure(.invalidResponse))
+            return
+        }
+        let result = followResults.removeFirst()
+        if defersFollowCompletion {
+            pendingFollows.append((result, completion))
+            return
+        }
+        completion(result)
+    }
+
+    func profile(userId: String,
+                 completion: @escaping (Result<CommunityUserProfileViewState, CommunityFailure>) -> Void) {
+        profileCalls.append(userId)
+        guard !profileResults.isEmpty else {
+            completion(.failure(.invalidResponse))
+            return
+        }
+        let result = profileResults.removeFirst()
+        if defersProfileCompletion {
+            pendingProfiles.append((result, completion))
+            return
+        }
+        completion(result)
+    }
+
+    func loadFollowers(userId: String,
+                       page: Int,
+                       size: Int,
+                       completion: @escaping (Result<CommunityFollowPageViewState, CommunityFailure>) -> Void) {
+        followersCalls.append(FollowPageCall(userId: userId, page: page, size: size))
+        guard !followersResults.isEmpty else {
+            completion(.failure(.invalidResponse))
+            return
+        }
+        completion(followersResults.removeFirst())
+    }
+
+    func loadFollowing(userId: String,
+                       page: Int,
+                       size: Int,
+                       completion: @escaping (Result<CommunityFollowPageViewState, CommunityFailure>) -> Void) {
+        followingCalls.append(FollowPageCall(userId: userId, page: page, size: size))
+        guard !followingResults.isEmpty else {
+            completion(.failure(.invalidResponse))
+            return
+        }
+        completion(followingResults.removeFirst())
+    }
+
+    /// 手动触发挂起的关注 / 取关响应
+    func flushFollow(at index: Int = 0) {
+        guard pendingFollows.indices.contains(index) else { return }
+        let pending = pendingFollows.remove(at: index)
+        pending.completion(pending.result)
+    }
+
+    /// 手动触发挂起的主页头部响应
+    func flushProfile(at index: Int = 0) {
+        guard pendingProfiles.indices.contains(index) else { return }
+        let pending = pendingProfiles.remove(at: index)
+        pending.completion(pending.result)
+    }
 }
 
 final class CommunityFakeLoginGate: LoginGateProviding {
@@ -594,7 +711,8 @@ final class CommunityFakeLoginGate: LoginGateProviding {
 
 func communityPostState(_ postId: String,
                         commentCount: Int? = 3,
-                        groupId: String? = nil) -> ExplorePostItemViewState {
+                        groupId: String? = nil,
+                        followed: Bool? = nil) -> ExplorePostItemViewState {
     ExplorePostItemViewState(id: postId,
                              postId: postId,
                              userId: "u-1",
@@ -611,7 +729,8 @@ func communityPostState(_ postId: String,
                              likeCount: 2,
                              commentCount: commentCount,
                              createdAt: Date(timeIntervalSince1970: 1_700_000_000),
-                             target: .post(postId: postId))
+                             target: .post(postId: postId),
+                             followed: followed)
 }
 
 func communityCommentState(_ commentId: String,

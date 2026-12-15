@@ -13,8 +13,19 @@ class CommunityIntent: MviIntentProtocol {
     private weak var modelState: CommunityModelStateProtocol?
 
     private let service: ExploreServiceProtocol
+    /// 社区服务（关注 / 取关 + 作者主页关注态解析，CR-034）
+    private let communityService: CommunityServiceProtocol
+    /// 当前登录用户（匿名 nil）：用于作者关注态兜底解析与账号隔离
+    private let viewerProvider: () -> String?
+    /// 会话内作者关注态缓存（CMS 信息流不含关注态时的兜底）
+    private let followStateCache: CommunityFollowStateCache
     private let resolver: ExploreTargetResolver
     private let pageSize: Int
+
+    /// 作者关注态兜底解析在途（防重复请求同一作者）
+    private var resolvingFollowAuthors: Set<String> = []
+    /// 匿名场景已按「未关注」回写的作者（避免重复改写页面）
+    private var anonymousResolvedAuthors: Set<String> = []
 
     /// 页面代次：频道切换 / 刷新 / 发布版本变化时递增，旧响应不得覆盖新状态
     private var pageGeneration = 0
@@ -26,11 +37,22 @@ class CommunityIntent: MviIntentProtocol {
 
     init(model: CommunityModelActionProtocol & CommunityModelRouterProtocol & CommunityModelStateProtocol,
          service: ExploreServiceProtocol = RealExploreService(),
+         communityService: CommunityServiceProtocol = RealCommunityService(),
+         viewerProvider: @escaping () -> String? = {
+             guard AppGlobalState.shared.isLogin else { return nil }
+             guard let raw = UserManager.getUser()?.userId else { return nil }
+             let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+             return trimmed.isEmpty ? nil : trimmed
+         },
+         followStateCache: CommunityFollowStateCache = .shared,
          resolver: ExploreTargetResolver = ExploreTargetResolver()) {
         self.modelAction = model
         self.modelRouter = model
         self.modelState = model
         self.service = service
+        self.communityService = communityService
+        self.viewerProvider = viewerProvider
+        self.followStateCache = followStateCache
         self.resolver = resolver
         self.pageSize = RealExploreService.defaultPageSize
     }
@@ -125,6 +147,108 @@ extension CommunityIntent: CommunityIntentProtocol {
         case .failure:
             modelAction?.setPresentationError(.target(.invalidTarget))
         }
+    }
+
+    func onTapUser(_ userId: String) {
+        let trimmed = userId.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return }
+        modelRouter?.routeToUserProfile(userId: trimmed)
+    }
+
+    /// 信息流卡片作者关注 / 取关：状态以服务端返回为准，只回写该卡片
+    func onTapFollow(userId: String) {
+        let trimmed = userId.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return }
+        guard modelState?.followingUserIds.contains(trimmed) != true else { return }
+        let isFollowed = currentFeedFollowed(userId: trimmed) ?? false
+        modelAction?.beginFollow(userId: trimmed)
+        let finish: (Result<CommunityFollowResultViewState, CommunityFailure>) -> Void = { [weak self] result in
+            guard let self = self else { return }
+            self.modelAction?.endFollow(userId: trimmed)
+            switch result {
+            case let .success(view):
+                if let viewerId = self.viewerProvider() {
+                    self.followStateCache.store(userId: trimmed, followed: view.followed, viewerId: viewerId)
+                }
+                self.modelAction?.applyFollowResult(userId: trimmed, followed: view.followed)
+                self.modelAction?.setFollowError(nil)
+            case let .failure(failure):
+                if failure == .unauthorized {
+                    AuthEnvironment.shared.handleSessionExpired()
+                }
+                self.modelAction?.setFollowError(failure)
+            }
+        }
+        if isFollowed {
+            communityService.unfollow(targetUserId: trimmed, completion: finish)
+        } else {
+            communityService.follow(targetUserId: trimmed, completion: finish)
+        }
+    }
+
+    func dismissFollowError() {
+        modelAction?.setFollowError(nil)
+    }
+
+    /// 补齐社区流卡片的作者关注态（CR-034）。
+    ///
+    /// - CMS 探索页信息流条目不含个性化关注态（`followed == nil`），卡片不渲染关注按钮；
+    /// - 匿名：未关注是确定事实 → 直接按 `false` 回写，卡片展示「关注」（点击进入登录门禁）；
+    /// - 已登录：同一作者会话内只解析一次（缓存 + 去重），经 `GET /user/{userId}/profile` 取
+    ///   `followed` 回写；解析失败或主页不可见时保持未知（不渲染按钮，不猜测）。
+    private func resolveFeedFollowStatesIfNeeded() {
+        guard let page = modelState?.page else { return }
+        var authorIds: [String] = []
+        var seen = Set<String>()
+        for component in page.components {
+            guard case let .communityFeed(feed) = component.content else { continue }
+            for item in feed.items {
+                guard let raw = item.userId?.trimmingCharacters(in: .whitespacesAndNewlines),
+                      !raw.isEmpty, !seen.contains(raw) else { continue }
+                seen.insert(raw)
+                authorIds.append(raw)
+            }
+        }
+        guard !authorIds.isEmpty else { return }
+
+        guard let viewerId = viewerProvider() else {
+            for id in authorIds where !anonymousResolvedAuthors.contains(id) {
+                anonymousResolvedAuthors.insert(id)
+                modelAction?.applyFollowResult(userId: id, followed: false)
+            }
+            return
+        }
+        anonymousResolvedAuthors.removeAll()
+
+        for id in authorIds {
+            if let cached = followStateCache.followed(userId: id, viewerId: viewerId) {
+                modelAction?.applyFollowResult(userId: id, followed: cached)
+                continue
+            }
+            guard !resolvingFollowAuthors.contains(id) else { continue }
+            resolvingFollowAuthors.insert(id)
+            communityService.profile(userId: id) { [weak self] result in
+                guard let self = self else { return }
+                self.onMain {
+                    self.resolvingFollowAuthors.remove(id)
+                    guard case let .success(profile) = result, profile.profileVisible else { return }
+                    self.followStateCache.store(userId: id, followed: profile.followed, viewerId: viewerId)
+                    self.modelAction?.applyFollowResult(userId: id, followed: profile.followed)
+                }
+            }
+        }
+    }
+
+    /// 当前社区流内该作者卡片的关注态（用于决定关注 / 取关动作）
+    private func currentFeedFollowed(userId: String) -> Bool? {
+        guard let page = modelState?.page else { return nil }
+        for component in page.components {
+            if case let .communityFeed(feed) = component.content,
+               let item = feed.items.first(where: { $0.userId == userId }) {
+                return item.followed
+            }
+        }
+        return nil
     }
 
     func retryPresentationError() {
@@ -315,6 +439,7 @@ private extension CommunityIntent {
                 modelAction?.applyFeedPage(feed)
             case let .communityFeed(feed):
                 modelAction?.applyCommunityFeedPage(feed)
+                resolveFeedFollowStatesIfNeeded()
             case let .communityGroup(group):
                 modelAction?.applyCommunityGroupPage(group)
             case let .activityFeed(feed):
@@ -388,6 +513,7 @@ private extension CommunityIntent {
                 case let .success(.loaded(page, newETag)):
                     self.currentETag = newETag
                     self.modelAction?.applyPage(page)
+                    self.resolveFeedFollowStatesIfNeeded()
                 case .success(.notModified):
                     self.modelAction?.applyNotModified()
                 case let .failure(failure):

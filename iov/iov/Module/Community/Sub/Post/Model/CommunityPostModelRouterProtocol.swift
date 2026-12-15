@@ -9,6 +9,8 @@ import Foundation
 
 protocol CommunityPostModelRouterProtocol: MviModelRouterProtocol {
     func routeToGroup(groupId: String)
+    /// 进入作者 / 评论作者的他人主页（CR-034）
+    func routeToUserProfile(userId: String)
     /// 编辑帖子（CR-032）
     func routeToEdit(postId: String)
     /// 转发帖子（CR-032）

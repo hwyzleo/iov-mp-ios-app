@@ -27,6 +27,8 @@ protocol CommunityPostModelStateProtocol: AnyObject {
     var didDeletePost: Bool { get }
     /// 来自编辑 / 转发页返回：需强制重载详情（重新进入待审核）
     var needsRefreshAfterCompose: Bool { get }
+    /// 关注 / 取关在途（按钮 loading 且禁用，CR-034）
+    var followingUserIds: Set<String> { get }
     var routerSubject: CommunityPostRouter.Subjects { get }
 }
 
@@ -58,6 +60,13 @@ protocol CommunityPostModelActionProtocol: MviModelActionProtocol {
     /// 编辑 / 转发跳转前打标：返回详情页时强制重载一次
     func markNeedsRefreshAfterCompose()
     func clearNeedsRefreshAfterCompose()
+
+    // MARK: 作者关注（CR-034）
+
+    func beginFollow(userId: String)
+    func endFollow(userId: String)
+    /// 关注 / 取关成功：按服务端返回回写详情作者关注态（不重拉详情，避免浏览量累加）
+    func applyFollowResult(userId: String, followed: Bool)
 
     func setPresentationError(_ failure: CommunityFailure?)
 }
