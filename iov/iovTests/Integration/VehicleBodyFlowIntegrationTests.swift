@@ -27,7 +27,6 @@ final class VehicleBodyFlowIntegrationTests: XCTestCase {
         StubURLProtocol.reset()
         TspManager.networkManagerProvider = { makeStubbedNetworkManager() }
         try? AuthEnvironment.shared.sessionRepository.saveSession(makeSession())
-        AppGlobalState.shared.isMock = true
         AppGlobalState.shared.refreshLoginStatus()
     }
 

@@ -18,7 +18,7 @@ struct ServiceContainer {
 
     /// 远控服务（提交 / 查询）。
     ///
-    /// **无条件真实**：与 `AppGlobalState.isMock` 解耦（IOS-APP-DSN-CR-014 §13.3）。
+    /// **无条件真实**：无运行时 mock 开关（IOS-APP-DSN-CR-014 §13.3）。
     /// Release 包内**不得**提供把车控切回 mock 的开关。
     static var remoteControlService: RemoteControlServiceProtocol {
         return RealRemoteControlService()

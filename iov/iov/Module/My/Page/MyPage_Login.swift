@@ -250,16 +250,15 @@ private struct ListRowItem: View {
 
 struct MyView_Login_Previews: PreviewProvider {
     static var previews: some View {
-        let mock = mockLoginResponse()
         let profile = UserProfileSnapshot(
-            nickname: mock.nickname ?? "",
-            avatar: mock.avatar ?? "",
-            followingCount: mock.followingCount ?? 0,
-            followerCount: mock.followerCount ?? 0,
-            postCount: mock.postCount ?? 0,
-            collectionCount: mock.collectionCount ?? 0,
-            unreadMsgCount: mock.unreadMsgCount ?? 0,
-            latestMsgTitle: mock.latestMsgTitle ?? ""
+            nickname: "hwyz_leo",
+            avatar: "https://i.ibb.co/btr3Ntz/avatar-default.png",
+            followingCount: 128,
+            followerCount: 2048,
+            postCount: 56,
+            collectionCount: 92,
+            unreadMsgCount: 3,
+            latestMsgTitle: "您的订单 [ORDER001] 已成功发货"
         )
         
         return MyPage.Login(user: profile)

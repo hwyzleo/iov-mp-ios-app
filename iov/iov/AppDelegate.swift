@@ -16,7 +16,7 @@ class AppDelegate: NSObject, UIApplicationDelegate {
         } else {
             JPUSHService.register(forRemoteNotificationTypes: UIUserNotificationType.badge.rawValue | UIUserNotificationType.badge.rawValue | UIUserNotificationType.alert.rawValue , categories: nil)
         }
-        JPUSHService.setup(withOption: launchOptions, appKey: "13e96ce8c7949a5d7d51d497", channel: "App Store", apsForProduction: true)
+        JPUSHService.setup(withOption: launchOptions, appKey: AppConfig.jpushAppKey, channel: "App Store", apsForProduction: true)
         print("Application did finish launching")
         return true
     }

@@ -90,7 +90,7 @@ final class AvatarRemoteAPIClient: AvatarRemoteAPI {
 
     init(
         networkManager: NetworkManager = .shared,
-        baseURL: @escaping () -> String = { AppGlobalState.shared.tspUrl },
+        baseURL: @escaping () -> String = { AppConfig.baseURL },
         headers: @escaping () -> HTTPHeaders = { tspHeaders },
         ensureSession: @escaping (@escaping (Result<Void, Error>) -> Void) -> Void = { completion in
             TspManager.ensureTokenValid(completion: completion)

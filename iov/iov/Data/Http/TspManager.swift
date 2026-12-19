@@ -127,7 +127,7 @@ class TspManager {
             extraHeaders.forEach { headers[$0.name] = $0.value }
         }
         SafeLog.log("request post tsp:", path, SafeLog.redacted(parameters: parameters), SafeLog.redacted(headers: headers))
-        networkManagerProvider().requestPost(path: AppGlobalState.shared.tspUrl + path, parameters: parameters, headers: headers) { result in
+        networkManagerProvider().requestPost(path: AppConfig.baseURL + path, parameters: parameters, headers: headers) { result in
             switch result {
             case let .success(data):
                 let parseResult: Result<T, Error> = parseData(data)
@@ -144,7 +144,7 @@ class TspManager {
                                                       logResponseBody: Bool,
                                                       completion: @escaping (Result<T, Error>) -> Void) {
         SafeLog.log("request get tsp:", path, SafeLog.redacted(parameters: parameters), SafeLog.redacted(headers: tspHeaders))
-        networkManagerProvider().requestGet(path: AppGlobalState.shared.tspUrl + path, parameters: parameters, headers: tspHeaders) { result in
+        networkManagerProvider().requestGet(path: AppConfig.baseURL + path, parameters: parameters, headers: tspHeaders) { result in
             switch result {
             case let .success(data):
                 let parseResult: Result<T, Error> = parseData(data, logResponseBody: logResponseBody)
@@ -158,7 +158,7 @@ class TspManager {
     // 实际执行 PUT 请求
     private static func performRequestPut<T: Codable>(path: String, parameters: Parameters, completion: @escaping (Result<T, Error>) -> Void) {
         SafeLog.log("request put tsp:", path, SafeLog.redacted(parameters: parameters), SafeLog.redacted(headers: tspHeaders))
-        networkManagerProvider().requestPut(path: AppGlobalState.shared.tspUrl + path, parameters: parameters, headers: tspHeaders) { result in
+        networkManagerProvider().requestPut(path: AppConfig.baseURL + path, parameters: parameters, headers: tspHeaders) { result in
             switch result {
             case let .success(data):
                 let parseResult: Result<T, Error> = parseData(data)
@@ -172,7 +172,7 @@ class TspManager {
     // DELETE 实际执行
     private static func performRequestDelete<T: Codable>(path: String, parameters: Parameters, completion: @escaping (Result<T, Error>) -> Void) {
         SafeLog.log("request delete tsp:", path, SafeLog.redacted(parameters: parameters), SafeLog.redacted(headers: tspHeaders))
-        networkManagerProvider().requestDelete(path: AppGlobalState.shared.tspUrl + path, parameters: parameters, headers: tspHeaders) { result in
+        networkManagerProvider().requestDelete(path: AppConfig.baseURL + path, parameters: parameters, headers: tspHeaders) { result in
             switch result {
             case let .success(data):
                 let parseResult: Result<T, Error> = parseData(data)
@@ -205,7 +205,7 @@ class TspManager {
                     headers["If-None-Match"] = tag
                 }
                 SafeLog.log("request conditional get tsp:", path, SafeLog.redacted(parameters: parameters), SafeLog.redacted(headers: headers))
-                networkManagerProvider().requestGetWithStatus(path: AppGlobalState.shared.tspUrl + path,
+                networkManagerProvider().requestGetWithStatus(path: AppConfig.baseURL + path,
                                                               parameters: parameters,
                                                               headers: headers) { result in
                     switch result {
@@ -250,7 +250,7 @@ class TspManager {
                 var headers = tspHeaders
                 extraHeaders?.forEach { headers[$0.name] = $0.value }
                 SafeLog.log("request post tsp:", path, SafeLog.redacted(parameters: parameters), SafeLog.redacted(headers: headers))
-                networkManagerProvider().requestPostWithMetadata(path: AppGlobalState.shared.tspUrl + path,
+                networkManagerProvider().requestPostWithMetadata(path: AppConfig.baseURL + path,
                                                                 parameters: parameters,
                                                                 headers: headers) { requestResult in
                     switch requestResult {
@@ -280,7 +280,7 @@ class TspManager {
                 completion(.failure(error))
             case .success:
                 SafeLog.log("request get tsp:", path, SafeLog.redacted(parameters: parameters), SafeLog.redacted(headers: tspHeaders))
-                networkManagerProvider().requestGetWithMetadata(path: AppGlobalState.shared.tspUrl + path,
+                networkManagerProvider().requestGetWithMetadata(path: AppConfig.baseURL + path,
                                                                 parameters: parameters,
                                                                 headers: tspHeaders) { requestResult in
                     switch requestResult {
@@ -310,7 +310,7 @@ class TspManager {
                 completion(.failure(error))
             case .success:
                 SafeLog.log("request delete tsp:", path, SafeLog.redacted(parameters: parameters), SafeLog.redacted(headers: tspHeaders))
-                networkManagerProvider().requestDeleteWithMetadata(path: AppGlobalState.shared.tspUrl + path,
+                networkManagerProvider().requestDeleteWithMetadata(path: AppConfig.baseURL + path,
                                                                    parameters: parameters,
                                                                    headers: tspHeaders) { requestResult in
                     switch requestResult {
@@ -340,7 +340,7 @@ class TspManager {
                 completion(.failure(error))
             case .success:
                 SafeLog.log("request put tsp:", path, SafeLog.redacted(parameters: parameters), SafeLog.redacted(headers: tspHeaders))
-                networkManagerProvider().requestPutWithMetadata(path: AppGlobalState.shared.tspUrl + path,
+                networkManagerProvider().requestPutWithMetadata(path: AppConfig.baseURL + path,
                                                                 parameters: parameters,
                                                                 headers: tspHeaders) { requestResult in
                     switch requestResult {

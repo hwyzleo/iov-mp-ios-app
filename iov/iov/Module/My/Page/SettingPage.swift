@@ -29,9 +29,7 @@ struct SettingPage: View {
                 tapAboutUs: { intent.onTapAboutUs() },
                 loginAction: { intent.onTapLogin() },
                 logoutAction: { intent.onTapLogout() }, 
-                appVersion: appVersion,
-                isMock: $appGlobalState.isMock,
-                apiUrl: $appGlobalState.tspUrl
+                appVersion: appVersion
             )
         }
         .appBackground()
@@ -61,10 +59,6 @@ extension SettingPage {
         @State private var showAlert = false
         @State private var showClearCacheAlert = false
         @State private var cacheSizeDisplay = "0 MB"
-        @State private var showMock = false
-        @State private var mockCount: Int = 0
-        @Binding var isMock: Bool
-        @Binding var apiUrl: String
         
         var body: some View {
             VStack(spacing: 0) {
@@ -124,11 +118,6 @@ extension SettingPage {
                                     Text("\(appVersion)")
                                         .foregroundStyle(AppTheme.colors.textSecondary)
                                         .font(AppTheme.fonts.body)
-                                    if(isMock) {
-                                        Text("(Mock)")
-                                            .foregroundStyle(AppTheme.colors.textSecondary)
-                                            .font(AppTheme.fonts.body)
-                                    }
                                     AppIcon(systemName: "chevron.right")
                                         .foregroundColor(AppTheme.colors.textSecondary)
                                         .font(AppTheme.fonts.body)
@@ -139,16 +128,6 @@ extension SettingPage {
                             .buttonStyle(.plain)
                         }
                         .appCardStyle()
-                        
-                        if(showMock) {
-                            TextField("", text: $apiUrl)
-                                .frame(height: 35)
-                                .textFieldStyle(.plain)
-                                .foregroundColor(AppTheme.colors.textPrimary)
-                                .padding()
-                                .background(AppTheme.colors.surface1)
-                                .cornerRadius(AppTheme.layout.radiusCard)
-                        }
                         
                         if(AppGlobalState.shared.isLogin) {
                             RoundedCornerButton(nameLocal: LocalizedStringKey("logout"), color: AppTheme.colors.onBrand, bgColor: AppTheme.colors.brand) {
@@ -181,8 +160,6 @@ extension SettingPage {
                 }
                 .onAppear {
                     refreshCacheSize()
-                    // 重置 mock 计数
-                    mockCount = 0
                 }
             }
         }
@@ -474,9 +451,7 @@ struct MySettingView_Previews: PreviewProvider {
     
     static var previews: some View {
         @StateObject var appGlobalState = AppGlobalState.shared
-        @State var isMock = true
-        @State var apiUrl = ""
-        SettingPage.Content(appVersion: "0.0.1", isMock: $isMock, apiUrl: $apiUrl)
+        SettingPage.Content(appVersion: "0.0.1")
             .environment(\.locale, .init(identifier: "zh-Hans"))
             .environmentObject(appGlobalState)
     }

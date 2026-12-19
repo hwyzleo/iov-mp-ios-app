@@ -21,7 +21,6 @@ final class PushEndpointContractTests: XCTestCase {
         StubURLProtocol.reset()
         TspManager.networkManagerProvider = { makeStubbedNetworkManager() }
         try? AuthEnvironment.shared.sessionRepository.saveSession(makeSession())
-        AppGlobalState.shared.isMock = true
         AppGlobalState.shared.refreshLoginStatus()
         stubSuccess()
     }

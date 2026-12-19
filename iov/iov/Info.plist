@@ -19,5 +19,9 @@
 	<string>需要您的同意，才能访问蓝牙以连接并控制车辆</string>
 	<key>TSPServerClientId</key>
 	<string>$(TSP_CLIENT_ID)</string>
+	<key>TSPBaseURL</key>
+	<string>$(TSP_BASE_URL)</string>
+	<key>JPushAppKey</key>
+	<string>$(JPUSH_APP_KEY)</string>
 </dict>
 </plist>

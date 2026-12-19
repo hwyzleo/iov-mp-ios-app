@@ -28,9 +28,7 @@ struct ServicePage: View {
             }
         }
         .onAppear {
-            if state.contentBlocks.count == 0 {
-                intent.viewOnAppear()
-            }
+            intent.viewOnAppear()
         }
         .modifier(ServiceRouter(
             subjects: state.routerSubject,

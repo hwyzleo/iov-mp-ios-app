@@ -19,7 +19,7 @@ class TspApi {
         
         let request = SendMobileCodeRequest(mobile: mobile, countryCode: countryRegionCode)
         let parameters = TspManager.model2Dic(request) ?? [:]
-        NetworkManager.shared.requestPost(path: AppGlobalState.shared.tspUrl + "/api/mobile/auth/v1/sms/send", parameters: parameters, headers: tspHeaders) { result in
+        NetworkManager.shared.requestPost(path: AppConfig.baseURL + "/api/mobile/auth/v1/sms/send", parameters: parameters, headers: tspHeaders) { result in
             switch result {
             case let .success(data):
                 let parseResult: Result<TspResponse<NoReply>, Error> = TspManager.parseData(data)
@@ -35,7 +35,7 @@ class TspApi {
         let langCode = AppGlobalState.shared.serverLanguageCode
         let request = MobileLoginRequest(mobile: mobile, countryCode: countryRegionCode, code: verifyCode, deviceInfo: DeviceInfo(deviceName: UIDevice.current.name, deviceFingerprint: UIDevice.current.identifierForVendor?.uuidString, language: langCode))
         let parameters = TspManager.model2Dic(request) ?? [:]
-        NetworkManager.shared.requestPost(path: AppGlobalState.shared.tspUrl + "/api/mobile/auth/v1/login/mobile", parameters: parameters, headers: tspHeaders) { result in
+        NetworkManager.shared.requestPost(path: AppConfig.baseURL + "/api/mobile/auth/v1/login/mobile", parameters: parameters, headers: tspHeaders) { result in
             switch result {
             case let .success(data):
                 let parseResult: Result<TspResponse<LoginResponse>, Error> = TspManager.parseData(data)
@@ -51,7 +51,7 @@ class TspApi {
     static func refreshToken(refreshToken: String, completion: @escaping (Result<TspResponse<LoginResponse>, Error>) -> Void) {
         let parameters: Parameters = ["refreshToken": refreshToken]
         SafeLog.log("request refresh token:", SafeLog.redacted(parameters: parameters), SafeLog.redacted(headers: tspBaseHeaders))
-        NetworkManager.shared.requestPost(path: AppGlobalState.shared.tspUrl + "/api/mobile/auth/v1/token/refresh", parameters: parameters, headers: tspBaseHeaders) { result in
+        NetworkManager.shared.requestPost(path: AppConfig.baseURL + "/api/mobile/auth/v1/token/refresh", parameters: parameters, headers: tspBaseHeaders) { result in
             switch result {
             case let .success(data):
                 let parseResult: Result<TspResponse<LoginResponse>, Error> = TspManager.parseData(data)
@@ -625,154 +625,6 @@ class TspApi {
         TspManager.requestGet(path: path, parameters: [:], logResponseBody: false, completion: completion)
     }
 
-    /// 获取内容块
-    static func getContentBlock(channel: String, completion: @escaping (Result<TspResponse<Array<ContentBlock>>, Error>) -> Void) {
-        if(!AppGlobalState.shared.isMock) {
-            TspManager.requestGet(path: "/account/mp/account/info", parameters: [:]) { (result: Result<TspResponse<Array<ContentBlock>>, Error>) in
-                completion(result)
-            }
-        } else {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
-                var data: [ContentBlock] = []
-                var carousels: [BaseContent] = []
-                carousels.append(BaseContent.init(id: "1", type: "article", title: "尽享雪地之美", intro: "", images: ["https://i.ibb.co/V0HKKQLf/banner-snow-640.png"], ts: 1709114457603))
-                carousels.append(BaseContent.init(id: "2", type: "", title: "露营最佳伴侣", intro: "", images: ["https://i.ibb.co/B2TZsns4/banner-camp-640.png"], ts: 1709114457603))
-                carousels.append(BaseContent.init(id: "3", type: "subject", title: "一张图了解开源汽车", intro: "", images: ["https://i.ibb.co/4QvGWm9/banner-cockpit-640.png"], ts: 1709114457603))
-                carousels.append(BaseContent.init(id: "4", type: "", title: "霸气尽显", intro: "", images: ["https://i.ibb.co/6cHRGjz6/banner-exposed-640.png"], ts: 1709114457603))
-                data.append(ContentBlock.init(id: "1", type: "carousel", data: carousels))
-                var navigations: [BaseContent] = []
-                navigations.append(BaseContent.init(id: "1", type: "topic", title: "产品解读", images: ["https://i.ibb.co/C5hcvtFD/logo-product-320.png"], ts: 1709121879408))
-                navigations.append(BaseContent.init(id: "2", type: "article", title: "订购新车", images: ["https://i.ibb.co/gLpVSh8W/logo-order-320.png"], ts: 1709122924212))
-                navigations.append(BaseContent.init(id: "3", type: "subject", title: "试驾有礼", images: ["https://i.ibb.co/yFgNsysF/logo-test-drive-320.png"], ts: 1709123418329))
-                navigations.append(BaseContent.init(id: "4", type: "subject", title: "附近门店", images: ["https://i.ibb.co/bwVTctF/logo-4s-320.png"], ts: 1709123418329))
-                data.append(ContentBlock.init(id: "2", type: "navigation", data: navigations))
-                var article: [BaseContent] = []
-                article.append(BaseContent.init(
-                    id: "1", type: "article", title: "开源汽车——旅途的最佳伴侣!",
-                    intro: "趁春节假期，一家四口回了趟四川老家，途径乐山、石棉、泸定、康定、宜宾等地，总……",
-                    images: [
-                        "https://i.ibb.co/yF6DQGnN/image-sichuan-640-1.png",
-                        "https://i.ibb.co/9m2kxNmp/image-sichuan-640-2.png",
-                        "https://i.ibb.co/vxmyT91T/image-sichuan-640-3.png",
-                        "https://i.ibb.co/TMQsB9J7/image-sichuan-640-4.png"
-                    ],
-                    ts: 1709124212841, username: "hwyz_leo",
-                    avatar: "https://profile-photo.s3.cn-north-1.amazonaws.com.cn/files/avatar/50531/MTAxMDYzNDY0Nzd4d2h2cWFt/avatar.png?v=c4af49f3cbedbc00f76256a03298b663",
-                    location: "万达广场",
-                    commentCount: 3,
-                    likeCount: 13
-                ))
-                data.append(ContentBlock.init(id: "3", type: "article", data: article))
-                var topics: [BaseContent] = []
-                topics.append(BaseContent.init(id: "1", type: "article", title: "首批车主用车心声", images: ["https://i.ibb.co/TxVZzMtF/image-topic-640-1.png"], ts: 1709182971760))
-                topics.append(BaseContent.init(id: "2", type: "article", title: "沉浸式露营", images: ["https://i.ibb.co/6Rwb1tjV/image-topic-640-2.png"], ts: 1709182971760))
-                topics.append(BaseContent.init(id: "3", type: "article", title: "内饰揭秘", images: ["https://i.ibb.co/7xcNTdX2/image-topic-640-3.png"], ts: 1709182971760))
-                topics.append(BaseContent.init(id: "4", type: "article", title: "城市穿越", images: ["https://i.ibb.co/8LbQvbc4/image-topic-640-4.png"], ts: 1709182971760))
-                data.append(ContentBlock.init(id: "4", type: "topic", title: "北境之旅，开源出发", data: topics))
-                data.append(ContentBlock.init(id: "5", type: "article", data: article))
-                let res = TspResponse(code: "000000", ts: Int64(Date().timeIntervalSince1970*1000), data: data)
-                debugPrint("Mock API[getContentBlock] Response")
-                completion(.success(res))
-            }
-        }
-    }
-    
-    /// 获取文章
-    static func getArticle(id: String, completion: @escaping (Result<TspResponse<Article>, Error>) -> Void) {
-        if(!AppGlobalState.shared.isMock) {
-            TspManager.requestGet(path: "/account/mp/account/info", parameters: [:]) { (result: Result<TspResponse<Article>, Error>) in
-                completion(result)
-            }
-        } else {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
-                let data: Article = mockArticle()
-                let res = TspResponse(code: "000000", ts: Int64(Date().timeIntervalSince1970*1000), data: data)
-                debugPrint("Mock API[getArticle] Response")
-                completion(.success(res))
-            }
-        }
-    }
-    
-    /// 获取话题
-    static func getSubject(id: String, completion: @escaping (Result<TspResponse<Subject>, Error>) -> Void) {
-        if(!AppGlobalState.shared.isMock) {
-            TspManager.requestGet(path: "/account/mp/account/info", parameters: [:]) { (result: Result<TspResponse<Subject>, Error>) in
-                completion(result)
-            }
-        } else {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
-                let data: Subject = Subject.init(
-                    id: "1",
-                    title: "旅途的最佳伴侣！",
-                    image: "https://pic.imgdb.cn/item/65df13699f345e8d033d24f6.png",
-                    userCount: 23,
-                    articleCount: 55,
-                    defaultContent: [
-                        BaseContent.init(id: "1", type: "article", title: "开启露营模式！", intro: "开着汽车，带着家人，帐篷打开，气炉点燃。热腾腾的粥，香喷喷的米饭。", images: [
-                            "https://pic.imgdb.cn/item/65e17d2b9f345e8d038aab68.png",
-                            "https://pic.imgdb.cn/item/65e17d549f345e8d038b84aa.png"
-                        ], ts: 1709275436479, username: "夜月", location: "上海市"),
-                        BaseContent.init(id: "2", type: "article", title: "燃行冬日，立即出发！", intro: "时光跌跌撞撞，季节来来往往", images: [
-                            "https://pic.imgdb.cn/item/65df12989f345e8d033afff7.png"
-                        ], ts: 1709275436479, username: "越野爱好者", location: "山东省")
-                    ],
-                    latestContent: [
-                        BaseContent.init(id: "1", type: "article", title: "带我去看冬日的春意", intro: "第一次开着汽车带着家人走山道，选了一个好的不能再好的天气去附近的百花山露营", images: [
-                            "https://pic.imgdb.cn/item/65e17e9a9f345e8d038f171a.png",
-                            "https://pic.imgdb.cn/item/65e17ea99f345e8d038f3c9a.png"
-                        ], ts: 1709275436479, username: "Alle22", location: "青海省"),
-                        BaseContent.init(id: "2", type: "article", title: "黎族山区自驾", intro: "黎族山区", images: [
-                            "https://pic.imgdb.cn/item/65df27319f345e8d03780cb0.png"
-                        ], ts: 1709275436479, username: "旅游达人", location: "河南省")
-                    ]
-                )
-                let res = TspResponse(code: "000000", ts: Int64(Date().timeIntervalSince1970*1000), data: data)
-                debugPrint("Mock API[getSubject] Response")
-                completion(.success(res))
-            }
-        }
-    }
-    
-    /// 获取专题
-    static func getTopic(id: String, completion: @escaping (Result<TspResponse<Topic>, Error>) -> Void) {
-        if(!AppGlobalState.shared.isMock) {
-            TspManager.requestGet(path: "/account/mp/account/info", parameters: [:]) { (result: Result<TspResponse<Topic>, Error>) in
-                completion(result)
-            }
-        } else {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
-                let data: Topic = Topic.init(
-                    id: "1",
-                    title: "产品解读",
-                    image: "https://pic.imgdb.cn/item/65df4e159f345e8d0301a944.png",
-                    contents: [
-                        BaseContent.init(id: "1", type: "article", title: "智能穿越助你探索山西", images: ["https://pic.imgdb.cn/item/65e012a79f345e8d03444608.png"], ts: 1709284625762, username: "hwyz_leo", avatar: "https://profile-photo.s3.cn-north-1.amazonaws.com.cn/files/avatar/50531/MTAxMDYzNDY0Nzd4d2h2cWFt/avatar.png?v=c4af49f3cbedbc00f76256a03298b663"),
-                        BaseContent.init(id: "2", type: "article", title: "户外露营生活新选择", images: ["https://pic.imgdb.cn/item/65df3bb89f345e8d03c2306c.png"], ts: 1709284625762, username: "山高第九"),
-                        BaseContent.init(id: "3", type: "article", title: "一键舒享的航空座椅", images: ["https://pic.imgdb.cn/item/65df13639f345e8d033d11fb.png"], ts: 1709284625762, username: "一起探索")
-                    ]
-                )
-                let res = TspResponse(code: "000000", ts: Int64(Date().timeIntervalSince1970*1000), data: data)
-                debugPrint("Mock API[getTopic] Response")
-                completion(.success(res))
-            }
-        }
-    }
-    
-    /// 点赞文章
-    static func likeArticle(id: String, liked: Bool, completion: @escaping (Result<TspResponse<NoReply>, Error>) -> Void) {
-        if(!AppGlobalState.shared.isMock) {
-            TspManager.requestPost(path: "/account/mp/account/action/modifyBirthday", parameters: ["id": id]) { (result: Result<TspResponse<NoReply>, Error>) in
-                completion(result)
-            }
-        } else {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
-                let res = TspResponse<NoReply>(code: "000000", ts: Int64(Date().timeIntervalSince1970*1000))
-                debugPrint("Mock API[likeArticle] Response")
-                completion(.success(res))
-            }
-        }
-    }
-    
     // MARK: - 绑车激活（IOV-TSP-DSN-CR-017 C 端接口）
     //
     // 不使用 mock 伪造绑定结果：扫码 / 取消 / 确认 / 操作查询均走真实链路，
@@ -1547,7 +1399,7 @@ class TspApi {
 
     /// 预签名地址直传（IOS-APP-DSN-CR-003 RD-003-3 / CR-032 §40.3）
     ///
-    /// - 使用**绝对** `uploadUrl` 原值，不做 `tspUrl` 拼接、不改写 query；
+    /// - 使用**绝对** `uploadUrl` 原值，不做 `baseURL` 拼接、不改写 query；
     /// - 不经 `TspManager`，不携带 `Authorization` / `X-Client-Id` / `X-Device-Id`；
     /// - 仅发送 `Content-Type`（与申请响应值一致），非 2xx 由调用方判定为失败。
     static func commImagePutBinary(url: String,

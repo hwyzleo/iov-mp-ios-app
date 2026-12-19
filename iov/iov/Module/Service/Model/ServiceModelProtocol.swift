@@ -12,14 +12,11 @@ import SwiftUI
 protocol ServiceModelStateProtocol {
     var contentState: ServiceTypes.Model.ContentState { get }
     var routerSubject: ServiceRouter.Subjects { get }
-    var contentBlocks: [ContentBlock] { get }
 }
 
 // MARK: - Intent Action
 
 protocol ServiceModelActionProtocol: MviModelActionProtocol {
-    /// 更新内容
-    func updateContent(contentBlocks: [ContentBlock])
     /// 显示错误
     func displayError(text: String)
 }

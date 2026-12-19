@@ -12,13 +12,9 @@ class AppGlobalState: ObservableObject {
     static let shared = AppGlobalState()
     
     @Published var selectedTab: Int = 0
-    @Published var isFirstActive: Bool = false
-    @Published var isSecondActive: Bool = false
-    @Published var isMock: Bool = true
     /// 登录状态以 Keychain 会话为准（IOS-APP-DSN-CR-001 §5.5）
     @Published var isLogin: Bool = AuthEnvironment.shared.sessionRepository.hasSession()
     @Published var mockOrderState: OrderState = .WISHLIST
-    @Published var tspUrl: String = "https://sgw.openiov.top"
     @Published var currentView: String = ""
     @Published var productId: String = ""
     @Published var parameters: [String: Any] = [:]

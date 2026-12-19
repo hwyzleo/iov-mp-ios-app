@@ -21,7 +21,6 @@ final class VehicleBindingGateTests: XCTestCase {
 
     override func setUp() {
         super.setUp()
-        AppGlobalState.shared.isMock = true
         // 测试隔离：确保没有残留 Keychain 会话（否则请求会先去刷新 Token）
         AuthEnvironment.shared.sessionRepository.clearSession()
         AppGlobalState.shared.refreshLoginStatus()

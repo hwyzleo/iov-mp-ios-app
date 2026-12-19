@@ -16,7 +16,6 @@ final class RemoteControlContractTests: XCTestCase {
 
     override func setUp() {
         super.setUp()
-        AppGlobalState.shared.isMock = true
         AuthEnvironment.shared.sessionRepository.clearSession()
         AppGlobalState.shared.refreshLoginStatus()
         StubURLProtocol.reset()

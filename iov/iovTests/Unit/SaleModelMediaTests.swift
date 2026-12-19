@@ -229,9 +229,11 @@ final class SaleModelMediaTests: XCTestCase {
     }
 
     func testNoMockSaleModelMediaRemains() throws {
-        let mockBean = try source("Data/Bean/MockBean.swift")
-        XCTAssertFalse(mockBean.contains("mockSaleModelList"), "云端已提供真实接口，销售车型列表不得保留 mock 数据")
+        let mockBeanURL = Self.appRoot.appendingPathComponent("Data/Bean/MockBean.swift")
+        XCTAssertFalse(FileManager.default.fileExists(atPath: mockBeanURL.path),
+                       "MockBean.swift 已随 IOS-APP-DSN-CR-035 删除，云端已提供真实接口")
         let service = try source("Module/Marketing/Service/MarketingService.swift")
         XCTAssertFalse(service.contains("mockSaleModelList"), "Mock 实现不得再返回销售车型假数据")
+        XCTAssertFalse(service.contains("MockMarketingService"), "MockMarketingService 已随 IOS-APP-DSN-CR-035 删除")
     }
 }
