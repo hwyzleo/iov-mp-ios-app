@@ -19,7 +19,6 @@ protocol MyFollowingModelStateProtocol {
     /// 关注 / 取关在途的用户（该行按钮置灰，其余行不受影响）
     var operatingUserId: String? { get }
     var bannerError: CommunityFailure? { get }
-    var routerSubject: MyFollowingRouter.Subjects { get }
 }
 
 // MARK: - Intent Action

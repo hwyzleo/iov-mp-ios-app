@@ -24,10 +24,6 @@ struct MySettingAccountBindingView: View {
             }
         }
         .onAppear(perform: intent.viewOnAppear)
-        .modifier(MySettingAccountBindingRouter(
-            subjects: state.routerSubject,
-            intent: intent
-        ))
     }
 }
 

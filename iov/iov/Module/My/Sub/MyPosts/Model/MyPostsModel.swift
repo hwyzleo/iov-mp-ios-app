@@ -15,7 +15,6 @@ final class MyPostsModel: ObservableObject, MyPostsModelStateProtocol {
     @Published private(set) var isLoadingMore: Bool = false
     @Published private(set) var bannerError: CommunityFailure?
 
-    let routerSubject = MyPostsRouter.Subjects()
 }
 
 // MARK: - Action Protocol
@@ -77,12 +76,12 @@ extension MyPostsModel: MyPostsModelActionProtocol {
 extension MyPostsModel: MyPostsModelRouterProtocol {
 
     func closeScreen() {
-        routerSubject.close.send()
+        AppRouter.shared.pop()
     }
 
     func routeToPost(postId: String) {
         let trimmed = postId.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return }
-        routerSubject.screen.send(.communityPost(postId: trimmed))
+        AppRouter.shared.push(.community(.communityPost(postId: trimmed)))
     }
 }

@@ -16,7 +16,6 @@ final class MyFollowingModel: ObservableObject, MyFollowingModelStateProtocol {
     @Published private(set) var operatingUserId: String?
     @Published private(set) var bannerError: CommunityFailure?
 
-    let routerSubject = MyFollowingRouter.Subjects()
 }
 
 // MARK: - Action Protocol
@@ -91,12 +90,12 @@ extension MyFollowingModel: MyFollowingModelActionProtocol {
 extension MyFollowingModel: MyFollowingModelRouterProtocol {
 
     func closeScreen() {
-        routerSubject.close.send()
+        AppRouter.shared.pop()
     }
 
     func routeToUserProfile(userId: String) {
         let trimmed = userId.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return }
-        routerSubject.screen.send(.userProfile(userId: trimmed))
+        AppRouter.shared.push(.community(.userProfile(userId: trimmed)))
     }
 }

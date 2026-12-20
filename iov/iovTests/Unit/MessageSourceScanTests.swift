@@ -30,7 +30,6 @@ final class MessageSourceScanTests: XCTestCase {
             "iov/Module/My/Sub/Message/Intent/MyMessageIntentProtocol.swift",
             "iov/Module/My/Sub/Message/Model/MyMessageModel.swift",
             "iov/Module/My/Sub/Message/Model/MyMessageModelProtocol.swift",
-            "iov/Module/My/Sub/Message/Router/MyMessageRouter.swift",
             "iov/Module/My/Sub/Message/View/MyMessageView.swift",
             "iov/Module/My/Sub/Message/View/MyMessageView_List.swift",
             "iov/Module/My/Sub/Message/View/MyMessageView_Detail.swift",

@@ -17,7 +17,6 @@ protocol MyPostsModelStateProtocol {
     var currentPage: Int { get }
     var isLoadingMore: Bool { get }
     var bannerError: CommunityFailure? { get }
-    var routerSubject: MyPostsRouter.Subjects { get }
 }
 
 // MARK: - Intent Action

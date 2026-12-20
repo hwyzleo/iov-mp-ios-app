@@ -47,7 +47,6 @@ struct MyFollowersView: View {
                   },
                   secondaryButton: .cancel(Text(L10n.cancel)))
         }
-        .modifier(MyFollowersRouter(subjects: state.routerSubject, intent: intent))
     }
 
     // MARK: - 内容

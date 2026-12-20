@@ -33,12 +33,3 @@ enum ServiceRoute: Hashable {
     case index
 }
 
-/// Mall模块路由枚举
-enum MallRoute: Hashable {
-    case index
-}
-
-/// My模块路由枚举
-enum MyRoute: Hashable {
-    case index
-}

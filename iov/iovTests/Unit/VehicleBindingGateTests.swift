@@ -16,8 +16,6 @@ final class VehicleBindingGateTests: XCTestCase {
     private var gate: FakeLoginGate!
     private var model: VehicleModel!
     private var intent: VehicleIntent!
-    private var routes: [String] = []
-    private var routeSubscription: AnyCancellable?
 
     override func setUp() {
         super.setUp()
@@ -31,10 +29,6 @@ final class VehicleBindingGateTests: XCTestCase {
         gate = FakeLoginGate(isLoggedIn: false)
         model = VehicleModel()
         intent = VehicleIntent(model: model, loginGate: gate)
-        routes = []
-        routeSubscription = model.routerSubject.screen.sink { [weak self] screen in
-            self?.routes.append(String(describing: screen))
-        }
         // 建立页面上下文（未登录时不会有任何网络请求）
         intent.viewOnAppear()
         StubURLProtocol.reset()
@@ -42,8 +36,6 @@ final class VehicleBindingGateTests: XCTestCase {
     }
 
     override func tearDown() {
-        routeSubscription?.cancel()
-        routeSubscription = nil
         TspManager.networkManagerProvider = { NetworkManager.shared }
         StubURLProtocol.reset()
         super.tearDown()
@@ -54,7 +46,8 @@ final class VehicleBindingGateTests: XCTestCase {
     func testTapScanWithoutLoginRoutesToLoginAndSendsNoRequest() {
         intent.onTapScan()
 
-        XCTAssertEqual(routes, ["login"], "未登录必须走登录，而不是进入相机")
+        XCTAssertTrue(model.showLogin, "未登录必须走登录，而不是进入相机")
+        XCTAssertFalse(model.showScan)
         XCTAssertEqual(model.loginHint, .loginRequired)
         XCTAssertTrue(StubURLProtocol.requests.isEmpty, "门禁不得发任何请求")
         XCTAssertEqual(model.bindingOperationState, .idle)
@@ -62,11 +55,10 @@ final class VehicleBindingGateTests: XCTestCase {
 
     func testTapScanWhenLoggedInKeepsExistingScanPath() {
         gate.setLoggedIn(true)
-        routes = []
 
         intent.onTapScan()
 
-        XCTAssertEqual(routes, ["scan"])
+        XCTAssertTrue(model.showScan)
         XCTAssertNil(model.loginHint)
         XCTAssertTrue(StubURLProtocol.requests.isEmpty)
     }
@@ -76,7 +68,7 @@ final class VehicleBindingGateTests: XCTestCase {
     func testScanResultWithoutLoginIsStoredAndNotSent() {
         intent.onScanResult(payload: "qr-token-1")
 
-        XCTAssertEqual(routes, ["login"])
+        XCTAssertTrue(model.showLogin)
         XCTAssertTrue(StubURLProtocol.requests.isEmpty, "未登录时不得提交扫码请求")
     }
 
@@ -100,12 +92,12 @@ final class VehicleBindingGateTests: XCTestCase {
 
     func testLoginCompletedWithoutStoredTokenReopensCamera() {
         intent.onTapScan()          // 未登录点扫码 → 登录
-        XCTAssertEqual(routes, ["login"])
+        XCTAssertTrue(model.showLogin)
 
         gate.setLoggedIn(true)
         intent.onLoginCompleted()
 
-        XCTAssertEqual(routes, ["login", "scan"], "仅 pendingEntry 时登录后进入相机，不弹二次提示")
+        XCTAssertTrue(model.showScan, "仅 pendingEntry 时登录后进入相机，不弹二次提示")
         // 仅进入相机，不得自动提交扫码请求
         _ = waitForCondition(timeout: 0.3) { false }
         XCTAssertTrue(scanRequests.isEmpty)

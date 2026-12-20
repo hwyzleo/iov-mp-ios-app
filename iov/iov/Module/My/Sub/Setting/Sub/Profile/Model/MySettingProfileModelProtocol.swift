@@ -21,7 +21,6 @@ protocol MySettingProfileModelStateProtocol {
     var city: String { get }
     var avatarOperation: MySettingProfileTypes.Model.AvatarOperation { get }
     var avatarErrorMessage: String? { get }
-    var routerSubject: MySettingProfileRouter.Subjects { get }
 }
 
 // MARK: - Intent Action

@@ -47,7 +47,6 @@ struct MyFollowingView: View {
                   },
                   secondaryButton: .cancel(Text(L10n.cancel)))
         }
-        .modifier(MyFollowingRouter(subjects: state.routerSubject, intent: intent))
     }
 
     // MARK: - 内容

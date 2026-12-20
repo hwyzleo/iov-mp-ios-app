@@ -11,7 +11,6 @@ import Foundation
 
 protocol ChargingPileModelStateProtocol {
     var contentState: ChargingPileTypes.Model.ContentState { get }
-    var routerSubject: ChargingPileRouter.Subjects { get }
 }
 
 // MARK: - Intent Action

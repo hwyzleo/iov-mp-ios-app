@@ -98,14 +98,12 @@ final class PointsModelTests: XCTestCase {
 
     func testOpenLedgerRoutesToLedgerScreen() {
         let sut = makeMyPointsSUT()
-        var screens: [MyPointsRouter.ScreenType] = []
-        let cancellable = sut.model.routerSubject.screen.sink { screens.append($0) }
-        defer { cancellable.cancel() }
+AppRouter.shared.popToRoot()
 
         sut.intent.onOpenLedger()
 
-        XCTAssertEqual(screens.count, 1)
-        guard case .ledger = screens[0] else {
+        XCTAssertEqual(AppRouter.shared.routeStack.count, 1)
+        guard case .my(.myPointsLedger) = AppRouter.shared.routeStack[0] else {
             return XCTFail("应进入积分明细")
         }
     }

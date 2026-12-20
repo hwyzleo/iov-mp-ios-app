@@ -11,7 +11,6 @@ import Foundation
 
 protocol TestDriveReportModelStateProtocol {
     var contentState: TestDriveReportTypes.Model.ContentState { get }
-    var routerSubject: TestDriveReportRouter.Subjects { get }
 }
 
 // MARK: - Intent Action

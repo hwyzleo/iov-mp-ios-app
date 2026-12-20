@@ -170,7 +170,7 @@ final class MyFollowListModelIntentTests: XCTestCase {
         harness.intent.onTapUser(" u-1 ")
         harness.intent.onTapUser("   ")
 
-        XCTAssertEqual(harness.routes.value, [.userProfile(userId: "u-1")])
+        XCTAssertEqual(AppRouter.shared.routeStack, [.community(.userProfile(userId: "u-1"))])
     }
 
     func testFollowingFailureStateOnFirstPage() {
@@ -276,7 +276,7 @@ final class MyFollowListModelIntentTests: XCTestCase {
 
         harness.intent.onTapUser("u-9")
 
-        XCTAssertEqual(harness.routes.value, [.userProfile(userId: "u-9")])
+        XCTAssertEqual(AppRouter.shared.routeStack, [.community(.userProfile(userId: "u-9"))])
     }
 
     // MARK: - 列表卡作者点击（路由落点）
@@ -408,7 +408,6 @@ final class MyFollowListModelIntentTests: XCTestCase {
     private struct FollowingHarness {
         let model: MyFollowingModel
         let intent: MyFollowingIntent
-        let routes: Box<[MyFollowingRouter.ScreenType]>
         let sessionExpiry: Box<Int>
 
         var sessionExpiryCount: Int { sessionExpiry.value }
@@ -417,7 +416,6 @@ final class MyFollowListModelIntentTests: XCTestCase {
     private struct FollowersHarness {
         let model: MyFollowersModel
         let intent: MyFollowersIntent
-        let routes: Box<[MyFollowersRouter.ScreenType]>
         let sessionExpiry: Box<Int>
 
         var sessionExpiryCount: Int { sessionExpiry.value }
@@ -432,28 +430,24 @@ final class MyFollowListModelIntentTests: XCTestCase {
 
     private func makeFollowing(userId: String? = "me") -> FollowingHarness {
         let model = MyFollowingModel()
-        let routes = Box<[MyFollowingRouter.ScreenType]>([])
+        AppRouter.shared.popToRoot()
         let expiry = Box<Int>(0)
         let intent = MyFollowingIntent(model: model,
                                        service: service,
                                        userIdProvider: { userId },
                                        sessionExpiryHandler: { expiry.value += 1 })
-        let cancellable = model.routerSubject.screen.sink { routes.value.append($0) }
-        cancellables.append(cancellable)
-        return FollowingHarness(model: model, intent: intent, routes: routes, sessionExpiry: expiry)
+        return FollowingHarness(model: model, intent: intent, sessionExpiry: expiry)
     }
 
     private func makeFollowers(userId: String? = "me") -> FollowersHarness {
         let model = MyFollowersModel()
-        let routes = Box<[MyFollowersRouter.ScreenType]>([])
+        AppRouter.shared.popToRoot()
         let expiry = Box<Int>(0)
         let intent = MyFollowersIntent(model: model,
                                        service: service,
                                        userIdProvider: { userId },
                                        sessionExpiryHandler: { expiry.value += 1 })
-        let cancellable = model.routerSubject.screen.sink { routes.value.append($0) }
-        cancellables.append(cancellable)
-        return FollowersHarness(model: model, intent: intent, routes: routes, sessionExpiry: expiry)
+        return FollowersHarness(model: model, intent: intent, sessionExpiry: expiry)
     }
 
     override func tearDown() {

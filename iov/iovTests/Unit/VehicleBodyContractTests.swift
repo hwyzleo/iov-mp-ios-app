@@ -23,6 +23,9 @@ final class VehicleBodyContractTests: XCTestCase {
     override func setUp() {
         super.setUp()
         StubURLProtocol.reset()
+        // 让 URLSession 队列中可能存在的延迟异步请求先落地，避免污染本测试（测试间异步隔离）
+        RunLoop.current.run(until: Date().addingTimeInterval(0.1))
+        StubURLProtocol.reset()
         TspManager.networkManagerProvider = { makeStubbedNetworkManager() }
         try? AuthEnvironment.shared.sessionRepository.saveSession(makeSession())
         AppGlobalState.shared.refreshLoginStatus()

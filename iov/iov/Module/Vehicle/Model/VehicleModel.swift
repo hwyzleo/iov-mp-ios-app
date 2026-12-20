@@ -9,7 +9,10 @@ import SwiftUI
 
 final class VehicleModel: ObservableObject, VehicleModelStateProtocol {
     @Published var contentState: VehicleTypes.Model.ContentState = .content
-    let routerSubject = VehicleRouter.Subjects()
+    /// 扫码页 fullScreenCover（统一路由前由 VehicleRouter 呈现）
+    @Published var showScan = false
+    /// 扫码前登录门禁 fullScreenCover
+    @Published var showLogin = false
 
     // MARK: - 内容态（IOS-APP-DSN-CR-016：不再依赖本地车辆信息接口）
 
@@ -245,10 +248,10 @@ extension VehicleModel: RemoteOperationCoordinatorOutput {
 extension VehicleModel: VehicleModelRouterProtocol {
     func closeScreen() {}
     func routeToScan() {
-        routerSubject.screen.send(.scan)
+        showScan = true
     }
     func routeToLogin() {
-        routerSubject.screen.send(.login)
+        showLogin = true
     }
 }
 

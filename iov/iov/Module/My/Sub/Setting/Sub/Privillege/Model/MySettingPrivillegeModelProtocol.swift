@@ -12,7 +12,6 @@ import SwiftUI
 protocol MySettingPrivillegeModelStateProtocol {
     var contentState: MySettingPrivillegeTypes.Model.ContentState { get }
     var loadingText: String { get }
-    var routerSubject: MySettingPrivillegeRouter.Subjects { get }
 }
 
 // MARK: - Intent Action

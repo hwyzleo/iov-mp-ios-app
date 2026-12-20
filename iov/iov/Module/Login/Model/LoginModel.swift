@@ -15,7 +15,6 @@ final class LoginModel: ObservableObject, LoginModelStateProtocol {
     @Published private(set) var mobile: String = ""
     @Published private(set) var agree: Bool = false
     private(set) var countryRegionCode: String = "+86"
-    let routerSubject = LoginRouter.Subjects()
 
     /// 重发倒计时（秒）
     static let resendInterval: TimeInterval = 60
@@ -103,10 +102,7 @@ extension LoginModel: LoginModelActionProtocol {
 extension LoginModel: LoginModelRouterProtocol {
     func routeToLogin() {}
     func closeScreen() {
-        routerSubject.close.send()
-    }
-    func routeToMy() {
-        routerSubject.screen.send(.my)
+        AppRouter.shared.pop()
     }
 }
 

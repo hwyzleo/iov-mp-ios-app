@@ -47,7 +47,6 @@ struct MyPage: View {
         .onAppear {
             intent.viewOnAppear()
         }
-        .modifier(MyRouter(subjects: state.routerSubject))
     }
     
     // MARK: - 子视图

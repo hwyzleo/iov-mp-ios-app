@@ -21,7 +21,6 @@ protocol LoginModelStateProtocol: AnyObject {
     var mobile: String { get }
     var agree: Bool { get }
     var countryRegionCode: String { get }
-    var routerSubject: LoginRouter.Subjects { get }
 
     /// 重发倒计时剩余秒数
     func resendRemainingSeconds(now: Date) -> Int
@@ -54,7 +53,4 @@ protocol LoginModelActionProtocol: MviModelActionProtocol {
 
 // MARK: - Route
 
-protocol LoginModelRouterProtocol: MviModelRouterProtocol {
-    /// 跳转至我的页面
-    func routeToMy()
-}
+protocol LoginModelRouterProtocol: MviModelRouterProtocol {}

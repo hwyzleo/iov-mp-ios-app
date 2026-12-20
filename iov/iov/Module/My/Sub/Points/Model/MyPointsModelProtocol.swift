@@ -14,7 +14,6 @@ protocol MyPointsModelStateProtocol {
     var contentState: MyPointsTypes.Model.ContentState { get }
     /// 服务端账户快照；`nil` 表示账户不存在（按 0 积分展示）
     var account: PointsAccountBean? { get }
-    var routerSubject: MyPointsRouter.Subjects { get }
 }
 
 // MARK: - Intent Action

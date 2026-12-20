@@ -9,7 +9,6 @@ import SwiftUI
 
 final class MyModel: ObservableObject, MyModelStateProtocol {
     @Published var contentState: MyTypes.Model.MyContentState = .notLogin
-    let routerSubject = MyRouter.Subjects()
     var nickname: String = ""
     var avatar: String = ""
 }
@@ -42,49 +41,49 @@ extension MyModel: MyModelActionProtocol {
 extension MyModel: MyModelRouterProtocol {
     func closeScreen() {}
     func routeToLogin() {
-        routerSubject.screen.send(.login)
+        AppRouter.shared.push(.login)
     }
     func routeToMessage() {
-        routerSubject.screen.send(.message)
+        AppRouter.shared.push(.my(.message))
     }
     func routeToSetting() {
-        routerSubject.screen.send(.setting)
+        AppRouter.shared.push(.my(.setting))
     }
     func routeToMyQrCode() {
-        routerSubject.screen.send(.myQrCode)
+        AppRouter.shared.push(.my(.myQrCode))
     }
     func routeToProfile() {
-        routerSubject.screen.send(.profile)
+        AppRouter.shared.push(.my(.profile))
     }
     func routeToMyArticle() {
-        routerSubject.screen.send(.myArticle)
+        AppRouter.shared.push(.my(.myArticle))
     }
     func routeToMyFollowing() {
-        routerSubject.screen.send(.myFollowing)
+        AppRouter.shared.push(.my(.myFollowing))
     }
     func routeToMyFollowers() {
-        routerSubject.screen.send(.myFollowers)
+        AppRouter.shared.push(.my(.myFollowers))
     }
     func routeToMyPosts() {
-        routerSubject.screen.send(.myPosts)
+        AppRouter.shared.push(.my(.myPosts))
     }
     func routeToMyPoints() {
-        routerSubject.screen.send(.myPoints)
+        AppRouter.shared.push(.my(.myPoints))
     }
     func routeToMyRights() {
-        routerSubject.screen.send(.myRights)
+        AppRouter.shared.push(.my(.myRights))
     }
     func routeToMyOrder() {
-        routerSubject.screen.send(.myOrder)
+        AppRouter.shared.push(.my(.myOrder))
     }
     func routeToMyInvite() {
-        routerSubject.screen.send(.myInvite)
+        AppRouter.shared.push(.my(.myInvite))
     }
     func routeToTestDriveReport() {
-        routerSubject.screen.send(.testDriveReport)
+        AppRouter.shared.push(.my(.testDriveReport))
     }
     func routeToChargingPile() {
-        routerSubject.screen.send(.chargingPile)
+        AppRouter.shared.push(.my(.chargingPile))
     }
 }
 

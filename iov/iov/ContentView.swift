@@ -217,16 +217,76 @@ struct ContentView: View {
     @ViewBuilder
     func mallDestination(for route: MallRoute) -> some View {
         switch route {
-        case .index:
-            MallPage.build()
+        case let .product(productId):
+            ProductPage.build(productId: productId)
+        case let .topic(topicId):
+            TopicPage.build(topicId: topicId)
+        case .cart:
+            CartPage.build()
+        case .orders:
+            OrderPage.build()
+        case let .web(url):
+            MallWebPage(url: url)
         }
     }
     
     @ViewBuilder
     func myDestination(for route: MyRoute) -> some View {
         switch route {
-        case .index:
-            MyPage.build()
+        case .message:
+            MyMessageView.build()
+                .navigationBarHidden(true)
+        case .setting:
+            SettingPage.build()
+                .navigationBarHidden(true)
+        case .myQrCode:
+            MyAccountQrcodeView.build()
+                .navigationBarHidden(true)
+        case .profile:
+            MySettingProfileView.build()
+                .navigationBarHidden(true)
+        case .myArticle:
+            MyArticleView.build()
+                .navigationBarHidden(true)
+        case .myFollowing:
+            MyFollowingView.build()
+                .navigationBarHidden(true)
+        case .myFollowers:
+            MyFollowersView.build()
+                .navigationBarHidden(true)
+        case .myPosts:
+            MyPostsView.build()
+                .navigationBarHidden(true)
+        case .myPoints:
+            MyPointsView.build()
+                .navigationBarHidden(true)
+        case .myPointsLedger:
+            MyPointsLedgerView.build()
+                .navigationBarHidden(true)
+        case .myRights:
+            MyRightsView.build()
+                .navigationBarHidden(true)
+        case .myOrder:
+            MyOrderView.build()
+                .navigationBarHidden(true)
+        case .myInvite:
+            MyInviteView.build()
+                .navigationBarHidden(true)
+        case .testDriveReport:
+            TestDriveReportView.build()
+                .navigationBarHidden(true)
+        case .chargingPile:
+            ChargingPileView.build()
+                .navigationBarHidden(true)
+        case .permissionManagement:
+            PermissionManagementView.build()
+                .navigationBarHidden(true)
+        case .aboutUs:
+            AboutUsView.build()
+                .navigationBarHidden(true)
+        case .languageSetting:
+            LanguageSettingView.build()
+                .navigationBarHidden(true)
         }
     }
 }

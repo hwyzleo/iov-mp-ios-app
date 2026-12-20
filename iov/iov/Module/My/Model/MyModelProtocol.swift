@@ -11,7 +11,6 @@ import SwiftUI
 
 protocol MyModelStateProtocol {
     var contentState: MyTypes.Model.MyContentState { get }
-    var routerSubject: MyRouter.Subjects { get }
     var nickname: String { get }
     var avatar: String { get }
 }

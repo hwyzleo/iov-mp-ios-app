@@ -34,10 +34,6 @@ struct MySettingProfileView: View {
         .onAppear {
             intent.viewOnAppear()
         }
-        .modifier(MySettingProfileRouter(
-            subjects: state.routerSubject,
-            intent: intent
-        ))
     }
 }
 

@@ -12,7 +12,6 @@ import SwiftUI
 protocol MySettingAccountBindingModelStateProtocol {
     var contentState: MySettingAccountBindingTypes.Model.ContentState { get }
     var loadingText: String { get }
-    var routerSubject: MySettingAccountBindingRouter.Subjects { get }
 }
 
 // MARK: - Intent Action

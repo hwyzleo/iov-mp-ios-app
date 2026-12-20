@@ -31,10 +31,6 @@ struct MySettingPrivillegeView: View {
             }
         }
         .onAppear(perform: intent.viewOnAppear)
-        .modifier(MySettingPrivillegeRouter(
-            subjects: state.routerSubject,
-            intent: intent
-        ))
     }
 }
 

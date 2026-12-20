@@ -29,7 +29,6 @@ final class MallModel: ObservableObject, MallModelStateProtocol {
     @Published private(set) var isRefreshing = false
     @Published private(set) var presentationError: MallFailure?
 
-    let routerSubject = MallRouter.Subjects()
 
     private var loadedRecommendIds: Set<String> = []
     private var loadedProductIds: Set<String> = []
@@ -142,22 +141,22 @@ extension MallModel: MallModelRouterProtocol {
     func closeScreen() {}
 
     func routeToProduct(productId: String) {
-        routerSubject.screen.send(.product(productId: productId))
+        AppRouter.shared.push(.mall(.product(productId: productId)))
     }
 
     func routeToTopic(topicId: String) {
-        routerSubject.screen.send(.topic(topicId: topicId))
+        AppRouter.shared.push(.mall(.topic(topicId: topicId)))
     }
 
     func routeToCart() {
-        routerSubject.screen.send(.cart)
+        AppRouter.shared.push(.mall(.cart))
     }
 
     func routeToOrders() {
-        routerSubject.screen.send(.orders)
+        AppRouter.shared.push(.mall(.orders))
     }
 
     func routeToWeb(_ url: URL) {
-        routerSubject.screen.send(.web(url: url))
+        AppRouter.shared.present(.mall(.web(url: url)))
     }
 }

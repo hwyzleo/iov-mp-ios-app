@@ -10,7 +10,6 @@ import SwiftUI
 final class MySettingAccountSecurityModel: ObservableObject, MySettingAccountSecurityModelStateProtocol {
     @Published var contentState: MySettingAccountSecurityTypes.Model.ContentState = .content
     let loadingText = "Loading"
-    let routerSubject = MySettingAccountSecurityRouter.Subjects()
 }
 
 // MARK: - Action Protocol
@@ -31,7 +30,7 @@ extension MySettingAccountSecurityModel: MySettingAccountSecurityModelRouterProt
         
     }
     func closeScreen() {
-        routerSubject.close.send()
+        AppRouter.shared.pop()
     }
 }
 

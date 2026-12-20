@@ -16,7 +16,6 @@ final class MyPointsLedgerModel: ObservableObject, MyPointsLedgerModelStateProto
     @Published private(set) var isLoadingMore: Bool = false
     @Published private(set) var bannerError: PointsError?
 
-    let routerSubject = MyPointsLedgerRouter.Subjects()
 
     /// 筛选顺序与服务端枚举一致：全部 + EARN / CONSUME / EXPIRE / ADJUST_GRANT / ADJUST_DEDUCT / CONSUME_REFUND
     var filters: [MyPointsLedgerTypes.Model.FilterOption] {
@@ -75,6 +74,6 @@ extension MyPointsLedgerModel: MyPointsLedgerModelActionProtocol {
 
 extension MyPointsLedgerModel: MyPointsLedgerModelRouterProtocol {
     func closeScreen() {
-        routerSubject.close.send()
+        AppRouter.shared.pop()
     }
 }

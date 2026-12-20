@@ -24,7 +24,6 @@ final class MyPostsSourceScanTests: XCTestCase {
         "iov/Module/My/Sub/MyPosts/Intent/MyPostsIntent.swift",
         "iov/Module/My/Sub/MyPosts/Model/MyPostsModelProtocol.swift",
         "iov/Module/My/Sub/MyPosts/Model/MyPostsModel.swift",
-        "iov/Module/My/Sub/MyPosts/Router/MyPostsRouter.swift",
         "iov/Module/My/Sub/MyPosts/View/MyPostsView.swift",
         "iov/Module/My/Sub/MyPosts/View/MyPostsView+Build.swift"
     ]
@@ -82,11 +81,11 @@ final class MyPostsSourceScanTests: XCTestCase {
     func testViewReusesCommunityPostDetailAndDateFormatter() throws {
         let view = try source("iov/Module/My/Sub/MyPosts/View/MyPostsView.swift")
         let row = try source("iov/Component/Community/CommunityPostSummaryRow.swift")
-        let router = try source("iov/Module/My/Sub/MyPosts/Router/MyPostsRouter.swift")
+        let contentView = try source("iov/ContentView.swift")
 
         XCTAssertTrue(view.contains("CommunityPostSummaryRow(item: item)"), "复用共享帖子摘要行（CR-034）")
         XCTAssertTrue(row.contains("CommunityDateFormatter.string(from: createdAt)"))
-        XCTAssertTrue(router.contains("CommunityPostView.build(postId: postId)"), "点击行复用社区帖子详情")
+        XCTAssertTrue(contentView.contains("CommunityPostView.build(postId: postId)"), "点击行复用社区帖子详情")
     }
 
     // MARK: - 入口纪律
@@ -111,13 +110,14 @@ final class MyPostsSourceScanTests: XCTestCase {
         let page = try source("iov/Module/My/Page/MyPage.swift")
         let intent = try source("iov/Module/My/Intent/MyIntent.swift")
         let model = try source("iov/Module/My/Model/MyModel.swift")
-        let router = try source("iov/Module/My/MyRouter.swift")
+        let route = try source("iov/Module/My/MyRoute.swift")
+        let contentView = try source("iov/ContentView.swift")
 
         XCTAssertTrue(page.contains("tapPostsAction: { intent.onTapMyPosts() }"))
         XCTAssertTrue(intent.contains("modelRouter?.routeToMyPosts()"))
-        XCTAssertTrue(model.contains("routerSubject.screen.send(.myPosts)"))
-        XCTAssertTrue(router.contains("case myPosts"))
-        XCTAssertTrue(router.contains("MyPostsView.build()"))
+        XCTAssertTrue(model.contains("AppRouter.shared.push(.my(.myPosts))"))
+        XCTAssertTrue(route.contains("case myPosts"))
+        XCTAssertTrue(contentView.contains("MyPostsView.build()"))
     }
 
     // MARK: - 文案

@@ -21,7 +21,6 @@ final class MySettingProfileModel: ObservableObject, MySettingProfileModelStateP
     @Published var avatarOperation: MySettingProfileTypes.Model.AvatarOperation = .idle
     /// 头像上传错误文案（错误提示复用 displayError 通道）
     @Published var avatarErrorMessage: String? = nil
-    let routerSubject = MySettingProfileRouter.Subjects()
 }
 
 // MARK: - Action Protocol
@@ -87,7 +86,7 @@ extension MySettingProfileModel: MySettingProfileModelActionProtocol {
 
 extension MySettingProfileModel: MySettingProfileModelRouterProtocol {
     func closeScreen() {
-        routerSubject.close.send()
+        AppRouter.shared.pop()
     }
     func routeToLogin() {
         

@@ -196,15 +196,15 @@ final class LoginModelStateTests: XCTestCase {
         let harness = makeHarness()
         harness.model.completeSendingCode(countryRegionCode: "+86", mobile: "138 0013 8000", resendAvailableAt: Date().addingTimeInterval(60))
         harness.loginService.enqueueLogin(.success(makeLoginResponsePayload(code: "000000", data: makeLoginResponse())))
-        var closeCount = 0
-        harness.model.routerSubject.close.sink { closeCount += 1 }.store(in: &cancellables)
+        AppRouter.shared.popToRoot()
+        AppRouter.shared.push(.login)
 
         harness.intent.onTapVerifyCodeLoginButton(countryRegionCode: "+86", mobile: harness.model.mobile, verifyCode: "123456")
 
         XCTAssertEqual(harness.credentialStore.stored?.accessToken, "access-token-1")
         XCTAssertEqual(harness.authState.completedCount, 1)
         XCTAssertEqual(harness.profileRefresher.callCount, 1)
-        XCTAssertEqual(closeCount, 1)
+        XCTAssertTrue(AppRouter.shared.routeStack.isEmpty, "登录成功应关闭登录页")
         XCTAssertEqual(harness.model.operation, .idle)
         XCTAssertEqual(harness.loginService.lastVerifyCodes.last, "123456")
     }
@@ -307,12 +307,12 @@ final class LoginModelStateTests: XCTestCase {
 
     func testCancelNormalLoginClosesScreen() {
         let harness = makeHarness()
-        var closeCount = 0
-        harness.model.routerSubject.close.sink { closeCount += 1 }.store(in: &cancellables)
+        AppRouter.shared.popToRoot()
+        AppRouter.shared.push(.login)
 
         harness.intent.onTapExitLoginIcon()
 
-        XCTAssertEqual(closeCount, 1)
+        XCTAssertTrue(AppRouter.shared.routeStack.isEmpty, "取消登录应关闭登录页")
         XCTAssertEqual(harness.authState.cancelledCount, 0)
     }
 }

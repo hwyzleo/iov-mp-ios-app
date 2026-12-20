@@ -98,14 +98,12 @@ final class MessageFlowIntegrationTests: XCTestCase {
         StubURLProtocol.handler = { _ in
             .json(messageEnvelope(code: "100001", message: "缺少移动端鉴权头"), status: 401)
         }
-        var screens: [MyMessageRouter.ScreenType] = []
-        let cancellable = model.routerSubject.screen.sink { screens.append($0) }
-        defer { cancellable.cancel() }
+        AppRouter.shared.popToRoot()
 
         intent.viewOnAppear()
 
-        waitUntil { !screens.isEmpty }
-        guard case .login = screens[0] else {
+        waitUntil { !AppRouter.shared.routeStack.isEmpty }
+        guard case .login = AppRouter.shared.routeStack[0] else {
             return XCTFail("401 应跳登录页")
         }
         XCTAssertEqual(model.contentState, .loginRequired)

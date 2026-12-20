@@ -30,10 +30,6 @@ struct ServicePage: View {
         .onAppear {
             intent.viewOnAppear()
         }
-        .modifier(ServiceRouter(
-            subjects: state.routerSubject,
-            intent: intent
-        ))
     }
 }
 

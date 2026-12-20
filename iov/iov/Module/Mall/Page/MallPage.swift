@@ -66,10 +66,6 @@ struct MallPage: View {
         }) {
             LoginPage.buildMobileLogin()
         }
-        .modifier(MallRouter(
-            subjects: state.routerSubject,
-            intent: intent
-        ))
     }
 }
 
@@ -174,5 +170,20 @@ private extension MallPage {
                 MallPage.Products(model: model, intent: intent)
             }
         }
+    }
+}
+
+// MARK: - H5（只接受 resolver 校验后的绝对 https）
+
+struct MallWebPage: View {
+    let url: URL
+
+    var body: some View {
+        VStack(spacing: 0) {
+            TopBackTitleBar(titleLocal: LocalizedStringKey("mall"))
+            WebView(url: url)
+        }
+        .background(AppTheme.colors.background)
+        .navigationBarHidden(true)
     }
 }

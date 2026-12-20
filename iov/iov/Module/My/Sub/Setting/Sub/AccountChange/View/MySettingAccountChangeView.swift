@@ -24,10 +24,6 @@ struct MySettingAccountChangeView: View {
             }
         }
         .onAppear(perform: intent.viewOnAppear)
-        .modifier(MySettingAccountChangeRouter(
-            subjects: state.routerSubject,
-            intent: intent
-        ))
     }
 }
 

@@ -24,14 +24,14 @@ final class AppRouterTests: XCTestCase {
 
     func testPushAppendsToStack() {
         router.push(.login)
-        router.push(.mall(.index))
-        XCTAssertEqual(router.routeStack, [.login, .mall(.index)])
+        router.push(.mall(.cart))
+        XCTAssertEqual(router.routeStack, [.login, .mall(.cart)])
         XCTAssertEqual(router.path.count, 2)
     }
 
     func testPopRemovesLast() {
         router.push(.login)
-        router.push(.mall(.index))
+        router.push(.mall(.cart))
         router.pop()
         XCTAssertEqual(router.routeStack, [.login])
         XCTAssertEqual(router.path.count, 1)
@@ -39,8 +39,8 @@ final class AppRouterTests: XCTestCase {
 
     func testPopToExistingRoutePopsToTarget() {
         router.push(.login)
-        router.push(.mall(.index))
-        router.push(.my(.index))
+        router.push(.mall(.cart))
+        router.push(.my(.setting))
         router.popTo(.login)
         XCTAssertEqual(router.routeStack, [.login])
         XCTAssertEqual(router.path.count, 1)
@@ -48,7 +48,7 @@ final class AppRouterTests: XCTestCase {
 
     func testPopToMissingRouteFallsBackToRoot() {
         router.push(.login)
-        router.push(.mall(.index))
+        router.push(.mall(.cart))
         router.popTo(.marketing(.index))
         XCTAssertTrue(router.routeStack.isEmpty)
         XCTAssertTrue(router.path.isEmpty)
@@ -56,7 +56,7 @@ final class AppRouterTests: XCTestCase {
 
     func testPopToRootClearsStack() {
         router.push(.login)
-        router.push(.mall(.index))
+        router.push(.mall(.cart))
         router.popToRoot()
         XCTAssertTrue(router.routeStack.isEmpty)
         XCTAssertTrue(router.path.isEmpty)
@@ -64,7 +64,7 @@ final class AppRouterTests: XCTestCase {
 
     func testSyncStackToPathTrimsOnExternalPop() {
         router.push(.login)
-        router.push(.mall(.index))
+        router.push(.mall(.cart))
         // 模拟系统返回手势 / 导航栏返回键：直接改 path（不经 pop()）
         router.path.removeLast()
         router.syncStackToPath()
@@ -73,8 +73,8 @@ final class AppRouterTests: XCTestCase {
 
     func testSyncStackToPathNoOpWhenInSync() {
         router.push(.login)
-        router.push(.mall(.index))
+        router.push(.mall(.cart))
         router.syncStackToPath()
-        XCTAssertEqual(router.routeStack, [.login, .mall(.index)])
+        XCTAssertEqual(router.routeStack, [.login, .mall(.cart)])
     }
 }

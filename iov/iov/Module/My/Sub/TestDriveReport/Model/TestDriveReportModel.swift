@@ -9,7 +9,6 @@ import SwiftUI
 
 final class TestDriveReportModel: ObservableObject, TestDriveReportModelStateProtocol {
     @Published var contentState: TestDriveReportTypes.Model.ContentState = .content
-    let routerSubject = TestDriveReportRouter.Subjects()
 }
 
 // MARK: - Action Protocol

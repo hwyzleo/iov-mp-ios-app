@@ -11,7 +11,6 @@ import Foundation
 
 protocol MyArticleModelStateProtocol {
     var contentState: MyArticleTypes.Model.ContentState { get }
-    var routerSubject: MyArticleRouter.Subjects { get }
 }
 
 // MARK: - Intent Action

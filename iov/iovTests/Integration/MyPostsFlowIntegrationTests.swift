@@ -17,8 +17,6 @@ final class MyPostsFlowIntegrationTests: XCTestCase {
     private var service: RealCommunityService!
     private var intent: MyPostsIntent!
     private var sessionExpiryCount = 0
-    private var routes: [MyPostsRouter.ScreenType] = []
-    private var routeCancellable: AnyCancellable?
 
     override func setUp() {
         super.setUp()
@@ -33,15 +31,11 @@ final class MyPostsFlowIntegrationTests: XCTestCase {
                                service: service,
                                userIdProvider: { "u/1" },
                                sessionExpiryHandler: { [unowned self] in self.sessionExpiryCount += 1 })
-        routes = []
-        routeCancellable = model.routerSubject.screen.sink { [weak self] screen in
-            self?.routes.append(screen)
-        }
+        AppRouter.shared.popToRoot()
     }
 
     override func tearDown() {
-        routeCancellable?.cancel()
-        routeCancellable = nil
+        AppRouter.shared.popToRoot()
         intent = nil
         service = nil
         model = nil
@@ -166,8 +160,8 @@ final class MyPostsFlowIntegrationTests: XCTestCase {
         }
         intent.onTapPost(postId)
 
-        guard case let .communityPost(routedPostId)? = routes.first else {
-            XCTFail("应进入社区帖子详情：\(routes)")
+        guard case let .community(.communityPost(routedPostId))? = AppRouter.shared.routeStack.first else {
+            XCTFail("应进入社区帖子详情：\(AppRouter.shared.routeStack)")
             return
         }
         XCTAssertEqual(routedPostId, "p1")

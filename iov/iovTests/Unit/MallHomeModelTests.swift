@@ -15,23 +15,17 @@ final class MallHomeModelTests: XCTestCase {
     private var model: MallModel!
     private var service: FakeMallService!
     private var intent: MallIntent!
-    private var routes: [MallRouter.ScreenType] = []
-    private var cancellable: AnyCancellable?
 
     override func setUp() {
         super.setUp()
         model = MallModel()
         service = FakeMallService()
         intent = MallIntent(model: model, service: service)
-        routes = []
-        cancellable = model.routerSubject.screen.sink { [weak self] screen in
-            self?.routes.append(screen)
-        }
+        AppRouter.shared.popToRoot()
     }
 
     override func tearDown() {
-        cancellable?.cancel()
-        cancellable = nil
+        AppRouter.shared.popToRoot()
         intent = nil
         service = nil
         model = nil
@@ -213,7 +207,7 @@ final class MallHomeModelTests: XCTestCase {
 
     func testBannerTapRoutesProduct() {
         intent.onTapBanner(target: .product("p-1"))
-        guard case let .product(productId) = routes.last else {
+        guard case let .mall(.product(productId)) = AppRouter.shared.routeStack.last else {
             return XCTFail("expected product route")
         }
         XCTAssertEqual(productId, "p-1")
@@ -222,16 +216,16 @@ final class MallHomeModelTests: XCTestCase {
     func testInvalidBannerShowsContentUnavailable() {
         intent.onTapBanner(target: .invalid)
         XCTAssertEqual(model.presentationError, .contentUnavailable)
-        XCTAssertTrue(routes.isEmpty)
+        XCTAssertTrue(AppRouter.shared.routeStack.isEmpty)
     }
 
     func testCartAndOrdersRouting() {
         intent.onTapCart()
         intent.onTapOrders()
 
-        XCTAssertEqual(routes.count, 2)
-        if case .cart = routes[0] {} else { XCTFail("expected cart route") }
-        if case .orders = routes[1] {} else { XCTFail("expected orders route") }
+        XCTAssertEqual(AppRouter.shared.routeStack.count, 2)
+        if case .mall(.cart) = AppRouter.shared.routeStack[0] {} else { XCTFail("expected cart route") }
+        if case .mall(.orders) = AppRouter.shared.routeStack[1] {} else { XCTFail("expected orders route") }
     }
 
     // MARK: - 夹具构造

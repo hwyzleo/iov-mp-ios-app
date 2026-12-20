@@ -11,7 +11,10 @@ import SwiftUI
 
 protocol VehicleModelStateProtocol: ObservableObject {
     var contentState: VehicleTypes.Model.ContentState { get }
-    var routerSubject: VehicleRouter.Subjects { get }
+    /// 扫码页 fullScreenCover（统一路由前由 VehicleRouter 呈现）
+    var showScan: Bool { get set }
+    /// 扫码前登录门禁 fullScreenCover
+    var showLogin: Bool { get set }
 
     // MARK: 远控（IOS-APP-DSN-CR-014）
     /// 车控入口 busy（提交期间即时禁用 + loading）

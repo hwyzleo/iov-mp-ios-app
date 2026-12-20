@@ -11,7 +11,6 @@ import Foundation
 
 protocol SettingModelStateProtocol {
     var contentState: MyTypes.Model.SettingContentState { get }
-    var routerSubject: MyRouter.Subjects { get }
 }
 
 // MARK: - Intent Action
@@ -48,6 +47,4 @@ protocol SettingModelRouterProtocol: MviModelRouterProtocol {
 //    func routeToCommunityConvention()
 //    /// 跳转至隐私协议
 //    func routeToPrivacyAgreement()
-    /// 跳转至我的
-    func routeToMy()
 }

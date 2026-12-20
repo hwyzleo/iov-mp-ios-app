@@ -25,7 +25,6 @@
 		C0330000000000000000B003 /* MyPostsIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0330000000000000000A003 /* MyPostsIntent.swift */; };
 		C0330000000000000000B004 /* MyPostsModelProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0330000000000000000A004 /* MyPostsModelProtocol.swift */; };
 		C0330000000000000000B005 /* MyPostsModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0330000000000000000A005 /* MyPostsModel.swift */; };
-		C0330000000000000000B006 /* MyPostsRouter.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0330000000000000000A006 /* MyPostsRouter.swift */; };
 		C0330000000000000000B007 /* MyPostsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0330000000000000000A007 /* MyPostsView.swift */; };
 		C0330000000000000000B008 /* MyPostsView+Build.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0330000000000000000A008 /* MyPostsView+Build.swift */; };
 		C0330000000000000000E001 /* MyPostsDecodingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0330000000000000000D001 /* MyPostsDecodingTests.swift */; };
@@ -59,7 +58,6 @@
 		C0340000000000000000B00D /* MyFollowingIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0340000000000000000A00D /* MyFollowingIntent.swift */; };
 		C0340000000000000000B00E /* MyFollowingModelProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0340000000000000000A00E /* MyFollowingModelProtocol.swift */; };
 		C0340000000000000000B00F /* MyFollowingModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0340000000000000000A00F /* MyFollowingModel.swift */; };
-		C0340000000000000000B010 /* MyFollowingRouter.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0340000000000000000A010 /* MyFollowingRouter.swift */; };
 		C0340000000000000000B011 /* MyFollowingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0340000000000000000A011 /* MyFollowingView.swift */; };
 		C0340000000000000000B012 /* MyFollowingView+Build.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0340000000000000000A012 /* MyFollowingView+Build.swift */; };
 		C0340000000000000000B013 /* MyFollowersTypes.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0340000000000000000A013 /* MyFollowersTypes.swift */; };
@@ -67,7 +65,6 @@
 		C0340000000000000000B015 /* MyFollowersIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0340000000000000000A015 /* MyFollowersIntent.swift */; };
 		C0340000000000000000B016 /* MyFollowersModelProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0340000000000000000A016 /* MyFollowersModelProtocol.swift */; };
 		C0340000000000000000B017 /* MyFollowersModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0340000000000000000A017 /* MyFollowersModel.swift */; };
-		C0340000000000000000B018 /* MyFollowersRouter.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0340000000000000000A018 /* MyFollowersRouter.swift */; };
 		C0340000000000000000B019 /* MyFollowersView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0340000000000000000A019 /* MyFollowersView.swift */; };
 		C0340000000000000000B01A /* MyFollowersView+Build.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0340000000000000000A01A /* MyFollowersView+Build.swift */; };
 		C0340000000000000000B01B /* CommunityFollowButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0340000000000000000A01B /* CommunityFollowButton.swift */; };
@@ -261,14 +258,6 @@
 		BFA187932C832DA3004D625D /* CommunityTypes.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA187922C832DA3004D625D /* CommunityTypes.swift */; };
 		BFA187952C840861004D625D /* CommunityModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA187942C840861004D625D /* CommunityModel.swift */; };
 		BFA187982C840888004D625D /* CommunityRoute.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA187972C840888004D625D /* CommunityRoute.swift */; };
-		BFA1879B2C8408BF004D625D /* RouterProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA1879A2C8408BF004D625D /* RouterProtocol.swift */; };
-		BFA1879D2C8408D7004D625D /* RouterScreenProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA1879C2C8408D7004D625D /* RouterScreenProtocol.swift */; };
-		BFA187A02C84090B004D625D /* RouterNavigationViewModifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA1879F2C84090B004D625D /* RouterNavigationViewModifier.swift */; };
-		BFA187A22C840934004D625D /* RouterNavigationStackModifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA187A12C840934004D625D /* RouterNavigationStackModifier.swift */; };
-		BFA187A42C84095B004D625D /* RouterSheetModifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA187A32C84095B004D625D /* RouterSheetModifier.swift */; };
-		BFA187A62C840993004D625D /* RouterAlertModifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA187A52C840993004D625D /* RouterAlertModifier.swift */; };
-		BFA187A82C8409AE004D625D /* RouterCloseModifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA187A72C8409AE004D625D /* RouterCloseModifier.swift */; };
-		BFA187A92C8409AE004D625D /* RouterCloseToRootModifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA187AA2C8409AE004D625D /* RouterCloseToRootModifier.swift */; };
 		BFA187AD2C840B15004D625D /* CommunityArticleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA187AC2C840B15004D625D /* CommunityArticleView.swift */; };
 		BFA187B02C840D53004D625D /* CommunityArticleIntentProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA187AF2C840D53004D625D /* CommunityArticleIntentProtocol.swift */; };
 		BFA187B32C840D85004D625D /* CommunityArticleModelProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA187B22C840D85004D625D /* CommunityArticleModelProtocol.swift */; };
@@ -279,19 +268,17 @@
 		BFA187E82C84114C004D625D /* LoginModelProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA187E72C84114C004D625D /* LoginModelProtocol.swift */; };
 		BFA187EA2C841160004D625D /* LoginTypes.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA187E92C841160004D625D /* LoginTypes.swift */; };
 		BFA187EC2C841176004D625D /* LoginModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA187EB2C841176004D625D /* LoginModel.swift */; };
-		BFA187EF2C84119E004D625D /* LoginRouter.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA187EE2C84119E004D625D /* LoginRouter.swift */; };
 		BFA187F32C8411EA004D625D /* MyPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA187F22C8411EA004D625D /* MyPage.swift */; };
 		BFA187F62C84120D004D625D /* MyIntentProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA187F52C84120D004D625D /* MyIntentProtocol.swift */; };
 		BFA187F92C84122D004D625D /* MyModelProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA187F82C84122D004D625D /* MyModelProtocol.swift */; };
 		BFA187FB2C841242004D625D /* MyTypes.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA187FA2C841242004D625D /* MyTypes.swift */; };
 		BFA187FD2C84125B004D625D /* MyModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA187FC2C84125B004D625D /* MyModel.swift */; };
-		BFA188002C841285004D625D /* MyRouter.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA187FF2C841285004D625D /* MyRouter.swift */; };
+		BFA188002C841285004D625D /* MyRoute.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA187FF2C841285004D625D /* MyRoute.swift */; };
 		BFA188052C8412D5004D625D /* MyMessageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA188042C8412D5004D625D /* MyMessageView.swift */; };
 		BFA188082C8412F7004D625D /* MyMessageIntentProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA188072C8412F7004D625D /* MyMessageIntentProtocol.swift */; };
 		BFA1880B2C84131D004D625D /* MyMessageModelProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA1880A2C84131D004D625D /* MyMessageModelProtocol.swift */; };
 		BFA1880D2C841333004D625D /* MyMessageTypes.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA1880C2C841333004D625D /* MyMessageTypes.swift */; };
 		BFA1880F2C84134D004D625D /* MyMessageModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA1880E2C84134D004D625D /* MyMessageModel.swift */; };
-		BFA188122C841374004D625D /* MyMessageRouter.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA188112C841374004D625D /* MyMessageRouter.swift */; };
 		BFA188142C8413B1004D625D /* LoginPage+Build.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA188132C8413B1004D625D /* LoginPage+Build.swift */; };
 		BFA188162C8413CC004D625D /* LoginIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA188152C8413CC004D625D /* LoginIntent.swift */; };
 		BFA188182C841434004D625D /* MviModelActionProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA188172C841434004D625D /* MviModelActionProtocol.swift */; };
@@ -347,7 +334,6 @@
 		BFA188E72C84256B004D625D /* MySettingProfileModelProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA188E62C84256B004D625D /* MySettingProfileModelProtocol.swift */; };
 		BFA188E92C842581004D625D /* MySettingProfileTypes.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA188E82C842581004D625D /* MySettingProfileTypes.swift */; };
 		BFA188EB2C842598004D625D /* MySettingProfileModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA188EA2C842598004D625D /* MySettingProfileModel.swift */; };
-		BFA188EE2C8425B9004D625D /* MySettingProfileRouter.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA188ED2C8425B9004D625D /* MySettingProfileRouter.swift */; };
 		BFA188F12C842607004D625D /* ImagePicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA188F02C842607004D625D /* ImagePicker.swift */; };
 		BFA188F32C842638004D625D /* MySettingProfileNicknameView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA188F22C842638004D625D /* MySettingProfileNicknameView.swift */; };
 		BFA188F52C842655004D625D /* MySettingProfileGenderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA188F42C842655004D625D /* MySettingProfileGenderView.swift */; };
@@ -361,7 +347,6 @@
 		BFA189092C8427B5004D625D /* MySettingAccountChangeModelProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA189082C8427B5004D625D /* MySettingAccountChangeModelProtocol.swift */; };
 		BFA1890B2C8427C8004D625D /* MySettingAccountChangeTypes.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA1890A2C8427C8004D625D /* MySettingAccountChangeTypes.swift */; };
 		BFA1890D2C8427DD004D625D /* MySettingAccountChangeModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA1890C2C8427DD004D625D /* MySettingAccountChangeModel.swift */; };
-		BFA189102C8427FB004D625D /* MySettingAccountChangeRouter.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA1890F2C8427FB004D625D /* MySettingAccountChangeRouter.swift */; };
 		BFA189122C842820004D625D /* MySettingAccountChangeView+Build.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA189112C842820004D625D /* MySettingAccountChangeView+Build.swift */; };
 		BFA189142C842834004D625D /* MySettingAccountChangeIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA189132C842834004D625D /* MySettingAccountChangeIntent.swift */; };
 		BFA189182C842877004D625D /* MySettingAccountSecurityView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA189172C842877004D625D /* MySettingAccountSecurityView.swift */; };
@@ -369,7 +354,6 @@
 		BFA1891E2C8428B8004D625D /* MySettingAccountSecurityModelProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA1891D2C8428B8004D625D /* MySettingAccountSecurityModelProtocol.swift */; };
 		BFA189202C8428D0004D625D /* MySettingAccountSecurityTypes.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA1891F2C8428D0004D625D /* MySettingAccountSecurityTypes.swift */; };
 		BFA189222C8428E6004D625D /* MySettingAccountSecurityModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA189212C8428E6004D625D /* MySettingAccountSecurityModel.swift */; };
-		BFA189252C842906004D625D /* MySettingAccountSecurityRouter.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA189242C842906004D625D /* MySettingAccountSecurityRouter.swift */; };
 		BFA189282C84294F004D625D /* TitleList.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA189272C84294F004D625D /* TitleList.swift */; };
 		BFA1892C2C84299F004D625D /* MySettingAccountSecurityView+Build.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA1892B2C84299F004D625D /* MySettingAccountSecurityView+Build.swift */; };
 		BFA1892E2C8429B3004D625D /* MySettingAccountSecurityIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA1892D2C8429B3004D625D /* MySettingAccountSecurityIntent.swift */; };
@@ -378,7 +362,6 @@
 		BFA189382C842A35004D625D /* MySettingAccountBindingModelProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA189372C842A35004D625D /* MySettingAccountBindingModelProtocol.swift */; };
 		BFA1893A2C842A47004D625D /* MySettingAccountBindingTypes.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA189392C842A47004D625D /* MySettingAccountBindingTypes.swift */; };
 		BFA1893C2C842A5C004D625D /* MySettingAccountBindingModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA1893B2C842A5C004D625D /* MySettingAccountBindingModel.swift */; };
-		BFA1893F2C842A7C004D625D /* MySettingAccountBindingRouter.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA1893E2C842A7C004D625D /* MySettingAccountBindingRouter.swift */; };
 		BFA189412C842AA9004D625D /* MySettingAccountBindingView+Build.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA189402C842AA9004D625D /* MySettingAccountBindingView+Build.swift */; };
 		BFA189432C842ABC004D625D /* MySettingAccountBindingIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA189422C842ABC004D625D /* MySettingAccountBindingIntent.swift */; };
 		BFA189472C842B1D004D625D /* MySettingPrivillegeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA189462C842B1D004D625D /* MySettingPrivillegeView.swift */; };
@@ -386,7 +369,6 @@
 		BFA1894D2C842B5E004D625D /* MySettingPrivillegeModelProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA1894C2C842B5E004D625D /* MySettingPrivillegeModelProtocol.swift */; };
 		BFA1894F2C842B73004D625D /* MySettingPrivillegeTypes.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA1894E2C842B73004D625D /* MySettingPrivillegeTypes.swift */; };
 		BFA189512C842B89004D625D /* MySettingPrivillegeModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA189502C842B89004D625D /* MySettingPrivillegeModel.swift */; };
-		BFA189542C842BA7004D625D /* MySettingPrivillegeRouter.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA189532C842BA7004D625D /* MySettingPrivillegeRouter.swift */; };
 		BFA189572C842BF5004D625D /* BluetoothManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA189562C842BF5004D625D /* BluetoothManager.swift */; };
 		BFA189592C842C18004D625D /* BluetoothBean.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA189582C842C18004D625D /* BluetoothBean.swift */; };
 		BFA1895B2C842C4F004D625D /* MySettingPrivillegeView+Build.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA1895A2C842C4F004D625D /* MySettingPrivillegeView+Build.swift */; };
@@ -406,7 +388,6 @@
 		BFA1897E2C842E4C004D625D /* MyArticleModelProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA1897D2C842E4C004D625D /* MyArticleModelProtocol.swift */; };
 		BFA189802C842E60004D625D /* MyArticleTypes.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA1897F2C842E60004D625D /* MyArticleTypes.swift */; };
 		BFA189822C842E77004D625D /* MyArticleModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA189812C842E77004D625D /* MyArticleModel.swift */; };
-		BFA189852C842E95004D625D /* MyArticleRouter.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA189842C842E95004D625D /* MyArticleRouter.swift */; };
 		BFA189872C842EB8004D625D /* MyArticleView+Build.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA189862C842EB8004D625D /* MyArticleView+Build.swift */; };
 		BFA189892C842ECB004D625D /* MyArticleIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA189882C842ECB004D625D /* MyArticleIntent.swift */; };
 		BFA1898D2C842F0B004D625D /* MyPointsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA1898C2C842F0B004D625D /* MyPointsView.swift */; };
@@ -414,7 +395,6 @@
 		BFA189932C842F47004D625D /* MyPointsModelProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA189922C842F47004D625D /* MyPointsModelProtocol.swift */; };
 		BFA189952C842F5A004D625D /* MyPointsTypes.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA189942C842F5A004D625D /* MyPointsTypes.swift */; };
 		BFA189972C842F6F004D625D /* MyPointsModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA189962C842F6F004D625D /* MyPointsModel.swift */; };
-		BFA1899A2C842F8E004D625D /* MyPointsRouter.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA189992C842F8E004D625D /* MyPointsRouter.swift */; };
 		BFA1899C2C842FB3004D625D /* MyPointsView+Build.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA1899B2C842FB3004D625D /* MyPointsView+Build.swift */; };
 		BFA1899E2C842FC5004D625D /* MyPointsIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA1899D2C842FC5004D625D /* MyPointsIntent.swift */; };
 		BFA189A22C843008004D625D /* MyRightsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA189A12C843008004D625D /* MyRightsView.swift */; };
@@ -422,7 +402,6 @@
 		BFA189A92C843045004D625D /* MyRightsModelProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA189A82C843045004D625D /* MyRightsModelProtocol.swift */; };
 		BFA189AB2C843056004D625D /* MyRightsTypes.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA189AA2C843056004D625D /* MyRightsTypes.swift */; };
 		BFA189AD2C84306B004D625D /* MyRightsModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA189AC2C84306B004D625D /* MyRightsModel.swift */; };
-		BFA189B02C843088004D625D /* MyRightsRouter.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA189AF2C843088004D625D /* MyRightsRouter.swift */; };
 		BFA189B22C8430A5004D625D /* MyRightsView+Build.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA189B12C8430A5004D625D /* MyRightsView+Build.swift */; };
 		BFA189B42C8430B7004D625D /* MyRightsIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA189B32C8430B7004D625D /* MyRightsIntent.swift */; };
 		BFA189B82C8430EB004D625D /* MyOrderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA189B72C8430EB004D625D /* MyOrderView.swift */; };
@@ -430,7 +409,6 @@
 		BFA189BE2C843124004D625D /* MyOrderModelProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA189BD2C843124004D625D /* MyOrderModelProtocol.swift */; };
 		BFA189C02C843137004D625D /* MyOrderTypes.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA189BF2C843137004D625D /* MyOrderTypes.swift */; };
 		BFA189C22C84314B004D625D /* MyOrderModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA189C12C84314B004D625D /* MyOrderModel.swift */; };
-		BFA189C52C843169004D625D /* MyOrderRouter.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA189C42C843169004D625D /* MyOrderRouter.swift */; };
 		BFA189C72C843191004D625D /* ContentList.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA189C62C843191004D625D /* ContentList.swift */; };
 		BFA189C92C8431AD004D625D /* MyOrderView+Build.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA189C82C8431AD004D625D /* MyOrderView+Build.swift */; };
 		BFA189CB2C8431C0004D625D /* MyOrderIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA189CA2C8431C0004D625D /* MyOrderIntent.swift */; };
@@ -439,7 +417,6 @@
 		BFA189D52C84323F004D625D /* MyInviteModelProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA189D42C84323F004D625D /* MyInviteModelProtocol.swift */; };
 		BFA189D72C843253004D625D /* MyInviteTypes.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA189D62C843253004D625D /* MyInviteTypes.swift */; };
 		BFA189D92C843267004D625D /* MyInviteModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA189D82C843267004D625D /* MyInviteModel.swift */; };
-		BFA189DC2C843282004D625D /* MyInviteRouter.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA189DB2C843282004D625D /* MyInviteRouter.swift */; };
 		BFA189DE2C8432A5004D625D /* MyInviteView+Build.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA189DD2C8432A5004D625D /* MyInviteView+Build.swift */; };
 		BFA189E02C8432B7004D625D /* MyInviteIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA189DF2C8432B7004D625D /* MyInviteIntent.swift */; };
 		BFA189E42C8432F6004D625D /* TestDriveReportView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA189E32C8432F6004D625D /* TestDriveReportView.swift */; };
@@ -447,7 +424,6 @@
 		BFA189EA2C84332E004D625D /* TestDriveReportModelProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA189E92C84332E004D625D /* TestDriveReportModelProtocol.swift */; };
 		BFA189EC2C843347004D625D /* TestDriveReportTypes.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA189EB2C843347004D625D /* TestDriveReportTypes.swift */; };
 		BFA189EE2C84335B004D625D /* TestDriveReportModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA189ED2C84335B004D625D /* TestDriveReportModel.swift */; };
-		BFA189F12C843377004D625D /* TestDriveReportRouter.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA189F02C843377004D625D /* TestDriveReportRouter.swift */; };
 		BFA189F32C843397004D625D /* TestDriveReportView+Build.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA189F22C843397004D625D /* TestDriveReportView+Build.swift */; };
 		BFA189F52C8433A8004D625D /* TestDriveReportIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA189F42C8433A8004D625D /* TestDriveReportIntent.swift */; };
 		BFA189F92C8433E2004D625D /* ChargingPileView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA189F82C8433E2004D625D /* ChargingPileView.swift */; };
@@ -455,7 +431,6 @@
 		BFA189FF2C843421004D625D /* ChargingPileModelProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA189FE2C843421004D625D /* ChargingPileModelProtocol.swift */; };
 		BFA18A012C843438004D625D /* ChargingPileTypes.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA18A002C843438004D625D /* ChargingPileTypes.swift */; };
 		BFA18A032C84344F004D625D /* ChargingPileModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA18A022C84344F004D625D /* ChargingPileModel.swift */; };
-		BFA18A062C843474004D625D /* ChargingPileRouter.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA18A052C843474004D625D /* ChargingPileRouter.swift */; };
 		BFA18A082C843496004D625D /* ChargingPileView+Build.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA18A072C843496004D625D /* ChargingPileView+Build.swift */; };
 		BFA18A0A2C8434AA004D625D /* ChargingPileIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA18A092C8434AA004D625D /* ChargingPileIntent.swift */; };
 		BFA18A0C2C8434DC004D625D /* MyMessageView_List.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA18A0B2C8434DC004D625D /* MyMessageView_List.swift */; };
@@ -464,7 +439,6 @@
 		BFA18A162C8435B1004D625D /* ServiceModelProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA18A152C8435B1004D625D /* ServiceModelProtocol.swift */; };
 		BFA18A182C8435C3004D625D /* ServiceTypes.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA18A172C8435C3004D625D /* ServiceTypes.swift */; };
 		BFA18A1A2C8435D7004D625D /* ServiceModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA18A192C8435D7004D625D /* ServiceModel.swift */; };
-		BFA18A1D2C8435F5004D625D /* ServiceRouter.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA18A1C2C8435F5004D625D /* ServiceRouter.swift */; };
 		BFA18A1F2C84361B004D625D /* ServicePage+Build.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA18A1E2C84361B004D625D /* ServicePage+Build.swift */; };
 		BFA18A212C84362C004D625D /* ServiceIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA18A202C84362C004D625D /* ServiceIntent.swift */; };
 		BFA18A252C84367C004D625D /* VehiclePage.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA18A242C84367C004D625D /* VehiclePage.swift */; };
@@ -474,7 +448,6 @@
 		BFA18A2B2C8436BC004D625D /* VehicleModelProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA18A2A2C8436BC004D625D /* VehicleModelProtocol.swift */; };
 		BFA18A2D2C8436D0004D625D /* VehicleTypes.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA18A2C2C8436D0004D625D /* VehicleTypes.swift */; };
 		BFA18A2F2C8436E8004D625D /* VehicleModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA18A2E2C8436E8004D625D /* VehicleModel.swift */; };
-		BFA18A322C843707004D625D /* VehicleRouter.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA18A312C843707004D625D /* VehicleRouter.swift */; };
 		BFA18A342C84372D004D625D /* ScannerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA18A332C84372D004D625D /* ScannerView.swift */; };
 		BFA18A362C843767004D625D /* VehiclePage_TopBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA18A352C843767004D625D /* VehiclePage_TopBar.swift */; };
 		BFA18A382C843783004D625D /* VehicleSettingPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA18A372C843783004D625D /* VehicleSettingPage.swift */; };
@@ -492,7 +465,7 @@
 		BFA18A552C843955004D625D /* MallModelProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA18A542C843955004D625D /* MallModelProtocol.swift */; };
 		BFA18A572C843968004D625D /* MallTypes.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA18A562C843968004D625D /* MallTypes.swift */; };
 		BFA18A592C843983004D625D /* MallModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA18A582C843983004D625D /* MallModel.swift */; };
-		BFA18A5C2C8439A3004D625D /* MallRouter.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA18A5B2C8439A3004D625D /* MallRouter.swift */; };
+		BFA18A5C2C8439A3004D625D /* MallRoute.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA18A5B2C8439A3004D625D /* MallRoute.swift */; };
 		BFA18A602C8439E6004D625D /* MallPage_Category.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA18A5F2C8439E6004D625D /* MallPage_Category.swift */; };
 		BFA18A622C8439FF004D625D /* MallPage+Build.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA18A612C8439FF004D625D /* MallPage+Build.swift */; };
 		BFA18A642C843A12004D625D /* MallIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA18A632C843A12004D625D /* MallIntent.swift */; };
@@ -665,7 +638,6 @@
 		C0240000000000000000B012 /* MyPointsLedgerIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0240000000000000000A012 /* MyPointsLedgerIntent.swift */; };
 		C0240000000000000000B013 /* MyPointsLedgerModelProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0240000000000000000A013 /* MyPointsLedgerModelProtocol.swift */; };
 		C0240000000000000000B014 /* MyPointsLedgerModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0240000000000000000A014 /* MyPointsLedgerModel.swift */; };
-		C0240000000000000000B015 /* MyPointsLedgerRouter.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0240000000000000000A015 /* MyPointsLedgerRouter.swift */; };
 		C0240000000000000000B016 /* MyPointsLedgerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0240000000000000000A016 /* MyPointsLedgerView.swift */; };
 		C0240000000000000000B017 /* MyPointsLedgerView+Build.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0240000000000000000A017 /* MyPointsLedgerView+Build.swift */; };
 		C0240000000000000000D001 /* PointsTestSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0240000000000000000C007 /* PointsTestSupport.swift */; };
@@ -767,7 +739,6 @@
 		C0330000000000000000A003 /* MyPostsIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyPostsIntent.swift; sourceTree = "<group>"; };
 		C0330000000000000000A004 /* MyPostsModelProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyPostsModelProtocol.swift; sourceTree = "<group>"; };
 		C0330000000000000000A005 /* MyPostsModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyPostsModel.swift; sourceTree = "<group>"; };
-		C0330000000000000000A006 /* MyPostsRouter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyPostsRouter.swift; sourceTree = "<group>"; };
 		C0330000000000000000A007 /* MyPostsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyPostsView.swift; sourceTree = "<group>"; };
 		C0330000000000000000A008 /* MyPostsView+Build.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MyPostsView+Build.swift"; sourceTree = "<group>"; };
 		C0330000000000000000D001 /* MyPostsDecodingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyPostsDecodingTests.swift; sourceTree = "<group>"; };
@@ -801,7 +772,6 @@
 		C0340000000000000000A00D /* MyFollowingIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MyFollowingIntent.swift"; sourceTree = "<group>"; };
 		C0340000000000000000A00E /* MyFollowingModelProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MyFollowingModelProtocol.swift"; sourceTree = "<group>"; };
 		C0340000000000000000A00F /* MyFollowingModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MyFollowingModel.swift"; sourceTree = "<group>"; };
-		C0340000000000000000A010 /* MyFollowingRouter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MyFollowingRouter.swift"; sourceTree = "<group>"; };
 		C0340000000000000000A011 /* MyFollowingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MyFollowingView.swift"; sourceTree = "<group>"; };
 		C0340000000000000000A012 /* MyFollowingView+Build.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MyFollowingView+Build.swift"; sourceTree = "<group>"; };
 		C0340000000000000000A013 /* MyFollowersTypes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MyFollowersTypes.swift"; sourceTree = "<group>"; };
@@ -809,7 +779,6 @@
 		C0340000000000000000A015 /* MyFollowersIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MyFollowersIntent.swift"; sourceTree = "<group>"; };
 		C0340000000000000000A016 /* MyFollowersModelProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MyFollowersModelProtocol.swift"; sourceTree = "<group>"; };
 		C0340000000000000000A017 /* MyFollowersModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MyFollowersModel.swift"; sourceTree = "<group>"; };
-		C0340000000000000000A018 /* MyFollowersRouter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MyFollowersRouter.swift"; sourceTree = "<group>"; };
 		C0340000000000000000A019 /* MyFollowersView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MyFollowersView.swift"; sourceTree = "<group>"; };
 		C0340000000000000000A01A /* MyFollowersView+Build.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MyFollowersView+Build.swift"; sourceTree = "<group>"; };
 		C0340000000000000000A01B /* CommunityFollowButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CommunityFollowButton.swift"; sourceTree = "<group>"; };
@@ -1001,14 +970,6 @@
 		BFA187922C832DA3004D625D /* CommunityTypes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommunityTypes.swift; sourceTree = "<group>"; };
 		BFA187942C840861004D625D /* CommunityModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommunityModel.swift; sourceTree = "<group>"; };
 		BFA187972C840888004D625D /* CommunityRoute.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommunityRoute.swift; sourceTree = "<group>"; };
-		BFA1879A2C8408BF004D625D /* RouterProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RouterProtocol.swift; sourceTree = "<group>"; };
-		BFA1879C2C8408D7004D625D /* RouterScreenProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RouterScreenProtocol.swift; sourceTree = "<group>"; };
-		BFA1879F2C84090B004D625D /* RouterNavigationViewModifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RouterNavigationViewModifier.swift; sourceTree = "<group>"; };
-		BFA187A12C840934004D625D /* RouterNavigationStackModifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RouterNavigationStackModifier.swift; sourceTree = "<group>"; };
-		BFA187A32C84095B004D625D /* RouterSheetModifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RouterSheetModifier.swift; sourceTree = "<group>"; };
-		BFA187A52C840993004D625D /* RouterAlertModifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RouterAlertModifier.swift; sourceTree = "<group>"; };
-		BFA187A72C8409AE004D625D /* RouterCloseModifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RouterCloseModifier.swift; sourceTree = "<group>"; };
-		BFA187AA2C8409AE004D625D /* RouterCloseToRootModifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RouterCloseToRootModifier.swift; sourceTree = "<group>"; };
 		BFA187AC2C840B15004D625D /* CommunityArticleView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommunityArticleView.swift; sourceTree = "<group>"; };
 		BFA187AF2C840D53004D625D /* CommunityArticleIntentProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommunityArticleIntentProtocol.swift; sourceTree = "<group>"; };
 		BFA187B22C840D85004D625D /* CommunityArticleModelProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommunityArticleModelProtocol.swift; sourceTree = "<group>"; };
@@ -1019,19 +980,17 @@
 		BFA187E72C84114C004D625D /* LoginModelProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginModelProtocol.swift; sourceTree = "<group>"; };
 		BFA187E92C841160004D625D /* LoginTypes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginTypes.swift; sourceTree = "<group>"; };
 		BFA187EB2C841176004D625D /* LoginModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginModel.swift; sourceTree = "<group>"; };
-		BFA187EE2C84119E004D625D /* LoginRouter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginRouter.swift; sourceTree = "<group>"; };
 		BFA187F22C8411EA004D625D /* MyPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyPage.swift; sourceTree = "<group>"; };
 		BFA187F52C84120D004D625D /* MyIntentProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyIntentProtocol.swift; sourceTree = "<group>"; };
 		BFA187F82C84122D004D625D /* MyModelProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyModelProtocol.swift; sourceTree = "<group>"; };
 		BFA187FA2C841242004D625D /* MyTypes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyTypes.swift; sourceTree = "<group>"; };
 		BFA187FC2C84125B004D625D /* MyModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyModel.swift; sourceTree = "<group>"; };
-		BFA187FF2C841285004D625D /* MyRouter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyRouter.swift; sourceTree = "<group>"; };
+		BFA187FF2C841285004D625D /* MyRoute.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyRoute.swift; sourceTree = "<group>"; };
 		BFA188042C8412D5004D625D /* MyMessageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyMessageView.swift; sourceTree = "<group>"; };
 		BFA188072C8412F7004D625D /* MyMessageIntentProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyMessageIntentProtocol.swift; sourceTree = "<group>"; };
 		BFA1880A2C84131D004D625D /* MyMessageModelProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyMessageModelProtocol.swift; sourceTree = "<group>"; };
 		BFA1880C2C841333004D625D /* MyMessageTypes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyMessageTypes.swift; sourceTree = "<group>"; };
 		BFA1880E2C84134D004D625D /* MyMessageModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyMessageModel.swift; sourceTree = "<group>"; };
-		BFA188112C841374004D625D /* MyMessageRouter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyMessageRouter.swift; sourceTree = "<group>"; };
 		BFA188132C8413B1004D625D /* LoginPage+Build.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "LoginPage+Build.swift"; sourceTree = "<group>"; };
 		BFA188152C8413CC004D625D /* LoginIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginIntent.swift; sourceTree = "<group>"; };
 		BFA188172C841434004D625D /* MviModelActionProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MviModelActionProtocol.swift; sourceTree = "<group>"; };
@@ -1087,7 +1046,6 @@
 		BFA188E62C84256B004D625D /* MySettingProfileModelProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MySettingProfileModelProtocol.swift; sourceTree = "<group>"; };
 		BFA188E82C842581004D625D /* MySettingProfileTypes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MySettingProfileTypes.swift; sourceTree = "<group>"; };
 		BFA188EA2C842598004D625D /* MySettingProfileModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MySettingProfileModel.swift; sourceTree = "<group>"; };
-		BFA188ED2C8425B9004D625D /* MySettingProfileRouter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MySettingProfileRouter.swift; sourceTree = "<group>"; };
 		BFA188F02C842607004D625D /* ImagePicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImagePicker.swift; sourceTree = "<group>"; };
 		BFA188F22C842638004D625D /* MySettingProfileNicknameView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MySettingProfileNicknameView.swift; sourceTree = "<group>"; };
 		BFA188F42C842655004D625D /* MySettingProfileGenderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MySettingProfileGenderView.swift; sourceTree = "<group>"; };
@@ -1101,7 +1059,6 @@
 		BFA189082C8427B5004D625D /* MySettingAccountChangeModelProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MySettingAccountChangeModelProtocol.swift; sourceTree = "<group>"; };
 		BFA1890A2C8427C8004D625D /* MySettingAccountChangeTypes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MySettingAccountChangeTypes.swift; sourceTree = "<group>"; };
 		BFA1890C2C8427DD004D625D /* MySettingAccountChangeModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MySettingAccountChangeModel.swift; sourceTree = "<group>"; };
-		BFA1890F2C8427FB004D625D /* MySettingAccountChangeRouter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MySettingAccountChangeRouter.swift; sourceTree = "<group>"; };
 		BFA189112C842820004D625D /* MySettingAccountChangeView+Build.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MySettingAccountChangeView+Build.swift"; sourceTree = "<group>"; };
 		BFA189132C842834004D625D /* MySettingAccountChangeIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MySettingAccountChangeIntent.swift; sourceTree = "<group>"; };
 		BFA189172C842877004D625D /* MySettingAccountSecurityView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MySettingAccountSecurityView.swift; sourceTree = "<group>"; };
@@ -1109,7 +1066,6 @@
 		BFA1891D2C8428B8004D625D /* MySettingAccountSecurityModelProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MySettingAccountSecurityModelProtocol.swift; sourceTree = "<group>"; };
 		BFA1891F2C8428D0004D625D /* MySettingAccountSecurityTypes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MySettingAccountSecurityTypes.swift; sourceTree = "<group>"; };
 		BFA189212C8428E6004D625D /* MySettingAccountSecurityModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MySettingAccountSecurityModel.swift; sourceTree = "<group>"; };
-		BFA189242C842906004D625D /* MySettingAccountSecurityRouter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MySettingAccountSecurityRouter.swift; sourceTree = "<group>"; };
 		BFA189272C84294F004D625D /* TitleList.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TitleList.swift; sourceTree = "<group>"; };
 		BFA1892B2C84299F004D625D /* MySettingAccountSecurityView+Build.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MySettingAccountSecurityView+Build.swift"; sourceTree = "<group>"; };
 		BFA1892D2C8429B3004D625D /* MySettingAccountSecurityIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MySettingAccountSecurityIntent.swift; sourceTree = "<group>"; };
@@ -1118,7 +1074,6 @@
 		BFA189372C842A35004D625D /* MySettingAccountBindingModelProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MySettingAccountBindingModelProtocol.swift; sourceTree = "<group>"; };
 		BFA189392C842A47004D625D /* MySettingAccountBindingTypes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MySettingAccountBindingTypes.swift; sourceTree = "<group>"; };
 		BFA1893B2C842A5C004D625D /* MySettingAccountBindingModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MySettingAccountBindingModel.swift; sourceTree = "<group>"; };
-		BFA1893E2C842A7C004D625D /* MySettingAccountBindingRouter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MySettingAccountBindingRouter.swift; sourceTree = "<group>"; };
 		BFA189402C842AA9004D625D /* MySettingAccountBindingView+Build.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MySettingAccountBindingView+Build.swift"; sourceTree = "<group>"; };
 		BFA189422C842ABC004D625D /* MySettingAccountBindingIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MySettingAccountBindingIntent.swift; sourceTree = "<group>"; };
 		BFA189462C842B1D004D625D /* MySettingPrivillegeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MySettingPrivillegeView.swift; sourceTree = "<group>"; };
@@ -1126,7 +1081,6 @@
 		BFA1894C2C842B5E004D625D /* MySettingPrivillegeModelProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MySettingPrivillegeModelProtocol.swift; sourceTree = "<group>"; };
 		BFA1894E2C842B73004D625D /* MySettingPrivillegeTypes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MySettingPrivillegeTypes.swift; sourceTree = "<group>"; };
 		BFA189502C842B89004D625D /* MySettingPrivillegeModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MySettingPrivillegeModel.swift; sourceTree = "<group>"; };
-		BFA189532C842BA7004D625D /* MySettingPrivillegeRouter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MySettingPrivillegeRouter.swift; sourceTree = "<group>"; };
 		BFA189562C842BF5004D625D /* BluetoothManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BluetoothManager.swift; sourceTree = "<group>"; };
 		BFA189582C842C18004D625D /* BluetoothBean.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BluetoothBean.swift; sourceTree = "<group>"; };
 		BFA1895A2C842C4F004D625D /* MySettingPrivillegeView+Build.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MySettingPrivillegeView+Build.swift"; sourceTree = "<group>"; };
@@ -1146,7 +1100,6 @@
 		BFA1897D2C842E4C004D625D /* MyArticleModelProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyArticleModelProtocol.swift; sourceTree = "<group>"; };
 		BFA1897F2C842E60004D625D /* MyArticleTypes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyArticleTypes.swift; sourceTree = "<group>"; };
 		BFA189812C842E77004D625D /* MyArticleModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyArticleModel.swift; sourceTree = "<group>"; };
-		BFA189842C842E95004D625D /* MyArticleRouter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyArticleRouter.swift; sourceTree = "<group>"; };
 		BFA189862C842EB8004D625D /* MyArticleView+Build.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MyArticleView+Build.swift"; sourceTree = "<group>"; };
 		BFA189882C842ECB004D625D /* MyArticleIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyArticleIntent.swift; sourceTree = "<group>"; };
 		BFA1898C2C842F0B004D625D /* MyPointsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyPointsView.swift; sourceTree = "<group>"; };
@@ -1154,7 +1107,6 @@
 		BFA189922C842F47004D625D /* MyPointsModelProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyPointsModelProtocol.swift; sourceTree = "<group>"; };
 		BFA189942C842F5A004D625D /* MyPointsTypes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyPointsTypes.swift; sourceTree = "<group>"; };
 		BFA189962C842F6F004D625D /* MyPointsModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyPointsModel.swift; sourceTree = "<group>"; };
-		BFA189992C842F8E004D625D /* MyPointsRouter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyPointsRouter.swift; sourceTree = "<group>"; };
 		BFA1899B2C842FB3004D625D /* MyPointsView+Build.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MyPointsView+Build.swift"; sourceTree = "<group>"; };
 		BFA1899D2C842FC5004D625D /* MyPointsIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyPointsIntent.swift; sourceTree = "<group>"; };
 		BFA189A12C843008004D625D /* MyRightsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyRightsView.swift; sourceTree = "<group>"; };
@@ -1162,7 +1114,6 @@
 		BFA189A82C843045004D625D /* MyRightsModelProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyRightsModelProtocol.swift; sourceTree = "<group>"; };
 		BFA189AA2C843056004D625D /* MyRightsTypes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyRightsTypes.swift; sourceTree = "<group>"; };
 		BFA189AC2C84306B004D625D /* MyRightsModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyRightsModel.swift; sourceTree = "<group>"; };
-		BFA189AF2C843088004D625D /* MyRightsRouter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyRightsRouter.swift; sourceTree = "<group>"; };
 		BFA189B12C8430A5004D625D /* MyRightsView+Build.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MyRightsView+Build.swift"; sourceTree = "<group>"; };
 		BFA189B32C8430B7004D625D /* MyRightsIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyRightsIntent.swift; sourceTree = "<group>"; };
 		BFA189B72C8430EB004D625D /* MyOrderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyOrderView.swift; sourceTree = "<group>"; };
@@ -1170,7 +1121,6 @@
 		BFA189BD2C843124004D625D /* MyOrderModelProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyOrderModelProtocol.swift; sourceTree = "<group>"; };
 		BFA189BF2C843137004D625D /* MyOrderTypes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyOrderTypes.swift; sourceTree = "<group>"; };
 		BFA189C12C84314B004D625D /* MyOrderModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyOrderModel.swift; sourceTree = "<group>"; };
-		BFA189C42C843169004D625D /* MyOrderRouter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyOrderRouter.swift; sourceTree = "<group>"; };
 		BFA189C62C843191004D625D /* ContentList.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentList.swift; sourceTree = "<group>"; };
 		BFA189C82C8431AD004D625D /* MyOrderView+Build.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MyOrderView+Build.swift"; sourceTree = "<group>"; };
 		BFA189CA2C8431C0004D625D /* MyOrderIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyOrderIntent.swift; sourceTree = "<group>"; };
@@ -1179,7 +1129,6 @@
 		BFA189D42C84323F004D625D /* MyInviteModelProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyInviteModelProtocol.swift; sourceTree = "<group>"; };
 		BFA189D62C843253004D625D /* MyInviteTypes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyInviteTypes.swift; sourceTree = "<group>"; };
 		BFA189D82C843267004D625D /* MyInviteModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyInviteModel.swift; sourceTree = "<group>"; };
-		BFA189DB2C843282004D625D /* MyInviteRouter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyInviteRouter.swift; sourceTree = "<group>"; };
 		BFA189DD2C8432A5004D625D /* MyInviteView+Build.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MyInviteView+Build.swift"; sourceTree = "<group>"; };
 		BFA189DF2C8432B7004D625D /* MyInviteIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyInviteIntent.swift; sourceTree = "<group>"; };
 		BFA189E32C8432F6004D625D /* TestDriveReportView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TestDriveReportView.swift; sourceTree = "<group>"; };
@@ -1187,7 +1136,6 @@
 		BFA189E92C84332E004D625D /* TestDriveReportModelProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TestDriveReportModelProtocol.swift; sourceTree = "<group>"; };
 		BFA189EB2C843347004D625D /* TestDriveReportTypes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TestDriveReportTypes.swift; sourceTree = "<group>"; };
 		BFA189ED2C84335B004D625D /* TestDriveReportModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TestDriveReportModel.swift; sourceTree = "<group>"; };
-		BFA189F02C843377004D625D /* TestDriveReportRouter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TestDriveReportRouter.swift; sourceTree = "<group>"; };
 		BFA189F22C843397004D625D /* TestDriveReportView+Build.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TestDriveReportView+Build.swift"; sourceTree = "<group>"; };
 		BFA189F42C8433A8004D625D /* TestDriveReportIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TestDriveReportIntent.swift; sourceTree = "<group>"; };
 		BFA189F82C8433E2004D625D /* ChargingPileView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChargingPileView.swift; sourceTree = "<group>"; };
@@ -1195,7 +1143,6 @@
 		BFA189FE2C843421004D625D /* ChargingPileModelProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChargingPileModelProtocol.swift; sourceTree = "<group>"; };
 		BFA18A002C843438004D625D /* ChargingPileTypes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChargingPileTypes.swift; sourceTree = "<group>"; };
 		BFA18A022C84344F004D625D /* ChargingPileModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChargingPileModel.swift; sourceTree = "<group>"; };
-		BFA18A052C843474004D625D /* ChargingPileRouter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChargingPileRouter.swift; sourceTree = "<group>"; };
 		BFA18A072C843496004D625D /* ChargingPileView+Build.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ChargingPileView+Build.swift"; sourceTree = "<group>"; };
 		BFA18A092C8434AA004D625D /* ChargingPileIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChargingPileIntent.swift; sourceTree = "<group>"; };
 		BFA18A0B2C8434DC004D625D /* MyMessageView_List.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyMessageView_List.swift; sourceTree = "<group>"; };
@@ -1204,7 +1151,6 @@
 		BFA18A152C8435B1004D625D /* ServiceModelProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServiceModelProtocol.swift; sourceTree = "<group>"; };
 		BFA18A172C8435C3004D625D /* ServiceTypes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServiceTypes.swift; sourceTree = "<group>"; };
 		BFA18A192C8435D7004D625D /* ServiceModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServiceModel.swift; sourceTree = "<group>"; };
-		BFA18A1C2C8435F5004D625D /* ServiceRouter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServiceRouter.swift; sourceTree = "<group>"; };
 		BFA18A1E2C84361B004D625D /* ServicePage+Build.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ServicePage+Build.swift"; sourceTree = "<group>"; };
 		BFA18A202C84362C004D625D /* ServiceIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServiceIntent.swift; sourceTree = "<group>"; };
 		BFA18A242C84367C004D625D /* VehiclePage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VehiclePage.swift; sourceTree = "<group>"; };
@@ -1214,7 +1160,6 @@
 		BFA18A2A2C8436BC004D625D /* VehicleModelProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VehicleModelProtocol.swift; sourceTree = "<group>"; };
 		BFA18A2C2C8436D0004D625D /* VehicleTypes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VehicleTypes.swift; sourceTree = "<group>"; };
 		BFA18A2E2C8436E8004D625D /* VehicleModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VehicleModel.swift; sourceTree = "<group>"; };
-		BFA18A312C843707004D625D /* VehicleRouter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VehicleRouter.swift; sourceTree = "<group>"; };
 		BFA18A332C84372D004D625D /* ScannerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScannerView.swift; sourceTree = "<group>"; };
 		BFA18A352C843767004D625D /* VehiclePage_TopBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VehiclePage_TopBar.swift; sourceTree = "<group>"; };
 		BFA18A372C843783004D625D /* VehicleSettingPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VehicleSettingPage.swift; sourceTree = "<group>"; };
@@ -1232,7 +1177,7 @@
 		BFA18A542C843955004D625D /* MallModelProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MallModelProtocol.swift; sourceTree = "<group>"; };
 		BFA18A562C843968004D625D /* MallTypes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MallTypes.swift; sourceTree = "<group>"; };
 		BFA18A582C843983004D625D /* MallModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MallModel.swift; sourceTree = "<group>"; };
-		BFA18A5B2C8439A3004D625D /* MallRouter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MallRouter.swift; sourceTree = "<group>"; };
+		BFA18A5B2C8439A3004D625D /* MallRoute.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MallRoute.swift; sourceTree = "<group>"; };
 		BFA18A5F2C8439E6004D625D /* MallPage_Category.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MallPage_Category.swift; sourceTree = "<group>"; };
 		BFA18A612C8439FF004D625D /* MallPage+Build.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MallPage+Build.swift"; sourceTree = "<group>"; };
 		BFA18A632C843A12004D625D /* MallIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MallIntent.swift; sourceTree = "<group>"; };
@@ -1417,7 +1362,6 @@
 		C0240000000000000000A012 /* MyPointsLedgerIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyPointsLedgerIntent.swift; sourceTree = "<group>"; };
 		C0240000000000000000A013 /* MyPointsLedgerModelProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyPointsLedgerModelProtocol.swift; sourceTree = "<group>"; };
 		C0240000000000000000A014 /* MyPointsLedgerModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyPointsLedgerModel.swift; sourceTree = "<group>"; };
-		C0240000000000000000A015 /* MyPointsLedgerRouter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyPointsLedgerRouter.swift; sourceTree = "<group>"; };
 		C0240000000000000000A016 /* MyPointsLedgerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyPointsLedgerView.swift; sourceTree = "<group>"; };
 		C0240000000000000000A017 /* MyPointsLedgerView+Build.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MyPointsLedgerView+Build.swift"; sourceTree = "<group>"; };
 		C0240000000000000000C007 /* PointsTestSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PointsTestSupport.swift; sourceTree = "<group>"; };
@@ -1902,8 +1846,6 @@
 				BFA1879E2C8408F0004D625D /* Modifier */,
 				AABB00010000000000000001 /* AppRoute.swift */,
 				AABB00030000000000000001 /* AppRouter.swift */,
-				BFA1879A2C8408BF004D625D /* RouterProtocol.swift */,
-				BFA1879C2C8408D7004D625D /* RouterScreenProtocol.swift */,
 			);
 			path = Router;
 			sourceTree = "<group>";
@@ -1911,12 +1853,6 @@
 		BFA1879E2C8408F0004D625D /* Modifier */ = {
 			isa = PBXGroup;
 			children = (
-				BFA1879F2C84090B004D625D /* RouterNavigationViewModifier.swift */,
-				BFA187A12C840934004D625D /* RouterNavigationStackModifier.swift */,
-				BFA187A32C84095B004D625D /* RouterSheetModifier.swift */,
-				BFA187A52C840993004D625D /* RouterAlertModifier.swift */,
-				BFA187A72C8409AE004D625D /* RouterCloseModifier.swift */,
-				BFA187AA2C8409AE004D625D /* RouterCloseToRootModifier.swift */,
 			);
 			path = Modifier;
 			sourceTree = "<group>";
@@ -2135,7 +2071,7 @@
 				BFA187F12C8411DA004D625D /* Page */,
 				BFA187F42C8411FB004D625D /* Intent */,
 				BFA188012C8412AA004D625D /* Sub */,
-				BFA187FF2C841285004D625D /* MyRouter.swift */,
+				BFA187FF2C841285004D625D /* MyRoute.swift */,
 				BFA187FA2C841242004D625D /* MyTypes.swift */,
 			);
 			path = My;
@@ -2245,7 +2181,6 @@
 		BFA188102C84135F004D625D /* Router */ = {
 			isa = PBXGroup;
 			children = (
-				BFA188112C841374004D625D /* MyMessageRouter.swift */,
 			);
 			path = Router;
 			sourceTree = "<group>";
@@ -2570,7 +2505,6 @@
 		BFA188EC2C8425A9004D625D /* Router */ = {
 			isa = PBXGroup;
 			children = (
-				BFA188ED2C8425B9004D625D /* MySettingProfileRouter.swift */,
 			);
 			path = Router;
 			sourceTree = "<group>";
@@ -2626,7 +2560,6 @@
 		BFA1890E2C8427EB004D625D /* Router */ = {
 			isa = PBXGroup;
 			children = (
-				BFA1890F2C8427FB004D625D /* MySettingAccountChangeRouter.swift */,
 			);
 			path = Router;
 			sourceTree = "<group>";
@@ -2673,7 +2606,6 @@
 		BFA189232C8428F4004D625D /* Router */ = {
 			isa = PBXGroup;
 			children = (
-				BFA189242C842906004D625D /* MySettingAccountSecurityRouter.swift */,
 			);
 			path = Router;
 			sourceTree = "<group>";
@@ -2729,7 +2661,6 @@
 		BFA1893D2C842A6B004D625D /* Router */ = {
 			isa = PBXGroup;
 			children = (
-				BFA1893E2C842A7C004D625D /* MySettingAccountBindingRouter.swift */,
 			);
 			path = Router;
 			sourceTree = "<group>";
@@ -2776,7 +2707,6 @@
 		BFA189522C842B98004D625D /* Router */ = {
 			isa = PBXGroup;
 			children = (
-				BFA189532C842BA7004D625D /* MySettingPrivillegeRouter.swift */,
 			);
 			path = Router;
 			sourceTree = "<group>";
@@ -2859,7 +2789,6 @@
 		BFA189832C842E87004D625D /* Router */ = {
 			isa = PBXGroup;
 			children = (
-				BFA189842C842E95004D625D /* MyArticleRouter.swift */,
 			);
 			path = Router;
 			sourceTree = "<group>";
@@ -2907,7 +2836,6 @@
 		BFA189982C842F7E004D625D /* Router */ = {
 			isa = PBXGroup;
 			children = (
-				BFA189992C842F8E004D625D /* MyPointsRouter.swift */,
 			);
 			path = Router;
 			sourceTree = "<group>";
@@ -2954,7 +2882,6 @@
 		BFA189AE2C84307A004D625D /* Router */ = {
 			isa = PBXGroup;
 			children = (
-				BFA189AF2C843088004D625D /* MyRightsRouter.swift */,
 			);
 			path = Router;
 			sourceTree = "<group>";
@@ -3001,7 +2928,6 @@
 		BFA189C32C843158004D625D /* Router */ = {
 			isa = PBXGroup;
 			children = (
-				BFA189C42C843169004D625D /* MyOrderRouter.swift */,
 			);
 			path = Router;
 			sourceTree = "<group>";
@@ -3048,7 +2974,6 @@
 		BFA189DA2C843274004D625D /* Router */ = {
 			isa = PBXGroup;
 			children = (
-				BFA189DB2C843282004D625D /* MyInviteRouter.swift */,
 			);
 			path = Router;
 			sourceTree = "<group>";
@@ -3095,7 +3020,6 @@
 		BFA189EF2C843368004D625D /* Router */ = {
 			isa = PBXGroup;
 			children = (
-				BFA189F02C843377004D625D /* TestDriveReportRouter.swift */,
 			);
 			path = Router;
 			sourceTree = "<group>";
@@ -3142,7 +3066,6 @@
 		BFA18A042C843464004D625D /* Router */ = {
 			isa = PBXGroup;
 			children = (
-				BFA18A052C843474004D625D /* ChargingPileRouter.swift */,
 			);
 			path = Router;
 			sourceTree = "<group>";
@@ -3189,7 +3112,6 @@
 		BFA18A1B2C8435E6004D625D /* Router */ = {
 			isa = PBXGroup;
 			children = (
-				BFA18A1C2C8435F5004D625D /* ServiceRouter.swift */,
 			);
 			path = Router;
 			sourceTree = "<group>";
@@ -3250,7 +3172,6 @@
 		BFA18A302C8436F7004D625D /* Router */ = {
 			isa = PBXGroup;
 			children = (
-				BFA18A312C843707004D625D /* VehicleRouter.swift */,
 			);
 			path = Router;
 			sourceTree = "<group>";
@@ -3289,7 +3210,7 @@
 		BFA18A5A2C843991004D625D /* Router */ = {
 			isa = PBXGroup;
 			children = (
-				BFA18A5B2C8439A3004D625D /* MallRouter.swift */,
+				BFA18A5B2C8439A3004D625D /* MallRoute.swift */,
 			);
 			path = Router;
 			sourceTree = "<group>";
@@ -3312,7 +3233,6 @@
 				BFA187BB2C840E18004D625D /* Mall */,
 				BFA187F02C8411BD004D625D /* My */,
 				BFA187DF2C8410DD004D625D /* Login */,
-				BFA187EE2C84119E004D625D /* LoginRouter.swift */,
 				BFA187E92C841160004D625D /* LoginTypes.swift */,
 			);
 			path = Module;
@@ -3818,7 +3738,6 @@
 		C0240000000000000000E006 /* Router */ = {
 			isa = PBXGroup;
 			children = (
-				C0240000000000000000A015 /* MyPointsLedgerRouter.swift */,
 			);
 			path = Router;
 			sourceTree = "<group>";
@@ -3865,7 +3784,6 @@
 		C0330000000000000000C005 /* Router */ = {
 			isa = PBXGroup;
 			children = (
-				C0330000000000000000A006 /* MyPostsRouter.swift */,
 			);
 			path = Router;
 			sourceTree = "<group>";
@@ -3949,7 +3867,6 @@
 		C0340000000000000000C009 /* Router */ = {
 			isa = PBXGroup;
 			children = (
-				C0340000000000000000A010 /* MyFollowingRouter.swift */,
 			);
 			path = Router;
 			sourceTree = "<group>";
@@ -3996,7 +3913,6 @@
 		C0340000000000000000C00E /* Router */ = {
 			isa = PBXGroup;
 			children = (
-				C0340000000000000000A018 /* MyFollowersRouter.swift */,
 			);
 			path = Router;
 			sourceTree = "<group>";
@@ -4513,7 +4429,6 @@
 				C0240000000000000000B012 /* MyPointsLedgerIntent.swift in Sources */,
 				C0240000000000000000B013 /* MyPointsLedgerModelProtocol.swift in Sources */,
 				C0240000000000000000B014 /* MyPointsLedgerModel.swift in Sources */,
-				C0240000000000000000B015 /* MyPointsLedgerRouter.swift in Sources */,
 				C0240000000000000000B016 /* MyPointsLedgerView.swift in Sources */,
 				C0240000000000000000B017 /* MyPointsLedgerView+Build.swift in Sources */,
 				C0330000000000000000B001 /* MyPostsTypes.swift in Sources */,
@@ -4521,7 +4436,6 @@
 				C0330000000000000000B003 /* MyPostsIntent.swift in Sources */,
 				C0330000000000000000B004 /* MyPostsModelProtocol.swift in Sources */,
 				C0330000000000000000B005 /* MyPostsModel.swift in Sources */,
-				C0330000000000000000B006 /* MyPostsRouter.swift in Sources */,
 				C0330000000000000000B007 /* MyPostsView.swift in Sources */,
 				C0330000000000000000B008 /* MyPostsView+Build.swift in Sources */,
 				5D71627A0F50C56C4093F432 /* TopicPage.swift in Sources */,
@@ -4585,7 +4499,6 @@
 				BFA18A102C843573004D625D /* ServicePage.swift in Sources */,
 				BFA189692C842D1B004D625D /* MySettingCommunityConventionView+Build.swift in Sources */,
 				BFA188FB2C8426D1004D625D /* MySettingProfileView_List.swift in Sources */,
-				BFA188EE2C8425B9004D625D /* MySettingProfileRouter.swift in Sources */,
 				BFADC2C22CB28A2E00834608 /* VehicleModelConfigPage.swift in Sources */,
 				BFA187B72C840DB7004D625D /* CommunityArticleModel.swift in Sources */,
 				BFA18A622C8439FF004D625D /* MallPage+Build.swift in Sources */,
@@ -4596,7 +4509,6 @@
 				BFA18A012C843438004D625D /* ChargingPileTypes.swift in Sources */,
 				BFADC2DA2CB2CD6900834608 /* MarketingIndexIntentProtocol.swift in Sources */,
 				BFA1891B2C842897004D625D /* MySettingAccountSecurityIntentProtocol.swift in Sources */,
-				BFA1881A2C84144D004D625D /* MviModelRouterProtocol.swift in Sources */,
 				BFA1882C2C8415FA004D625D /* LoginPage_MobileVerifyCode.swift in Sources */,
 				BFA187912C832D75004D625D /* CommunityModelProtocol.swift in Sources */,
 				BFA189822C842E77004D625D /* MyArticleModel.swift in Sources */,
@@ -4616,7 +4528,6 @@
 				BF3CA3122CBB7F97006CD801 /* VehicleOrderDetailModelProtocol.swift in Sources */,
 				BFA18A2D2C8436D0004D625D /* VehicleTypes.swift in Sources */,
 				BFD4AE4C2F6C3AA5009CA7E6 /* QRCodeUtil.swift in Sources */,
-				BFA189852C842E95004D625D /* MyArticleRouter.swift in Sources */,
 				BFA189D92C843267004D625D /* MyInviteModel.swift in Sources */,
 				BFA18A572C843968004D625D /* MallTypes.swift in Sources */,
 				BFADC2F62CB3922400834608 /* VehicleModelConfigModelProtocol.swift in Sources */,
@@ -4625,9 +4536,7 @@
 				BF3CA3182CBB809B006CD801 /* VehicleOrderDetailIntent.swift in Sources */,
 				BFA189A22C843008004D625D /* MyRightsView.swift in Sources */,
 				BF554B112CD34B5E0025E7D4 /* DealershipIntentProtocol.swift in Sources */,
-				BFA1893F2C842A7C004D625D /* MySettingAccountBindingRouter.swift in Sources */,
 				BFA188992C84204B004D625D /* CommunityCardView.swift in Sources */,
-				BFA189252C842906004D625D /* MySettingAccountSecurityRouter.swift in Sources */,
 				BFA189E02C8432B7004D625D /* MyInviteIntent.swift in Sources */,
 				BF554B0D2CD34AE20025E7D4 /* DealershipPage.swift in Sources */,
 				BFA189972C842F6F004D625D /* MyPointsModel.swift in Sources */,
@@ -4640,7 +4549,6 @@
 				BFA189092C8427B5004D625D /* MySettingAccountChangeModelProtocol.swift in Sources */,
 				BFA189352C842A1A004D625D /* MySettingAccountBindingIntentProtocol.swift in Sources */,
 				BFA1887C2C841E57004D625D /* AvatarImage.swift in Sources */,
-				BFA187EF2C84119E004D625D /* LoginRouter.swift in Sources */,
 				BFA189622C842CB9004D625D /* WebViewUtil.swift in Sources */,
 				BFA187952C840861004D625D /* CommunityModel.swift in Sources */,
 				BFA1881F2C8414C9004D625D /* LoginPage_MobileLogin.swift in Sources */,
@@ -4684,10 +4592,8 @@
 				BFA188142C8413B1004D625D /* LoginPage+Build.swift in Sources */,
 				BFA189CF2C843202004D625D /* MyInviteView.swift in Sources */,
 				BF554B012CCF665F0025E7D4 /* VehicleOrderDetailPage_OrderInfo.swift in Sources */,
-				BFA187A62C840993004D625D /* RouterAlertModifier.swift in Sources */,
 				BFA1897B2C842E2F004D625D /* MyArticleIntentProtocol.swift in Sources */,
 				BFA187AD2C840B15004D625D /* CommunityArticleView.swift in Sources */,
-				BFA189B02C843088004D625D /* MyRightsRouter.swift in Sources */,
 				BFA1894F2C842B73004D625D /* MySettingPrivillegeTypes.swift in Sources */,
 				BFA189AB2C843056004D625D /* MyRightsTypes.swift in Sources */,
 				BFA189932C842F47004D625D /* MyPointsModelProtocol.swift in Sources */,
@@ -4702,21 +4608,17 @@
 				BFA18A3C2C8437C9004D625D /* VehicleAcSeatPage.swift in Sources */,
 				BFE89D372FAB17E0007DECBE /* VehicleModelConfigPage_FeatureConfig.swift in Sources */,
 				BF554B092CD34A620025E7D4 /* DealershipModelProtocol.swift in Sources */,
-				BFA187A22C840934004D625D /* RouterNavigationStackModifier.swift in Sources */,
-				BFA189F12C843377004D625D /* TestDriveReportRouter.swift in Sources */,
 				BF3CA31C2CBBBF9B006CD801 /* MarketingIndexPage_Order.swift in Sources */,
 				BFA1878C2C832D00004D625D /* CommunityIntentProtocol.swift in Sources */,
 				BFA18A682C843C9C004D625D /* MviModelStateProtocol.swift in Sources */,
 				BFA188A82C8420FF004D625D /* CommunityArticleView+Build.swift in Sources */,
 				BFA188E92C842581004D625D /* MySettingProfileTypes.swift in Sources */,
 				BF3CA32A2CC3F582006CD801 /* VehicleOrderDetailPage_Wishlist.swift in Sources */,
-				BFA18A322C843707004D625D /* VehicleRouter.swift in Sources */,
 				BFA1886C2C841C8F004D625D /* DateExtension.swift in Sources */,
 				BFA189182C842877004D625D /* MySettingAccountSecurityView.swift in Sources */,
 				BFA188BE2C8422D6004D625D /* CommunityIntent.swift in Sources */,
 				BF3CA31A2CBBBBE0006CD801 /* DecimalExtension.swift in Sources */,
 				BFA187B52C840D9C004D625D /* CommunityArticleTypes.swift in Sources */,
-				BFA189C52C843169004D625D /* MyOrderRouter.swift in Sources */,
 				BFA1895B2C842C4F004D625D /* MySettingPrivillegeView+Build.swift in Sources */,
 				BFADC2AD2CB23B0400834608 /* VehicleManager.swift in Sources */,
 				BFA187F62C84120D004D625D /* MyIntentProtocol.swift in Sources */,
@@ -4726,7 +4628,6 @@
 				BFA188C42C842361004D625D /* MyPage_Login.swift in Sources */,
 				BFA189802C842E60004D625D /* MyArticleTypes.swift in Sources */,
 				BFA188E42C842548004D625D /* MySettingProfileIntentProtocol.swift in Sources */,
-				BFA18A1D2C8435F5004D625D /* ServiceRouter.swift in Sources */,
 				BFA189EE2C84335B004D625D /* TestDriveReportModel.swift in Sources */,
 				BFA188CE2C842444004D625D /* SettingPage.swift in Sources */,
 				BFA188642C841B6D004D625D /* TspApi.swift in Sources */,
@@ -4739,7 +4640,6 @@
 				BF3CA3462CCF5B70006CD801 /* VehicleOrderDetailPage_Price.swift in Sources */,
 				BF554B1D2CD35C280025E7D4 /* DeliveryCenterPage.swift in Sources */,
 				BFA187FB2C841242004D625D /* MyTypes.swift in Sources */,
-				BFA189DC2C843282004D625D /* MyInviteRouter.swift in Sources */,
 				BFA188502C8418A2004D625D /* UserManager.swift in Sources */,
 				BFA18A772C843DEF004D625D /* GenderPicker.swift in Sources */,
 				BF554B1F2CD35C750025E7D4 /* DeliveryCenterPage+Build.swift in Sources */,
@@ -4767,7 +4667,6 @@
 				BFA1878E2C832D27004D625D /* MviIntentProtocol.swift in Sources */,
 				BFA244242CDB8D5100AAAB6F /* SecurityManager.swift in Sources */,
 				BFA18A132C843595004D625D /* ServiceIntentProtocol.swift in Sources */,
-				BFA1899A2C842F8E004D625D /* MyPointsRouter.swift in Sources */,
 				BFA188D82C8424B0004D625D /* SettingModel.swift in Sources */,
 				BFA18A7D2C843EE0004D625D /* MyMessageView+Build.swift in Sources */,
 				BF554B032CD31E140025E7D4 /* VehicleOrderDetailPage_PrepareTransport.swift in Sources */,
@@ -4779,7 +4678,6 @@
 				BFA187F32C8411EA004D625D /* MyPage.swift in Sources */,
 				BFA1898D2C842F0B004D625D /* MyPointsView.swift in Sources */,
 				BFA18A0C2C8434DC004D625D /* MyMessageView_List.swift in Sources */,
-				BFA188122C841374004D625D /* MyMessageRouter.swift in Sources */,
 				BFA1880F2C84134D004D625D /* MyMessageModel.swift in Sources */,
 				BFA188162C8413CC004D625D /* LoginIntent.swift in Sources */,
 				BFA1896C2C842D56004D625D /* MySettingPrivacyAgreementView.swift in Sources */,
@@ -4842,7 +4740,6 @@
 				BFA18A2F2C8436E8004D625D /* VehicleModel.swift in Sources */,
 				BFA189B42C8430B7004D625D /* MyRightsIntent.swift in Sources */,
 				BFA187FD2C84125B004D625D /* MyModel.swift in Sources */,
-				BFA189542C842BA7004D625D /* MySettingPrivillegeRouter.swift in Sources */,
 				BFA188682C841BB3004D625D /* NetworkManager.swift in Sources */,
 				BFA188A12C84209D004D625D /* CommunityCardTypes.swift in Sources */,
 				BFA188562C841A1B004D625D /* RealmManager.swift in Sources */,
@@ -4851,18 +4748,16 @@
 				BF3CA3162CBB8018006CD801 /* VehicleOrderDetailModel.swift in Sources */,
 				BF6D81522D204048003F1756 /* VehicleOrderDetailPage_AllocationVehicle.swift in Sources */,
 				BFA18A602C8439E6004D625D /* MallPage_Category.swift in Sources */,
-				BFA189102C8427FB004D625D /* MySettingAccountChangeRouter.swift in Sources */,
 				BF554B152CD358060025E7D4 /* DeliveryCenterModelProtocol.swift in Sources */,
 				BF8914992F6537D200A3F0FE /* ServiceContainer.swift in Sources */,
 				BFADC2AB2CAD2B4E00834608 /* RoundedCornerButton.swift in Sources */,
-				BFA1879B2C8408BF004D625D /* RouterProtocol.swift in Sources */,
 				BF8914972F65336200A3F0FE /* L10n.swift in Sources */,
 				BFA1896E2C842D68004D625D /* MySettingPrivacyAgreementView+Build.swift in Sources */,
 				BFA18A362C843767004D625D /* VehiclePage_TopBar.swift in Sources */,
 				BFA1882E2C841620004D625D /* CaptchaTextField.swift in Sources */,
 				BF3CA32E2CC4CB9F006CD801 /* VehicleOrderDetailPage_EarnestMoneyUnpaid.swift in Sources */,
 				BFAA000E2F9A000100A3F0FE /* VehicleOrderDetailPage_Invalid.swift in Sources */,
-				BFA188002C841285004D625D /* MyRouter.swift in Sources */,
+				BFA188002C841285004D625D /* MyRoute.swift in Sources */,
 				BF554B052CD346510025E7D4 /* VehicleOrderDetailPage_PrepareDeliver.swift in Sources */,
 				BFA188AA2C842118004D625D /* CommunityArticleIntent.swift in Sources */,
 				BFA189892C842ECB004D625D /* MyArticleIntent.swift in Sources */,
@@ -4877,14 +4772,13 @@
 				BFA18A4C2C8438BA004D625D /* BluetoothApi.swift in Sources */,
 				BFA18A482C84387E004D625D /* VehiclePage+Build.swift in Sources */,
 				BFA188BC2C8422BE004D625D /* CommunityPage+Build.swift in Sources */,
-				BFA187A42C84095B004D625D /* RouterSheetModifier.swift in Sources */,
 				BFA18A722C843D80004D625D /* Extension.swift in Sources */,
 				BFA189512C842B89004D625D /* MySettingPrivillegeModel.swift in Sources */,
 				BFA189AD2C84306B004D625D /* MyRightsModel.swift in Sources */,
 				BFA188052C8412D5004D625D /* MyMessageView.swift in Sources */,
 				BFA1887E2C841E94004D625D /* CommonUtil.swift in Sources */,
 				BFA189602C842C9B004D625D /* MySettingUserProtocolView.swift in Sources */,
-				BFA18A5C2C8439A3004D625D /* MallRouter.swift in Sources */,
+				BFA18A5C2C8439A3004D625D /* MallRoute.swift in Sources */,
 				BFA188F72C842673004D625D /* MySettingProfileAreaView.swift in Sources */,
 				BFA1877E2C8316DB004D625D /* AppGlobalState.swift in Sources */,
 				BF95DD202FCF1E8B0008EF8C /* ModelVariantSelectionPage.swift in Sources */,
@@ -4911,7 +4805,6 @@
 				BFADC2EE2CB388EE00834608 /* MarketingTypes.swift in Sources */,
 				BF3CA33A2CCD1121006CD801 /* LicenseAreaPage.swift in Sources */,
 				BF3CA3202CBFE35C006CD801 /* VehicleOrderDetailPage+Build.swift in Sources */,
-				BFA1879D2C8408D7004D625D /* RouterScreenProtocol.swift in Sources */,
 				BFA188792C841E18004D625D /* RefreshScrollView.swift in Sources */,
 				BFA189702C842D87004D625D /* SettingPage+Build.swift in Sources */,
 				BFA188C22C842336004D625D /* MyIntent.swift in Sources */,
@@ -4928,9 +4821,6 @@
 				BFA188BA2C842259004D625D /* CommunityPage_Article.swift in Sources */,
 				BFA18A522C843938004D625D /* MallIntentProtocol.swift in Sources */,
 				BFA187932C832DA3004D625D /* CommunityTypes.swift in Sources */,
-				BFA187A82C8409AE004D625D /* RouterCloseModifier.swift in Sources */,
-				BFA187A92C8409AE004D625D /* RouterCloseToRootModifier.swift in Sources */,
-				BFA187A02C84090B004D625D /* RouterNavigationViewModifier.swift in Sources */,
 				BFADC2E82CB3869000834608 /* MarketingIndexPage+Build.swift in Sources */,
 				BFA189382C842A35004D625D /* MySettingAccountBindingModelProtocol.swift in Sources */,
 				BFA189B82C8430EB004D625D /* MyOrderView.swift in Sources */,
@@ -4941,6 +4831,7 @@
 				BFA189572C842BF5004D625D /* BluetoothManager.swift in Sources */,
 				BFADC2F42CB391EF00834608 /* VehicleModelConfigIntent.swift in Sources */,
 				BFA188182C841434004D625D /* MviModelActionProtocol.swift in Sources */,
+				BFA1881A2C84144D004D625D /* MviModelRouterProtocol.swift in Sources */,
 				BFA18A212C84362C004D625D /* ServiceIntent.swift in Sources */,
 				BF24BB6F2C9E8DA7007519B4 /* CircularImageButton.swift in Sources */,
 				BFA189FC2C843406004D625D /* ChargingPileIntentProtocol.swift in Sources */,
@@ -4950,7 +4841,6 @@
 				BFA189C02C843137004D625D /* MyOrderTypes.swift in Sources */,
 				BFA1891E2C8428B8004D625D /* MySettingAccountSecurityModelProtocol.swift in Sources */,
 				BFA18A162C8435B1004D625D /* ServiceModelProtocol.swift in Sources */,
-				BFA18A062C843474004D625D /* ChargingPileRouter.swift in Sources */,
 				BFA189BB2C84310A004D625D /* MyOrderIntentProtocol.swift in Sources */,
 				BFA1884A2C8417FB004D625D /* TopBackTitleBar.swift in Sources */,
 				BFA1881D2C841497004D625D /* LoadingTip.swift in Sources */,
@@ -4996,7 +4886,6 @@
 				C0340000000000000000B00D /* MyFollowingIntent.swift in Sources */,
 				C0340000000000000000B00E /* MyFollowingModelProtocol.swift in Sources */,
 				C0340000000000000000B00F /* MyFollowingModel.swift in Sources */,
-				C0340000000000000000B010 /* MyFollowingRouter.swift in Sources */,
 				C0340000000000000000B011 /* MyFollowingView.swift in Sources */,
 				C0340000000000000000B012 /* MyFollowingView+Build.swift in Sources */,
 				C0340000000000000000B013 /* MyFollowersTypes.swift in Sources */,
@@ -5004,7 +4893,6 @@
 				C0340000000000000000B015 /* MyFollowersIntent.swift in Sources */,
 				C0340000000000000000B016 /* MyFollowersModelProtocol.swift in Sources */,
 				C0340000000000000000B017 /* MyFollowersModel.swift in Sources */,
-				C0340000000000000000B018 /* MyFollowersRouter.swift in Sources */,
 				C0340000000000000000B019 /* MyFollowersView.swift in Sources */,
 				C0340000000000000000B01A /* MyFollowersView+Build.swift in Sources */,
 				C0340000000000000000B01B /* CommunityFollowButton.swift in Sources */,

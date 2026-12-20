@@ -11,7 +11,6 @@ import SwiftUI
 
 protocol ServiceModelStateProtocol {
     var contentState: ServiceTypes.Model.ContentState { get }
-    var routerSubject: ServiceRouter.Subjects { get }
 }
 
 // MARK: - Intent Action
@@ -23,11 +22,4 @@ protocol ServiceModelActionProtocol: MviModelActionProtocol {
 
 // MARK: - Route
 
-protocol ServiceModelRouterProtocol: MviModelRouterProtocol {
-    /// 跳转至文章页
-    func routeToArticle()
-    /// 跳转至话题页
-    func routeToSubject()
-    /// 跳转至专题页
-    func routeToTopic()
-}
+protocol ServiceModelRouterProtocol: MviModelRouterProtocol {}

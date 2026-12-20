@@ -9,7 +9,6 @@ import SwiftUI
 
 final class MyInviteModel: ObservableObject, MyInviteModelStateProtocol {
     @Published var contentState: MyInviteTypes.Model.ContentState = .content
-    let routerSubject = MyInviteRouter.Subjects()
 }
 
 // MARK: - Action Protocol

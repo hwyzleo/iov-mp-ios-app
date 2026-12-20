@@ -24,10 +24,6 @@ struct MySettingAccountSecurityView: View {
             }
         }
         .onAppear(perform: intent.viewOnAppear)
-        .modifier(MySettingAccountSecurityRouter(
-            subjects: state.routerSubject,
-            intent: intent
-        ))
     }
 }
 

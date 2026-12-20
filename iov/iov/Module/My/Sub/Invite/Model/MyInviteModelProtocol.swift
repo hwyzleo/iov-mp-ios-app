@@ -11,7 +11,6 @@ import Foundation
 
 protocol MyInviteModelStateProtocol {
     var contentState: MyInviteTypes.Model.ContentState { get }
-    var routerSubject: MyInviteRouter.Subjects { get }
 }
 
 // MARK: - Intent Action

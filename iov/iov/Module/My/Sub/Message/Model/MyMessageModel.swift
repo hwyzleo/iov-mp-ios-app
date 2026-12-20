@@ -34,7 +34,6 @@ final class MyMessageModel: ObservableObject, MyMessageModelStateProtocol {
     @Published private(set) var detailState: MyMessageTypes.Model.DetailState?
     @Published private(set) var detailMessageId: Int64?
 
-    let routerSubject = MyMessageRouter.Subjects()
 
     /// 分类导航：客户端「全部」入口 + 服务端分类（保持接口返回顺序，不本地重排）
     var chips: [MyMessageTypes.Model.CategoryChip] {
@@ -174,10 +173,10 @@ extension MyMessageModel: MyMessageModelActionProtocol {
 
 extension MyMessageModel: MyMessageModelRouterProtocol {
     func closeScreen() {
-        routerSubject.close.send()
+        AppRouter.shared.pop()
     }
 
     func routeToLogin() {
-        routerSubject.screen.send(.login)
+        AppRouter.shared.push(.login)
     }
 }

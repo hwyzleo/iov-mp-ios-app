@@ -11,7 +11,6 @@ import SwiftUI
 
 protocol MallModelStateProtocol {
     var contentState: MallTypes.Model.ContentState { get }
-    var routerSubject: MallRouter.Subjects { get }
     var channels: [MallChannelViewState] { get }
     var selectedChannelCode: String? { get }
     var channelBody: MallTypes.Model.ChannelBody { get }

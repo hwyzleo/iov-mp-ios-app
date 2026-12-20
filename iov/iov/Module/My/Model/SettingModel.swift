@@ -9,7 +9,6 @@ import SwiftUI
 
 final class SettingModel: ObservableObject, SettingModelStateProtocol {
     @Published var contentState: MyTypes.Model.SettingContentState = .content
-    let routerSubject = MyRouter.Subjects()
 }
 
 // MARK: - Action Protocol
@@ -21,7 +20,7 @@ extension SettingModel: SettingModelActionProtocol {
         contentState = .content
     }
     func logout() {
-        routerSubject.close.send()
+        AppRouter.shared.pop()
     }
     func displayError(text: String) {
         
@@ -32,49 +31,25 @@ extension SettingModel: SettingModelActionProtocol {
 
 extension SettingModel: SettingModelRouterProtocol {
     func closeScreen() {
-        routerSubject.close.send()
-    }
-    func routeToMy() {
-        routerSubject.screen.send(.my)
+        AppRouter.shared.pop()
     }
     func routeToLogin() {
-        routerSubject.screen.send(.login)
+        AppRouter.shared.push(.login)
     }
     func routeToProfile() {
-        routerSubject.screen.send(.profile)
+        AppRouter.shared.push(.my(.profile))
     }
     func routeToPermissionManagement() {
-        routerSubject.screen.send(.permissionManagement)
+        AppRouter.shared.push(.my(.permissionManagement))
     }
     func routeToAboutUs() {
-        routerSubject.screen.send(.aboutUs)
+        AppRouter.shared.push(.my(.aboutUs))
     }
     func routeToLanguageSetting() {
-        routerSubject.screen.send(.languageSetting)
+        AppRouter.shared.push(.my(.languageSetting))
     }
-//    func routeToAccountChange() {
-//        routerSubject.screen.send(.accountChange)
-//    }
-//    func routeToAccountSecurity() {
-//        routerSubject.screen.send(.accountSecurity)
-//    }
-//    func routeToAccountBinding() {
-//        routerSubject.screen.send(.accountBinding)
-//    }
-//    func routeToPrivillege() {
-//        routerSubject.screen.send(.privillege)
-//    }
-//    func routeToUserProtocol() {
-//        routerSubject.screen.send(.userProtocol)
-//    }
-//    func routeToCommunityConvention() {
-//        routerSubject.screen.send(.communityConvention)
-//    }
-//    func routeToPrivacyAgreement() {
-//        routerSubject.screen.send(.privacyAgreement)
-//    }
     func routeToSetting() {
-        routerSubject.screen.send(.setting)
+        AppRouter.shared.push(.my(.setting))
     }
 }
 

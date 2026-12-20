@@ -43,12 +43,6 @@ struct LoginPage: View {
                 }
             }
             .animation(.easeInOut(duration: 0.2), value: state.errorMessage)
-            .modifier(
-                LoginRouter(
-                    subjects: state.routerSubject,
-                    intent: intent
-                )
-            )
         }
         .onAppear {
             appGlobalState.currentView = "Login"

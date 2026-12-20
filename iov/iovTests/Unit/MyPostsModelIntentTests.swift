@@ -17,8 +17,6 @@ final class MyPostsModelIntentTests: XCTestCase {
     private var intent: MyPostsIntent!
     private var userId: String?
     private var sessionExpiryCount = 0
-    private var routes: [MyPostsRouter.ScreenType] = []
-    private var routeCancellable: AnyCancellable?
 
     override func setUp() {
         super.setUp()
@@ -30,15 +28,11 @@ final class MyPostsModelIntentTests: XCTestCase {
                                service: service,
                                userIdProvider: { [unowned self] in self.userId },
                                sessionExpiryHandler: { [unowned self] in self.sessionExpiryCount += 1 })
-        routes = []
-        routeCancellable = model.routerSubject.screen.sink { [weak self] screen in
-            self?.routes.append(screen)
-        }
+        AppRouter.shared.popToRoot()
     }
 
     override func tearDown() {
-        routeCancellable?.cancel()
-        routeCancellable = nil
+        AppRouter.shared.popToRoot()
         intent = nil
         service = nil
         model = nil
@@ -239,8 +233,8 @@ final class MyPostsModelIntentTests: XCTestCase {
     func testTapPostRoutesToCommunityPostDetail() {
         intent.onTapPost("p1")
 
-        guard case let .communityPost(postId)? = routes.first else {
-            XCTFail("应路由到社区帖子详情：\(routes)")
+        guard case let .community(.communityPost(postId))? = AppRouter.shared.routeStack.first else {
+            XCTFail("应路由到社区帖子详情：\(AppRouter.shared.routeStack)")
             return
         }
         XCTAssertEqual(postId, "p1")
@@ -249,22 +243,20 @@ final class MyPostsModelIntentTests: XCTestCase {
     func testTapBlankPostDoesNotRoute() {
         intent.onTapPost("   ")
 
-        XCTAssertTrue(routes.isEmpty)
+        XCTAssertTrue(AppRouter.shared.routeStack.isEmpty)
     }
 
     // MARK: - 「我的」页入口分发
 
     func testMyPageEntryRoutesToMyPosts() {
         let myModel = MyModel()
-        var screens: [MyRouter.ScreenType] = []
-        let cancellable = myModel.routerSubject.screen.sink { screens.append($0) }
-        defer { cancellable.cancel() }
+        AppRouter.shared.popToRoot()
 
         let myIntent = MyIntent(model: myModel)
         myIntent.onTapMyPosts()
 
-        guard case .myPosts? = screens.first else {
-            XCTFail("「发布」统计入口应路由到 .myPosts：\(screens)")
+        guard case .my(.myPosts)? = AppRouter.shared.routeStack.first else {
+            XCTFail("「发布」统计入口应路由到 .myPosts：\(AppRouter.shared.routeStack)")
             return
         }
     }

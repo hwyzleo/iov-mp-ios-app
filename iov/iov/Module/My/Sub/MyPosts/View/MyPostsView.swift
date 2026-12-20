@@ -38,7 +38,6 @@ struct MyPostsView: View {
         .background(AppTheme.colors.background)
         .navigationBarHidden(true)
         .onAppear { intent.viewOnAppear() }
-        .modifier(MyPostsRouter(subjects: state.routerSubject, intent: intent))
     }
 
     // MARK: - 内容

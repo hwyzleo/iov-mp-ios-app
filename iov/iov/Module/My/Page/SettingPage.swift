@@ -33,7 +33,6 @@ struct SettingPage: View {
             )
         }
         .appBackground()
-        .modifier(MyRouter(subjects: state.routerSubject))
     }
     
 }

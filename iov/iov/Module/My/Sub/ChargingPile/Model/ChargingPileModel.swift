@@ -9,7 +9,6 @@ import SwiftUI
 
 final class ChargingPileModel: ObservableObject, ChargingPileModelStateProtocol {
     @Published var contentState: ChargingPileTypes.Model.ContentState = .content
-    let routerSubject = ChargingPileRouter.Subjects()
 }
 
 // MARK: - Action Protocol

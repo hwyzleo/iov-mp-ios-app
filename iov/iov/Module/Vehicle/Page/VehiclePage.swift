@@ -129,10 +129,18 @@ struct VehiclePage: View {
         .sheet(isPresented: $showHowToBind) {
             VehicleHowToBindSheet()
         }
-        .modifier(VehicleRouter(
-            subjects: state.routerSubject,
-            intent: intent
-        ))
+        .fullScreenCover(isPresented: Binding(
+            get: { state.showScan },
+            set: { state.showScan = $0 }
+        )) {
+            VehicleBindingScanView(onResult: { intent.onScanResult(payload: $0) })
+        }
+        .fullScreenCover(isPresented: Binding(
+            get: { state.showLogin },
+            set: { state.showLogin = $0 }
+        )) {
+            LoginPage.buildMobileLogin()
+        }
     }
 
     @ViewBuilder

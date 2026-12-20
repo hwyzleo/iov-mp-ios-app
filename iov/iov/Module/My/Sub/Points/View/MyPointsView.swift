@@ -30,7 +30,6 @@ struct MyPointsView: View {
             appGlobalState.currentView = "MyPoints"
             intent.viewOnAppear()
         }
-        .modifier(MyPointsRouter(subjects: state.routerSubject, intent: intent))
     }
 
     // MARK: - 内容

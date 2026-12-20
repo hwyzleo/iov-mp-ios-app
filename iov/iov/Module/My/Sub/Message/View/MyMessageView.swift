@@ -56,10 +56,6 @@ struct MyMessageView: View {
                 onOpenDeepLink: { intent.onOpenDeepLink($0) }
             )
         }
-        .modifier(MyMessageRouter(
-            subjects: state.routerSubject,
-            intent: intent
-        ))
     }
 
     // MARK: - 顶部栏

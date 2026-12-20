@@ -10,7 +10,6 @@ import SwiftUI
 final class MySettingPrivillegeModel: ObservableObject, MySettingPrivillegeModelStateProtocol {
     @Published var contentState: MySettingPrivillegeTypes.Model.ContentState = .content
     let loadingText = "Loading"
-    let routerSubject = MySettingPrivillegeRouter.Subjects()
 }
 
 // MARK: - Action Protocol
@@ -31,7 +30,7 @@ extension MySettingPrivillegeModel: MySettingPrivillegeModelRouterProtocol {
         
     }
     func closeScreen() {
-        routerSubject.close.send()
+        AppRouter.shared.pop()
     }
 }
 

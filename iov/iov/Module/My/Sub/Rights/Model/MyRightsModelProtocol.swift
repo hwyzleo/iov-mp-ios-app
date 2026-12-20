@@ -11,7 +11,6 @@ import Foundation
 
 protocol MyRightsModelStateProtocol {
     var contentState: MyRightsTypes.Model.ContentState { get }
-    var routerSubject: MyRightsRouter.Subjects { get }
 }
 
 // MARK: - Intent Action

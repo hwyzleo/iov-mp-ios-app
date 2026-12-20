@@ -9,7 +9,6 @@ import SwiftUI
 
 final class ServiceModel: ObservableObject, ServiceModelStateProtocol {
     @Published var contentState: ServiceTypes.Model.ContentState = .content
-    let routerSubject = ServiceRouter.Subjects()
 }
 
 // MARK: - Action Protocol
@@ -27,15 +26,6 @@ extension ServiceModel: ServiceModelActionProtocol {
 
 extension ServiceModel: ServiceModelRouterProtocol {
     func closeScreen() {}
-    func routeToArticle() {
-        routerSubject.screen.send(.article)
-    }
-    func routeToSubject() {
-        routerSubject.screen.send(.subject)
-    }
-    func routeToTopic() {
-        routerSubject.screen.send(.topic)
-    }
 }
 
 extension ServiceTypes.Model {

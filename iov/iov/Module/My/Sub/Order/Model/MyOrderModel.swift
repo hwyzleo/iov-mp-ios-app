@@ -9,7 +9,6 @@ import SwiftUI
 
 final class MyOrderModel: ObservableObject, MyOrderModelStateProtocol {
     @Published var contentState: MyOrderTypes.Model.ContentState = .content
-    let routerSubject = MyOrderRouter.Subjects()
 }
 
 // MARK: - Action Protocol

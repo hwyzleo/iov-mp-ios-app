@@ -46,10 +46,6 @@ struct MyArticleView: View {
         .onAppear {
             appGlobalState.currentView = "MyArticle"
         }
-        .modifier(MyArticleRouter(
-            subjects: state.routerSubject,
-            intent: intent
-        ))
     }
     
 }

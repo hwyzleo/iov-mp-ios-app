@@ -24,7 +24,6 @@ protocol MyMessageModelStateProtocol {
     var toast: MyMessageTypes.Model.Toast? { get }
     var detailState: MyMessageTypes.Model.DetailState? { get }
     var detailMessageId: Int64? { get }
-    var routerSubject: MyMessageRouter.Subjects { get }
 
     func isBusy(_ messageId: Int64) -> Bool
 }

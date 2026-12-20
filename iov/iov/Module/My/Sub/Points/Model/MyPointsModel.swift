@@ -11,7 +11,6 @@ import SwiftUI
 final class MyPointsModel: ObservableObject, MyPointsModelStateProtocol {
     @Published private(set) var contentState: MyPointsTypes.Model.ContentState = .loading
     @Published private(set) var account: PointsAccountBean?
-    let routerSubject = MyPointsRouter.Subjects()
 }
 
 // MARK: - Action Protocol
@@ -39,10 +38,10 @@ extension MyPointsModel: MyPointsModelActionProtocol {
 
 extension MyPointsModel: MyPointsModelRouterProtocol {
     func closeScreen() {
-        routerSubject.close.send()
+        AppRouter.shared.pop()
     }
 
     func routeToLedger() {
-        routerSubject.screen.send(.ledger)
+        AppRouter.shared.push(.my(.myPointsLedger))
     }
 }

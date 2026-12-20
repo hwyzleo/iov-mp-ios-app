@@ -102,7 +102,7 @@ final class CommunityFollowSourceScanTests: XCTestCase {
         let page = try source("iov/Module/My/Page/MyPage.swift")
         let intent = try source("iov/Module/My/Intent/MyIntent.swift")
         let model = try source("iov/Module/My/Model/MyModel.swift")
-        let router = try source("iov/Module/My/MyRouter.swift")
+        let contentView = try source("iov/ContentView.swift")
 
         XCTAssertTrue(login.contains("tapFollowingAction"))
         XCTAssertTrue(login.contains("tapFollowersAction"))
@@ -114,8 +114,8 @@ final class CommunityFollowSourceScanTests: XCTestCase {
         XCTAssertTrue(intent.contains("routeToMyFollowers()"))
         XCTAssertTrue(model.contains(".myFollowing"))
         XCTAssertTrue(model.contains(".myFollowers"))
-        XCTAssertTrue(router.contains("MyFollowingView.build()"))
-        XCTAssertTrue(router.contains("MyFollowersView.build()"))
+        XCTAssertTrue(contentView.contains("MyFollowingView.build()"))
+        XCTAssertTrue(contentView.contains("MyFollowersView.build()"))
     }
 
     /// 回归守卫：空态 / 加载态不回缩为固有高度，否则整页会在屏幕中央塌陷（上下大片黑边）
@@ -153,15 +153,7 @@ final class CommunityFollowSourceScanTests: XCTestCase {
     }
 
     func testProfileListRowsRouteToUserProfile() throws {
-        let followingRouter = try source("iov/Module/My/Sub/MyFollowing/Router/MyFollowingRouter.swift")
-        let followersRouter = try source("iov/Module/My/Sub/MyFollowers/Router/MyFollowersRouter.swift")
-
-        for router in [followingRouter, followersRouter] {
-            XCTAssertTrue(router.contains("case userProfile(userId: String)"))
-            XCTAssertTrue(router.contains("CommunityUserProfileView.build(userId: userId)"))
-        }
-
-        // Community 域已统一到 CommunityRoute + ContentView
+        // 统一路由后，他人主页统一落地在 CommunityRoute + ContentView（My 域关注/粉丝列表同此）
         let route = try source("iov/Module/Community/Router/CommunityRoute.swift")
         XCTAssertTrue(route.contains("case userProfile(userId: String)"))
         let contentView = try source("iov/ContentView.swift")

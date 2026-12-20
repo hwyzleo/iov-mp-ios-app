@@ -19,7 +19,6 @@ protocol MyPointsLedgerModelStateProtocol {
     var currentPage: Int { get }
     var isLoadingMore: Bool { get }
     var bannerError: PointsError? { get }
-    var routerSubject: MyPointsLedgerRouter.Subjects { get }
 }
 
 // MARK: - Intent Action

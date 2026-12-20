@@ -30,7 +30,6 @@ struct MyPointsLedgerView: View {
         .background(AppTheme.colors.background)
         .navigationBarHidden(true)
         .onAppear { intent.viewOnAppear() }
-        .modifier(MyPointsLedgerRouter(subjects: state.routerSubject, intent: intent))
     }
 
     // MARK: - 方向筛选

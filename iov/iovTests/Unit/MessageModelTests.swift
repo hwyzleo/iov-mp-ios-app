@@ -16,9 +16,7 @@ final class MessageModelTests: XCTestCase {
 
     func testLoggedOutMakesZeroRequestsAndRoutesLogin() {
         let sut = makeMessageSUT(loggedIn: false)
-        var screens: [MyMessageRouter.ScreenType] = []
-        let cancellable = sut.model.routerSubject.screen.sink { screens.append($0) }
-        defer { cancellable.cancel() }
+AppRouter.shared.popToRoot()
 
         sut.intent.viewOnAppear()
 
@@ -26,23 +24,21 @@ final class MessageModelTests: XCTestCase {
         XCTAssertEqual(sut.service.unreadCallCount, 0)
         XCTAssertTrue(sut.service.pageCalls.isEmpty)
         XCTAssertEqual(sut.model.contentState, .loginRequired)
-        XCTAssertEqual(screens.count, 1)
-        guard case .login? = screens.first else {
+        XCTAssertEqual(AppRouter.shared.routeStack.count, 1)
+        guard case .login? = AppRouter.shared.routeStack.first else {
             return XCTFail("未登录应跳到登录页")
         }
     }
 
     func testRepeatedAppearWhileLoggedOutRoutesLoginOnce() {
         let sut = makeMessageSUT(loggedIn: false)
-        var screens: [MyMessageRouter.ScreenType] = []
-        let cancellable = sut.model.routerSubject.screen.sink { screens.append($0) }
-        defer { cancellable.cancel() }
+AppRouter.shared.popToRoot()
 
         sut.intent.viewOnAppear()
         // 取消登录返回后 onAppear 会再次触发：不得重复压栈
         sut.intent.viewOnAppear()
 
-        XCTAssertEqual(screens.count, 1)
+        XCTAssertEqual(AppRouter.shared.routeStack.count, 1)
         XCTAssertTrue(sut.service.pageCalls.isEmpty)
     }
 
@@ -51,27 +47,23 @@ final class MessageModelTests: XCTestCase {
         sut.service.categoriesHandler = { .failure(.unauthorized) }
         sut.service.unreadHandler = { .failure(.unauthorized) }
         sut.service.pageHandler = { _, _ in .failure(.unauthorized) }
-        var screens: [MyMessageRouter.ScreenType] = []
-        let cancellable = sut.model.routerSubject.screen.sink { screens.append($0) }
-        defer { cancellable.cancel() }
+AppRouter.shared.popToRoot()
 
         sut.intent.viewOnAppear()
 
-        XCTAssertEqual(screens.count, 1)
+        XCTAssertEqual(AppRouter.shared.routeStack.count, 1)
         XCTAssertEqual(sut.model.contentState, .loginRequired)
     }
 
     func testLoggedOutRetryRoutesLoginWithoutRequests() {
         let sut = makeMessageSUT(loggedIn: false)
-        var screens: [MyMessageRouter.ScreenType] = []
-        let cancellable = sut.model.routerSubject.screen.sink { screens.append($0) }
-        defer { cancellable.cancel() }
+AppRouter.shared.popToRoot()
 
         sut.intent.onRetry()
 
         XCTAssertEqual(sut.model.contentState, .loginRequired)
-        XCTAssertEqual(screens.count, 1)
-        guard case .login = screens[0] else {
+        XCTAssertEqual(AppRouter.shared.routeStack.count, 1)
+        guard case .login = AppRouter.shared.routeStack[0] else {
             return XCTFail("未登录应跳到登录页")
         }
         XCTAssertTrue(sut.service.pageCalls.isEmpty)
@@ -373,15 +365,13 @@ final class MessageModelTests: XCTestCase {
         let sut = makeMessageSUT()
         sut.service.pageHandler = { _, _ in .success(makeMessagePage([makeMessageItem(messageId: 1)])) }
         sut.intent.viewOnAppear()
-        var screens: [MyMessageRouter.ScreenType] = []
-        let cancellable = sut.model.routerSubject.screen.sink { screens.append($0) }
-        defer { cancellable.cancel() }
+AppRouter.shared.popToRoot()
 
         sut.service.pageHandler = { _, _ in .failure(.unauthorized) }
         sut.intent.onRefresh()
 
-        XCTAssertEqual(screens.count, 1)
-        guard case .login = screens[0] else {
+        XCTAssertEqual(AppRouter.shared.routeStack.count, 1)
+        guard case .login = AppRouter.shared.routeStack[0] else {
             return XCTFail("401 应跳登录页")
         }
         XCTAssertEqual(sut.model.contentState, .content)

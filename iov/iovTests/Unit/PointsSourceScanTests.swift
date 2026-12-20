@@ -35,7 +35,6 @@ final class PointsSourceScanTests: XCTestCase {
             "iov/Module/My/Sub/Points/Intent/MyPointsIntentProtocol.swift",
             "iov/Module/My/Sub/Points/Model/MyPointsModel.swift",
             "iov/Module/My/Sub/Points/Model/MyPointsModelProtocol.swift",
-            "iov/Module/My/Sub/Points/Router/MyPointsRouter.swift",
             "iov/Module/My/Sub/Points/View/MyPointsView.swift",
             "iov/Module/My/Sub/Points/View/MyPointsView_Components.swift",
             "iov/Module/My/Sub/Points/View/MyPointsView+Build.swift",
@@ -44,7 +43,6 @@ final class PointsSourceScanTests: XCTestCase {
             "iov/Module/My/Sub/PointsLedger/Intent/MyPointsLedgerIntentProtocol.swift",
             "iov/Module/My/Sub/PointsLedger/Model/MyPointsLedgerModel.swift",
             "iov/Module/My/Sub/PointsLedger/Model/MyPointsLedgerModelProtocol.swift",
-            "iov/Module/My/Sub/PointsLedger/Router/MyPointsLedgerRouter.swift",
             "iov/Module/My/Sub/PointsLedger/View/MyPointsLedgerView.swift",
             "iov/Module/My/Sub/PointsLedger/View/MyPointsLedgerView+Build.swift"
         ]

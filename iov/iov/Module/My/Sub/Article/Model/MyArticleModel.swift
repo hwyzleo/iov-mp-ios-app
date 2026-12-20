@@ -9,7 +9,6 @@ import SwiftUI
 
 final class MyArticleModel: ObservableObject, MyArticleModelStateProtocol {
     @Published var contentState: MyArticleTypes.Model.ContentState = .content
-    let routerSubject = MyArticleRouter.Subjects()
 }
 
 // MARK: - Action Protocol
@@ -29,7 +28,7 @@ extension MyArticleModel: MyArticleModelRouterProtocol {
     }
     
     func closeScreen() {
-        routerSubject.close.send()
+        AppRouter.shared.pop()
     }
     
 }
