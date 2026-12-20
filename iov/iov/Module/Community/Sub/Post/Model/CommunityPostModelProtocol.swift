@@ -29,7 +29,6 @@ protocol CommunityPostModelStateProtocol: AnyObject {
     var needsRefreshAfterCompose: Bool { get }
     /// 关注 / 取关在途（按钮 loading 且禁用，CR-034）
     var followingUserIds: Set<String> { get }
-    var routerSubject: CommunityPostRouter.Subjects { get }
 }
 
 // MARK: - Intent Action

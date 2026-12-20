@@ -78,7 +78,6 @@ struct CommunityComposeView: View {
                 intent.onSuccessToastDismissed()
             }
         }
-        .modifier(CommunityComposeRouter(subjects: state.routerSubject, intent: intent))
     }
 
     // MARK: - 内容

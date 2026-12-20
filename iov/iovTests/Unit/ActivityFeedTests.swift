@@ -31,19 +31,17 @@ final class ActivityFeedTests: XCTestCase {
     private var model: CommunityModel!
     private var service: FakeExploreService!
     private var intent: CommunityIntent!
-    private var routeCancellable: AnyCancellable?
 
     override func setUp() {
         super.setUp()
         model = CommunityModel()
         service = FakeExploreService()
         intent = CommunityIntent(model: model, service: service)
-        routeCancellable = model.routerSubject.screen.sink { _ in }
+        AppRouter.shared.popToRoot()
     }
 
     override func tearDown() {
-        routeCancellable?.cancel()
-        routeCancellable = nil
+        AppRouter.shared.popToRoot()
         intent = nil
         service = nil
         model = nil

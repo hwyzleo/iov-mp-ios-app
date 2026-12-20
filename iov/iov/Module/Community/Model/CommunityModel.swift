@@ -20,8 +20,6 @@ final class CommunityModel: ObservableObject, CommunityModelStateProtocol {
     @Published private(set) var followingUserIds: Set<String> = []
     @Published private(set) var followError: CommunityFailure?
     @Published private(set) var loadingMoreComponentIds: Set<String> = []
-
-    let routerSubject = CommunityRouter.Subjects()
 }
 
 // MARK: - Action Protocol
@@ -369,49 +367,49 @@ extension CommunityModel: CommunityModelRouterProtocol {
     func closeScreen() {}
 
     func routeToArticle(ref: ArticleRevisionRef) {
-        routerSubject.screen.send(.article(articleId: ref.articleId, revisionId: ref.revisionId))
+        AppRouter.shared.push(.community(.article(articleId: ref.articleId, revisionId: ref.revisionId)))
     }
 
     func routeToCard(ref: CardRevisionRef) {
-        routerSubject.screen.send(.card(cardId: ref.cardId, revisionId: ref.revisionId))
+        AppRouter.shared.push(.community(.card(cardId: ref.cardId, revisionId: ref.revisionId)))
     }
 
     func routeToWeb(url: URL) {
-        routerSubject.screen.send(.web(url))
+        AppRouter.shared.push(.community(.web(url)))
     }
 
     func routeToNative(_ destination: ExploreNativeDestination) {
         switch destination {
         case let .orderDetail(orderNo):
-            routerSubject.screen.send(.nativeOrderDetail(orderNo: orderNo))
+            AppRouter.shared.push(.marketing(.orderDetail(orderNo: orderNo)))
         case .marketingIndex:
-            routerSubject.screen.send(.nativeMarketingIndex)
+            AppRouter.shared.push(.marketing(.index))
         }
     }
 
     func routeToCommunityPost(postId: String) {
-        routerSubject.screen.send(.communityPost(postId: postId))
+        AppRouter.shared.push(.community(.communityPost(postId: postId)))
     }
 
     func routeToCommunityGroup(groupId: String) {
-        routerSubject.screen.send(.communityGroup(groupId: groupId))
+        AppRouter.shared.push(.community(.communityGroup(groupId: groupId)))
     }
 
     func routeToActivity(activityId: String) {
-        routerSubject.screen.send(.activity(activityId: activityId))
+        AppRouter.shared.push(.community(.activity(activityId: activityId)))
     }
 
     func routeToSearch() {
-        routerSubject.screen.send(.search)
+        AppRouter.shared.push(.community(.search))
     }
 
     func routeToUserProfile(userId: String) {
         let trimmed = userId.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return }
-        routerSubject.screen.send(.userProfile(userId: trimmed))
+        AppRouter.shared.push(.community(.userProfile(userId: trimmed)))
     }
 
     func routeToCompose() {
-        routerSubject.screen.send(.compose)
+        AppRouter.shared.push(.community(.compose))
     }
 }

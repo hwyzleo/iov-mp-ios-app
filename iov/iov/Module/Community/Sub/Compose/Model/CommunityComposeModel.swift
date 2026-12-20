@@ -21,8 +21,6 @@ final class CommunityComposeModel: ObservableObject, CommunityComposeModelStateP
     @Published private(set) var toast: CommunityComposeTypes.Model.Toast?
     @Published private(set) var isLoadingOriginalPost = false
 
-    let routerSubject = CommunityComposeRouter.Subjects()
-
     /// 已预填过原帖：重复进入（视图重建）不再覆盖用户输入
     private var didPrefill = false
 
@@ -180,6 +178,6 @@ extension CommunityComposeModel: CommunityComposeModelActionProtocol {
 
 extension CommunityComposeModel: CommunityComposeModelRouterProtocol {
     func closeScreen() {
-        routerSubject.close.send(())
+        AppRouter.shared.pop()
     }
 }

@@ -19,8 +19,6 @@ final class CommunitySearchModel: ObservableObject, CommunitySearchModelStatePro
     @Published private(set) var presentationError: ExploreFailure?
     @Published private(set) var followingUserIds: Set<String> = []
     @Published private(set) var followError: CommunityFailure?
-
-    let routerSubject = CommunitySearchRouter.Subjects()
 }
 
 // MARK: - Action Protocol
@@ -186,20 +184,20 @@ extension CommunitySearchModel: CommunitySearchModelRouterProtocol {
     func closeScreen() {}
 
     func routeToCommunityPost(postId: String) {
-        routerSubject.screen.send(.communityPost(postId: postId))
+        AppRouter.shared.push(.community(.communityPost(postId: postId)))
     }
 
     func routeToCommunityGroup(groupId: String) {
-        routerSubject.screen.send(.communityGroup(groupId: groupId))
+        AppRouter.shared.push(.community(.communityGroup(groupId: groupId)))
     }
 
     func routeToUserProfile(userId: String) {
         let trimmed = userId.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return }
-        routerSubject.screen.send(.userProfile(userId: trimmed))
+        AppRouter.shared.push(.community(.userProfile(userId: trimmed)))
     }
 
     func routeToActivity(activityId: String) {
-        routerSubject.screen.send(.activity(activityId: activityId))
+        AppRouter.shared.push(.community(.activity(activityId: activityId)))
     }
 }

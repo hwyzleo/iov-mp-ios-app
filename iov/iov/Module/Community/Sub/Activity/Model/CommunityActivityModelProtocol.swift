@@ -28,7 +28,6 @@ protocol CommunityActivityModelStateProtocol: AnyObject {
     var isLiking: Bool { get }
     var deletingCommentIds: Set<String> { get }
     var presentationError: CommunityFailure? { get }
-    var routerSubject: CommunityActivityRouter.Subjects { get }
 
     /// 展示用点赞数：互动 stat 优先，缺失回退 CMS 详情；两者皆缺 → nil（不渲染 0）
     var displayedLikeCount: Int? { get }

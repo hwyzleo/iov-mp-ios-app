@@ -35,10 +35,6 @@ struct CommunityArticleView: View {
         .onAppear {
             intent.viewOnAppear()
         }
-        .modifier(CommunityArticleRouter(
-            subjects: state.routerSubject,
-            intent: intent
-        ))
     }
 
     @ViewBuilder

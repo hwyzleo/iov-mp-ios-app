@@ -32,7 +32,6 @@ final class CommunitySearchSourceScanTests: XCTestCase {
             "iov/Module/Community/Sub/Search/CommunitySearchTypes.swift",
             "iov/Module/Community/Sub/Search/Intent/CommunitySearchIntent.swift",
             "iov/Module/Community/Sub/Search/Model/CommunitySearchModel.swift",
-            "iov/Module/Community/Sub/Search/Router/CommunitySearchRouter.swift",
             "iov/Module/Community/Sub/Search/View/CommunitySearchView.swift"
         ]
         return try paths.map { try source($0) }.joined(separator: "\n")
@@ -81,25 +80,26 @@ final class CommunitySearchSourceScanTests: XCTestCase {
 
     func testExplorePageSearchBoxOpensSearchScreen() throws {
         let page = try source("iov/Module/Community/Page/CommunityPage.swift")
-        let router = try source("iov/Module/Community/Router/CommunityRouter.swift")
+        let route = try source("iov/Module/Community/Router/CommunityRoute.swift")
+        let contentView = try source("iov/ContentView.swift")
         let intent = try source("iov/Module/Community/Intent/CommunityIntent.swift")
         let model = try source("iov/Module/Community/Model/CommunityModel.swift")
 
         XCTAssertTrue(page.contains("intent.onTapSearch()"))
         XCTAssertTrue(intent.contains("func onTapSearch()"))
         XCTAssertTrue(model.contains("routeToSearch()"))
-        XCTAssertTrue(router.contains("case search"))
-        XCTAssertTrue(router.contains("CommunitySearchView.build()"))
+        XCTAssertTrue(route.contains("case search"))
+        XCTAssertTrue(contentView.contains("CommunitySearchView.build()"))
     }
 
     func testSearchRouterRoutesPostsGroupsActivitiesAndUserProfile() throws {
-        let router = try source("iov/Module/Community/Sub/Search/Router/CommunitySearchRouter.swift")
+        let route = try source("iov/Module/Community/Router/CommunityRoute.swift")
 
-        XCTAssertTrue(router.contains("case communityPost(postId: String)"))
-        XCTAssertTrue(router.contains("case communityGroup(groupId: String)"))
-        XCTAssertTrue(router.contains("case activity(activityId: String)"))
-        XCTAssertTrue(router.contains("case userProfile(userId: String)"), "用户条目进入他人主页（CR-034）")
-        XCTAssertFalse(router.contains("case topic"), "话题结果仍不提供落地页")
+        XCTAssertTrue(route.contains("case communityPost(postId: String)"))
+        XCTAssertTrue(route.contains("case communityGroup(groupId: String)"))
+        XCTAssertTrue(route.contains("case activity(activityId: String)"))
+        XCTAssertTrue(route.contains("case userProfile(userId: String)"), "用户条目进入他人主页（CR-034）")
+        XCTAssertFalse(route.contains("case topic"), "话题结果仍不提供落地页")
     }
 
     // MARK: - 双语 key 齐全

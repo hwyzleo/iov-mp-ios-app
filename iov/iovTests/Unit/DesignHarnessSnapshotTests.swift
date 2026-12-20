@@ -375,7 +375,6 @@ final class StubCommunityState: CommunityModelStateProtocol {
     let followingUserIds: Set<String> = []
     let followError: CommunityFailure? = nil
     let loadingMoreComponentIds: Set<String> = []
-    let routerSubject = CommunityRouter.Subjects()
 
     init(page: ExplorePageViewState?) {
         self.page = page

@@ -23,7 +23,6 @@ protocol CommunityModelStateProtocol: AnyObject {
     /// 关注 / 取关失败提示（非阻塞，CR-034）
     var followError: CommunityFailure? { get }
     var loadingMoreComponentIds: Set<String> { get }
-    var routerSubject: CommunityRouter.Subjects { get }
 }
 
 // MARK: - Intent Action

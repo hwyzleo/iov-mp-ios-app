@@ -17,7 +17,6 @@ protocol CommunityGroupModelStateProtocol: AnyObject {
     /// 关注 / 取关在途的作者（该卡片按钮置灰，其余卡片不受影响）
     var followingUserIds: Set<String> { get }
     var presentationError: CommunityFailure? { get }
-    var routerSubject: CommunityGroupRouter.Subjects { get }
 }
 
 // MARK: - Intent Action

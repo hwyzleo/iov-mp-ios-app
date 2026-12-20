@@ -15,23 +15,17 @@ final class CommunityGroupModelIntentTests: XCTestCase {
     private var model: CommunityGroupModel!
     private var service: FakeCommunityService!
     private var intent: CommunityGroupIntent!
-    private var routes: [CommunityGroupRouter.ScreenType] = []
-    private var routeCancellable: AnyCancellable?
 
     override func setUp() {
         super.setUp()
         model = CommunityGroupModel()
         service = FakeCommunityService()
         intent = CommunityGroupIntent(model: model, groupId: "group-1", service: service)
-        routes = []
-        routeCancellable = model.routerSubject.screen.sink { [weak self] screen in
-            self?.routes.append(screen)
-        }
+        AppRouter.shared.popToRoot()
     }
 
     override func tearDown() {
-        routeCancellable?.cancel()
-        routeCancellable = nil
+        AppRouter.shared.popToRoot()
         intent = nil
         service = nil
         model = nil
@@ -119,7 +113,7 @@ final class CommunityGroupModelIntentTests: XCTestCase {
 
     func testTapPostRoutes() {
         intent.onTapPost(postId: "post-1")
-        XCTAssertEqual(routes, [.communityPost(postId: "post-1")])
+        XCTAssertEqual(AppRouter.shared.routeStack, [.community(.communityPost(postId: "post-1"))])
     }
 
     func testEmptyGroupIdFailsWithoutRequest() {

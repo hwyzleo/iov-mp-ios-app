@@ -28,11 +28,6 @@ enum AppRoute: Hashable, Identifiable {
     }
 }
 
-/// Community模块路由枚举
-enum CommunityRoute: Hashable {
-    case index
-}
-
 /// Service模块路由枚举
 enum ServiceRoute: Hashable {
     case index

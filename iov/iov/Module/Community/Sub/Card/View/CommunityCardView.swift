@@ -49,10 +49,6 @@ struct CommunityCardView: View {
         .onAppear {
             intent.viewOnAppear()
         }
-        .modifier(CommunityCardRouter(
-            subjects: state.routerSubject,
-            intent: intent
-        ))
     }
 
     @ViewBuilder

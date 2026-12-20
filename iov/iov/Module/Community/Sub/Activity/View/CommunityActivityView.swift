@@ -75,7 +75,6 @@ struct CommunityActivityView: View {
                   },
                   secondaryButton: .cancel(Text(L10n.cancel)))
         }
-        .modifier(CommunityActivityRouter(subjects: state.routerSubject, intent: intent))
     }
 
     // MARK: - 内容

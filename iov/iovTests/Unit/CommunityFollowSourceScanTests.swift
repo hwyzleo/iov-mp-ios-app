@@ -155,15 +155,17 @@ final class CommunityFollowSourceScanTests: XCTestCase {
     func testProfileListRowsRouteToUserProfile() throws {
         let followingRouter = try source("iov/Module/My/Sub/MyFollowing/Router/MyFollowingRouter.swift")
         let followersRouter = try source("iov/Module/My/Sub/MyFollowers/Router/MyFollowersRouter.swift")
-        let postRouter = try source("iov/Module/Community/Sub/Post/Router/CommunityPostRouter.swift")
-        let searchRouter = try source("iov/Module/Community/Sub/Search/Router/CommunitySearchRouter.swift")
-        let communityRouter = try source("iov/Module/Community/Router/CommunityRouter.swift")
-        let groupRouter = try source("iov/Module/Community/Sub/Group/Router/CommunityGroupRouter.swift")
 
-        for router in [followingRouter, followersRouter, postRouter, searchRouter, communityRouter, groupRouter] {
+        for router in [followingRouter, followersRouter] {
             XCTAssertTrue(router.contains("case userProfile(userId: String)"))
             XCTAssertTrue(router.contains("CommunityUserProfileView.build(userId: userId)"))
         }
+
+        // Community 域已统一到 CommunityRoute + ContentView
+        let route = try source("iov/Module/Community/Router/CommunityRoute.swift")
+        XCTAssertTrue(route.contains("case userProfile(userId: String)"))
+        let contentView = try source("iov/ContentView.swift")
+        XCTAssertTrue(contentView.contains("CommunityUserProfileView.build(userId: userId)"))
     }
 
     // MARK: - 卡片版式（作者右侧关注按钮 / 时间下移 / 计数右侧 / 去掉浏览数）

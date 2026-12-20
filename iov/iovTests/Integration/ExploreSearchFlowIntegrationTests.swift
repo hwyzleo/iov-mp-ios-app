@@ -128,19 +128,17 @@ final class ExploreSearchFlowIntegrationTests: XCTestCase {
                                            service: RealExploreService(),
                                            historyStore: ExploreSearchHistoryStore(defaults: defaults,
                                                                                    storageKey: "history"))
-        var routes: [CommunitySearchRouter.ScreenType] = []
-        let cancellable = model.routerSubject.screen.sink { routes.append($0) }
+        AppRouter.shared.popToRoot()
 
         intent.onTapResult(target: .post(postId: "p1"))
         intent.onTapResult(target: .group(groupId: "g1"))
         intent.onTapResult(target: .activity(activityId: "a1"))
 
-        XCTAssertEqual(routes, [
-            .communityPost(postId: "p1"),
-            .communityGroup(groupId: "g1"),
-            .activity(activityId: "a1")
+        XCTAssertEqual(AppRouter.shared.routeStack, [
+            .community(.communityPost(postId: "p1")),
+            .community(.communityGroup(groupId: "g1")),
+            .community(.activity(activityId: "a1"))
         ])
-        cancellable.cancel()
     }
 
     // MARK: - 辅助

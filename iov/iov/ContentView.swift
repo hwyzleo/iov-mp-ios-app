@@ -104,6 +104,10 @@ struct ContentView: View {
         }
         .preferredColorScheme(.dark)
         .background(AppTheme.colors.background.ignoresSafeArea())
+        .onChange(of: appRouter.path) { _ in
+            // 系统返回手势 / 导航栏返回键会直接改 path（不经 pop()），同步类型化路由栈以支持 popTo
+            appRouter.syncStackToPath()
+        }
         .onChange(of: globalState.needRefresh) { _ in
             if globalState.needRefresh {
                 globalState.needRefresh = false
@@ -166,8 +170,39 @@ struct ContentView: View {
     @ViewBuilder
     func communityDestination(for route: CommunityRoute) -> some View {
         switch route {
-        case .index:
-            CommunityPage.build()
+        case let .article(articleId, revisionId):
+            CommunityArticleView.build(articleId: articleId, revisionId: revisionId)
+                .navigationBarHidden(true)
+        case let .card(cardId, revisionId):
+            CommunityCardView.build(cardId: cardId, revisionId: revisionId)
+                .navigationBarHidden(true)
+        case let .communityPost(postId):
+            CommunityPostView.build(postId: postId)
+                .navigationBarHidden(true)
+        case let .communityGroup(groupId):
+            CommunityGroupView.build(groupId: groupId)
+                .navigationBarHidden(true)
+        case let .activity(activityId):
+            CommunityActivityView.build(activityId: activityId)
+                .navigationBarHidden(true)
+        case .search:
+            CommunitySearchView.build()
+                .navigationBarHidden(true)
+        case .compose:
+            CommunityComposeView.build(mode: .create)
+                .navigationBarHidden(true)
+        case let .composeEdit(postId):
+            CommunityComposeView.build(mode: .edit(postId: postId))
+                .navigationBarHidden(true)
+        case let .composeRepost(postId):
+            CommunityComposeView.build(mode: .repost(postId: postId))
+                .navigationBarHidden(true)
+        case let .userProfile(userId):
+            CommunityUserProfileView.build(userId: userId)
+                .navigationBarHidden(true)
+        case let .web(url):
+            ExploreManagedWebView(url: url)
+                .navigationBarHidden(true)
         }
     }
     

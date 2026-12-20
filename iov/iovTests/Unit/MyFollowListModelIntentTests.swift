@@ -282,30 +282,24 @@ final class MyFollowListModelIntentTests: XCTestCase {
     // MARK: - 列表卡作者点击（路由落点）
 
     func testCommunityModelRoutesAuthorToUserProfile() {
+        AppRouter.shared.popToRoot()
         let model = CommunityModel()
-        var routedUserId: String?
-        let cancellable = model.routerSubject.screen.sink { screen in
-            if case let .userProfile(userId) = screen { routedUserId = userId }
-        }
-        cancellables.append(cancellable)
 
         model.routeToUserProfile(userId: " u-1 ")
         model.routeToUserProfile(userId: "   ")
 
-        XCTAssertEqual(routedUserId, "u-1", "社区流卡片作者点击进入他人主页（空 userId 忽略）")
+        XCTAssertEqual(AppRouter.shared.routeStack, [.community(.userProfile(userId: "u-1"))],
+                       "社区流卡片作者点击进入他人主页（空 userId 忽略）")
     }
 
     func testCommunityGroupModelRoutesAuthorToUserProfile() {
+        AppRouter.shared.popToRoot()
         let model = CommunityGroupModel()
-        var routedUserId: String?
-        let cancellable = model.routerSubject.screen.sink { screen in
-            if case let .userProfile(userId) = screen { routedUserId = userId }
-        }
-        cancellables.append(cancellable)
 
         model.routeToUserProfile(userId: "u-2")
 
-        XCTAssertEqual(routedUserId, "u-2", "群帖子卡作者点击进入他人主页")
+        XCTAssertEqual(AppRouter.shared.routeStack, [.community(.userProfile(userId: "u-2"))],
+                       "群帖子卡作者点击进入他人主页")
     }
 
     // MARK: - 社区流卡片关注（Intent + Model 局部回写）

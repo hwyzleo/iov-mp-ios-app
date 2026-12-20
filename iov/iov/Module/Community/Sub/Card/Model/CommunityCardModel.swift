@@ -12,8 +12,6 @@ final class CommunityCardModel: ObservableObject, CommunityCardModelStateProtoco
     @Published private(set) var card: ExploreCardDetailViewState?
     @Published private(set) var isLoadingMore = false
     @Published private(set) var presentationError: ExploreFailure?
-
-    let routerSubject = CommunityCardRouter.Subjects()
 }
 
 // MARK: - Action Protocol
@@ -92,27 +90,27 @@ extension CommunityCardModel: CommunityCardModelRouterProtocol {
     func closeScreen() {}
 
     func routeToArticle(ref: ArticleRevisionRef) {
-        routerSubject.screen.send(.article(articleId: ref.articleId, revisionId: ref.revisionId))
+        AppRouter.shared.push(.community(.article(articleId: ref.articleId, revisionId: ref.revisionId)))
     }
 
     func routeToCard(ref: CardRevisionRef) {
-        routerSubject.screen.send(.card(cardId: ref.cardId, revisionId: ref.revisionId))
+        AppRouter.shared.push(.community(.card(cardId: ref.cardId, revisionId: ref.revisionId)))
     }
 
     func routeToWeb(url: URL) {
-        routerSubject.screen.send(.web(url))
+        AppRouter.shared.push(.community(.web(url)))
     }
 
     func routeToNative(_ destination: ExploreNativeDestination) {
         switch destination {
         case let .orderDetail(orderNo):
-            routerSubject.screen.send(.nativeOrderDetail(orderNo: orderNo))
+            AppRouter.shared.push(.marketing(.orderDetail(orderNo: orderNo)))
         case .marketingIndex:
-            routerSubject.screen.send(.nativeMarketingIndex)
+            AppRouter.shared.push(.marketing(.index))
         }
     }
 
     func routeToActivity(activityId: String) {
-        routerSubject.screen.send(.activity(activityId: activityId))
+        AppRouter.shared.push(.community(.activity(activityId: activityId)))
     }
 }

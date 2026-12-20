@@ -26,8 +26,6 @@ final class CommunityPostModel: ObservableObject, CommunityPostModelStateProtoco
     /// 关注 / 取关在途（CR-034）
     @Published private(set) var followingUserIds: Set<String> = []
 
-    let routerSubject = CommunityPostRouter.Subjects()
-
     /// 本次会话内服务端已确认的评论写入增量（创建 +1、删除 -1）。
     /// 不重拉详情，避免服务端对非本人访问累加浏览量（§34.11 R-026-2）。
     private var commentCountDelta = 0
@@ -250,21 +248,21 @@ extension CommunityPostModel: CommunityPostModelRouterProtocol {
 
     func routeToGroup(groupId: String) {
         guard !groupId.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
-        routerSubject.screen.send(.communityGroup(groupId: groupId))
+        AppRouter.shared.push(.community(.communityGroup(groupId: groupId)))
     }
 
     func routeToUserProfile(userId: String) {
         guard !userId.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
-        routerSubject.screen.send(.userProfile(userId: userId))
+        AppRouter.shared.push(.community(.userProfile(userId: userId)))
     }
 
     func routeToEdit(postId: String) {
         guard !postId.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
-        routerSubject.screen.send(.edit(postId: postId))
+        AppRouter.shared.push(.community(.composeEdit(postId: postId)))
     }
 
     func routeToRepost(postId: String) {
         guard !postId.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
-        routerSubject.screen.send(.repost(postId: postId))
+        AppRouter.shared.push(.community(.composeRepost(postId: postId)))
     }
 }

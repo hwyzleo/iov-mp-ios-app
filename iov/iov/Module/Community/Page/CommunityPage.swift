@@ -109,10 +109,6 @@ struct CommunityPage: View {
                 pendingUnfollowUserId = nil
             }
         }
-        .modifier(CommunityRouter(
-            subjects: state.routerSubject,
-            intent: intent
-        ))
     }
 
     /// 发布键：需登录；未登录先登录、成功后自动续跑一次（CR-032 §40.7）

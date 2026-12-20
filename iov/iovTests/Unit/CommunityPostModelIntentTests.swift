@@ -15,23 +15,17 @@ final class CommunityPostModelIntentTests: XCTestCase {
     private var model: CommunityPostModel!
     private var service: FakeCommunityService!
     private var intent: CommunityPostIntent!
-    private var routes: [CommunityPostRouter.ScreenType] = []
-    private var routeCancellable: AnyCancellable?
 
     override func setUp() {
         super.setUp()
         model = CommunityPostModel()
         service = FakeCommunityService()
         intent = CommunityPostIntent(model: model, postId: "post-1", service: service)
-        routes = []
-        routeCancellable = model.routerSubject.screen.sink { [weak self] screen in
-            self?.routes.append(screen)
-        }
+        AppRouter.shared.popToRoot()
     }
 
     override func tearDown() {
-        routeCancellable?.cancel()
-        routeCancellable = nil
+        AppRouter.shared.popToRoot()
         intent = nil
         service = nil
         model = nil
@@ -223,7 +217,7 @@ final class CommunityPostModelIntentTests: XCTestCase {
 
     func testTapGroupRoutes() {
         intent.onTapGroup(groupId: "group-1")
-        XCTAssertEqual(routes, [.communityGroup(groupId: "group-1")])
+        XCTAssertEqual(AppRouter.shared.routeStack, [.community(.communityGroup(groupId: "group-1"))])
     }
 
     // MARK: - 详情作者关注 / 取关（CR-034）

@@ -9,7 +9,6 @@ import SwiftUI
 
 final class CommunityArticleModel: ObservableObject, CommunityArticleModelStateProtocol {
     @Published private(set) var contentState: CommunityArticleTypes.Model.ContentState = .loading
-    let routerSubject = CommunityArticleRouter.Subjects()
 }
 
 // MARK: - Action Protocol
@@ -44,9 +43,9 @@ extension CommunityArticleModel: CommunityArticleModelRouterProtocol {
     func routeToNative(_ destination: ExploreNativeDestination) {
         switch destination {
         case let .orderDetail(orderNo):
-            routerSubject.screen.send(.nativeOrderDetail(orderNo: orderNo))
+            AppRouter.shared.push(.marketing(.orderDetail(orderNo: orderNo)))
         case .marketingIndex:
-            routerSubject.screen.send(.nativeMarketingIndex)
+            AppRouter.shared.push(.marketing(.index))
         }
     }
 }

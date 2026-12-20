@@ -19,8 +19,6 @@ final class CommunitySearchModelIntentTests: XCTestCase {
     private var defaults: UserDefaults!
     private var suiteName: String!
     private var defaultsToClean: UserDefaults?
-    private var routes: [CommunitySearchRouter.ScreenType] = []
-    private var routeCancellable: AnyCancellable?
 
     override func setUp() {
         super.setUp()
@@ -30,18 +28,14 @@ final class CommunitySearchModelIntentTests: XCTestCase {
         defaultsToClean = defaults
         historyStore = ExploreSearchHistoryStore(defaults: defaults, storageKey: "history")
         intent = CommunitySearchIntent(model: model, service: service, historyStore: historyStore)
-        routes = []
-        routeCancellable = model.routerSubject.screen.sink { [weak self] screen in
-            self?.routes.append(screen)
-        }
+        AppRouter.shared.popToRoot()
     }
 
     override func tearDown() {
         if let suiteName = suiteName {
             defaultsToClean?.removePersistentDomain(forName: suiteName)
         }
-        routeCancellable?.cancel()
-        routeCancellable = nil
+        AppRouter.shared.popToRoot()
         intent = nil
         historyStore = nil
         service = nil
@@ -297,17 +291,17 @@ final class CommunitySearchModelIntentTests: XCTestCase {
         intent.onTapResult(target: .group(groupId: "g1"))
         intent.onTapResult(target: .activity(activityId: "a1"))
 
-        XCTAssertEqual(routes, [
-            .communityPost(postId: "p1"),
-            .communityGroup(groupId: "g1"),
-            .activity(activityId: "a1")
+        XCTAssertEqual(AppRouter.shared.routeStack, [
+            .community(.communityPost(postId: "p1")),
+            .community(.communityGroup(groupId: "g1")),
+            .community(.activity(activityId: "a1"))
         ])
     }
 
     func testOnTapInvalidTargetShowsPresentationError() {
         intent.onTapResult(target: .invalid)
 
-        XCTAssertTrue(routes.isEmpty)
+        XCTAssertTrue(AppRouter.shared.routeStack.isEmpty)
         XCTAssertEqual(model.presentationError, .invalidTarget)
     }
 

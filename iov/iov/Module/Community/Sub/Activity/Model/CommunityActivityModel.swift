@@ -25,8 +25,6 @@ final class CommunityActivityModel: ObservableObject, CommunityActivityModelStat
     @Published private(set) var deletingCommentIds: Set<String> = []
     @Published private(set) var presentationError: CommunityFailure?
 
-    let routerSubject = CommunityActivityRouter.Subjects()
-
     /// 点赞写入的服务端确认结果覆盖值（不在本地推算计数；下次互动计数刷新后清除）
     private var likedOverride: Bool?
     private var likeCountOverride: Int?

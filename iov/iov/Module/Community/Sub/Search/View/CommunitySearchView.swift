@@ -84,7 +84,6 @@ struct CommunitySearchView: View {
                 pendingUnfollowUserId = nil
             }
         }
-        .modifier(CommunitySearchRouter(subjects: state.routerSubject, intent: intent))
         .onAppear {
             intent.viewOnAppear()
         }

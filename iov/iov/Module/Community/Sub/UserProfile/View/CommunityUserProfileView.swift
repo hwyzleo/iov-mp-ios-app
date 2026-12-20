@@ -53,7 +53,6 @@ struct CommunityUserProfileView: View {
                 login.requireLogin { intent.unfollow() }
             }
         }
-        .modifier(CommunityUserProfileRouter(subjects: state.routerSubject, intent: intent))
     }
 
     // MARK: - 内容

@@ -162,9 +162,9 @@ final class CommunitySourceScanTests: XCTestCase {
         XCTAssertTrue(resolver.contains("case communityPost(postId:"))
         XCTAssertTrue(resolver.contains("case communityGroup(groupId:"))
 
-        let router = try source("iov/Module/Community/Router/CommunityRouter.swift")
-        XCTAssertTrue(router.contains("CommunityPostView.build(postId:"))
-        XCTAssertTrue(router.contains("CommunityGroupView.build(groupId:"))
+        let contentView = try source("iov/ContentView.swift")
+        XCTAssertTrue(contentView.contains("CommunityPostView.build(postId:"))
+        XCTAssertTrue(contentView.contains("CommunityGroupView.build(groupId:"))
     }
 
     // MARK: - 组件标题

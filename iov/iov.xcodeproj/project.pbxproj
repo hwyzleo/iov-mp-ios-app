@@ -43,6 +43,7 @@
 		C0340000000000000000E007 /* CommunityFollowSourceScanTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0340000000000000000D007 /* CommunityFollowSourceScanTests.swift */; };
 		C0350000000000000000E001 /* MockRemovalSourceScanTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0350000000000000000D001 /* MockRemovalSourceScanTests.swift */; };
 		C0350000000000000000E002 /* AppConfigTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0350000000000000000D002 /* AppConfigTests.swift */; };
+		A0A0000000000000000000E1 /* AppRouterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0A0000000000000000000D1 /* AppRouterTests.swift */; };
 		C0340000000000000000E008 /* CommunityFollowFlowIntegrationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0340000000000000000D008 /* CommunityFollowFlowIntegrationTests.swift */; };
 		C0340000000000000000B001 /* CommunityPostSummaryRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0340000000000000000A001 /* CommunityPostSummaryRow.swift */; };
 		C0340000000000000000B002 /* CommunityUserRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0340000000000000000A002 /* CommunityUserRow.swift */; };
@@ -51,7 +52,6 @@
 		C0340000000000000000B005 /* CommunityUserProfileIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0340000000000000000A005 /* CommunityUserProfileIntent.swift */; };
 		C0340000000000000000B006 /* CommunityUserProfileModelProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0340000000000000000A006 /* CommunityUserProfileModelProtocol.swift */; };
 		C0340000000000000000B007 /* CommunityUserProfileModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0340000000000000000A007 /* CommunityUserProfileModel.swift */; };
-		C0340000000000000000B008 /* CommunityUserProfileRouter.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0340000000000000000A008 /* CommunityUserProfileRouter.swift */; };
 		C0340000000000000000B009 /* CommunityUserProfileView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0340000000000000000A009 /* CommunityUserProfileView.swift */; };
 		C0340000000000000000B00A /* CommunityUserProfileView+Build.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0340000000000000000A00A /* CommunityUserProfileView+Build.swift */; };
 		C0340000000000000000B00B /* MyFollowingTypes.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0340000000000000000A00B /* MyFollowingTypes.swift */; };
@@ -82,7 +82,6 @@
 		C0310000000000000000B007 /* CommunitySearchIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0310000000000000000A007 /* CommunitySearchIntent.swift */; };
 		C0310000000000000000B008 /* CommunitySearchModelProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0310000000000000000A008 /* CommunitySearchModelProtocol.swift */; };
 		C0310000000000000000B009 /* CommunitySearchModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0310000000000000000A009 /* CommunitySearchModel.swift */; };
-		C0310000000000000000B010 /* CommunitySearchRouter.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0310000000000000000A010 /* CommunitySearchRouter.swift */; };
 		C0310000000000000000B011 /* CommunitySearchView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0310000000000000000A011 /* CommunitySearchView.swift */; };
 		C0310000000000000000B012 /* CommunitySearchView+Build.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0310000000000000000A012 /* CommunitySearchView+Build.swift */; };
 		C0320000000000000000B001 /* CommunityComposeViewState.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0320000000000000000A001 /* CommunityComposeViewState.swift */; };
@@ -93,7 +92,6 @@
 		C0320000000000000000B006 /* CommunityComposeIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0320000000000000000A006 /* CommunityComposeIntent.swift */; };
 		C0320000000000000000B007 /* CommunityComposeModelProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0320000000000000000A007 /* CommunityComposeModelProtocol.swift */; };
 		C0320000000000000000B008 /* CommunityComposeModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0320000000000000000A008 /* CommunityComposeModel.swift */; };
-		C0320000000000000000B009 /* CommunityComposeRouter.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0320000000000000000A009 /* CommunityComposeRouter.swift */; };
 		C0320000000000000000B010 /* CommunityComposeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0320000000000000000A010 /* CommunityComposeView.swift */; };
 		C0320000000000000000B011 /* CommunityComposeView+Build.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0320000000000000000A011 /* CommunityComposeView+Build.swift */; };
 		7E690971ED43AA567ED91EFA /* PushEndpointRegistration.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCFD3B7D59D146E280F2055C /* PushEndpointRegistration.swift */; };
@@ -262,7 +260,7 @@
 		BFA187912C832D75004D625D /* CommunityModelProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA187902C832D75004D625D /* CommunityModelProtocol.swift */; };
 		BFA187932C832DA3004D625D /* CommunityTypes.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA187922C832DA3004D625D /* CommunityTypes.swift */; };
 		BFA187952C840861004D625D /* CommunityModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA187942C840861004D625D /* CommunityModel.swift */; };
-		BFA187982C840888004D625D /* CommunityRouter.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA187972C840888004D625D /* CommunityRouter.swift */; };
+		BFA187982C840888004D625D /* CommunityRoute.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA187972C840888004D625D /* CommunityRoute.swift */; };
 		BFA1879B2C8408BF004D625D /* RouterProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA1879A2C8408BF004D625D /* RouterProtocol.swift */; };
 		BFA1879D2C8408D7004D625D /* RouterScreenProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA1879C2C8408D7004D625D /* RouterScreenProtocol.swift */; };
 		BFA187A02C84090B004D625D /* RouterNavigationViewModifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA1879F2C84090B004D625D /* RouterNavigationViewModifier.swift */; };
@@ -276,7 +274,6 @@
 		BFA187B32C840D85004D625D /* CommunityArticleModelProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA187B22C840D85004D625D /* CommunityArticleModelProtocol.swift */; };
 		BFA187B52C840D9C004D625D /* CommunityArticleTypes.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA187B42C840D9C004D625D /* CommunityArticleTypes.swift */; };
 		BFA187B72C840DB7004D625D /* CommunityArticleModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA187B62C840DB7004D625D /* CommunityArticleModel.swift */; };
-		BFA187BA2C840DDD004D625D /* CommunityArticleRouter.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA187B92C840DDD004D625D /* CommunityArticleRouter.swift */; };
 		BFA187E22C841102004D625D /* LoginPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA187E12C841102004D625D /* LoginPage.swift */; };
 		BFA187E52C841129004D625D /* LoginIntentProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA187E42C841129004D625D /* LoginIntentProtocol.swift */; };
 		BFA187E82C84114C004D625D /* LoginModelProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA187E72C84114C004D625D /* LoginModelProtocol.swift */; };
@@ -327,7 +324,6 @@
 		BFA1889F2C84208A004D625D /* CommunityCardModelProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA1889E2C84208A004D625D /* CommunityCardModelProtocol.swift */; };
 		BFA188A12C84209D004D625D /* CommunityCardTypes.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA188A02C84209D004D625D /* CommunityCardTypes.swift */; };
 		BFA188A32C8420B6004D625D /* CommunityCardModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA188A22C8420B6004D625D /* CommunityCardModel.swift */; };
-		BFA188A62C8420D9004D625D /* CommunityCardRouter.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA188A52C8420D9004D625D /* CommunityCardRouter.swift */; };
 		BFA188A82C8420FF004D625D /* CommunityArticleView+Build.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA188A72C8420FF004D625D /* CommunityArticleView+Build.swift */; };
 		BFA188AA2C842118004D625D /* CommunityArticleIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA188A92C842118004D625D /* CommunityArticleIntent.swift */; };
 		BFA188B02C842188004D625D /* CommunityCardView+Build.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA188AF2C842188004D625D /* CommunityCardView+Build.swift */; };
@@ -702,7 +698,6 @@
 		C0260000000000000000B013 /* CommunityPostModelProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0260000000000000000A013 /* CommunityPostModelProtocol.swift */; };
 		C0260000000000000000B014 /* CommunityPostModelRouterProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0260000000000000000A014 /* CommunityPostModelRouterProtocol.swift */; };
 		C0260000000000000000B015 /* CommunityPostModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0260000000000000000A015 /* CommunityPostModel.swift */; };
-		C0260000000000000000B016 /* CommunityPostRouter.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0260000000000000000A016 /* CommunityPostRouter.swift */; };
 		C0260000000000000000B017 /* CommunityPostView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0260000000000000000A017 /* CommunityPostView.swift */; };
 		C0260000000000000000B018 /* CommunityPostView+Build.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0260000000000000000A018 /* CommunityPostView+Build.swift */; };
 		C0260000000000000000B020 /* CommunityGroupTypes.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0260000000000000000A020 /* CommunityGroupTypes.swift */; };
@@ -710,7 +705,6 @@
 		C0260000000000000000B022 /* CommunityGroupIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0260000000000000000A022 /* CommunityGroupIntent.swift */; };
 		C0260000000000000000B023 /* CommunityGroupModelProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0260000000000000000A023 /* CommunityGroupModelProtocol.swift */; };
 		C0260000000000000000B024 /* CommunityGroupModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0260000000000000000A024 /* CommunityGroupModel.swift */; };
-		C0260000000000000000B025 /* CommunityGroupRouter.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0260000000000000000A025 /* CommunityGroupRouter.swift */; };
 		C0260000000000000000B026 /* CommunityGroupView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0260000000000000000A026 /* CommunityGroupView.swift */; };
 		C0260000000000000000B027 /* CommunityGroupView+Build.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0260000000000000000A027 /* CommunityGroupView+Build.swift */; };
 		C0260000000000000000E001 /* CommunityTestSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0260000000000000000D001 /* CommunityTestSupport.swift */; };
@@ -734,7 +728,6 @@
 		C0270000000000000000B004 /* CommunityActivityModelProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0270000000000000000A004 /* CommunityActivityModelProtocol.swift */; };
 		C0270000000000000000B005 /* CommunityActivityModelRouterProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0270000000000000000A005 /* CommunityActivityModelRouterProtocol.swift */; };
 		C0270000000000000000B006 /* CommunityActivityModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0270000000000000000A006 /* CommunityActivityModel.swift */; };
-		C0270000000000000000B007 /* CommunityActivityRouter.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0270000000000000000A007 /* CommunityActivityRouter.swift */; };
 		C0270000000000000000B008 /* CommunityActivityView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0270000000000000000A008 /* CommunityActivityView.swift */; };
 		C0270000000000000000B009 /* CommunityActivityView+Build.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0270000000000000000A009 /* CommunityActivityView+Build.swift */; };
 		C0270000000000000000E001 /* ActivityTestSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0270000000000000000D001 /* ActivityTestSupport.swift */; };
@@ -792,6 +785,7 @@
 		C0340000000000000000D007 /* CommunityFollowSourceScanTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CommunityFollowSourceScanTests.swift"; sourceTree = "<group>"; };
 		C0350000000000000000D001 /* MockRemovalSourceScanTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MockRemovalSourceScanTests.swift; sourceTree = "<group>"; };
 		C0350000000000000000D002 /* AppConfigTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppConfigTests.swift; sourceTree = "<group>"; };
+		A0A0000000000000000000D1 /* AppRouterTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppRouterTests.swift; sourceTree = "<group>"; };
 		C0340000000000000000D008 /* CommunityFollowFlowIntegrationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CommunityFollowFlowIntegrationTests.swift"; sourceTree = "<group>"; };
 		C0340000000000000000A001 /* CommunityPostSummaryRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CommunityPostSummaryRow.swift"; sourceTree = "<group>"; };
 		C0340000000000000000A002 /* CommunityUserRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CommunityUserRow.swift"; sourceTree = "<group>"; };
@@ -800,7 +794,6 @@
 		C0340000000000000000A005 /* CommunityUserProfileIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CommunityUserProfileIntent.swift"; sourceTree = "<group>"; };
 		C0340000000000000000A006 /* CommunityUserProfileModelProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CommunityUserProfileModelProtocol.swift"; sourceTree = "<group>"; };
 		C0340000000000000000A007 /* CommunityUserProfileModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CommunityUserProfileModel.swift"; sourceTree = "<group>"; };
-		C0340000000000000000A008 /* CommunityUserProfileRouter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CommunityUserProfileRouter.swift"; sourceTree = "<group>"; };
 		C0340000000000000000A009 /* CommunityUserProfileView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CommunityUserProfileView.swift"; sourceTree = "<group>"; };
 		C0340000000000000000A00A /* CommunityUserProfileView+Build.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CommunityUserProfileView+Build.swift"; sourceTree = "<group>"; };
 		C0340000000000000000A00B /* MyFollowingTypes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MyFollowingTypes.swift"; sourceTree = "<group>"; };
@@ -831,7 +824,6 @@
 		C0310000000000000000A007 /* CommunitySearchIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CommunitySearchIntent.swift"; sourceTree = "<group>"; };
 		C0310000000000000000A008 /* CommunitySearchModelProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CommunitySearchModelProtocol.swift"; sourceTree = "<group>"; };
 		C0310000000000000000A009 /* CommunitySearchModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CommunitySearchModel.swift"; sourceTree = "<group>"; };
-		C0310000000000000000A010 /* CommunitySearchRouter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CommunitySearchRouter.swift"; sourceTree = "<group>"; };
 		C0310000000000000000A011 /* CommunitySearchView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CommunitySearchView.swift"; sourceTree = "<group>"; };
 		C0310000000000000000A012 /* CommunitySearchView+Build.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CommunitySearchView+Build.swift"; sourceTree = "<group>"; };
 		C0320000000000000000A001 /* CommunityComposeViewState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CommunityComposeViewState.swift"; sourceTree = "<group>"; };
@@ -842,7 +834,6 @@
 		C0320000000000000000A006 /* CommunityComposeIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CommunityComposeIntent.swift"; sourceTree = "<group>"; };
 		C0320000000000000000A007 /* CommunityComposeModelProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CommunityComposeModelProtocol.swift"; sourceTree = "<group>"; };
 		C0320000000000000000A008 /* CommunityComposeModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CommunityComposeModel.swift"; sourceTree = "<group>"; };
-		C0320000000000000000A009 /* CommunityComposeRouter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CommunityComposeRouter.swift"; sourceTree = "<group>"; };
 		C0320000000000000000A010 /* CommunityComposeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CommunityComposeView.swift"; sourceTree = "<group>"; };
 		C0320000000000000000A011 /* CommunityComposeView+Build.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CommunityComposeView+Build.swift"; sourceTree = "<group>"; };
 		CCFD3B7D59D146E280F2055C /* PushEndpointRegistration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PushEndpointRegistration.swift; sourceTree = "<group>"; };
@@ -1009,7 +1000,7 @@
 		BFA187902C832D75004D625D /* CommunityModelProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommunityModelProtocol.swift; sourceTree = "<group>"; };
 		BFA187922C832DA3004D625D /* CommunityTypes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommunityTypes.swift; sourceTree = "<group>"; };
 		BFA187942C840861004D625D /* CommunityModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommunityModel.swift; sourceTree = "<group>"; };
-		BFA187972C840888004D625D /* CommunityRouter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommunityRouter.swift; sourceTree = "<group>"; };
+		BFA187972C840888004D625D /* CommunityRoute.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommunityRoute.swift; sourceTree = "<group>"; };
 		BFA1879A2C8408BF004D625D /* RouterProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RouterProtocol.swift; sourceTree = "<group>"; };
 		BFA1879C2C8408D7004D625D /* RouterScreenProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RouterScreenProtocol.swift; sourceTree = "<group>"; };
 		BFA1879F2C84090B004D625D /* RouterNavigationViewModifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RouterNavigationViewModifier.swift; sourceTree = "<group>"; };
@@ -1023,7 +1014,6 @@
 		BFA187B22C840D85004D625D /* CommunityArticleModelProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommunityArticleModelProtocol.swift; sourceTree = "<group>"; };
 		BFA187B42C840D9C004D625D /* CommunityArticleTypes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommunityArticleTypes.swift; sourceTree = "<group>"; };
 		BFA187B62C840DB7004D625D /* CommunityArticleModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommunityArticleModel.swift; sourceTree = "<group>"; };
-		BFA187B92C840DDD004D625D /* CommunityArticleRouter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommunityArticleRouter.swift; sourceTree = "<group>"; };
 		BFA187E12C841102004D625D /* LoginPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginPage.swift; sourceTree = "<group>"; };
 		BFA187E42C841129004D625D /* LoginIntentProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginIntentProtocol.swift; sourceTree = "<group>"; };
 		BFA187E72C84114C004D625D /* LoginModelProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginModelProtocol.swift; sourceTree = "<group>"; };
@@ -1074,7 +1064,6 @@
 		BFA1889E2C84208A004D625D /* CommunityCardModelProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommunityCardModelProtocol.swift; sourceTree = "<group>"; };
 		BFA188A02C84209D004D625D /* CommunityCardTypes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommunityCardTypes.swift; sourceTree = "<group>"; };
 		BFA188A22C8420B6004D625D /* CommunityCardModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommunityCardModel.swift; sourceTree = "<group>"; };
-		BFA188A52C8420D9004D625D /* CommunityCardRouter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommunityCardRouter.swift; sourceTree = "<group>"; };
 		BFA188A72C8420FF004D625D /* CommunityArticleView+Build.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CommunityArticleView+Build.swift"; sourceTree = "<group>"; };
 		BFA188A92C842118004D625D /* CommunityArticleIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommunityArticleIntent.swift; sourceTree = "<group>"; };
 		BFA188AF2C842188004D625D /* CommunityCardView+Build.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CommunityCardView+Build.swift"; sourceTree = "<group>"; };
@@ -1465,7 +1454,6 @@
 		C0260000000000000000A013 /* CommunityPostModelProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommunityPostModelProtocol.swift; sourceTree = "<group>"; };
 		C0260000000000000000A014 /* CommunityPostModelRouterProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommunityPostModelRouterProtocol.swift; sourceTree = "<group>"; };
 		C0260000000000000000A015 /* CommunityPostModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommunityPostModel.swift; sourceTree = "<group>"; };
-		C0260000000000000000A016 /* CommunityPostRouter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommunityPostRouter.swift; sourceTree = "<group>"; };
 		C0260000000000000000A017 /* CommunityPostView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommunityPostView.swift; sourceTree = "<group>"; };
 		C0260000000000000000A018 /* CommunityPostView+Build.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CommunityPostView+Build.swift"; sourceTree = "<group>"; };
 		C0260000000000000000A020 /* CommunityGroupTypes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommunityGroupTypes.swift; sourceTree = "<group>"; };
@@ -1473,7 +1461,6 @@
 		C0260000000000000000A022 /* CommunityGroupIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommunityGroupIntent.swift; sourceTree = "<group>"; };
 		C0260000000000000000A023 /* CommunityGroupModelProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommunityGroupModelProtocol.swift; sourceTree = "<group>"; };
 		C0260000000000000000A024 /* CommunityGroupModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommunityGroupModel.swift; sourceTree = "<group>"; };
-		C0260000000000000000A025 /* CommunityGroupRouter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommunityGroupRouter.swift; sourceTree = "<group>"; };
 		C0260000000000000000A026 /* CommunityGroupView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommunityGroupView.swift; sourceTree = "<group>"; };
 		C0260000000000000000A027 /* CommunityGroupView+Build.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CommunityGroupView+Build.swift"; sourceTree = "<group>"; };
 		C0260000000000000000D001 /* CommunityTestSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommunityTestSupport.swift; sourceTree = "<group>"; };
@@ -1493,7 +1480,6 @@
 		C0270000000000000000A004 /* CommunityActivityModelProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CommunityActivityModelProtocol.swift"; sourceTree = "<group>"; };
 		C0270000000000000000A005 /* CommunityActivityModelRouterProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CommunityActivityModelRouterProtocol.swift"; sourceTree = "<group>"; };
 		C0270000000000000000A006 /* CommunityActivityModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CommunityActivityModel.swift"; sourceTree = "<group>"; };
-		C0270000000000000000A007 /* CommunityActivityRouter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CommunityActivityRouter.swift"; sourceTree = "<group>"; };
 		C0270000000000000000A008 /* CommunityActivityView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CommunityActivityView.swift"; sourceTree = "<group>"; };
 		C0270000000000000000A009 /* CommunityActivityView+Build.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CommunityActivityView+Build.swift"; sourceTree = "<group>"; };
 		C0270000000000000000D001 /* ActivityTestSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ActivityTestSupport.swift"; sourceTree = "<group>"; };
@@ -1905,7 +1891,7 @@
 		BFA187962C840876004D625D /* Router */ = {
 			isa = PBXGroup;
 			children = (
-				BFA187972C840888004D625D /* CommunityRouter.swift */,
+				BFA187972C840888004D625D /* CommunityRoute.swift */,
 			);
 			path = Router;
 			sourceTree = "<group>";
@@ -1992,7 +1978,6 @@
 		BFA187B82C840DCB004D625D /* Router */ = {
 			isa = PBXGroup;
 			children = (
-				BFA187B92C840DDD004D625D /* CommunityArticleRouter.swift */,
 			);
 			path = Router;
 			sourceTree = "<group>";
@@ -2509,7 +2494,6 @@
 		BFA188A42C8420CA004D625D /* Router */ = {
 			isa = PBXGroup;
 			children = (
-				BFA188A52C8420D9004D625D /* CommunityCardRouter.swift */,
 			);
 			path = Router;
 			sourceTree = "<group>";
@@ -3698,6 +3682,7 @@
 				C0340000000000000000D007 /* CommunityFollowSourceScanTests.swift */,
 				C0350000000000000000D001 /* MockRemovalSourceScanTests.swift */,
 				C0350000000000000000D002 /* AppConfigTests.swift */,
+				A0A0000000000000000000D1 /* AppRouterTests.swift */,
 			);
 			path = Unit;
 			sourceTree = "<group>";
@@ -3918,7 +3903,6 @@
 		C0340000000000000000C004 /* Router */ = {
 			isa = PBXGroup;
 			children = (
-				C0340000000000000000A008 /* CommunityUserProfileRouter.swift */,
 			);
 			path = Router;
 			sourceTree = "<group>";
@@ -4070,7 +4054,6 @@
 		C0260000000000000000C004 /* Router */ = {
 			isa = PBXGroup;
 			children = (
-				C0260000000000000000A016 /* CommunityPostRouter.swift */,
 			);
 			path = Router;
 			sourceTree = "<group>";
@@ -4118,7 +4101,6 @@
 		C0260000000000000000C009 /* Router */ = {
 			isa = PBXGroup;
 			children = (
-				C0260000000000000000A025 /* CommunityGroupRouter.swift */,
 			);
 			path = Router;
 			sourceTree = "<group>";
@@ -4166,7 +4148,6 @@
 		C0270000000000000000C004 /* Router */ = {
 			isa = PBXGroup;
 			children = (
-				C0270000000000000000A007 /* CommunityActivityRouter.swift */,
 			);
 			path = Router;
 			sourceTree = "<group>";
@@ -4213,7 +4194,6 @@
 		C0310000000000000000C004 /* Router */ = {
 			isa = PBXGroup;
 			children = (
-				C0310000000000000000A010 /* CommunitySearchRouter.swift */,
 			);
 			path = Router;
 			sourceTree = "<group>";
@@ -4261,7 +4241,6 @@
 		C0320000000000000000C004 /* Router */ = {
 			isa = PBXGroup;
 			children = (
-				C0320000000000000000A009 /* CommunityComposeRouter.swift */,
 			);
 			path = Router;
 			sourceTree = "<group>";
@@ -4473,7 +4452,6 @@
 				C0310000000000000000B007 /* CommunitySearchIntent.swift in Sources */,
 				C0310000000000000000B008 /* CommunitySearchModelProtocol.swift in Sources */,
 				C0310000000000000000B009 /* CommunitySearchModel.swift in Sources */,
-				C0310000000000000000B010 /* CommunitySearchRouter.swift in Sources */,
 				C0310000000000000000B011 /* CommunitySearchView.swift in Sources */,
 				C0310000000000000000B012 /* CommunitySearchView+Build.swift in Sources */,
 				C0320000000000000000B001 /* CommunityComposeViewState.swift in Sources */,
@@ -4484,7 +4462,6 @@
 				C0320000000000000000B006 /* CommunityComposeIntent.swift in Sources */,
 				C0320000000000000000B007 /* CommunityComposeModelProtocol.swift in Sources */,
 				C0320000000000000000B008 /* CommunityComposeModel.swift in Sources */,
-				C0320000000000000000B009 /* CommunityComposeRouter.swift in Sources */,
 				C0320000000000000000B010 /* CommunityComposeView.swift in Sources */,
 				C0320000000000000000B011 /* CommunityComposeView+Build.swift in Sources */,
 				C0260000000000000000B001 /* CommunityPostBean.swift in Sources */,
@@ -4504,7 +4481,6 @@
 				C0260000000000000000B013 /* CommunityPostModelProtocol.swift in Sources */,
 				C0260000000000000000B014 /* CommunityPostModelRouterProtocol.swift in Sources */,
 				C0260000000000000000B015 /* CommunityPostModel.swift in Sources */,
-				C0260000000000000000B016 /* CommunityPostRouter.swift in Sources */,
 				C0260000000000000000B017 /* CommunityPostView.swift in Sources */,
 				C0260000000000000000B018 /* CommunityPostView+Build.swift in Sources */,
 				C0260000000000000000B020 /* CommunityGroupTypes.swift in Sources */,
@@ -4512,7 +4488,6 @@
 				C0260000000000000000B022 /* CommunityGroupIntent.swift in Sources */,
 				C0260000000000000000B023 /* CommunityGroupModelProtocol.swift in Sources */,
 				C0260000000000000000B024 /* CommunityGroupModel.swift in Sources */,
-				C0260000000000000000B025 /* CommunityGroupRouter.swift in Sources */,
 				C0260000000000000000B026 /* CommunityGroupView.swift in Sources */,
 				C0260000000000000000B027 /* CommunityGroupView+Build.swift in Sources */,
 				C0220000000000000000B001 /* MessageBean.swift in Sources */,
@@ -4661,7 +4636,7 @@
 				BFA188F52C842655004D625D /* MySettingProfileGenderView.swift in Sources */,
 				BFA187E52C841129004D625D /* LoginIntentProtocol.swift in Sources */,
 				BFA189D72C843253004D625D /* MyInviteTypes.swift in Sources */,
-				BFA187982C840888004D625D /* CommunityRouter.swift in Sources */,
+				BFA187982C840888004D625D /* CommunityRoute.swift in Sources */,
 				BFA189092C8427B5004D625D /* MySettingAccountChangeModelProtocol.swift in Sources */,
 				BFA189352C842A1A004D625D /* MySettingAccountBindingIntentProtocol.swift in Sources */,
 				BFA1887C2C841E57004D625D /* AvatarImage.swift in Sources */,
@@ -4788,7 +4763,6 @@
 				BF3CA3102CBB7F57006CD801 /* VehicleOrderDetailIntentProtocol.swift in Sources */,
 				BFA189672C842D09004D625D /* MySettingCommunityConventionView.swift in Sources */,
 				BFA1890D2C8427DD004D625D /* MySettingAccountChangeModel.swift in Sources */,
-				BFA188A62C8420D9004D625D /* CommunityCardRouter.swift in Sources */,
 				BFA18A6A2C843CB7004D625D /* MviActionProcessor.swift in Sources */,
 				BFA1878E2C832D27004D625D /* MviIntentProtocol.swift in Sources */,
 				BFA244242CDB8D5100AAAB6F /* SecurityManager.swift in Sources */,
@@ -4949,7 +4923,6 @@
 				BFADC2F22CB391C600834608 /* VehicleModelConfigIntentProtocol.swift in Sources */,
 				BF3CA32C2CC3F91D006CD801 /* VehicleOrderDetailPage_Order.swift in Sources */,
 				BFA189142C842834004D625D /* MySettingAccountChangeIntent.swift in Sources */,
-				BFA187BA2C840DDD004D625D /* CommunityArticleRouter.swift in Sources */,
 				BFD12FF02F738E5400BF26C4 /* LanguageSettingView.swift in Sources */,
 				BFA18A032C84344F004D625D /* ChargingPileModel.swift in Sources */,
 				BFA188BA2C842259004D625D /* CommunityPage_Article.swift in Sources */,
@@ -5007,7 +4980,6 @@
 				C0270000000000000000B004 /* CommunityActivityModelProtocol.swift in Sources */,
 				C0270000000000000000B005 /* CommunityActivityModelRouterProtocol.swift in Sources */,
 				C0270000000000000000B006 /* CommunityActivityModel.swift in Sources */,
-				C0270000000000000000B007 /* CommunityActivityRouter.swift in Sources */,
 				C0270000000000000000B008 /* CommunityActivityView.swift in Sources */,
 				C0270000000000000000B009 /* CommunityActivityView+Build.swift in Sources */,
 				C0340000000000000000B001 /* CommunityPostSummaryRow.swift in Sources */,
@@ -5017,7 +4989,6 @@
 				C0340000000000000000B005 /* CommunityUserProfileIntent.swift in Sources */,
 				C0340000000000000000B006 /* CommunityUserProfileModelProtocol.swift in Sources */,
 				C0340000000000000000B007 /* CommunityUserProfileModel.swift in Sources */,
-				C0340000000000000000B008 /* CommunityUserProfileRouter.swift in Sources */,
 				C0340000000000000000B009 /* CommunityUserProfileView.swift in Sources */,
 				C0340000000000000000B00A /* CommunityUserProfileView+Build.swift in Sources */,
 				C0340000000000000000B00B /* MyFollowingTypes.swift in Sources */,
@@ -5073,6 +5044,7 @@
 				C0340000000000000000E007 /* CommunityFollowSourceScanTests.swift in Sources */,
 				C0350000000000000000E001 /* MockRemovalSourceScanTests.swift in Sources */,
 				C0350000000000000000E002 /* AppConfigTests.swift in Sources */,
+				A0A0000000000000000000E1 /* AppRouterTests.swift in Sources */,
 				C0340000000000000000E008 /* CommunityFollowFlowIntegrationTests.swift in Sources */,
 				C0310000000000000000E008 /* ExploreSearchFlowIntegrationTests.swift in Sources */,
 				C0260000000000000000E001 /* CommunityTestSupport.swift in Sources */,

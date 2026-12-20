@@ -29,7 +29,6 @@ protocol CommunitySearchModelStateProtocol: AnyObject {
     var followingUserIds: Set<String> { get }
     /// 关注 / 取关失败提示（非阻塞，CR-034）
     var followError: CommunityFailure? { get }
-    var routerSubject: CommunitySearchRouter.Subjects { get }
 }
 
 // MARK: - Intent Action

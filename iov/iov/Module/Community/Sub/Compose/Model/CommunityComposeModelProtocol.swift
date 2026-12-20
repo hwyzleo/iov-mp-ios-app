@@ -32,7 +32,6 @@ protocol CommunityComposeModelStateProtocol: AnyObject {
     var isLoadingOriginalPost: Bool { get }
     /// 剩余可选图片张数
     var remainingImageSlots: Int { get }
-    var routerSubject: CommunityComposeRouter.Subjects { get }
 }
 
 // MARK: - Intent Action

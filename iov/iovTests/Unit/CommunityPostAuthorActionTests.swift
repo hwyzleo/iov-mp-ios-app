@@ -34,41 +34,29 @@ final class CommunityPostAuthorActionTests: XCTestCase {
     // MARK: - 详情页入口
 
     func testTapEditRoutesAndMarksRefresh() {
+        AppRouter.shared.popToRoot()
         let service = FakeCommunityService()
         service.detailResults = [.success(communityDetailState("post-1"))]
         let (intent, model) = makeSUT(service: service)
         intent.viewOnAppear()
         XCTAssertEqual(service.detailCalls.count, 1)
 
-        let expectation = expectation(description: "edit route")
-        var screen: CommunityPostRouter.ScreenType?
-        model.routerSubject.screen
-            .sink { screen = $0; expectation.fulfill() }
-            .store(in: &cancellables)
-
         intent.onTapEdit()
 
-        wait(for: [expectation], timeout: 2)
-        XCTAssertEqual(screen, .edit(postId: "post-1"))
+        XCTAssertEqual(AppRouter.shared.routeStack, [.community(.composeEdit(postId: "post-1"))])
         XCTAssertTrue(model.needsRefreshAfterCompose)
     }
 
     func testTapRepostRoutesAndMarksRefresh() {
+        AppRouter.shared.popToRoot()
         let service = FakeCommunityService()
         service.detailResults = [.success(communityDetailState("post-1"))]
         let (intent, model) = makeSUT(service: service)
         intent.viewOnAppear()
 
-        let expectation = expectation(description: "repost route")
-        var screen: CommunityPostRouter.ScreenType?
-        model.routerSubject.screen
-            .sink { screen = $0; expectation.fulfill() }
-            .store(in: &cancellables)
-
         intent.onTapRepost()
 
-        wait(for: [expectation], timeout: 2)
-        XCTAssertEqual(screen, .repost(postId: "post-1"))
+        XCTAssertEqual(AppRouter.shared.routeStack, [.community(.composeRepost(postId: "post-1"))])
         XCTAssertTrue(model.needsRefreshAfterCompose)
     }
 
@@ -136,20 +124,24 @@ final class CommunityPostAuthorActionTests: XCTestCase {
 
     // MARK: - 路由登记
 
-    func testPostRouterRegistersComposeScreens() throws {
-        let source = try String(contentsOfFile: sourcePath("iov/Module/Community/Sub/Post/Router/CommunityPostRouter.swift"),
-                                encoding: .utf8)
-        XCTAssertTrue(source.contains("case edit(postId: String)"))
-        XCTAssertTrue(source.contains("case repost(postId: String)"))
-        XCTAssertTrue(source.contains("CommunityComposeView.build(mode: .edit(postId: postId))"))
-        XCTAssertTrue(source.contains("CommunityComposeView.build(mode: .repost(postId: postId))"))
+    func testComposeRouteRegistersEditAndRepostScreens() throws {
+        let route = try String(contentsOfFile: sourcePath("iov/Module/Community/Router/CommunityRoute.swift"),
+                               encoding: .utf8)
+        XCTAssertTrue(route.contains("case composeEdit(postId: String)"))
+        XCTAssertTrue(route.contains("case composeRepost(postId: String)"))
+        let contentView = try String(contentsOfFile: sourcePath("iov/ContentView.swift"),
+                                     encoding: .utf8)
+        XCTAssertTrue(contentView.contains("CommunityComposeView.build(mode: .edit(postId: postId))"))
+        XCTAssertTrue(contentView.contains("CommunityComposeView.build(mode: .repost(postId: postId))"))
     }
 
-    func testCommunityRouterRegistersComposeScreen() throws {
-        let source = try String(contentsOfFile: sourcePath("iov/Module/Community/Router/CommunityRouter.swift"),
-                                encoding: .utf8)
-        XCTAssertTrue(source.contains("case compose"))
-        XCTAssertTrue(source.contains("CommunityComposeView.build(mode: .create)"))
+    func testCommunityRouteRegistersComposeScreen() throws {
+        let route = try String(contentsOfFile: sourcePath("iov/Module/Community/Router/CommunityRoute.swift"),
+                               encoding: .utf8)
+        XCTAssertTrue(route.contains("case compose"))
+        let contentView = try String(contentsOfFile: sourcePath("iov/ContentView.swift"),
+                                     encoding: .utf8)
+        XCTAssertTrue(contentView.contains("CommunityComposeView.build(mode: .create)"))
     }
 
     // MARK: - Helpers

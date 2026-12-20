@@ -93,7 +93,6 @@ struct CommunityPostView: View {
                   },
                   secondaryButton: .cancel(Text(L10n.cancel)))
         }
-        .modifier(CommunityPostRouter(subjects: state.routerSubject, intent: intent))
     }
 
     // MARK: - 内容

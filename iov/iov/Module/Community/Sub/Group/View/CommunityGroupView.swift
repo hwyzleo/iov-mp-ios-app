@@ -71,7 +71,6 @@ struct CommunityGroupView: View {
                 pendingUnfollowUserId = nil
             }
         }
-        .modifier(CommunityGroupRouter(subjects: state.routerSubject, intent: intent))
     }
 
     // MARK: - 动作

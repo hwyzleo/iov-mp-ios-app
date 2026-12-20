@@ -15,23 +15,17 @@ final class ExploreModelIntentTests: XCTestCase {
     private var model: CommunityModel!
     private var service: FakeExploreService!
     private var intent: CommunityIntent!
-    private var routes: [CommunityRouter.ScreenType] = []
-    private var routeCancellable: AnyCancellable?
 
     override func setUp() {
         super.setUp()
         model = CommunityModel()
         service = FakeExploreService()
         intent = CommunityIntent(model: model, service: service)
-        routes = []
-        routeCancellable = model.routerSubject.screen.sink { [weak self] screen in
-            self?.routes.append(screen)
-        }
+        AppRouter.shared.popToRoot()
     }
 
     override func tearDown() {
-        routeCancellable?.cancel()
-        routeCancellable = nil
+        AppRouter.shared.popToRoot()
         intent = nil
         service = nil
         model = nil
@@ -321,14 +315,14 @@ final class ExploreModelIntentTests: XCTestCase {
         loadInitialPage(etag: "e1")
 
         intent.onTapItem(target: .article(ArticleRevisionRef(articleId: "a1", revisionId: "r1")))
-        guard case let .article(articleId, revisionId) = routes.last else {
+        guard case let .community(.article(articleId, revisionId)) = AppRouter.shared.routeStack.last else {
             return XCTFail("expected article route")
         }
         XCTAssertEqual(articleId, "a1")
         XCTAssertEqual(revisionId, "r1")
 
         intent.onTapItem(target: .card(CardRevisionRef(cardId: "c1", revisionId: "cr1")))
-        guard case let .card(cardId, cardRevisionId) = routes.last else {
+        guard case let .community(.card(cardId: cardId, revisionId: cardRevisionId)) = AppRouter.shared.routeStack.last else {
             return XCTFail("expected card route")
         }
         XCTAssertEqual(cardId, "c1")
@@ -336,7 +330,7 @@ final class ExploreModelIntentTests: XCTestCase {
 
         let webURL = URL(string: "https://example.com/a")!
         intent.onTapItem(target: .h5(webURL))
-        guard case let .web(url) = routes.last else {
+        guard case let .community(.web(url)) = AppRouter.shared.routeStack.last else {
             return XCTFail("expected web route")
         }
         XCTAssertEqual(url, webURL)
@@ -347,11 +341,11 @@ final class ExploreModelIntentTests: XCTestCase {
 
         intent.onTapItem(target: .h5(URL(string: "http://example.com/a")!))
         XCTAssertEqual(model.presentationError, .target(.invalidTarget))
-        XCTAssertTrue(routes.isEmpty)
+        XCTAssertTrue(AppRouter.shared.routeStack.isEmpty)
 
         intent.onTapItem(target: .native(routeCode: "order.detail", params: ["orderNo": "O1"]))
         XCTAssertEqual(model.presentationError, .target(.invalidTarget))
-        XCTAssertTrue(routes.isEmpty)
+        XCTAssertTrue(AppRouter.shared.routeStack.isEmpty)
     }
 
     func testRegisteredNativeRouteRoutesThroughExistingCommand() {
@@ -363,19 +357,17 @@ final class ExploreModelIntentTests: XCTestCase {
             }
         ])
         let customModel = CommunityModel()
-        var customRoutes: [CommunityRouter.ScreenType] = []
-        let cancellable = customModel.routerSubject.screen.sink { customRoutes.append($0) }
+        AppRouter.shared.popToRoot()
         let customIntent = CommunityIntent(model: customModel,
                                            service: service,
                                            resolver: ExploreTargetResolver(nativeRegistry: registry))
 
         customIntent.onTapItem(target: .native(routeCode: "order.detail", params: ["orderNo": "O1"]))
 
-        guard case let .nativeOrderDetail(orderNo) = customRoutes.last else {
+        guard case let .marketing(.orderDetail(orderNo)) = AppRouter.shared.routeStack.last else {
             return XCTFail("expected native order detail route")
         }
         XCTAssertEqual(orderNo, "O1")
-        withExtendedLifetime(cancellable) {}
     }
 
     // MARK: - Helpers

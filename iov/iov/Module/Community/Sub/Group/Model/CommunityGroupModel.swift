@@ -14,8 +14,6 @@ final class CommunityGroupModel: ObservableObject, CommunityGroupModelStateProto
     @Published private(set) var isLoadingMore = false
     @Published private(set) var followingUserIds: Set<String> = []
     @Published private(set) var presentationError: CommunityFailure?
-
-    let routerSubject = CommunityGroupRouter.Subjects()
 }
 
 // MARK: - Action Protocol
@@ -110,12 +108,12 @@ extension CommunityGroupModel: CommunityGroupModelRouterProtocol {
     func closeScreen() {}
 
     func routeToCommunityPost(postId: String) {
-        routerSubject.screen.send(.communityPost(postId: postId))
+        AppRouter.shared.push(.community(.communityPost(postId: postId)))
     }
 
     func routeToUserProfile(userId: String) {
         let trimmed = userId.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return }
-        routerSubject.screen.send(.userProfile(userId: trimmed))
+        AppRouter.shared.push(.community(.userProfile(userId: trimmed)))
     }
 }

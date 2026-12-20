@@ -16,8 +16,6 @@ final class CommunityUserProfileModel: ObservableObject, CommunityUserProfileMod
     @Published private(set) var isLoadingMore: Bool = false
     @Published private(set) var isSubmittingFollow: Bool = false
     @Published private(set) var bannerError: CommunityFailure?
-
-    let routerSubject = CommunityUserProfileRouter.Subjects()
 }
 
 // MARK: - Action Protocol
@@ -117,12 +115,12 @@ extension CommunityUserProfileModel: CommunityUserProfileModelActionProtocol {
 extension CommunityUserProfileModel: CommunityUserProfileModelRouterProtocol {
 
     func closeScreen() {
-        routerSubject.close.send()
+        AppRouter.shared.pop()
     }
 
     func routeToPost(postId: String) {
         let trimmed = postId.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return }
-        routerSubject.screen.send(.communityPost(postId: trimmed))
+        AppRouter.shared.push(.community(.communityPost(postId: trimmed)))
     }
 }

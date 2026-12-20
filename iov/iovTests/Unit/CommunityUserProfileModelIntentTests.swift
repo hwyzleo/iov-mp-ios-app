@@ -16,8 +16,6 @@ final class CommunityUserProfileModelIntentTests: XCTestCase {
     private var service: FakeCommunityService!
     private var intent: CommunityUserProfileIntent!
     private var sessionExpiryCount = 0
-    private var routes: [CommunityUserProfileRouter.ScreenType] = []
-    private var routeCancellable: AnyCancellable?
 
     override func setUp() {
         super.setUp()
@@ -28,15 +26,11 @@ final class CommunityUserProfileModelIntentTests: XCTestCase {
                                             userId: "u-1",
                                             service: service,
                                             sessionExpiryHandler: { [unowned self] in self.sessionExpiryCount += 1 })
-        routes = []
-        routeCancellable = model.routerSubject.screen.sink { [weak self] screen in
-            self?.routes.append(screen)
-        }
+        AppRouter.shared.popToRoot()
     }
 
     override func tearDown() {
-        routeCancellable?.cancel()
-        routeCancellable = nil
+        AppRouter.shared.popToRoot()
         intent = nil
         service = nil
         model = nil
@@ -328,7 +322,7 @@ final class CommunityUserProfileModelIntentTests: XCTestCase {
         intent.onTapPost(" p1 ")
         intent.onTapPost("   ")
 
-        XCTAssertEqual(routes, [.communityPost(postId: "p1")])
+        XCTAssertEqual(AppRouter.shared.routeStack, [.community(.communityPost(postId: "p1"))])
     }
 
     func testDismissBannerClearsError() {

@@ -21,7 +21,6 @@ protocol CommunityUserProfileModelStateProtocol: AnyObject {
     /// 关注 / 取关在途（按钮置灰防重复）
     var isSubmittingFollow: Bool { get }
     var bannerError: CommunityFailure? { get }
-    var routerSubject: CommunityUserProfileRouter.Subjects { get }
 }
 
 // MARK: - Intent Action

@@ -329,36 +329,30 @@ final class CommunityComposeModelIntentTests: XCTestCase {
     }
 
     func testSuccessToastDismissClosesScreen() {
+        AppRouter.shared.popToRoot()
+        AppRouter.shared.push(.community(.compose))
         let service = FakeCommunityService()
         service.createPostResults = [.success(communityPostState("post-1"))]
         let (intent, model) = makeSUT(mode: .create, service: service)
         intent.updateText("正文")
         intent.submit()
 
-        let expectation = expectation(description: "close")
-        model.routerSubject.close
-            .sink { expectation.fulfill() }
-            .store(in: &cancellables)
-
         intent.onSuccessToastDismissed()
 
-        wait(for: [expectation], timeout: 2)
+        XCTAssertTrue(AppRouter.shared.routeStack.isEmpty)
         XCTAssertNil(model.toast)
     }
 
     func testCloseRoutesWithoutSubmitting() {
+        AppRouter.shared.popToRoot()
+        AppRouter.shared.push(.community(.compose))
         let service = FakeCommunityService()
         let (intent, model) = makeSUT(mode: .create, service: service)
         intent.updateText("正文")
 
-        let expectation = expectation(description: "close")
-        model.routerSubject.close
-            .sink { expectation.fulfill() }
-            .store(in: &cancellables)
-
         intent.close()
 
-        wait(for: [expectation], timeout: 2)
+        XCTAssertTrue(AppRouter.shared.routeStack.isEmpty)
         XCTAssertTrue(service.createPostCalls.isEmpty)
     }
 

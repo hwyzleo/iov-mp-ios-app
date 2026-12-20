@@ -50,16 +50,14 @@ final class ExploreDetailIntentTests: XCTestCase {
                                             revisionId: "r1",
                                             service: service,
                                             resolver: ExploreTargetResolver(nativeRegistry: registry))
-        var routes: [CommunityArticleRouter.ScreenType] = []
-        let cancellable = model.routerSubject.screen.sink { routes.append($0) }
+        AppRouter.shared.popToRoot()
 
         intent.viewOnAppear()
 
-        guard case let .nativeOrderDetail(orderNo) = routes.last else {
+        guard case let .marketing(.orderDetail(orderNo)) = AppRouter.shared.routeStack.last else {
             return XCTFail("expected native route")
         }
         XCTAssertEqual(orderNo, "UGC")
-        withExtendedLifetime(cancellable) {}
     }
 
     func testArticleViewReappearDoesNotReloadOrReRoute() {
@@ -78,15 +76,13 @@ final class ExploreDetailIntentTests: XCTestCase {
                                             revisionId: "r1",
                                             service: service,
                                             resolver: ExploreTargetResolver(nativeRegistry: registry))
-        var routes: [CommunityArticleRouter.ScreenType] = []
-        let cancellable = model.routerSubject.screen.sink { routes.append($0) }
+        AppRouter.shared.popToRoot()
 
         intent.viewOnAppear()
         intent.viewOnAppear()
 
         XCTAssertEqual(service.articleCalls.count, 1)
-        XCTAssertEqual(routes.count, 1)
-        withExtendedLifetime(cancellable) {}
+        XCTAssertEqual(AppRouter.shared.routeStack.count, 1)
     }
 
     func testUGCReferenceWithoutMappingShowsUnavailable() {
@@ -98,14 +94,12 @@ final class ExploreDetailIntentTests: XCTestCase {
                                             articleId: "a1",
                                             revisionId: "r1",
                                             service: service)
-        var routes: [CommunityArticleRouter.ScreenType] = []
-        let cancellable = model.routerSubject.screen.sink { routes.append($0) }
+        AppRouter.shared.popToRoot()
 
         intent.viewOnAppear()
 
         XCTAssertEqual(model.contentState, .unavailable)
-        XCTAssertTrue(routes.isEmpty)
-        withExtendedLifetime(cancellable) {}
+        XCTAssertTrue(AppRouter.shared.routeStack.isEmpty)
     }
 
     func testArticleUnavailableFailureAndMissingIdentifiersDoNotRequest() {
@@ -198,19 +192,17 @@ final class ExploreDetailIntentTests: XCTestCase {
                                           cardId: "c1",
                                           revisionId: "rev-c1",
                                           service: service)
-        var routes: [CommunityCardRouter.ScreenType] = []
-        let cancellable = model.routerSubject.screen.sink { routes.append($0) }
+        AppRouter.shared.popToRoot()
         intent.viewOnAppear()
 
         intent.onTapItem(target: .article(ArticleRevisionRef(articleId: "child-a",
                                                              revisionId: "child-r")))
 
-        guard case let .article(articleId, revisionId) = routes.last else {
+        guard case let .community(.article(articleId, revisionId)) = AppRouter.shared.routeStack.last else {
             return XCTFail("expected article route")
         }
         XCTAssertEqual(articleId, "child-a")
         XCTAssertEqual(revisionId, "child-r")
-        withExtendedLifetime(cancellable) {}
     }
 
     // MARK: - 卡片详情图集（CR-013）

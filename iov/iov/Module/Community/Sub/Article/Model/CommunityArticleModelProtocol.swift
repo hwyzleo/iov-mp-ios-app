@@ -11,7 +11,6 @@ import SwiftUI
 
 protocol CommunityArticleModelStateProtocol: AnyObject {
     var contentState: CommunityArticleTypes.Model.ContentState { get }
-    var routerSubject: CommunityArticleRouter.Subjects { get }
 }
 
 // MARK: - Intent Action

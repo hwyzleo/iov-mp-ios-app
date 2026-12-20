@@ -14,7 +14,6 @@ protocol CommunityCardModelStateProtocol: AnyObject {
     var card: ExploreCardDetailViewState? { get }
     var isLoadingMore: Bool { get }
     var presentationError: ExploreFailure? { get }
-    var routerSubject: CommunityCardRouter.Subjects { get }
 }
 
 // MARK: - Intent Action
