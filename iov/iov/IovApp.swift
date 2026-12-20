@@ -28,6 +28,12 @@ struct IovApp: App {
                     guard phase == .active else { return }
                     ServiceContainer.pushEndpointReporter.reportIfNeeded(.foreground)
                 }
+                .onOpenURL { url in
+                    // 深链：解析成功则 push 对应页面，失败静默忽略（不崩溃、不弹错）
+                    if case let .success(route) = AppDeepLinkRouter.production.resolve(url) {
+                        AppRouter.shared.push(route)
+                    }
+                }
         }
     }
 }

@@ -23,5 +23,16 @@
 	<string>$(TSP_BASE_URL)</string>
 	<key>JPushAppKey</key>
 	<string>$(JPUSH_APP_KEY)</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>com.openiov.iov</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>iovapp</string>
+			</array>
+		</dict>
+	</array>
 </dict>
 </plist>
