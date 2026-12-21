@@ -346,6 +346,7 @@ AppRouter.shared.popToRoot()
     // MARK: - deepLink
 
     func testDeepLinkOnlyOpensWhitelistedURLs() {
+        AppRouter.shared.popToRoot()
         var opened: [URL] = []
         let sut = makeMessageSUT(openURL: { opened.append($0) })
 
@@ -355,8 +356,17 @@ AppRouter.shared.popToRoot()
         XCTAssertTrue(opened.isEmpty)
 
         sut.intent.onOpenDeepLink("https://example.com/a")
+        XCTAssertEqual(opened.map(\.scheme), ["https"])
+
+        // iovapp:// 走统一深链路由，不再交系统打开
+        sut.intent.onOpenDeepLink("iovapp://my.message")
+        XCTAssertEqual(AppRouter.shared.routeStack, [.my(.message)])
+        XCTAssertEqual(opened.count, 1, "iovapp 深链不应交系统打开")
+
+        // 未登记的 iovapp routeCode 静默忽略（不 push、不交系统）
         sut.intent.onOpenDeepLink("iovapp://message/detail")
-        XCTAssertEqual(opened.map(\.scheme), ["https", "iovapp"])
+        XCTAssertEqual(AppRouter.shared.routeStack, [.my(.message)], "未登记 routeCode 不应 push")
+        XCTAssertEqual(opened.count, 1)
     }
 
     // MARK: - 会话失效

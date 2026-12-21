@@ -218,6 +218,14 @@ final class MyMessageIntent: MviIntentProtocol, MyMessageIntentProtocol {
     func onOpenDeepLink(_ raw: String?) {
         // 白名单外 / 空值静默不跳转，不崩溃
         guard let url = MessageDeepLinkResolver.resolve(raw) else { return }
+        if url.scheme?.lowercased() == AppDeepLinkRouter.scheme {
+            // iovapp:// 走统一深链路由（未登记 routeCode 静默忽略）
+            if case let .success(route) = AppDeepLinkRouter.production.resolve(url) {
+                AppRouter.shared.push(route)
+            }
+            return
+        }
+        // https:// 交系统打开
         openURL(url)
     }
 
