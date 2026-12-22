@@ -7,33 +7,36 @@
 
 import Foundation
 
-/// 商城真实服务实现：唯一网络出口为 `TspApi`，失败统一映射为 `MallFailure`。
+/// 商城真实服务实现：唯一网络出口为 `MallAPI`，失败统一映射为 `MallFailure`。
 ///
 /// 不提供 mock 实现：云中断言「无 mock 成功路径」由源码扫描用例守护。
 final class RealMallService: MallServiceProtocol {
 
-    private let api: TspApi.Type
+    private let api: MallAPI
 
-    init(api: TspApi.Type = TspApi.self) {
+    init(api: MallAPI = AppDependencies.shared.mallAPI) {
         self.api = api
     }
 
     // MARK: - 浏览
 
     func channels(completion: @escaping (Result<[MallChannel], MallFailure>) -> Void) {
-        api.mallChannels { result in
+Task { @MainActor in
+            let result = await api.mallChannels()
             Self.handle(result, completion: completion)
         }
     }
 
     func banners(completion: @escaping (Result<[MallBanner], MallFailure>) -> Void) {
-        api.mallBanners { result in
+Task { @MainActor in
+            let result = await api.mallBanners()
             Self.handle(result, completion: completion)
         }
     }
 
     func categories(completion: @escaping (Result<[MallCategory], MallFailure>) -> Void) {
-        api.mallCategories { result in
+Task { @MainActor in
+            let result = await api.mallCategories()
             Self.handle(result, completion: completion)
         }
     }
@@ -44,11 +47,12 @@ final class RealMallService: MallServiceProtocol {
                   page: Int,
                   size: Int,
                   completion: @escaping (Result<MallPageResult<MallProductSummary>, MallFailure>) -> Void) {
-        api.mallProducts(categoryCode: categoryCode,
+Task { @MainActor in
+            let result = await api.mallProducts(categoryCode: categoryCode,
                          keyword: keyword,
                          sort: sort,
                          page: max(page, 0),
-                         size: min(max(size, 1), MallPaging.maxPageSize)) { result in
+                         size: min(max(size, 1), MallPaging.maxPageSize))
             Self.handle(result, completion: completion)
         }
     }
@@ -56,26 +60,30 @@ final class RealMallService: MallServiceProtocol {
     func recommendProducts(page: Int,
                            size: Int,
                            completion: @escaping (Result<MallPageResult<MallRecommendSlot>, MallFailure>) -> Void) {
-        api.mallRecommendProducts(page: max(page, 0),
-                                  size: min(max(size, 1), MallPaging.maxPageSize)) { result in
+Task { @MainActor in
+            let result = await api.mallRecommendProducts(page: max(page, 0),
+                                  size: min(max(size, 1), MallPaging.maxPageSize))
             Self.handle(result, completion: completion)
         }
     }
 
     func topics(completion: @escaping (Result<[MallTopic], MallFailure>) -> Void) {
-        api.mallTopics { result in
+Task { @MainActor in
+            let result = await api.mallTopics()
             Self.handle(result, completion: completion)
         }
     }
 
     func topicDetail(topicId: String, completion: @escaping (Result<MallTopicDetail, MallFailure>) -> Void) {
-        api.mallTopicDetail(topicId: topicId) { result in
+Task { @MainActor in
+            let result = await api.mallTopicDetail(topicId: topicId)
             Self.handle(result, completion: completion)
         }
     }
 
     func productDetail(productId: String, completion: @escaping (Result<MallProductDetail, MallFailure>) -> Void) {
-        api.mallProductDetail(productId: productId) { result in
+Task { @MainActor in
+            let result = await api.mallProductDetail(productId: productId)
             Self.handle(result, completion: completion)
         }
     }
@@ -83,7 +91,8 @@ final class RealMallService: MallServiceProtocol {
     // MARK: - 购物车
 
     func cart(completion: @escaping (Result<MallCart, MallFailure>) -> Void) {
-        api.mallCart { result in
+Task { @MainActor in
+            let result = await api.mallCart()
             Self.handle(result, completion: completion)
         }
     }
@@ -91,7 +100,8 @@ final class RealMallService: MallServiceProtocol {
     func addToCart(productId: String,
                    quantity: Int,
                    completion: @escaping (Result<MallCart, MallFailure>) -> Void) {
-        api.mallAddCartItem(productId: productId, quantity: max(quantity, 1)) { result in
+Task { @MainActor in
+            let result = await api.mallAddCartItem(productId: productId, quantity: max(quantity, 1))
             Self.handle(result, completion: completion)
         }
     }
@@ -99,13 +109,15 @@ final class RealMallService: MallServiceProtocol {
     func updateCartQuantity(itemId: String,
                             quantity: Int,
                             completion: @escaping (Result<MallCart, MallFailure>) -> Void) {
-        api.mallUpdateCartQuantity(itemId: itemId, quantity: max(quantity, 1)) { result in
+Task { @MainActor in
+            let result = await api.mallUpdateCartQuantity(itemId: itemId, quantity: max(quantity, 1))
             Self.handle(result, completion: completion)
         }
     }
 
     func removeCartItem(itemId: String, completion: @escaping (Result<MallCart, MallFailure>) -> Void) {
-        api.mallRemoveCartItem(itemId: itemId) { result in
+Task { @MainActor in
+            let result = await api.mallRemoveCartItem(itemId: itemId)
             Self.handle(result, completion: completion)
         }
     }
@@ -113,14 +125,16 @@ final class RealMallService: MallServiceProtocol {
     // MARK: - 地址
 
     func addresses(completion: @escaping (Result<[MallAddress], MallFailure>) -> Void) {
-        api.mallAddresses { result in
+Task { @MainActor in
+            let result = await api.mallAddresses()
             Self.handle(result, completion: completion)
         }
     }
 
     func createAddress(_ request: MallAddressRequest,
                        completion: @escaping (Result<MallAddress, MallFailure>) -> Void) {
-        api.mallCreateAddress(request) { result in
+Task { @MainActor in
+            let result = await api.mallCreateAddress(request)
             Self.handle(result, completion: completion)
         }
     }
@@ -128,21 +142,24 @@ final class RealMallService: MallServiceProtocol {
     func updateAddress(addressId: String,
                        request: MallAddressRequest,
                        completion: @escaping (Result<MallAddress, MallFailure>) -> Void) {
-        api.mallUpdateAddress(addressId: addressId, request: request) { result in
+Task { @MainActor in
+            let result = await api.mallUpdateAddress(addressId: addressId, request: request)
             Self.handle(result, completion: completion)
         }
     }
 
     func deleteAddress(addressId: String,
                        completion: @escaping (Result<MallAddressDeleteResult, MallFailure>) -> Void) {
-        api.mallDeleteAddress(addressId: addressId) { result in
+Task { @MainActor in
+            let result = await api.mallDeleteAddress(addressId: addressId)
             Self.handle(result, completion: completion)
         }
     }
 
     func setDefaultAddress(addressId: String,
                            completion: @escaping (Result<MallAddress, MallFailure>) -> Void) {
-        api.mallSetDefaultAddress(addressId: addressId) { result in
+Task { @MainActor in
+            let result = await api.mallSetDefaultAddress(addressId: addressId)
             Self.handle(result, completion: completion)
         }
     }
@@ -152,19 +169,22 @@ final class RealMallService: MallServiceProtocol {
     func createOrder(itemIds: [String],
                      addressId: String?,
                      completion: @escaping (Result<MallOrder, MallFailure>) -> Void) {
-        api.mallCreateOrder(itemIds: itemIds, addressId: addressId) { result in
+Task { @MainActor in
+            let result = await api.mallCreateOrder(itemIds: itemIds, addressId: addressId)
             Self.handle(result, completion: completion)
         }
     }
 
     func payOrder(orderId: String, completion: @escaping (Result<MallOrder, MallFailure>) -> Void) {
-        api.mallPayOrder(orderId: orderId) { result in
+Task { @MainActor in
+            let result = await api.mallPayOrder(orderId: orderId)
             Self.handle(result, completion: completion)
         }
     }
 
     func cancelOrder(orderId: String, completion: @escaping (Result<MallOrder, MallFailure>) -> Void) {
-        api.mallCancelOrder(orderId: orderId) { result in
+Task { @MainActor in
+            let result = await api.mallCancelOrder(orderId: orderId)
             Self.handle(result, completion: completion)
         }
     }
@@ -172,14 +192,16 @@ final class RealMallService: MallServiceProtocol {
     func orders(page: Int,
                 size: Int,
                 completion: @escaping (Result<MallPageResult<MallOrder>, MallFailure>) -> Void) {
-        api.mallOrders(page: max(page, 0),
-                       size: min(max(size, 1), MallPaging.maxPageSize)) { result in
+Task { @MainActor in
+            let result = await api.mallOrders(page: max(page, 0),
+                       size: min(max(size, 1), MallPaging.maxPageSize))
             Self.handle(result, completion: completion)
         }
     }
 
     func orderDetail(orderId: String, completion: @escaping (Result<MallOrder, MallFailure>) -> Void) {
-        api.mallOrderDetail(orderId: orderId) { result in
+Task { @MainActor in
+            let result = await api.mallOrderDetail(orderId: orderId)
             Self.handle(result, completion: completion)
         }
     }

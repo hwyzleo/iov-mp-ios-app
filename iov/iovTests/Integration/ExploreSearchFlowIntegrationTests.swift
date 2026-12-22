@@ -20,7 +20,6 @@ final class ExploreSearchFlowIntegrationTests: XCTestCase {
         super.setUp()
         AuthEnvironment.shared.sessionRepository.clearSession()
         StubURLProtocol.reset()
-        TspManager.networkManagerProvider = { makeStubbedNetworkManager() }
         (defaults, suiteName) = makeTemporaryUserDefaults()
     }
 
@@ -28,7 +27,6 @@ final class ExploreSearchFlowIntegrationTests: XCTestCase {
         if let suiteName = suiteName {
             defaults.removePersistentDomain(forName: suiteName)
         }
-        TspManager.networkManagerProvider = { NetworkManager.shared }
         StubURLProtocol.reset()
         super.tearDown()
     }
@@ -59,7 +57,7 @@ final class ExploreSearchFlowIntegrationTests: XCTestCase {
 
         let model = CommunitySearchModel()
         let intent = CommunitySearchIntent(model: model,
-                                           service: RealExploreService(),
+                                           service: RealExploreService(api: makeStubbedDependencies().exploreAPI),
                                            historyStore: ExploreSearchHistoryStore(defaults: defaults,
                                                                                    storageKey: "history"))
         intent.viewOnAppear()
@@ -95,7 +93,7 @@ final class ExploreSearchFlowIntegrationTests: XCTestCase {
 
         let model = CommunitySearchModel()
         let intent = CommunitySearchIntent(model: model,
-                                           service: RealExploreService(),
+                                           service: RealExploreService(api: makeStubbedDependencies().exploreAPI),
                                            historyStore: ExploreSearchHistoryStore(defaults: defaults,
                                                                                    storageKey: "history"))
         intent.submit(keyword: "露营")
@@ -113,7 +111,7 @@ final class ExploreSearchFlowIntegrationTests: XCTestCase {
 
         let model = CommunitySearchModel()
         let intent = CommunitySearchIntent(model: model,
-                                           service: RealExploreService(),
+                                           service: RealExploreService(api: makeStubbedDependencies().exploreAPI),
                                            historyStore: ExploreSearchHistoryStore(defaults: defaults,
                                                                                    storageKey: "history"))
         intent.submit(keyword: "露营")
@@ -125,7 +123,7 @@ final class ExploreSearchFlowIntegrationTests: XCTestCase {
     func testResultTapRoutesToDetailScreens() {
         let model = CommunitySearchModel()
         let intent = CommunitySearchIntent(model: model,
-                                           service: RealExploreService(),
+                                           service: RealExploreService(api: makeStubbedDependencies().exploreAPI),
                                            historyStore: ExploreSearchHistoryStore(defaults: defaults,
                                                                                    storageKey: "history"))
         AppRouter.shared.popToRoot()

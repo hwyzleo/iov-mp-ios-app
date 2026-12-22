@@ -18,12 +18,10 @@ final class MessageContractTests: XCTestCase {
         super.setUp()
         AuthEnvironment.shared.sessionRepository.clearSession()
         StubURLProtocol.reset()
-        TspManager.networkManagerProvider = { makeStubbedNetworkManager() }
-        service = RealMessageService()
+        service = RealMessageService(api: makeStubbedDependencies().messageAPI)
     }
 
     override func tearDown() {
-        TspManager.networkManagerProvider = { NetworkManager.shared }
         StubURLProtocol.reset()
         service = nil
         super.tearDown()
@@ -32,9 +30,9 @@ final class MessageContractTests: XCTestCase {
     // MARK: - 基础路径 / 请求头
 
     func testBasePathMatchesMobileContract() {
-        XCTAssertEqual(TspApi.messageBasePath, "/api/mobile/message/v1")
-        XCTAssertEqual(TspApi.messageDefaultPageSize, 20)
-        XCTAssertEqual(TspApi.messageMaxPageSize, 50)
+        XCTAssertEqual(MessageAPI.messageBasePath, "/api/mobile/message/v1")
+        XCTAssertEqual(MessageAPI.messageDefaultPageSize, 20)
+        XCTAssertEqual(MessageAPI.messageMaxPageSize, 50)
     }
 
     func testCategoriesRequestCarriesCommonHeadersAndNoAccountHeader() {

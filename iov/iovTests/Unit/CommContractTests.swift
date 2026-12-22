@@ -19,12 +19,10 @@ final class CommContractTests: XCTestCase {
         super.setUp()
         AuthEnvironment.shared.sessionRepository.clearSession()
         StubURLProtocol.reset()
-        TspManager.networkManagerProvider = { makeStubbedNetworkManager() }
-        service = RealCommunityProfileService()
+        service = RealCommunityProfileService(api: makeStubbedDependencies().communityAPI)
     }
 
     override func tearDown() {
-        TspManager.networkManagerProvider = { NetworkManager.shared }
         StubURLProtocol.reset()
         service = nil
         super.tearDown()
@@ -33,7 +31,7 @@ final class CommContractTests: XCTestCase {
     // MARK: - 基础路径
 
     func testBasePathMatchesMobileContract() {
-        XCTAssertEqual(TspApi.commBasePath, "/api/mobile/comm/v1")
+        XCTAssertEqual(CommunityAPI.commBasePath, "/api/mobile/comm/v1")
     }
 
     func testProfileRequestCarriesCommonHeadersAndNoAccountHeader() {

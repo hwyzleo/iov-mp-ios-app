@@ -41,8 +41,8 @@ final class MallSourceScanTests: XCTestCase {
     }
 
     func testMallBasePathAndEndpointsStayOnMobileContract() {
-        guard let api = read(appSourceRoot.appendingPathComponent("Data/Http/TspApi.swift")) else {
-            return XCTFail("TspApi.swift not found")
+        guard let api = read(appSourceRoot.appendingPathComponent("Data/Http/API/MallAPI.swift")) else {
+            return XCTFail("MallAPI.swift not found")
         }
         XCTAssertTrue(api.contains("static let mallBasePath = \"/api/mobile/mall/v1\""))
         XCTAssertTrue(api.contains("/cart/items"))

@@ -36,7 +36,7 @@ final class CommunityFollowSourceScanTests: XCTestCase {
     // MARK: - 端点集中与无 mock
 
     func testFollowEndpointsLiveInTspApi() throws {
-        let api = try source("iov/Data/Http/TspApi.swift")
+        let api = try source("iov/Data/Http/API/CommunityAPI.swift")
 
         XCTAssertTrue(api.contains("commFollow(targetUserId:"))
         XCTAssertTrue(api.contains("commUnfollow(targetUserId:"))

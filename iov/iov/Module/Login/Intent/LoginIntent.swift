@@ -13,8 +13,16 @@ protocol LoginProfileRefreshing {
 }
 
 struct TspLoginProfileRefresher: LoginProfileRefreshing {
+
+    private let api: AccountProfileAPI
+
+    init(api: AccountProfileAPI = AppDependencies.shared.accountProfileAPI) {
+        self.api = api
+    }
+
     func refreshProfile(completion: @escaping (AccountInfo?) -> Void) {
-        TspApi.getAccountInfo { result in
+        Task { @MainActor in
+            let result = await api.getAccountInfo()
             switch result {
             case let .success(response):
                 if response.isSuccess, let account = response.data {

@@ -43,12 +43,13 @@ class VehicleIntent: MviIntentProtocol {
          loginGate: LoginGateProviding = AppLoginGate.shared,
          pendingQRTokenStore: PendingQRTokenStore = PendingQRTokenStore(),
          remoteCoordinator: RemoteOperationCoordinator = RemoteOperationCoordinator(),
-         bodyService: VehicleBodyServiceProtocol = ServiceContainer.vehicleBodyService) {
+         bodyService: VehicleBodyServiceProtocol = ServiceContainer.vehicleBodyService,
+         bindingService: VehicleBindingServiceProtocol = ServiceContainer.vehicleBindingService) {
         self.modelAction = model
         self.modelRouter = model
         self.loginGate = loginGate
         self.pendingQRTokenStore = pendingQRTokenStore
-        self.bindingCoordinator = VehicleBindingCoordinator(service: ServiceContainer.vehicleBindingService)
+        self.bindingCoordinator = VehicleBindingCoordinator(service: bindingService)
         self.remoteCoordinator = remoteCoordinator
         self.bodyService = bodyService
         if let output = model as? RemoteOperationCoordinatorOutput {

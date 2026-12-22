@@ -18,12 +18,10 @@ final class MallContractTests: XCTestCase {
         super.setUp()
         AuthEnvironment.shared.sessionRepository.clearSession()
         StubURLProtocol.reset()
-        TspManager.networkManagerProvider = { makeStubbedNetworkManager() }
-        service = RealMallService()
+        service = RealMallService(api: makeStubbedDependencies().mallAPI)
     }
 
     override func tearDown() {
-        TspManager.networkManagerProvider = { NetworkManager.shared }
         StubURLProtocol.reset()
         service = nil
         super.tearDown()
@@ -32,7 +30,7 @@ final class MallContractTests: XCTestCase {
     // MARK: - 基础路径
 
     func testBasePathMatchesMobileContract() {
-        XCTAssertEqual(TspApi.mallBasePath, "/api/mobile/mall/v1")
+        XCTAssertEqual(MallAPI.mallBasePath, "/api/mobile/mall/v1")
     }
 
     // MARK: - 浏览

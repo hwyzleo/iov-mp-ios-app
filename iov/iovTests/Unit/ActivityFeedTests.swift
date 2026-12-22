@@ -451,7 +451,7 @@ final class ActivityFeedTests: XCTestCase {
     }
 
     func testActivityFeedEndpointIsCentralisedInTspApi() throws {
-        let api = try source("iov/Data/Http/TspApi.swift")
+        let api = try source("iov/Data/Http/API/ExploreAPI.swift")
         XCTAssertTrue(api.contains("/api/mobile/explore/v1/activity-feed"))
 
         let intentSource = try source("iov/Module/Community/Intent/CommunityIntent.swift")

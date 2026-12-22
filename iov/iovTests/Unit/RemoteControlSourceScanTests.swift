@@ -56,7 +56,7 @@ final class RemoteControlSourceScanTests: XCTestCase {
     /// 路径契约唯一来源：必须与 IOV-TSP-DSN-CR-023 的 `/api/mobile/remote-operation/v1` 一致。
     /// 历史偏差：iOS 曾用 `/api/mobile/remote-control/v1`，SGW 无该前缀 → 404（2026-12-02 修正）。
     func testRemoteOperationBasePathMatchesTspContract() throws {
-        XCTAssertEqual(TspApi.remoteControlBasePath, "/api/mobile/remote-operation/v1")
+        XCTAssertEqual(RemoteControlAPI.remoteControlBasePath, "/api/mobile/remote-operation/v1")
         for file in try swiftFiles(under: "") {
             let text = codeOnly(try contents(file))
             XCTAssertFalse(text.contains("remote-control"),

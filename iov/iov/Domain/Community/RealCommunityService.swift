@@ -7,15 +7,14 @@
 
 import Foundation
 
-/// 社区域真实服务实现：唯一网络出口为 `TspApi`，失败统一映射为 `CommunityFailure`。
+/// 社区域真实服务实现：唯一网络出口为 `CommunityAPI`，失败统一映射为 `CommunityFailure`。
 ///
-/// 保留 HTTP 状态码（`requestGetWithMetadata` / `requestPostWithMetadata` /
-/// `requestDeleteWithMetadata`）：缺鉴权头是 HTTP 401，业务失败是 HTTP 200 + 业务码（104xxx）。
+/// 保留 HTTP 状态码（`sendWithMetadata`）：缺鉴权头是 HTTP 401，业务失败是 HTTP 200 + 业务码（104xxx）。
 final class RealCommunityService: CommunityServiceProtocol {
 
-    private let api: TspApi.Type
+    private let api: CommunityAPI
 
-    init(api: TspApi.Type = TspApi.self) {
+    init(api: CommunityAPI = AppDependencies.shared.communityAPI) {
         self.api = api
     }
 
@@ -27,7 +26,8 @@ final class RealCommunityService: CommunityServiceProtocol {
             completion(.failure(.invalidArgument))
             return
         }
-        api.commPostDetail(postId: postId) { result in
+        Task { @MainActor in
+            let result = await api.commPostDetail(postId: postId)
             switch result {
             case let .success(payload):
                 guard let failure = Self.envelopeFailure(payload.metadata.statusCode,
@@ -57,7 +57,8 @@ final class RealCommunityService: CommunityServiceProtocol {
             completion(.failure(.invalidArgument))
             return
         }
-        api.commCommentReplies(rootId: rootId, page: max(page, 0), size: max(size, 1)) { result in
+        Task { @MainActor in
+            let result = await api.commCommentReplies(rootId: rootId, page: max(page, 0), size: max(size, 1))
             switch result {
             case let .success(payload):
                 if let failure = Self.envelopeFailure(payload.metadata.statusCode,
@@ -94,7 +95,8 @@ final class RealCommunityService: CommunityServiceProtocol {
             return
         }
         let parent = parentId.flatMap { normalized($0) }
-        api.commCommentCreate(postId: postId, content: trimmed, parentId: parent) { result in
+        Task { @MainActor in
+            let result = await api.commCommentCreate(postId: postId, content: trimmed, parentId: parent)
             switch result {
             case let .success(payload):
                 if let failure = Self.envelopeFailure(payload.metadata.statusCode,
@@ -123,7 +125,8 @@ final class RealCommunityService: CommunityServiceProtocol {
             completion(.failure(.invalidArgument))
             return
         }
-        api.commCommentDelete(commentId: commentId) { result in
+        Task { @MainActor in
+            let result = await api.commCommentDelete(commentId: commentId)
             switch result {
             case let .success(payload):
                 if let failure = Self.envelopeFailure(payload.metadata.statusCode,
@@ -147,7 +150,8 @@ final class RealCommunityService: CommunityServiceProtocol {
             completion(.failure(.invalidArgument))
             return
         }
-        api.commGroupDetail(groupId: groupId) { result in
+        Task { @MainActor in
+            let result = await api.commGroupDetail(groupId: groupId)
             switch result {
             case let .success(payload):
                 if let failure = Self.envelopeFailure(payload.metadata.statusCode,
@@ -177,7 +181,8 @@ final class RealCommunityService: CommunityServiceProtocol {
             completion(.failure(.invalidArgument))
             return
         }
-        api.commGroupPosts(groupId: groupId, page: max(page, 0), size: max(size, 1)) { result in
+        Task { @MainActor in
+            let result = await api.commGroupPosts(groupId: groupId, page: max(page, 0), size: max(size, 1))
             switch result {
             case let .success(payload):
                 if let failure = Self.envelopeFailure(payload.metadata.statusCode,
@@ -208,7 +213,8 @@ final class RealCommunityService: CommunityServiceProtocol {
             completion(.failure(.invalidArgument))
             return
         }
-        api.commUserPosts(userId: userId, page: max(page, 0), size: max(size, 1)) { result in
+        Task { @MainActor in
+            let result = await api.commUserPosts(userId: userId, page: max(page, 0), size: max(size, 1))
             switch result {
             case let .success(payload):
                 if let failure = Self.envelopeFailure(payload.metadata.statusCode,
@@ -237,7 +243,8 @@ final class RealCommunityService: CommunityServiceProtocol {
             completion(.failure(.invalidArgument))
             return
         }
-        api.commFollow(targetUserId: target) { result in
+        Task { @MainActor in
+            let result = await api.commFollow(targetUserId: target)
             switch result {
             case let .success(payload):
                 if let failure = Self.envelopeFailure(payload.metadata.statusCode,
@@ -263,7 +270,8 @@ final class RealCommunityService: CommunityServiceProtocol {
             completion(.failure(.invalidArgument))
             return
         }
-        api.commUnfollow(targetUserId: target) { result in
+        Task { @MainActor in
+            let result = await api.commUnfollow(targetUserId: target)
             switch result {
             case let .success(payload):
                 if let failure = Self.envelopeFailure(payload.metadata.statusCode,
@@ -289,7 +297,8 @@ final class RealCommunityService: CommunityServiceProtocol {
             completion(.failure(.invalidArgument))
             return
         }
-        api.commProfile(userId: userId) { result in
+        Task { @MainActor in
+            let result = await api.commProfile(userId: userId)
             switch result {
             case let .success(payload):
                 if let failure = Self.envelopeFailure(payload.metadata.statusCode,
@@ -340,10 +349,14 @@ final class RealCommunityService: CommunityServiceProtocol {
             return
         }
         let handler: (@escaping (Result<TspManager.MetadataEnvelope<CommPageDTO<CommUserRefDTO>>, Error>) -> Void) -> Void = { [api] done in
-            if followers {
-                api.commFollowers(userId: userId, page: max(page, 0), size: max(size, 1), completion: done)
-            } else {
-                api.commFollowing(userId: userId, page: max(page, 0), size: max(size, 1), completion: done)
+            Task { @MainActor in
+                let result: Result<TspManager.MetadataEnvelope<CommPageDTO<CommUserRefDTO>>, Error>
+                if followers {
+                    result = await api.commFollowers(userId: userId, page: max(page, 0), size: max(size, 1))
+                } else {
+                    result = await api.commFollowing(userId: userId, page: max(page, 0), size: max(size, 1))
+                }
+                done(result)
             }
         }
         handler { result in
@@ -377,10 +390,11 @@ final class RealCommunityService: CommunityServiceProtocol {
             completion(.failure(.invalidArgument))
             return
         }
-        api.commCommentList(bizType: bizType,
+        Task { @MainActor in
+            let result = await api.commCommentList(bizType: bizType,
                             bizId: bizId,
                             page: max(page, 0),
-                            size: max(size, 1)) { result in
+                            size: max(size, 1))
             switch result {
             case let .success(payload):
                 if let failure = Self.envelopeFailure(payload.metadata.statusCode,
@@ -416,7 +430,8 @@ final class RealCommunityService: CommunityServiceProtocol {
             return
         }
         let parent = parentId.flatMap { normalized($0) }
-        api.commCommentCreate(bizType: bizType, bizId: bizId, content: trimmed, parentId: parent) { result in
+        Task { @MainActor in
+            let result = await api.commCommentCreate(bizType: bizType, bizId: bizId, content: trimmed, parentId: parent)
             switch result {
             case let .success(payload):
                 if let failure = Self.envelopeFailure(payload.metadata.statusCode,
@@ -444,7 +459,8 @@ final class RealCommunityService: CommunityServiceProtocol {
             completion(.failure(.invalidArgument))
             return
         }
-        api.commInteractionStat(bizType: bizType, bizId: bizId) { result in
+        Task { @MainActor in
+            let result = await api.commInteractionStat(bizType: bizType, bizId: bizId)
             switch result {
             case let .success(payload):
                 if let failure = Self.envelopeFailure(payload.metadata.statusCode,
@@ -471,7 +487,8 @@ final class RealCommunityService: CommunityServiceProtocol {
             completion(.failure(.invalidArgument))
             return
         }
-        api.commLike(targetType: targetType, targetId: targetId) { [weak self] result in
+        Task { @MainActor [weak self] in
+            let result = await api.commLike(targetType: targetType, targetId: targetId)
             self?.handleLikeResult(result, completion: completion)
         }
     }
@@ -483,7 +500,8 @@ final class RealCommunityService: CommunityServiceProtocol {
             completion(.failure(.invalidArgument))
             return
         }
-        api.commUnlike(targetType: targetType, targetId: targetId) { [weak self] result in
+        Task { @MainActor [weak self] in
+            let result = await api.commUnlike(targetType: targetType, targetId: targetId)
             self?.handleLikeResult(result, completion: completion)
         }
     }
@@ -498,7 +516,8 @@ final class RealCommunityService: CommunityServiceProtocol {
             completion(.failure(.invalidArgument))
             return
         }
-        api.commPostCreate(content: payload.content, images: payload.images) { result in
+        Task { @MainActor in
+            let result = await api.commPostCreate(content: payload.content, images: payload.images)
             Self.handlePostResult(result, completion: completion)
         }
     }
@@ -515,7 +534,8 @@ final class RealCommunityService: CommunityServiceProtocol {
             completion(.failure(.invalidArgument))
             return
         }
-        api.commPostUpdate(postId: postId, content: payload.content, images: payload.images) { result in
+        Task { @MainActor in
+            let result = await api.commPostUpdate(postId: postId, content: payload.content, images: payload.images)
             Self.handlePostResult(result, completion: completion)
         }
     }
@@ -526,7 +546,8 @@ final class RealCommunityService: CommunityServiceProtocol {
             completion(.failure(.invalidArgument))
             return
         }
-        api.commPostDelete(postId: postId) { result in
+        Task { @MainActor in
+            let result = await api.commPostDelete(postId: postId)
             switch result {
             case let .success(payload):
                 if let failure = Self.envelopeFailure(payload.metadata.statusCode,
@@ -555,7 +576,8 @@ final class RealCommunityService: CommunityServiceProtocol {
             completion(.failure(.invalidArgument))
             return
         }
-        api.commPostRepost(postId: postId, content: payload) { result in
+        Task { @MainActor in
+            let result = await api.commPostRepost(postId: postId, content: payload)
             Self.handlePostResult(result, completion: completion)
         }
     }
@@ -577,9 +599,10 @@ final class RealCommunityService: CommunityServiceProtocol {
             completion(.failure(.invalidArgument))
             return
         }
-        api.commImageUploadGenerate(originalFilename: filename,
+        Task { @MainActor in
+            let result = await api.commImageUploadGenerate(originalFilename: filename,
                                     contentType: type,
-                                    size: size) { result in
+                                    size: size)
             switch result {
             case let .success(payload):
                 if let failure = Self.envelopeFailure(payload.metadata.statusCode,
@@ -607,9 +630,10 @@ final class RealCommunityService: CommunityServiceProtocol {
             completion(.failure(.invalidArgument))
             return
         }
-        api.commImagePutBinary(url: task.uploadURL.absoluteString,
+        Task { @MainActor in
+            let result = await api.commImagePutBinary(url: task.uploadURL.absoluteString,
                                data: data,
-                               contentType: task.contentType) { result in
+                               contentType: task.contentType)
             switch result {
             case let .success(status):
                 if (200...299).contains(status) {
@@ -636,7 +660,8 @@ final class RealCommunityService: CommunityServiceProtocol {
             completion(.failure(.invalidArgument))
             return
         }
-        api.commImageUploadComplete(objectId: objectId) { result in
+        Task { @MainActor in
+            let result = await api.commImageUploadComplete(objectId: objectId)
             switch result {
             case let .success(payload):
                 if let failure = Self.envelopeFailure(payload.metadata.statusCode,

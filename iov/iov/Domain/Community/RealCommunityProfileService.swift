@@ -7,16 +7,16 @@
 
 import Foundation
 
-/// 社区统计真实服务实现：唯一网络出口为 `TspApi`，失败统一映射为 `CommProfileError`。
+/// 社区统计真实服务实现：唯一网络出口为 `CommunityAPI`，失败统一映射为 `CommProfileError`。
 ///
 /// 不提供 mock 实现：源码扫描用例守护「无 mock 成功路径」。
-/// 保留 HTTP 状态码（`requestGetWithMetadata`）：缺鉴权头是 HTTP 401，
+/// 保留 HTTP 状态码（`sendWithMetadata`）：缺鉴权头是 HTTP 401，
 /// 业务失败是 HTTP 200 + 业务码，只能靠状态码区分（IOS-APP-DSN-CR-023 §4）。
 final class RealCommunityProfileService: CommunityProfileServiceProtocol {
 
-    private let api: TspApi.Type
+    private let api: CommunityAPI
 
-    init(api: TspApi.Type = TspApi.self) {
+    init(api: CommunityAPI = AppDependencies.shared.communityAPI) {
         self.api = api
     }
 
@@ -27,7 +27,8 @@ final class RealCommunityProfileService: CommunityProfileServiceProtocol {
             completion(.failure(.invalidResponse))
             return
         }
-        api.commProfile(userId: trimmed) { result in
+        Task { @MainActor in
+            let result = await api.commProfile(userId: trimmed)
             switch result {
             case let .success(payload):
                 if payload.metadata.statusCode == 401 {

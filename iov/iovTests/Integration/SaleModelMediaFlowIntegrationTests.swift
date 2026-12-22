@@ -14,21 +14,19 @@ import Alamofire
 
 final class SaleModelMediaFlowIntegrationTests: XCTestCase {
 
-    private let service = RealMarketingService()
+    private let service = RealMarketingService(api: makeStubbedDependencies().orderAPI)
     private var requestedPaths: [String] = []
     private let pathLock = NSLock()
 
     override func setUp() {
         super.setUp()
         StubURLProtocol.reset()
-        TspManager.networkManagerProvider = { makeStubbedNetworkManager() }
         pathLock.lock()
         requestedPaths = []
         pathLock.unlock()
     }
 
     override func tearDown() {
-        TspManager.networkManagerProvider = { NetworkManager.shared }
         StubURLProtocol.reset()
         super.tearDown()
     }

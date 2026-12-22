@@ -18,12 +18,10 @@ final class ExploreSearchContractTests: XCTestCase {
         super.setUp()
         AuthEnvironment.shared.sessionRepository.clearSession()
         StubURLProtocol.reset()
-        TspManager.networkManagerProvider = { makeStubbedNetworkManager() }
-        service = RealExploreService()
+        service = RealExploreService(api: makeStubbedDependencies().exploreAPI)
     }
 
     override func tearDown() {
-        TspManager.networkManagerProvider = { NetworkManager.shared }
         StubURLProtocol.reset()
         service = nil
         super.tearDown()

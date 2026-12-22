@@ -27,8 +27,8 @@ protocol PointsServiceProtocol {
 
 /// 流水分页常量（与服务端 `points.page-size-default / max` 一致）
 enum PointsPaging {
-    static let defaultPageSize = TspApi.pointsDefaultPageSize
-    static let maxPageSize = TspApi.pointsMaxPageSize
+    static let defaultPageSize = PointsAPI.pointsDefaultPageSize
+    static let maxPageSize = PointsAPI.pointsMaxPageSize
 
     static func clampPageSize(_ size: Int) -> Int {
         min(max(size, 1), maxPageSize)

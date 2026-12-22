@@ -40,8 +40,8 @@ protocol MessageServiceProtocol {
 
 /// 分页常量（与服务端一致：默认 20、上限 50）
 enum MessagePaging {
-    static let defaultPageSize = TspApi.messageDefaultPageSize
-    static let maxPageSize = TspApi.messageMaxPageSize
+    static let defaultPageSize = MessageAPI.messageDefaultPageSize
+    static let maxPageSize = MessageAPI.messageMaxPageSize
 
     static func clamp(_ size: Int) -> Int {
         min(max(size, 1), maxPageSize)

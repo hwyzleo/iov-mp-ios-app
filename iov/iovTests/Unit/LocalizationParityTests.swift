@@ -162,7 +162,7 @@ final class LocalizationParityTests: XCTestCase {
         XCTAssertFalse(content.contains("没有“按账号 + VIN 查询关系”"),
                        "Protocol 注释仍称无关系查询接口（已由 CR-018 提供）")
         XCTAssertTrue(content.contains("/api/mobile/activation/v1/binding"),
-                      "注释必须与 TspApi 实现路径一致")
+                      "注释必须与 VehicleBindingAPI 实现路径一致")
     }
 
     private func swiftSourceFiles() throws -> [URL] {

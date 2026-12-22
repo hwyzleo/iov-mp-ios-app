@@ -11,7 +11,6 @@ PODS:
   - Realm/Headers (10.53.0)
   - RealmSwift (10.53.0):
     - Realm (= 10.53.0)
-  - RxSwift (6.7.1)
   - SwiftyJSON (5.0.2)
 
 DEPENDENCIES:
@@ -21,7 +20,6 @@ DEPENDENCIES:
   - Kingfisher
   - MBProgressHUD
   - RealmSwift
-  - RxSwift
   - SwiftyJSON
 
 SPEC REPOS:
@@ -34,7 +32,6 @@ SPEC REPOS:
     - MBProgressHUD
     - Realm
     - RealmSwift
-    - RxSwift
     - SwiftyJSON
 
 SPEC CHECKSUMS:
@@ -46,9 +43,8 @@ SPEC CHECKSUMS:
   MBProgressHUD: 3ee5efcc380f6a79a7cc9b363dd669c5e1ae7406
   Realm: e3d9f52df62d7479cf921e5d70294da4fdd2081f
   RealmSwift: 03b060aea36701f8f4bef9fd1d4f4788ae867505
-  RxSwift: b9a93a26031785159e11abd40d1a55bcb8057e52
   SwiftyJSON: f5b1bf1cd8dd53cd25887ac0eabcfd92301c6a5a
 
-PODFILE CHECKSUM: 134d5cb051cf82c4e8038b1db98aacf5dd126fdb
+PODFILE CHECKSUM: bafd5ae13310dc36be280052f2998973b20d2fe3
 
 COCOAPODS: 1.16.2

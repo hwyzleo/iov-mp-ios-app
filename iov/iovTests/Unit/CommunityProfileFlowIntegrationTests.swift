@@ -36,7 +36,6 @@ final class CommunityProfileFlowIntegrationTests: XCTestCase {
         super.setUp()
         AuthEnvironment.shared.sessionRepository.clearSession()
         StubURLProtocol.reset()
-        TspManager.networkManagerProvider = { makeStubbedNetworkManager() }
         previousLoginState = AppGlobalState.shared.isLogin
         prepareUser()
     }
@@ -44,7 +43,6 @@ final class CommunityProfileFlowIntegrationTests: XCTestCase {
     override func tearDown() {
         restoreUser()
         AppGlobalState.shared.isLogin = previousLoginState
-        TspManager.networkManagerProvider = { NetworkManager.shared }
         StubURLProtocol.reset()
         super.tearDown()
     }
@@ -61,7 +59,7 @@ final class CommunityProfileFlowIntegrationTests: XCTestCase {
         }
         let scheduler = MviTestScheduler()
 
-        let result = runLoader(CommunityProfileLoader())
+        let result = runLoader(makeLoader())
 
         XCTAssertNotNil(try? result.get())
         XCTAssertEqual(StubURLProtocol.requests.first?.url?.path, "/api/mobile/comm/v1/user/user-1/profile")
@@ -86,7 +84,7 @@ final class CommunityProfileFlowIntegrationTests: XCTestCase {
             .json(commEnvelope(code: "104002", message: "未登录"), status: 401)
         }
 
-        let result = runLoader(CommunityProfileLoader())
+        let result = runLoader(makeLoader())
 
         XCTAssertEqual(result.failureValue, .unauthorized)
         assertFallbackStatsUnchanged()
@@ -97,7 +95,7 @@ final class CommunityProfileFlowIntegrationTests: XCTestCase {
             .json(commEnvelope(code: "104003", message: "用户不存在"))
         }
 
-        let result = runLoader(CommunityProfileLoader())
+        let result = runLoader(makeLoader())
 
         XCTAssertEqual(result.failureValue, .unknown)
         assertFallbackStatsUnchanged()
@@ -110,7 +108,7 @@ final class CommunityProfileFlowIntegrationTests: XCTestCase {
                                          headers: ["Content-Type": "text/html"])
         }
 
-        let result = runLoader(CommunityProfileLoader())
+        let result = runLoader(makeLoader())
 
         XCTAssertEqual(result.failureValue, .invalidResponse)
         assertFallbackStatsUnchanged()
@@ -119,7 +117,7 @@ final class CommunityProfileFlowIntegrationTests: XCTestCase {
     func testSuccessWithoutDataKeepsFallbackValues() {
         StubURLProtocol.handler = { _ in .json(commEnvelope()) }
 
-        let result = runLoader(CommunityProfileLoader())
+        let result = runLoader(makeLoader())
 
         XCTAssertEqual(result.failureValue, .invalidResponse)
         assertFallbackStatsUnchanged()
@@ -136,7 +134,7 @@ final class CommunityProfileFlowIntegrationTests: XCTestCase {
         }
         AppGlobalState.shared.isLogin = true
         let model = MyModel()
-        let intent = MyIntent(model: model, communityProfileLoader: CommunityProfileLoader())
+        let intent = MyIntent(model: model, communityProfileLoader: makeLoader())
 
         intent.viewOnAppear()
 
@@ -166,7 +164,7 @@ final class CommunityProfileFlowIntegrationTests: XCTestCase {
         }
         AppGlobalState.shared.isLogin = true
         let model = MyModel()
-        let intent = MyIntent(model: model, communityProfileLoader: CommunityProfileLoader())
+        let intent = MyIntent(model: model, communityProfileLoader: makeLoader())
 
         intent.viewOnAppear()
         let expectation = expectation(description: "request finished")
@@ -180,6 +178,10 @@ final class CommunityProfileFlowIntegrationTests: XCTestCase {
     }
 
     // MARK: - 工具
+
+    private func makeLoader() -> CommunityProfileLoader {
+        return CommunityProfileLoader(service: RealCommunityProfileService(api: makeStubbedDependencies().communityAPI))
+    }
 
     private var revisionBeforeStart: Int = 0
 

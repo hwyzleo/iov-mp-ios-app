@@ -8,7 +8,6 @@
 import Combine
 import SwiftyJSON
 import RealmSwift
-import RxSwift
 
 @objcMembers
 class UserManager: Object {
@@ -82,23 +81,23 @@ class UserManager: Object {
     }
 
     /// 修改昵称（内部方法）
-    private class func updateNickname(nickname: String) -> Observable<UserManager> {
+    private class func updateNickname(nickname: String) {
         let realm = RealmManager.user.realm
         do {
-            var userResult: UserManager?
+            var changed = false
             try realm.write {
                 if let user = realm.objects(UserManager.self).first, !user.isInvalidated {
                     user.nickname = nickname
-                    userResult = user
+                    changed = true
                 }
             }
-            if let result = userResult {
+            if changed {
                 UserProfileStore.shared.notifyChanged()
-                return Observable.just(result)
+            } else {
+                SafeLog.log("修改昵称失败: 用户不存在")
             }
-            return .error(IovError(message: "用户不存在"))
         } catch {
-            return .error(error)
+            SafeLog.log("修改昵称失败:", error.localizedDescription)
         }
     }
     
@@ -107,11 +106,10 @@ class UserManager: Object {
     /// CIAM 登录响应（`LoginResultResponse`）只含凭证与用户标识，不含昵称/头像/社交统计，
     /// 因此**响应缺省的字段不得覆盖本地已有资料**，否则登录瞬间会清空昵称与头像
     /// （缺陷：登录回到“我的”页后资料空白，切 Tab 才恢复）。
-    @discardableResult
-    class func updateProfile(response: LoginResponse) -> Observable<UserManager> {
+    class func updateProfile(response: LoginResponse) {
         let realm = RealmManager.user.realm
         do {
-            var userResult: UserManager?
+            var changed = false
             try realm.write {
                 let user: UserManager
                 if let existing = realm.objects(UserManager.self).first, !existing.isInvalidated {
@@ -126,16 +124,14 @@ class UserManager: Object {
                 user.refreshToken = ""
                 user.tokenExpiresAt = nil
                 mergeProfile(response: response, into: user)
-                userResult = user
+                changed = true
             }
-            if let result = userResult {
+            if changed {
                 UserProfileStore.shared.notifyChanged()
-                return Observable.just(result)
             }
         } catch {
-            return Observable.error(error)
+            SafeLog.log("更新登录用户资料失败:", error.localizedDescription)
         }
-        return Observable.error(IovError(message: "登录失败"))
     }
 
     /// 合并登录响应中的资料字段到本地资料
@@ -202,8 +198,8 @@ class UserManager: Object {
     }
 
     /// 修改昵称
-    class func modifyNickname(nickname: String) -> Observable<UserManager> {
-        return updateNickname(nickname: nickname)
+    class func modifyNickname(nickname: String) {
+        updateNickname(nickname: nickname)
     }
 
     /// 修改头像（Realm 资料缓存；权威来源为 CIAM profile.avatarUrl）
@@ -246,14 +242,12 @@ class UserManager: Object {
     }
 
     /// 退出登录
-    @discardableResult
-    class func logout() -> Observable<Void> {
-        return clear()
+    class func logout() {
+        clear()
     }
     
     /// 清除用户信息
-    @discardableResult
-    private class func clear() -> Observable<Void> {
+    private class func clear() {
         let realm = RealmManager.user.realm
         do {
             try realm.write {
@@ -262,9 +256,8 @@ class UserManager: Object {
             }
             UserProfileStore.shared.notifyChanged()
             VehicleManager.shared.clear()
-            return Observable.just(())
         } catch {
-            return Observable.error(error)
+            SafeLog.log("清除用户信息失败:", error.localizedDescription)
         }
     }
     

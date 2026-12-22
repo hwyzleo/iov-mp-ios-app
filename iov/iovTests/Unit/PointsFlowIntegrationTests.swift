@@ -16,11 +16,9 @@ final class PointsFlowIntegrationTests: XCTestCase {
         super.setUp()
         AuthEnvironment.shared.sessionRepository.clearSession()
         StubURLProtocol.reset()
-        TspManager.networkManagerProvider = { makeStubbedNetworkManager() }
     }
 
     override func tearDown() {
-        TspManager.networkManagerProvider = { NetworkManager.shared }
         StubURLProtocol.reset()
         super.tearDown()
     }
@@ -37,7 +35,7 @@ final class PointsFlowIntegrationTests: XCTestCase {
         let expiry = PointsSessionExpirySpy()
         let model = MyPointsModel()
         let intent = MyPointsIntent(model: model,
-                                    service: RealPointsService(),
+                                    service: RealPointsService(api: makeStubbedDependencies().pointsAPI),
                                     sessionExpiryHandler: { expiry.handle() })
 
         intent.viewOnAppear()
@@ -57,7 +55,7 @@ final class PointsFlowIntegrationTests: XCTestCase {
         let expiry = PointsSessionExpirySpy()
         let model = MyPointsModel()
         let intent = MyPointsIntent(model: model,
-                                    service: RealPointsService(),
+                                    service: RealPointsService(api: makeStubbedDependencies().pointsAPI),
                                     sessionExpiryHandler: { expiry.handle() })
 
         intent.viewOnAppear()
@@ -74,7 +72,7 @@ final class PointsFlowIntegrationTests: XCTestCase {
         let expiry = PointsSessionExpirySpy()
         let model = MyPointsModel()
         let intent = MyPointsIntent(model: model,
-                                    service: RealPointsService(),
+                                    service: RealPointsService(api: makeStubbedDependencies().pointsAPI),
                                     sessionExpiryHandler: { expiry.handle() })
 
         intent.viewOnAppear()
@@ -89,7 +87,7 @@ final class PointsFlowIntegrationTests: XCTestCase {
         }
         let model = MyPointsModel()
         let intent = MyPointsIntent(model: model,
-                                    service: RealPointsService(),
+                                    service: RealPointsService(api: makeStubbedDependencies().pointsAPI),
                                     sessionExpiryHandler: {})
 
         intent.viewOnAppear()
@@ -124,7 +122,7 @@ final class PointsFlowIntegrationTests: XCTestCase {
         let expiry = PointsSessionExpirySpy()
         let model = MyPointsLedgerModel()
         let intent = MyPointsLedgerIntent(model: model,
-                                          service: RealPointsService(),
+                                          service: RealPointsService(api: makeStubbedDependencies().pointsAPI),
                                           sessionExpiryHandler: { expiry.handle() })
 
         intent.viewOnAppear()
@@ -162,7 +160,7 @@ final class PointsFlowIntegrationTests: XCTestCase {
 
         let model = MyPointsLedgerModel()
         let intent = MyPointsLedgerIntent(model: model,
-                                          service: RealPointsService(),
+                                          service: RealPointsService(api: makeStubbedDependencies().pointsAPI),
                                           sessionExpiryHandler: {})
 
         intent.viewOnAppear()
@@ -183,7 +181,7 @@ final class PointsFlowIntegrationTests: XCTestCase {
         let expiry = PointsSessionExpirySpy()
         let model = MyPointsLedgerModel()
         let intent = MyPointsLedgerIntent(model: model,
-                                          service: RealPointsService(),
+                                          service: RealPointsService(api: makeStubbedDependencies().pointsAPI),
                                           sessionExpiryHandler: { expiry.handle() })
 
         intent.viewOnAppear()

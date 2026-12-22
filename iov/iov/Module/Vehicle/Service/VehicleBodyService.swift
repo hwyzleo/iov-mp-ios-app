@@ -45,15 +45,19 @@ final class RealVehicleBodyService: VehicleBodyServiceProtocol {
     private let cache: VehicleBodyCache
 
     init(cache: VehicleBodyCache = .shared,
-         fetch: @escaping Fetch = { locator, completion in
-             guard let request = locator.request else {
-                 completion(.failure(VehicleBodyServiceError.unresolvableLocator))
-                 return
-             }
-             TspApi.resolveVehicleBody(request.parameters, completion: completion)
-         }) {
+         api: VehicleBodyAPI = AppDependencies.shared.vehicleBodyAPI,
+         fetch: Fetch? = nil) {
         self.cache = cache
-        self.fetch = fetch
+        self.fetch = fetch ?? { locator, completion in
+            guard let request = locator.request else {
+                completion(.failure(VehicleBodyServiceError.unresolvableLocator))
+                return
+            }
+            Task { @MainActor in
+                let result = await api.resolveVehicleBody(request.parameters)
+                completion(result)
+            }
+        }
     }
 
     func cachedBodyImage(for vehicleId: String,

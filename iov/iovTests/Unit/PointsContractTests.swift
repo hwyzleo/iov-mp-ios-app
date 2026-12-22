@@ -18,12 +18,10 @@ final class PointsContractTests: XCTestCase {
         super.setUp()
         AuthEnvironment.shared.sessionRepository.clearSession()
         StubURLProtocol.reset()
-        TspManager.networkManagerProvider = { makeStubbedNetworkManager() }
-        service = RealPointsService()
+        service = RealPointsService(api: makeStubbedDependencies().pointsAPI)
     }
 
     override func tearDown() {
-        TspManager.networkManagerProvider = { NetworkManager.shared }
         StubURLProtocol.reset()
         service = nil
         super.tearDown()
@@ -32,9 +30,9 @@ final class PointsContractTests: XCTestCase {
     // MARK: - 基础路径 / 请求头
 
     func testBasePathAndPagingConstantsMatchServer() {
-        XCTAssertEqual(TspApi.pointsBasePath, "/api/mobile/points/v1")
-        XCTAssertEqual(TspApi.pointsDefaultPageSize, 10)
-        XCTAssertEqual(TspApi.pointsMaxPageSize, 50)
+        XCTAssertEqual(PointsAPI.pointsBasePath, "/api/mobile/points/v1")
+        XCTAssertEqual(PointsAPI.pointsDefaultPageSize, 10)
+        XCTAssertEqual(PointsAPI.pointsMaxPageSize, 50)
     }
 
     func testAccountRequestCarriesCommonHeadersAndNoAccountHeader() {

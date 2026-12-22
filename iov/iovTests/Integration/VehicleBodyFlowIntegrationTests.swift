@@ -25,13 +25,11 @@ final class VehicleBodyFlowIntegrationTests: XCTestCase {
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
 
         StubURLProtocol.reset()
-        TspManager.networkManagerProvider = { makeStubbedNetworkManager() }
         try? AuthEnvironment.shared.sessionRepository.saveSession(makeSession())
         AppGlobalState.shared.refreshLoginStatus()
     }
 
     override func tearDownWithError() throws {
-        TspManager.networkManagerProvider = { NetworkManager.shared }
         StubURLProtocol.reset()
         AuthEnvironment.shared.sessionRepository.clearSession()
         if let directory, FileManager.default.fileExists(atPath: directory.path) {
@@ -41,7 +39,8 @@ final class VehicleBodyFlowIntegrationTests: XCTestCase {
     }
 
     private func makeService() -> RealVehicleBodyService {
-        return RealVehicleBodyService(cache: VehicleBodyCache(directory: directory))
+        return RealVehicleBodyService(cache: VehicleBodyCache(directory: directory),
+                                      api: makeStubbedDependencies().vehicleBodyAPI)
     }
 
     private func resolve(_ service: RealVehicleBodyService) -> BodyImageResult {

@@ -129,7 +129,7 @@ struct VehicleBodyResolveRequest: Equatable {
         self.optionCodes = optionCodes
     }
 
-    /// 发送给 `TspApi.resolveVehicleBody` 的字典（nil 维度不出现）
+    /// 发送给 `VehicleBodyAPI.resolveVehicleBody` 的字典（nil 维度不出现）
     var parameters: [String: Any] {
         var body: [String: Any] = [:]
         if let configurationCode { body["configurationCode"] = configurationCode }

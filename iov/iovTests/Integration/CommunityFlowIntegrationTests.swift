@@ -16,11 +16,9 @@ final class CommunityFlowIntegrationTests: XCTestCase {
         super.setUp()
         AuthEnvironment.shared.sessionRepository.clearSession()
         StubURLProtocol.reset()
-        TspManager.networkManagerProvider = { makeStubbedNetworkManager() }
     }
 
     override func tearDown() {
-        TspManager.networkManagerProvider = { NetworkManager.shared }
         StubURLProtocol.reset()
         super.tearDown()
     }
@@ -54,7 +52,7 @@ final class CommunityFlowIntegrationTests: XCTestCase {
         }
 
         let model = CommunityPostModel()
-        let intent = CommunityPostIntent(model: model, postId: "post-1", service: RealCommunityService())
+        let intent = CommunityPostIntent(model: model, postId: "post-1", service: RealCommunityService(api: makeStubbedDependencies().communityAPI))
         intent.viewOnAppear()
 
         XCTAssertTrue(waitUntil { model.detail != nil })
@@ -118,7 +116,7 @@ final class CommunityFlowIntegrationTests: XCTestCase {
         }
 
         let model = CommunityModel()
-        let intent = CommunityIntent(model: model, service: RealExploreService())
+        let intent = CommunityIntent(model: model, service: RealExploreService(api: makeStubbedDependencies().exploreAPI))
         intent.viewOnAppear()
 
         XCTAssertTrue(waitUntil { model.page != nil })
@@ -177,7 +175,7 @@ final class CommunityFlowIntegrationTests: XCTestCase {
         }
 
         let model = CommunityGroupModel()
-        let intent = CommunityGroupIntent(model: model, groupId: "group-1", service: RealCommunityService())
+        let intent = CommunityGroupIntent(model: model, groupId: "group-1", service: RealCommunityService(api: makeStubbedDependencies().communityAPI))
         intent.viewOnAppear()
 
         XCTAssertTrue(waitUntil { model.posts != nil })

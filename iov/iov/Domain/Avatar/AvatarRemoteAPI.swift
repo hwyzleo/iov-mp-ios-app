@@ -77,7 +77,7 @@ protocol AvatarRemoteAPI {
 
 // MARK: - 生产实现
 
-/// 生产实现：复用现有请求头与 token 刷新语义（`TspManager.ensureTokenValid`）
+/// 生产实现：复用现有请求头与 token 刷新语义（`APIClient.ensureTokenValid`）
 final class AvatarRemoteAPIClient: AvatarRemoteAPI {
 
     static let shared = AvatarRemoteAPIClient()
@@ -93,7 +93,10 @@ final class AvatarRemoteAPIClient: AvatarRemoteAPI {
         baseURL: @escaping () -> String = { AppConfig.baseURL },
         headers: @escaping () -> HTTPHeaders = { tspHeaders },
         ensureSession: @escaping (@escaping (Result<Void, Error>) -> Void) -> Void = { completion in
-            TspManager.ensureTokenValid(completion: completion)
+            Task { @MainActor in
+                let result = await AppDependencies.shared.apiClient.ensureTokenValid()
+                completion(result)
+            }
         },
         now: @escaping () -> Date = Date.init
     ) {
@@ -242,15 +245,25 @@ final class AvatarRemoteAPIClient: AvatarRemoteAPI {
     }
 }
 
-// MARK: - TspApi 适配
+// MARK: - AccountProfileAPI 适配
 
-/// 生产远程实现：经 `TspApi` 统一入口调用，便于与其他接口保持一致
+/// 生产远程实现：经 `AccountProfileAPI` 统一入口调用，便于与其他接口保持一致
 struct TspAvatarRemoteAPI: AvatarRemoteAPI {
+
+    private let api: AccountProfileAPI
+
+    init(api: AccountProfileAPI = AppDependencies.shared.accountProfileAPI) {
+        self.api = api
+    }
+
     func requestTicket(
         _ request: AvatarUploadRequest,
         completion: @escaping (Result<AvatarUploadTicket, AvatarUploadError>) -> Void
     ) {
-        TspApi.requestAvatarUpload(request: request, completion: completion)
+        Task { @MainActor in
+            let result = await api.requestAvatarUpload(request: request)
+            completion(result)
+        }
     }
 
     func uploadBinary(
@@ -259,13 +272,19 @@ struct TspAvatarRemoteAPI: AvatarRemoteAPI {
         contentType: String,
         completion: @escaping (Result<Void, AvatarUploadError>) -> Void
     ) {
-        TspApi.putAvatarBinary(url: url, data: data, contentType: contentType, completion: completion)
+        Task { @MainActor in
+            let result = await api.putAvatarBinary(url: url, data: data, contentType: contentType)
+            completion(result)
+        }
     }
 
     func completeUpload(
         uploadId: String,
         completion: @escaping (Result<AvatarResult, AvatarUploadError>) -> Void
     ) {
-        TspApi.completeAvatarUpload(uploadId: uploadId, completion: completion)
+        Task { @MainActor in
+            let result = await api.completeAvatarUpload(uploadId: uploadId)
+            completion(result)
+        }
     }
 }

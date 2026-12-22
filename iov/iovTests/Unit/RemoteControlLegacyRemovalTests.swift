@@ -38,7 +38,7 @@ final class RemoteControlLegacyRemovalTests: XCTestCase {
     // MARK: - 旧端点删除
 
     func testLegacyRemoteControlEndpointsAreRemoved() throws {
-        let tspApi = codeOnly(try source("Data/Http/TspApi.swift"))
+        let tspApi = codeOnly(try source("Data/Http/API/RemoteControlAPI.swift"))
         for legacy in ["/lockVehicle", "/unlockVehicle", "/setWindow", "/setTrunk",
                        "/mp/rvc", "func findVehicle(", "func getCmdState(", "func lockVehicle("] {
             XCTAssertFalse(tspApi.contains(legacy), "旧同步车控端点/方法必须删除：\(legacy)")
@@ -79,7 +79,7 @@ final class RemoteControlLegacyRemovalTests: XCTestCase {
     }
 
     func testFindVehicleMockBranchReversalIsGone() throws {
-        let tspApi = codeOnly(try source("Data/Http/TspApi.swift"))
+        let tspApi = codeOnly(try source("Data/Http/API/RemoteControlAPI.swift"))
         // 旧实现把真实请求放在 isMock == true 分支（分支反转），随方法删除一并消失
         XCTAssertFalse(tspApi.contains("if(AppGlobalState.shared.isMock) {"),
                        "寻车/指令状态的 isMock 分支反转不得保留")

@@ -100,15 +100,26 @@ final class MockRemovalSourceScanTests: XCTestCase {
                        "Community/Sub/Subject 模块必须删除")
     }
 
-    // MARK: - TspApi 无 mock 分支
+    // MARK: - 网络层无 mock 分支（IOS-APP-DSN-CR-036：TspApi → APIClient + 12 个分域客户端）
 
     func testTspApiHasNoMockBranchOrLegacyBaseUrl() throws {
-        let api = try String(contentsOf: Self.appSourceRoot.appendingPathComponent("Data/Http/TspApi.swift"), encoding: .utf8)
-        XCTAssertFalse(api.contains("isMock"), "TspApi 不得出现 isMock 分支")
-        XCTAssertFalse(api.contains("Mock API["), "TspApi 不得保留 mock 响应日志")
-        XCTAssertFalse(api.contains("AppGlobalState.shared.tspUrl"), "TspApi 不得再读 AppGlobalState.tspUrl")
-        let occurrences = api.components(separatedBy: "AppConfig.baseURL").count - 1
-        XCTAssertEqual(occurrences, 3, "TspApi 发送验证码 / 登录 / 刷新 Token 三处统一走 AppConfig.baseURL")
+        let apiClient = try String(contentsOf: Self.appSourceRoot.appendingPathComponent("Data/Http/APIClient.swift"), encoding: .utf8)
+        XCTAssertFalse(apiClient.contains("isMock"), "APIClient 不得出现 isMock 分支")
+        XCTAssertFalse(apiClient.contains("Mock API["), "APIClient 不得保留 mock 响应日志")
+        XCTAssertFalse(apiClient.contains("AppGlobalState.shared.tspUrl"), "APIClient 不得再读 AppGlobalState.tspUrl")
+        XCTAssertEqual(apiClient.components(separatedBy: "AppConfig.baseURL").count - 1, 1,
+                       "APIClient 唯一 baseURL 入口统一走 AppConfig.baseURL")
+        let deps = try String(contentsOf: Self.appSourceRoot.appendingPathComponent("Data/Http/AppDependencies.swift"), encoding: .utf8)
+        XCTAssertEqual(deps.components(separatedBy: "AppConfig.baseURL").count - 1, 1,
+                       "组合根装配 APIClient 时统一读 AppConfig.baseURL")
+        let apiDirectory = Self.appSourceRoot.appendingPathComponent("Data/Http/API")
+        let apiFiles = (try? FileManager.default.contentsOfDirectory(at: apiDirectory, includingPropertiesForKeys: nil)) ?? []
+        XCTAssertEqual(apiFiles.filter { $0.pathExtension == "swift" }.count, 12, "分域 API 客户端必须为 12 个")
+        for url in apiFiles where url.pathExtension == "swift" {
+            let content = try String(contentsOf: url, encoding: .utf8)
+            XCTAssertFalse(content.contains("AppConfig.baseURL"), "\(url.lastPathComponent) 不得自行拼接 baseURL")
+            XCTAssertFalse(content.contains("isMock"), "\(url.lastPathComponent) 不得出现 isMock 分支")
+        }
     }
 
     // MARK: - 配置外置
@@ -120,8 +131,8 @@ final class MockRemovalSourceScanTests: XCTestCase {
             XCTAssertFalse(content.contains("AppGlobalState.tspUrl"), "\(path) 仍在引用 AppGlobalState.tspUrl")
         }
         let tspManager = try String(contentsOf: Self.appSourceRoot.appendingPathComponent("Data/Http/TspManager.swift"), encoding: .utf8)
-        XCTAssertEqual(tspManager.components(separatedBy: "AppConfig.baseURL").count - 1, 9,
-                       "TspManager 9 处请求统一走 AppConfig.baseURL")
+        XCTAssertEqual(tspManager.components(separatedBy: "AppConfig.baseURL").count - 1, 0,
+                       "TspManager 仅保留解码/日期工具，不再发起请求（请求统一收口 APIClient）")
         let avatar = try String(contentsOf: Self.appSourceRoot.appendingPathComponent("Domain/Avatar/AvatarRemoteAPI.swift"), encoding: .utf8)
         XCTAssertTrue(avatar.contains("AppConfig.baseURL"), "AvatarRemoteAPI baseURL 闭包改读 AppConfig.baseURL")
     }

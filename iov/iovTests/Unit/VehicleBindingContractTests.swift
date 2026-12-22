@@ -278,17 +278,15 @@ final class VehicleBindingRequestContractTests: XCTestCase {
         super.setUp()
         StubURLProtocol.reset()
         StubURLProtocol.handler = { _ in .json(Self.envelope(data: ["sessionId": "S-1"])) }
-        TspManager.networkManagerProvider = { makeStubbedNetworkManager() }
     }
 
     override func tearDown() {
-        TspManager.networkManagerProvider = { NetworkManager.shared }
         StubURLProtocol.reset()
         super.tearDown()
     }
 
     func testScanRequestConstruction() {
-        let service = RealVehicleBindingService()
+        let service = RealVehicleBindingService(api: makeStubbedDependencies().vehicleBindingAPI)
         let expectation = expectation(description: "scan")
         service.scanActivationSession(qrToken: "qr-token-1") { _ in expectation.fulfill() }
         wait(for: [expectation], timeout: 5)
@@ -300,7 +298,7 @@ final class VehicleBindingRequestContractTests: XCTestCase {
     }
 
     func testConfirmRequestConstruction() {
-        let service = RealVehicleBindingService()
+        let service = RealVehicleBindingService(api: makeStubbedDependencies().vehicleBindingAPI)
         let expectation = expectation(description: "confirm")
         service.confirmVehicleBinding(sessionId: "S-1", idempotencyKey: "KEY-1") { _ in expectation.fulfill() }
         wait(for: [expectation], timeout: 5)
@@ -314,7 +312,7 @@ final class VehicleBindingRequestContractTests: XCTestCase {
     }
 
     func testCancelRequestConstructionEncodesSessionId() {
-        let service = RealVehicleBindingService()
+        let service = RealVehicleBindingService(api: makeStubbedDependencies().vehicleBindingAPI)
         let expectation = expectation(description: "cancel")
         service.cancelActivationSession(sessionId: "S 1/2") { _ in expectation.fulfill() }
         wait(for: [expectation], timeout: 5)
@@ -328,7 +326,7 @@ final class VehicleBindingRequestContractTests: XCTestCase {
     }
 
     func testOperationQueryRequestConstruction() {
-        let service = RealVehicleBindingService()
+        let service = RealVehicleBindingService(api: makeStubbedDependencies().vehicleBindingAPI)
         let expectation = expectation(description: "operation")
         service.queryBindingOperation(operationId: "OP 1/2") { _ in expectation.fulfill() }
         wait(for: [expectation], timeout: 5)
@@ -340,7 +338,7 @@ final class VehicleBindingRequestContractTests: XCTestCase {
     }
 
     func testRelationQueryRequestConstruction() {
-        let service = RealVehicleBindingService()
+        let service = RealVehicleBindingService(api: makeStubbedDependencies().vehicleBindingAPI)
         let expectation = expectation(description: "relation")
         var state: VehicleRelationshipState?
         service.queryRelationship(context: context) { result in
@@ -359,7 +357,7 @@ final class VehicleBindingRequestContractTests: XCTestCase {
     func testSuccessEnvelopeWithoutDataIsInvalidResponse() {
         StubURLProtocol.reset()
         StubURLProtocol.handler = { _ in .json(Self.envelope(code: "000000", data: nil)) }
-        let service = RealVehicleBindingService()
+        let service = RealVehicleBindingService(api: makeStubbedDependencies().vehicleBindingAPI)
         let expectation = expectation(description: "missing data")
         var received: Result<ActivationScanResult, VehicleBindingFailure>?
         service.scanActivationSession(qrToken: "qr") { result in

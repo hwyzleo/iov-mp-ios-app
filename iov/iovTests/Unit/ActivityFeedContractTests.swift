@@ -19,12 +19,10 @@ final class ActivityFeedContractTests: XCTestCase {
         super.setUp()
         AuthEnvironment.shared.sessionRepository.clearSession()
         StubURLProtocol.reset()
-        TspManager.networkManagerProvider = { makeStubbedNetworkManager() }
-        service = RealExploreService()
+        service = RealExploreService(api: makeStubbedDependencies().exploreAPI)
     }
 
     override func tearDown() {
-        TspManager.networkManagerProvider = { NetworkManager.shared }
         StubURLProtocol.reset()
         service = nil
         super.tearDown()
@@ -172,7 +170,9 @@ final class ActivityFeedContractTests: XCTestCase {
         }
 
         let model = CommunityModel()
-        let intent = CommunityIntent(model: model)
+        let intent = CommunityIntent(model: model,
+                                     service: service,
+                                     communityService: RealCommunityService(api: makeStubbedDependencies().communityAPI))
         intent.viewOnAppear()
         waitUntil(timeout: 5, description: "activity feed first screen") {
             if case .content = model.contentState { return true }
@@ -220,7 +220,9 @@ final class ActivityFeedContractTests: XCTestCase {
         }
 
         let model = CommunityModel()
-        let intent = CommunityIntent(model: model)
+        let intent = CommunityIntent(model: model,
+                                     service: service,
+                                     communityService: RealCommunityService(api: makeStubbedDependencies().communityAPI))
         intent.viewOnAppear()
         waitUntil(timeout: 5, description: "empty activity feed") {
             if case .content = model.contentState { return true }

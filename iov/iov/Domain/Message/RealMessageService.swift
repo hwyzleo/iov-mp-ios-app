@@ -7,21 +7,22 @@
 
 import Foundation
 
-/// 消息中心真实服务实现：唯一网络出口为 `TspApi`，失败统一映射为 `MessageError`。
+/// 消息中心真实服务实现：唯一网络出口为 `MessageAPI`，失败统一映射为 `MessageError`。
 ///
 /// 不提供 mock 实现：源码扫描用例守护「无 mock 成功路径」。
 final class RealMessageService: MessageServiceProtocol {
 
-    private let api: TspApi.Type
+    private let api: MessageAPI
 
-    init(api: TspApi.Type = TspApi.self) {
+    init(api: MessageAPI = AppDependencies.shared.messageAPI) {
         self.api = api
     }
 
     // MARK: - 分类 / 未读
 
     func categories(completion: @escaping (Result<[MessageCategoryItem], MessageError>) -> Void) {
-        api.messageCategories { result in
+        Task { @MainActor in
+            let result = await api.messageCategories()
             Self.handle(result) { (result: Result<[MessageCategoryItem], MessageError>) in
                 switch result {
                 case let .success(list):
@@ -35,7 +36,8 @@ final class RealMessageService: MessageServiceProtocol {
     }
 
     func unreadCount(completion: @escaping (Result<MessageUnreadCount, MessageError>) -> Void) {
-        api.messageUnreadCount { result in
+        Task { @MainActor in
+            let result = await api.messageUnreadCount()
             Self.handle(result, completion: completion)
         }
     }
@@ -46,9 +48,10 @@ final class RealMessageService: MessageServiceProtocol {
               pageSize: Int,
               categoryCode: String?,
               completion: @escaping (Result<MessagePage, MessageError>) -> Void) {
-        api.messagePage(cursor: cursor,
-                        pageSize: MessagePaging.clamp(pageSize),
-                        categoryCode: categoryCode) { result in
+        Task { @MainActor in
+            let result = await api.messagePage(cursor: cursor,
+                                               pageSize: MessagePaging.clamp(pageSize),
+                                               categoryCode: categoryCode)
             Self.handle(result) { (result: Result<MessagePage, MessageError>) in
                 switch result {
                 case let .success(page):
@@ -67,7 +70,8 @@ final class RealMessageService: MessageServiceProtocol {
             completion(.failure(.invalidArgument(nil)))
             return
         }
-        api.messageDetail(messageId: messageId) { result in
+        Task { @MainActor in
+            let result = await api.messageDetail(messageId: messageId)
             Self.handle(result) { (result: Result<MessageItem, MessageError>) in
                 switch result {
                 case let .success(item):
@@ -90,13 +94,15 @@ final class RealMessageService: MessageServiceProtocol {
             completion(.failure(.invalidArgument(nil)))
             return
         }
-        api.messageRead(messageId: messageId) { result in
+        Task { @MainActor in
+            let result = await api.messageRead(messageId: messageId)
             Self.handleEmpty(result, completion: completion)
         }
     }
 
     func markAllRead(categoryCode: String?, completion: @escaping (Result<Int, MessageError>) -> Void) {
-        api.messageReadAll(categoryCode: categoryCode) { result in
+        Task { @MainActor in
+            let result = await api.messageReadAll(categoryCode: categoryCode)
             Self.handle(result, completion: completion)
         }
     }
@@ -106,7 +112,8 @@ final class RealMessageService: MessageServiceProtocol {
             completion(.failure(.invalidArgument(nil)))
             return
         }
-        api.messageDelete(messageId: messageId) { result in
+        Task { @MainActor in
+            let result = await api.messageDelete(messageId: messageId)
             Self.handleEmpty(result, completion: completion)
         }
     }

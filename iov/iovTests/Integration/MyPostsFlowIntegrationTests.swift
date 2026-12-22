@@ -22,10 +22,9 @@ final class MyPostsFlowIntegrationTests: XCTestCase {
         super.setUp()
         AuthEnvironment.shared.sessionRepository.clearSession()
         StubURLProtocol.reset()
-        TspManager.networkManagerProvider = { makeStubbedNetworkManager() }
 
         model = MyPostsModel()
-        service = RealCommunityService()
+        service = RealCommunityService(api: makeStubbedDependencies().communityAPI)
         sessionExpiryCount = 0
         intent = MyPostsIntent(model: model,
                                service: service,
@@ -39,7 +38,6 @@ final class MyPostsFlowIntegrationTests: XCTestCase {
         intent = nil
         service = nil
         model = nil
-        TspManager.networkManagerProvider = { NetworkManager.shared }
         StubURLProtocol.reset()
         super.tearDown()
     }

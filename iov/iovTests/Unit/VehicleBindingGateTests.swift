@@ -24,11 +24,12 @@ final class VehicleBindingGateTests: XCTestCase {
         AppGlobalState.shared.refreshLoginStatus()
         StubURLProtocol.reset()
         StubURLProtocol.handler = { _ in .json(Self.tspEnvelope(data: Self.scanPayload())) }
-        TspManager.networkManagerProvider = { makeStubbedNetworkManager() }
 
         gate = FakeLoginGate(isLoggedIn: false)
         model = VehicleModel()
-        intent = VehicleIntent(model: model, loginGate: gate)
+        intent = VehicleIntent(model: model,
+                               loginGate: gate,
+                               bindingService: RealVehicleBindingService(api: makeStubbedDependencies().vehicleBindingAPI))
         // 建立页面上下文（未登录时不会有任何网络请求）
         intent.viewOnAppear()
         StubURLProtocol.reset()
@@ -36,7 +37,6 @@ final class VehicleBindingGateTests: XCTestCase {
     }
 
     override func tearDown() {
-        TspManager.networkManagerProvider = { NetworkManager.shared }
         StubURLProtocol.reset()
         super.tearDown()
     }

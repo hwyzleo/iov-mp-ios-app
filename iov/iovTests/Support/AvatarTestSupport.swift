@@ -106,6 +106,19 @@ func makeStubbedNetworkManager() -> NetworkManager {
     return NetworkManager(session: session)
 }
 
+/// 构造基于 StubURLProtocol 的 APIClient（IOS-APP-DSN-CR-036：替代 TspManager.networkManagerProvider）
+func makeStubbedAPIClient(networkManager: NetworkManager? = nil) -> APIClient {
+    return APIClient(networkManager: networkManager ?? makeStubbedNetworkManager(),
+                     sessionRepository: AuthEnvironment.shared.sessionRepository,
+                     refreshCoordinator: AuthEnvironment.shared.refreshCoordinator,
+                     baseURL: { AppConfig.baseURL })
+}
+
+/// 构造基于 StubURLProtocol 的组合根（测试注入用）
+func makeStubbedDependencies(networkManager: NetworkManager? = nil) -> AppDependencies {
+    return AppDependencies(apiClient: makeStubbedAPIClient(networkManager: networkManager))
+}
+
 func makeStubbedAvatarClient(
     networkManager: NetworkManager,
     now: @escaping () -> Date = Date.init

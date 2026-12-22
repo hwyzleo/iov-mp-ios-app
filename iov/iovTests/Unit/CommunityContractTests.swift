@@ -19,13 +19,11 @@ final class CommunityContractTests: XCTestCase {
         super.setUp()
         AuthEnvironment.shared.sessionRepository.clearSession()
         StubURLProtocol.reset()
-        TspManager.networkManagerProvider = { makeStubbedNetworkManager() }
-        service = RealCommunityService()
-        exploreService = RealExploreService()
+        service = RealCommunityService(api: makeStubbedDependencies().communityAPI)
+        exploreService = RealExploreService(api: makeStubbedDependencies().exploreAPI)
     }
 
     override func tearDown() {
-        TspManager.networkManagerProvider = { NetworkManager.shared }
         StubURLProtocol.reset()
         service = nil
         exploreService = nil
@@ -98,14 +96,12 @@ final class CommunityContractTests: XCTestCase {
         XCTAssertEqual(waitCommunityFeedFailure(), .releaseChanged)
 
         StubURLProtocol.reset()
-        TspManager.networkManagerProvider = { makeStubbedNetworkManager() }
         StubURLProtocol.handler = { _ in
             .json(communityEnvelope(data: nil, code: "105009"))
         }
         XCTAssertEqual(waitCommunityFeedFailure(), .invalidArgument)
 
         StubURLProtocol.reset()
-        TspManager.networkManagerProvider = { makeStubbedNetworkManager() }
         StubURLProtocol.handler = { _ in
             .json(communityEnvelope(data: nil, code: "105016"))
         }
@@ -234,7 +230,6 @@ final class CommunityContractTests: XCTestCase {
         XCTAssertEqual(StubURLProtocol.requests.first?.url?.path, "/api/mobile/comm/v1/group/group-1")
 
         StubURLProtocol.reset()
-        TspManager.networkManagerProvider = { makeStubbedNetworkManager() }
         StubURLProtocol.handler = { _ in
             .json(communityEnvelope(data: communityPage([communityPostDTO("p1")], total: 1, page: 0, size: 20)))
         }

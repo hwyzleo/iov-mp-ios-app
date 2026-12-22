@@ -17,11 +17,9 @@ final class ExploreFlowIntegrationTests: XCTestCase {
         super.setUp()
         AuthEnvironment.shared.sessionRepository.clearSession()
         StubURLProtocol.reset()
-        TspManager.networkManagerProvider = { makeStubbedNetworkManager() }
     }
 
     override func tearDown() {
-        TspManager.networkManagerProvider = { NetworkManager.shared }
         StubURLProtocol.reset()
         super.tearDown()
     }
@@ -54,7 +52,9 @@ final class ExploreFlowIntegrationTests: XCTestCase {
         }
 
         let model = CommunityModel()
-        let intent = CommunityIntent(model: model)
+        let intent = CommunityIntent(model: model,
+                                     service: RealExploreService(api: makeStubbedDependencies().exploreAPI),
+                                     communityService: RealCommunityService(api: makeStubbedDependencies().communityAPI))
         intent.viewOnAppear()
         waitUntil(timeout: 5, description: "initial content") {
             if case .content = model.contentState { return true }
@@ -118,7 +118,9 @@ final class ExploreFlowIntegrationTests: XCTestCase {
         }
 
         let model = CommunityModel()
-        let intent = CommunityIntent(model: model)
+        let intent = CommunityIntent(model: model,
+                                     service: RealExploreService(api: makeStubbedDependencies().exploreAPI),
+                                     communityService: RealCommunityService(api: makeStubbedDependencies().communityAPI))
         intent.viewOnAppear()
         waitUntil(timeout: 5, description: "initial") {
             if case .content = model.contentState { return true }
@@ -168,7 +170,8 @@ final class ExploreFlowIntegrationTests: XCTestCase {
         let articleModel = CommunityArticleModel()
         let articleIntent = CommunityArticleIntent(model: articleModel,
                                                    articleId: "a1",
-                                                   revisionId: "r1")
+                                                   revisionId: "r1",
+                                                   service: RealExploreService(api: makeStubbedDependencies().exploreAPI))
         articleIntent.viewOnAppear()
         waitUntil(timeout: 5, description: "article") {
             if case .content = articleModel.contentState { return true }
@@ -182,7 +185,8 @@ final class ExploreFlowIntegrationTests: XCTestCase {
         let cardModel = CommunityCardModel()
         let cardIntent = CommunityCardIntent(model: cardModel,
                                               cardId: "c1",
-                                              revisionId: "rev-c1")
+                                              revisionId: "rev-c1",
+                                              service: RealExploreService(api: makeStubbedDependencies().exploreAPI))
         cardIntent.viewOnAppear()
         waitUntil(timeout: 5, description: "card first page") {
             if case .content = cardModel.contentState { return true }

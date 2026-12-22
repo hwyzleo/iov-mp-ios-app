@@ -18,12 +18,10 @@ final class ExploreContractTests: XCTestCase {
         super.setUp()
         AuthEnvironment.shared.sessionRepository.clearSession()
         StubURLProtocol.reset()
-        TspManager.networkManagerProvider = { makeStubbedNetworkManager() }
-        service = RealExploreService()
+        service = RealExploreService(api: makeStubbedDependencies().exploreAPI)
     }
 
     override func tearDown() {
-        TspManager.networkManagerProvider = { NetworkManager.shared }
         StubURLProtocol.reset()
         service = nil
         super.tearDown()
@@ -129,7 +127,6 @@ final class ExploreContractTests: XCTestCase {
         XCTAssertEqual(waitFeedFailure(), .releaseChanged)
 
         StubURLProtocol.reset()
-        TspManager.networkManagerProvider = { makeStubbedNetworkManager() }
         StubURLProtocol.handler = { _ in
             .json(exploreEnvelope(data: exploreFeedPage(componentId: "feed-2", items: [])))
         }

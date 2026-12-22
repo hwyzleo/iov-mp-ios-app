@@ -7,21 +7,22 @@
 
 import Foundation
 
-/// 积分真实服务实现：唯一网络出口为 `TspApi`，失败统一映射为 `PointsError`。
+/// 积分真实服务实现：唯一网络出口为 `PointsAPI`，失败统一映射为 `PointsError`。
 ///
 /// 不提供 mock 实现：源码扫描用例守护「无 mock 成功路径」。
-/// 保留 HTTP 状态码（`requestGetWithMetadata`）：缺鉴权头是 HTTP 401，
+/// 保留 HTTP 状态码（`sendWithMetadata`）：缺鉴权头是 HTTP 401，
 /// 业务失败是包络业务码，只能靠状态码区分（IOS-APP-DSN-CR-024 §D-024-5）。
 final class RealPointsService: PointsServiceProtocol {
 
-    private let api: TspApi.Type
+    private let api: PointsAPI
 
-    init(api: TspApi.Type = TspApi.self) {
+    init(api: PointsAPI = AppDependencies.shared.pointsAPI) {
         self.api = api
     }
 
     func account(completion: @escaping (Result<PointsAccountBean, PointsError>) -> Void) {
-        api.pointsAccount { result in
+        Task { @MainActor in
+            let result = await api.pointsAccount()
             switch result {
             case let .success(payload):
                 if payload.metadata.statusCode == 401 {
@@ -51,9 +52,10 @@ final class RealPointsService: PointsServiceProtocol {
                  page: Int,
                  size: Int,
                  completion: @escaping (Result<PointsLedgerPageBean, PointsError>) -> Void) {
-        api.pointsLedgers(direction: direction,
-                          page: PointsPaging.clampPage(page),
-                          size: PointsPaging.clampPageSize(size)) { result in
+        Task { @MainActor in
+            let result = await api.pointsLedgers(direction: direction,
+                                                 page: PointsPaging.clampPage(page),
+                                                 size: PointsPaging.clampPageSize(size))
             switch result {
             case let .success(payload):
                 if payload.metadata.statusCode == 401 {

@@ -26,7 +26,6 @@ final class VehicleBodyContractTests: XCTestCase {
         // 让 URLSession 队列中可能存在的延迟异步请求先落地，避免污染本测试（测试间异步隔离）
         RunLoop.current.run(until: Date().addingTimeInterval(0.1))
         StubURLProtocol.reset()
-        TspManager.networkManagerProvider = { makeStubbedNetworkManager() }
         try? AuthEnvironment.shared.sessionRepository.saveSession(makeSession())
         AppGlobalState.shared.refreshLoginStatus()
         StubURLProtocol.handler = { _ in
@@ -36,7 +35,6 @@ final class VehicleBodyContractTests: XCTestCase {
     }
 
     override func tearDown() {
-        TspManager.networkManagerProvider = { NetworkManager.shared }
         StubURLProtocol.reset()
         AuthEnvironment.shared.sessionRepository.clearSession()
         super.tearDown()
@@ -76,7 +74,7 @@ final class VehicleBodyContractTests: XCTestCase {
     func testTspApiDecodesRealMdmEnvelope() throws {
         var decoded: TspResponse<VehicleBodyResolveResponse>?
         let done = expectation(description: "resolve")
-        TspApi.resolveVehicleBody(VehicleBodyLocator(configurationCode: "CFG000001").request!.parameters) { result in
+        resolveVehicleBody(VehicleBodyLocator(configurationCode: "CFG000001").request!.parameters) { result in
             if case let .success(response) = result { decoded = response }
             done.fulfill()
         }
@@ -208,7 +206,7 @@ final class VehicleBodyContractTests: XCTestCase {
 
     private func send(_ request: VehicleBodyResolveRequest) {
         let done = expectation(description: "post")
-        TspApi.resolveVehicleBody(request.parameters) { _ in done.fulfill() }
+        resolveVehicleBody(request.parameters) { _ in done.fulfill() }
         wait(for: [done], timeout: 5)
     }
 
@@ -252,5 +250,11 @@ final class VehicleBodyContractTests: XCTestCase {
                 ]
             ]
         ]
+    }
+
+    private func resolveVehicleBody(_ parameters: [String: Any],
+                                    completion: @escaping (Result<TspResponse<VehicleBodyResolveResponse>, Error>) -> Void) {
+        let api = VehicleBodyAPI(client: makeStubbedAPIClient())
+        Task { completion(await api.resolveVehicleBody(parameters)) }
     }
 }

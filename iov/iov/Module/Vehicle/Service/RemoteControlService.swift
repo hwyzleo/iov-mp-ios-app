@@ -15,37 +15,57 @@ import Foundation
 /// `RemoteControlServiceProtocol` 的真实实现（提交 / 查询）
 final class RealRemoteControlService: RemoteControlServiceProtocol {
 
+    private let api: RemoteControlAPI
+
+    init(api: RemoteControlAPI = AppDependencies.shared.remoteControlAPI) {
+        self.api = api
+    }
+
     func submitOperation(vin: String,
                          request: RemoteOperationSubmitRequest,
                          idempotencyKey: String,
                          completion: @escaping (Result<RemoteControlHTTPEnvelope<RemoteOperationAcceptedDTO>, Error>) -> Void) {
-        TspApi.submitRemoteOperation(vin: vin,
-                                     request: request,
-                                     idempotencyKey: idempotencyKey,
-                                     completion: completion)
+        Task { @MainActor in
+            let result = await api.submitRemoteOperation(vin: vin, request: request, idempotencyKey: idempotencyKey)
+            completion(result)
+        }
     }
 
     func queryOperation(operationId: String,
                         completion: @escaping (Result<RemoteControlHTTPEnvelope<RemoteOperationDTO>, Error>) -> Void) {
-        TspApi.queryRemoteOperation(operationId: operationId, completion: completion)
+        Task { @MainActor in
+            let result = await api.queryRemoteOperation(operationId: operationId)
+            completion(result)
+        }
     }
 }
 
 /// `StatusSnapshotServiceProtocol` 的真实实现（读取 / 刷新）
 final class RealStatusSnapshotService: StatusSnapshotServiceProtocol {
 
+    private let api: RemoteControlAPI
+
+    init(api: RemoteControlAPI = AppDependencies.shared.remoteControlAPI) {
+        self.api = api
+    }
+
     func getSnapshot(vin: String,
                      completion: @escaping (Result<RemoteControlHTTPEnvelope<VehicleStatusSnapshotDTO>, Error>) -> Void) {
-        TspApi.getVehicleStatus(vin: vin, completion: completion)
+        Task { @MainActor in
+            let result = await api.getVehicleStatus(vin: vin)
+            completion(result)
+        }
     }
 
     func refreshSnapshot(vin: String,
                          requestedFields: [String]?,
                          idempotencyKey: String,
                          completion: @escaping (Result<RemoteControlHTTPEnvelope<RemoteOperationAcceptedDTO>, Error>) -> Void) {
-        TspApi.refreshVehicleStatus(vin: vin,
-                                    requestedFields: requestedFields,
-                                    idempotencyKey: idempotencyKey,
-                                    completion: completion)
+        Task { @MainActor in
+            let result = await api.refreshVehicleStatus(vin: vin,
+                                                        requestedFields: requestedFields,
+                                                        idempotencyKey: idempotencyKey)
+            completion(result)
+        }
     }
 }

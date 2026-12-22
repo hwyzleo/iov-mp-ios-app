@@ -21,13 +21,12 @@ final class MessageFlowIntegrationTests: XCTestCase {
         super.setUp()
         AuthEnvironment.shared.sessionRepository.clearSession()
         StubURLProtocol.reset()
-        TspManager.networkManagerProvider = { makeStubbedNetworkManager() }
 
         model = MyMessageModel()
         opened = []
         unreadCallCount = 0
         intent = MyMessageIntent(model: model,
-                                 service: RealMessageService(),
+                                 service: RealMessageService(api: makeStubbedDependencies().messageAPI),
                                  loginGate: FakeMessageLoginGate(isLoggedIn: true),
                                  openURL: { [weak self] url in self?.opened.append(url) })
         StubURLProtocol.handler = { [weak self] request in
@@ -36,7 +35,6 @@ final class MessageFlowIntegrationTests: XCTestCase {
     }
 
     override func tearDown() {
-        TspManager.networkManagerProvider = { NetworkManager.shared }
         StubURLProtocol.reset()
         model = nil
         intent = nil

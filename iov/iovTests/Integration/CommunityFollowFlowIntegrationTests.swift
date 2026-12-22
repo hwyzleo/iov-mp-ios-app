@@ -20,15 +20,13 @@ final class CommunityFollowFlowIntegrationTests: XCTestCase {
         super.setUp()
         AuthEnvironment.shared.sessionRepository.clearSession()
         StubURLProtocol.reset()
-        TspManager.networkManagerProvider = { makeStubbedNetworkManager() }
-        service = RealCommunityService()
+        service = RealCommunityService(api: makeStubbedDependencies().communityAPI)
     }
 
     override func tearDown() {
         cancellables.forEach { $0.cancel() }
         cancellables = []
         service = nil
-        TspManager.networkManagerProvider = { NetworkManager.shared }
         StubURLProtocol.reset()
         super.tearDown()
     }
@@ -89,8 +87,10 @@ final class CommunityFollowFlowIntegrationTests: XCTestCase {
 
         let requests = StubURLProtocol.requests
         XCTAssertEqual(requests.count, 4, "profile + posts + follow + unfollow")
-        XCTAssertEqual(requests[0].url?.path, "/api/mobile/comm/v1/user/u-1/profile")
-        XCTAssertEqual(requests[1].url?.path, "/api/mobile/comm/v1/user/u-1/posts")
+        // 首屏 profile / posts 并发发起，顺序不属于契约（IOS-APP-DSN-CR-036 async 化后按集合校验）
+        let firstScreenPaths = Set(requests.prefix(2).compactMap { $0.url?.path })
+        XCTAssertEqual(firstScreenPaths, ["/api/mobile/comm/v1/user/u-1/profile",
+                                          "/api/mobile/comm/v1/user/u-1/posts"])
         XCTAssertEqual(requests[2].httpMethod, "POST")
         XCTAssertEqual(requests[2].url?.path, "/api/mobile/comm/v1/follow")
         XCTAssertEqual(requests[3].httpMethod, "DELETE")

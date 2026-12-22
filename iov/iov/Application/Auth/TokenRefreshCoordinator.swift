@@ -12,10 +12,21 @@ protocol TokenRefreshing {
     func refresh(refreshToken: String, completion: @escaping (Result<TspResponse<LoginResponse>, Error>) -> Void)
 }
 
-/// 生产实现：经由 TspApi 调用 CIAM 刷新接口
+/// 生产实现：经由 AuthAPI 调用 CIAM 刷新接口（IOS-APP-DSN-CR-036）
 struct TspTokenRefresher: TokenRefreshing {
+
+    private let apiClientProvider: () -> any APIClientProtocol
+
+    init(apiClientProvider: @escaping () -> any APIClientProtocol = { AppDependencies.shared.apiClient }) {
+        self.apiClientProvider = apiClientProvider
+    }
+
     func refresh(refreshToken: String, completion: @escaping (Result<TspResponse<LoginResponse>, Error>) -> Void) {
-        TspApi.refreshToken(refreshToken: refreshToken, completion: completion)
+        let api = AuthAPI(client: apiClientProvider())
+        Task {
+            let result = await api.refreshToken(refreshToken: refreshToken)
+            completion(result)
+        }
     }
 }
 

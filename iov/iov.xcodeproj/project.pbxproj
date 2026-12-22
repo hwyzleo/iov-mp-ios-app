@@ -7,6 +7,24 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		C03600000000000000000301 /* APIClientTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C03600000000000000000300 /* APIClientTests.swift */; };
+		C03600000000000000000303 /* AuthAPITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C03600000000000000000302 /* AuthAPITests.swift */; };
+		C03600000000000000000305 /* NetworkRefactorSourceScanTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C03600000000000000000304 /* NetworkRefactorSourceScanTests.swift */; };
+		C03600000000000000000201 /* APIClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = C03600000000000000000200 /* APIClient.swift */; };
+		C03600000000000000000203 /* APIEndpoint.swift in Sources */ = {isa = PBXBuildFile; fileRef = C03600000000000000000202 /* APIEndpoint.swift */; };
+		C03600000000000000000205 /* AppDependencies.swift in Sources */ = {isa = PBXBuildFile; fileRef = C03600000000000000000204 /* AppDependencies.swift */; };
+		C03600000000000000000207 /* AuthAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = C03600000000000000000206 /* AuthAPI.swift */; };
+		C03600000000000000000209 /* AccountProfileAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = C03600000000000000000208 /* AccountProfileAPI.swift */; };
+		C0360000000000000000020B /* OrderAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0360000000000000000020A /* OrderAPI.swift */; };
+		C0360000000000000000020D /* ExploreAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0360000000000000000020C /* ExploreAPI.swift */; };
+		C0360000000000000000020F /* VehicleBindingAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0360000000000000000020E /* VehicleBindingAPI.swift */; };
+		C03600000000000000000211 /* MallAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = C03600000000000000000210 /* MallAPI.swift */; };
+		C03600000000000000000213 /* RemoteControlAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = C03600000000000000000212 /* RemoteControlAPI.swift */; };
+		C03600000000000000000215 /* PushAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = C03600000000000000000214 /* PushAPI.swift */; };
+		C03600000000000000000217 /* VehicleBodyAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = C03600000000000000000216 /* VehicleBodyAPI.swift */; };
+		C03600000000000000000219 /* MessageAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = C03600000000000000000218 /* MessageAPI.swift */; };
+		C0360000000000000000021B /* CommunityAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0360000000000000000021A /* CommunityAPI.swift */; };
+		C0360000000000000000021D /* PointsAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0360000000000000000021C /* PointsAPI.swift */; };
 		C0310000000000000000E001 /* ExploreSearchTestSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0310000000000000000D001 /* ExploreSearchTestSupport.swift */; };
 		C0310000000000000000E002 /* ExploreSearchDecodingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0310000000000000000D002 /* ExploreSearchDecodingTests.swift */; };
 		C0310000000000000000E003 /* ExploreSearchMapperTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0310000000000000000D003 /* ExploreSearchMapperTests.swift */; };
@@ -300,7 +318,6 @@
 		BFA188542C8419DE004D625D /* HttpBean.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA188532C8419DE004D625D /* HttpBean.swift */; };
 		BFA188562C841A1B004D625D /* RealmManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA188552C841A1B004D625D /* RealmManager.swift */; };
 		BFA188592C841A6D004D625D /* Errors.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA188582C841A6D004D625D /* Errors.swift */; };
-		BFA188642C841B6D004D625D /* TspApi.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA188632C841B6D004D625D /* TspApi.swift */; };
 		BFA188662C841B98004D625D /* TspManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA188652C841B98004D625D /* TspManager.swift */; };
 		BFA188682C841BB3004D625D /* NetworkManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA188672C841BB3004D625D /* NetworkManager.swift */; };
 		BFA1886C2C841C8F004D625D /* DateExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA1886B2C841C8F004D625D /* DateExtension.swift */; };
@@ -723,6 +740,24 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		C03600000000000000000300 /* APIClientTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = APIClientTests.swift; sourceTree = "<group>"; };
+		C03600000000000000000302 /* AuthAPITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthAPITests.swift; sourceTree = "<group>"; };
+		C03600000000000000000304 /* NetworkRefactorSourceScanTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkRefactorSourceScanTests.swift; sourceTree = "<group>"; };
+		C03600000000000000000200 /* APIClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = APIClient.swift; sourceTree = "<group>"; };
+		C03600000000000000000202 /* APIEndpoint.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = APIEndpoint.swift; sourceTree = "<group>"; };
+		C03600000000000000000204 /* AppDependencies.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDependencies.swift; sourceTree = "<group>"; };
+		C03600000000000000000206 /* AuthAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthAPI.swift; sourceTree = "<group>"; };
+		C03600000000000000000208 /* AccountProfileAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountProfileAPI.swift; sourceTree = "<group>"; };
+		C0360000000000000000020A /* OrderAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OrderAPI.swift; sourceTree = "<group>"; };
+		C0360000000000000000020C /* ExploreAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExploreAPI.swift; sourceTree = "<group>"; };
+		C0360000000000000000020E /* VehicleBindingAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VehicleBindingAPI.swift; sourceTree = "<group>"; };
+		C03600000000000000000210 /* MallAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MallAPI.swift; sourceTree = "<group>"; };
+		C03600000000000000000212 /* RemoteControlAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteControlAPI.swift; sourceTree = "<group>"; };
+		C03600000000000000000214 /* PushAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PushAPI.swift; sourceTree = "<group>"; };
+		C03600000000000000000216 /* VehicleBodyAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VehicleBodyAPI.swift; sourceTree = "<group>"; };
+		C03600000000000000000218 /* MessageAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MessageAPI.swift; sourceTree = "<group>"; };
+		C0360000000000000000021A /* CommunityAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommunityAPI.swift; sourceTree = "<group>"; };
+		C0360000000000000000021C /* PointsAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PointsAPI.swift; sourceTree = "<group>"; };
 		C0310000000000000000D001 /* ExploreSearchTestSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ExploreSearchTestSupport.swift"; sourceTree = "<group>"; };
 		C0310000000000000000D002 /* ExploreSearchDecodingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ExploreSearchDecodingTests.swift"; sourceTree = "<group>"; };
 		C0310000000000000000D003 /* ExploreSearchMapperTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ExploreSearchMapperTests.swift"; sourceTree = "<group>"; };
@@ -1014,7 +1049,6 @@
 		BFA188532C8419DE004D625D /* HttpBean.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HttpBean.swift; sourceTree = "<group>"; };
 		BFA188552C841A1B004D625D /* RealmManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RealmManager.swift; sourceTree = "<group>"; };
 		BFA188582C841A6D004D625D /* Errors.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Errors.swift; sourceTree = "<group>"; };
-		BFA188632C841B6D004D625D /* TspApi.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TspApi.swift; sourceTree = "<group>"; };
 		BFA188652C841B98004D625D /* TspManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TspManager.swift; sourceTree = "<group>"; };
 		BFA188672C841BB3004D625D /* NetworkManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkManager.swift; sourceTree = "<group>"; };
 		BFA1886B2C841C8F004D625D /* DateExtension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DateExtension.swift; sourceTree = "<group>"; };
@@ -1458,6 +1492,25 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		C03600000000000000000001 /* API */ = {
+			isa = PBXGroup;
+			children = (
+				C03600000000000000000206 /* AuthAPI.swift */,
+				C03600000000000000000208 /* AccountProfileAPI.swift */,
+				C0360000000000000000020A /* OrderAPI.swift */,
+				C0360000000000000000020C /* ExploreAPI.swift */,
+				C0360000000000000000020E /* VehicleBindingAPI.swift */,
+				C03600000000000000000210 /* MallAPI.swift */,
+				C03600000000000000000212 /* RemoteControlAPI.swift */,
+				C03600000000000000000214 /* PushAPI.swift */,
+				C03600000000000000000216 /* VehicleBodyAPI.swift */,
+				C03600000000000000000218 /* MessageAPI.swift */,
+				C0360000000000000000021A /* CommunityAPI.swift */,
+				C0360000000000000000021C /* PointsAPI.swift */,
+			);
+			path = API;
+			sourceTree = "<group>";
+		};
 		BFE0000000000000000000A2 /* RemoteControl */ = {
 			isa = PBXGroup;
 			children = (
@@ -2354,7 +2407,10 @@
 		BFA188622C841B5D004D625D /* Http */ = {
 			isa = PBXGroup;
 			children = (
-				BFA188632C841B6D004D625D /* TspApi.swift */,
+				C03600000000000000000200 /* APIClient.swift */,
+				C03600000000000000000202 /* APIEndpoint.swift */,
+				C03600000000000000000204 /* AppDependencies.swift */,
+				C03600000000000000000001 /* API */,
 				CCFD3B7D59D146E280F2055C /* PushEndpointRegistration.swift */,
 				5A4323E2D669D93B6B01BDF7 /* PushEndpointReporter.swift */,
 				BFA188652C841B98004D625D /* TspManager.swift */,
@@ -3480,6 +3536,9 @@
 		F61F434E8B472A403A5BBA59 /* Unit */ = {
 			isa = PBXGroup;
 			children = (
+				C03600000000000000000300 /* APIClientTests.swift */,
+				C03600000000000000000302 /* AuthAPITests.swift */,
+				C03600000000000000000304 /* NetworkRefactorSourceScanTests.swift */,
 				C0260000000000000000D002 /* CommunityDecodingTests.swift */,
 				C0260000000000000000D003 /* CommunityViewStateMapperTests.swift */,
 				C0260000000000000000D004 /* CommunityPagingTests.swift */,
@@ -4637,7 +4696,6 @@
 				BFA188E42C842548004D625D /* MySettingProfileIntentProtocol.swift in Sources */,
 				BFA189EE2C84335B004D625D /* TestDriveReportModel.swift in Sources */,
 				BFA188CE2C842444004D625D /* SettingPage.swift in Sources */,
-				BFA188642C841B6D004D625D /* TspApi.swift in Sources */,
 				7E690971ED43AA567ED91EFA /* PushEndpointRegistration.swift in Sources */,
 				0496FBA112B4F30E8C82F71F /* PushEndpointReporter.swift in Sources */,
 				BF3CA33E2CCE2B49006CD801 /* LicenseAreaModelProtocol.swift in Sources */,
@@ -4904,7 +4962,22 @@
 				C0340000000000000000B01A /* MyFollowersView+Build.swift in Sources */,
 				C0340000000000000000B01B /* CommunityFollowButton.swift in Sources */,
 				C0340000000000000000B01C /* CommunityFollowStateCache.swift in Sources */,
-			);
+							C03600000000000000000201 /* APIClient.swift in Sources */,
+				C03600000000000000000203 /* APIEndpoint.swift in Sources */,
+				C03600000000000000000205 /* AppDependencies.swift in Sources */,
+				C03600000000000000000207 /* AuthAPI.swift in Sources */,
+				C03600000000000000000209 /* AccountProfileAPI.swift in Sources */,
+				C0360000000000000000020B /* OrderAPI.swift in Sources */,
+				C0360000000000000000020D /* ExploreAPI.swift in Sources */,
+				C0360000000000000000020F /* VehicleBindingAPI.swift in Sources */,
+				C03600000000000000000211 /* MallAPI.swift in Sources */,
+				C03600000000000000000213 /* RemoteControlAPI.swift in Sources */,
+				C03600000000000000000215 /* PushAPI.swift in Sources */,
+				C03600000000000000000217 /* VehicleBodyAPI.swift in Sources */,
+				C03600000000000000000219 /* MessageAPI.swift in Sources */,
+				C0360000000000000000021B /* CommunityAPI.swift in Sources */,
+				C0360000000000000000021D /* PointsAPI.swift in Sources */,
+);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		C428194BAF97F77311A9FF93 /* Sources */ = {
@@ -5068,7 +5141,10 @@
 				C0270000000000000000E004 /* ActivityModelIntentTests.swift in Sources */,
 				C0270000000000000000E005 /* ActivitySourceScanTests.swift in Sources */,
 				C0270000000000000000E006 /* ActivityFlowIntegrationTests.swift in Sources */,
-			);
+							C03600000000000000000301 /* APIClientTests.swift in Sources */,
+				C03600000000000000000303 /* AuthAPITests.swift in Sources */,
+				C03600000000000000000305 /* NetworkRefactorSourceScanTests.swift in Sources */,
+);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */

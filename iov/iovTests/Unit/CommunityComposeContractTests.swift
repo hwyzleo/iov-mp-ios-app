@@ -18,12 +18,10 @@ final class CommunityComposeContractTests: XCTestCase {
         super.setUp()
         AuthEnvironment.shared.sessionRepository.clearSession()
         StubURLProtocol.reset()
-        TspManager.networkManagerProvider = { makeStubbedNetworkManager() }
-        service = RealCommunityService()
+        service = RealCommunityService(api: makeStubbedDependencies().communityAPI)
     }
 
     override func tearDown() {
-        TspManager.networkManagerProvider = { NetworkManager.shared }
         StubURLProtocol.reset()
         service = nil
         super.tearDown()
@@ -183,7 +181,6 @@ final class CommunityComposeContractTests: XCTestCase {
 
         // 预签名地址过期
         StubURLProtocol.reset()
-        TspManager.networkManagerProvider = { makeStubbedNetworkManager() }
         StubURLProtocol.handler = { _ in
             .json(communityEnvelope(data: self.uploadTaskJSON(expiresAt: 1_000)))
         }
@@ -192,7 +189,6 @@ final class CommunityComposeContractTests: XCTestCase {
 
         // uploadUrl 非 http(s)
         StubURLProtocol.reset()
-        TspManager.networkManagerProvider = { makeStubbedNetworkManager() }
         StubURLProtocol.handler = { _ in
             .json(communityEnvelope(data: self.uploadTaskJSON(uploadURL: "file:///tmp/a.jpg")))
         }
@@ -260,17 +256,14 @@ final class CommunityComposeContractTests: XCTestCase {
         XCTAssertEqual(waitCreatePostFailure(content: "正文", images: []), .invalidArgument, "104004 内容不能为空")
 
         StubURLProtocol.reset()
-        TspManager.networkManagerProvider = { makeStubbedNetworkManager() }
         StubURLProtocol.handler = { _ in .json(communityEnvelope(data: nil, code: "104000")) }
         XCTAssertEqual(waitDeletePostFailure(postId: "post-1"), .notFound, "104000 帖子不存在或不可见")
 
         StubURLProtocol.reset()
-        TspManager.networkManagerProvider = { makeStubbedNetworkManager() }
         StubURLProtocol.handler = { _ in .json(communityEnvelope(data: nil, code: "104002")) }
         XCTAssertEqual(waitDeletePostFailure(postId: "post-1"), .forbidden, "104002 非作者无权限")
 
         StubURLProtocol.reset()
-        TspManager.networkManagerProvider = { makeStubbedNetworkManager() }
         StubURLProtocol.handler = { _ in .json(communityEnvelope(data: nil, code: "104003")) }
         XCTAssertEqual(waitCreatePostFailure(content: "正文", images: []), .invalidArgument, "104003 内容超长")
     }
@@ -429,7 +422,6 @@ final class CommunityComposeContractTests: XCTestCase {
 
     private func waitUploadBinaryFailure(status: Int) -> CommunityFailure? {
         StubURLProtocol.reset()
-        TspManager.networkManagerProvider = { makeStubbedNetworkManager() }
         StubURLProtocol.handler = { _ in .empty(status: status) }
         let expectation = expectation(description: "image binary put failure")
         var output: CommunityFailure?

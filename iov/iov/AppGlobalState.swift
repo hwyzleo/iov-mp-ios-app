@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import RxSwift
 
 class AppGlobalState: ObservableObject {
     static let shared = AppGlobalState()
@@ -59,7 +58,9 @@ class AppGlobalState: ObservableObject {
         appLocale = Locale(identifier: language)
         
         // 云端同步语言设置（上报 zh-Hans / zh-Hant / en）
-        TspApi.changeLanguage(language: Self.serverLanguageCode(for: language)) { _ in }
+        Task { @MainActor in
+            _ = await AppDependencies.shared.authAPI.changeLanguage(language: Self.serverLanguageCode(for: language))
+        }
     }
     
     /// 根据可恢复的 Keychain 会话刷新登录状态

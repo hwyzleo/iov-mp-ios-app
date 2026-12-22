@@ -11,6 +11,12 @@ import Alamofire
 /// 生产实现：复用共享网络层，解释 HTTP 200 / 304 与 `TspResponse` 业务码。
 final class RealExploreService: ExploreServiceProtocol {
 
+    private let api: ExploreAPI
+
+    init(api: ExploreAPI = AppDependencies.shared.exploreAPI) {
+        self.api = api
+    }
+
     static let defaultPageSize = 10
 
     /// 聚合搜索关键词长度上限（服务端 trim 后 1~64，非法 105009）
@@ -23,7 +29,8 @@ final class RealExploreService: ExploreServiceProtocol {
     // MARK: - 频道
 
     func loadChannels(completion: @escaping (Result<[ExploreChannelViewState], ExploreFailure>) -> Void) {
-        TspApi.getExploreChannels { result in
+        Task { @MainActor in
+            let result = await api.getExploreChannels()
             switch result {
             case let .failure(error):
                 completion(.failure(Self.mapTransportError(error)))
@@ -51,9 +58,10 @@ final class RealExploreService: ExploreServiceProtocol {
             completion(.failure(.invalidArgument))
             return
         }
-        TspApi.getExploreCurrentPage(channelCode: channelCode,
+        Task { @MainActor in
+            let result = await api.getExploreCurrentPage(channelCode: channelCode,
                                      pageSize: pageSize,
-                                     ifNoneMatch: ifNoneMatch) { result in
+                                     ifNoneMatch: ifNoneMatch)
             switch result {
             case let .failure(error):
                 completion(.failure(Self.mapTransportError(error)))
@@ -98,11 +106,12 @@ final class RealExploreService: ExploreServiceProtocol {
             completion(.failure(.invalidArgument))
             return
         }
-        TspApi.getExploreArticleFeed(channelCode: channelCode,
+        Task { @MainActor in
+            let result = await api.getExploreArticleFeed(channelCode: channelCode,
                                      componentId: componentId,
                                      releaseId: releaseId,
                                      cursor: cursor,
-                                     pageSize: pageSize) { result in
+                                     pageSize: pageSize)
             switch result {
             case let .failure(error):
                 completion(.failure(Self.mapTransportError(error)))
@@ -134,11 +143,12 @@ final class RealExploreService: ExploreServiceProtocol {
             completion(.failure(.invalidArgument))
             return
         }
-        TspApi.getExploreCommunityFeed(channelCode: channelCode,
+        Task { @MainActor in
+            let result = await api.getExploreCommunityFeed(channelCode: channelCode,
                                        componentId: componentId,
                                        releaseId: releaseId,
                                        cursor: cursor,
-                                       pageSize: pageSize) { result in
+                                       pageSize: pageSize)
             switch result {
             case let .failure(error):
                 completion(.failure(Self.mapTransportError(error)))
@@ -168,11 +178,12 @@ final class RealExploreService: ExploreServiceProtocol {
             completion(.failure(.invalidArgument))
             return
         }
-        TspApi.getExploreCommunityGroups(channelCode: channelCode,
+        Task { @MainActor in
+            let result = await api.getExploreCommunityGroups(channelCode: channelCode,
                                          componentId: componentId,
                                          releaseId: releaseId,
                                          page: page,
-                                         size: size) { result in
+                                         size: size)
             switch result {
             case let .failure(error):
                 completion(.failure(Self.mapTransportError(error)))
@@ -205,11 +216,12 @@ final class RealExploreService: ExploreServiceProtocol {
             completion(.failure(.invalidArgument))
             return
         }
-        TspApi.getExploreActivityFeed(channelCode: channelCode,
+        Task { @MainActor in
+            let result = await api.getExploreActivityFeed(channelCode: channelCode,
                                       componentId: componentId,
                                       releaseId: releaseId,
                                       page: page,
-                                      size: size) { result in
+                                      size: size)
             switch result {
             case let .failure(error):
                 completion(.failure(Self.mapTransportError(error)))
@@ -238,7 +250,8 @@ final class RealExploreService: ExploreServiceProtocol {
             completion(.failure(.invalidArgument))
             return
         }
-        TspApi.getExploreArticleDetail(articleId: articleId, revisionId: revisionId) { result in
+        Task { @MainActor in
+            let result = await api.getExploreArticleDetail(articleId: articleId, revisionId: revisionId)
             switch result {
             case let .failure(error):
                 completion(.failure(Self.mapTransportError(error)))
@@ -269,10 +282,11 @@ final class RealExploreService: ExploreServiceProtocol {
             completion(.failure(.invalidArgument))
             return
         }
-        TspApi.getExploreCardDetail(cardId: cardId,
+        Task { @MainActor in
+            let result = await api.getExploreCardDetail(cardId: cardId,
                                     revisionId: revisionId,
                                     cursor: cursor,
-                                    pageSize: pageSize) { result in
+                                    pageSize: pageSize)
             switch result {
             case let .failure(error):
                 completion(.failure(Self.mapTransportError(error)))
@@ -301,7 +315,8 @@ final class RealExploreService: ExploreServiceProtocol {
             completion(.failure(.invalidArgument))
             return
         }
-        TspApi.getActivityDetail(activityId: id) { result in
+        Task { @MainActor in
+            let result = await api.getActivityDetail(activityId: id)
             switch result {
             case let .failure(error):
                 completion(.failure(Self.mapTransportError(error)))
@@ -332,7 +347,8 @@ final class RealExploreService: ExploreServiceProtocol {
             completion(.failure(.invalidArgument))
             return
         }
-        TspApi.getExploreSearch(keyword: trimmed, pages: pages, sizes: sizes) { result in
+        Task { @MainActor in
+            let result = await api.getExploreSearch(keyword: trimmed, pages: pages, sizes: sizes)
             switch result {
             case let .failure(error):
                 completion(.failure(Self.mapTransportError(error)))

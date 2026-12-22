@@ -11,16 +11,19 @@ class MySettingProfileIntent: MviIntentProtocol {
     private weak var modelAction: MySettingProfileModelActionProtocol?
     private weak var modelRouter: MySettingProfileModelRouterProtocol?
     private let avatarService: AvatarUploading
+    private let api: AccountProfileAPI
     @AppStorage("userNickname") private var userNickname: String = ""
     @AppStorage("userAvatar") private var userAvatar: String = ""
     
     init(
         model: MySettingProfileModelActionProtocol & MySettingProfileModelRouterProtocol,
-        avatarService: AvatarUploading = AvatarUploadService()
+        avatarService: AvatarUploading = AvatarUploadService(),
+        api: AccountProfileAPI = AppDependencies.shared.accountProfileAPI
     ) {
         self.modelAction = model
         self.modelRouter = model
         self.avatarService = avatarService
+        self.api = api
     }
 
     deinit {
@@ -31,7 +34,8 @@ class MySettingProfileIntent: MviIntentProtocol {
     /// 页面出现
     func viewOnAppear() {
         modelAction?.displayLoading()
-        TspApi.getAccountInfo() { (result: Result<TspResponse<AccountInfo>, Error>) in
+        Task { @MainActor in
+            let result = await api.getAccountInfo()
             switch result {
             case .success(let response):
                 if response.isSuccess, let account = response.data {
@@ -81,7 +85,8 @@ extension MySettingProfileIntent: MySettingProfileIntentProtocol {
     }
 
     func onTapNicknameSaveButton(nickname: String) {
-        TspApi.updateProfile(nickname: nickname, gender: nil, birthday: nil, regionCode: nil, regionName: nil) { (result: Result<TspResponse<NoReply>, Error>) in
+        Task { @MainActor in
+            let result = await api.updateProfile(nickname: nickname, gender: nil, birthday: nil, regionCode: nil, regionName: nil)
             switch result {
             case .success(let response):
                 if(response.isSuccess) {
@@ -97,7 +102,8 @@ extension MySettingProfileIntent: MySettingProfileIntentProtocol {
         }
     }
     func onTapBioSaveButton(bio: String) {
-        TspApi.updateProfile(nickname: nil, gender: nil, birthday: nil, regionCode: nil, regionName: nil) { (result: Result<TspResponse<NoReply>, Error>) in
+        Task { @MainActor in
+            let result = await api.updateProfile(nickname: nil, gender: nil, birthday: nil, regionCode: nil, regionName: nil)
             switch result {
             case .success(let response):
                 if(response.isSuccess) {
@@ -118,7 +124,8 @@ extension MySettingProfileIntent: MySettingProfileIntentProtocol {
         case "FEMALE": genderInt = 2
         default: genderInt = 0
         }
-        TspApi.updateProfile(nickname: nil, gender: genderInt, birthday: nil, regionCode: nil, regionName: nil) { (result: Result<TspResponse<NoReply>, Error>) in
+        Task { @MainActor in
+            let result = await api.updateProfile(nickname: nil, gender: genderInt, birthday: nil, regionCode: nil, regionName: nil)
             switch result {
             case .success(let response):
                 if(response.isSuccess) {
@@ -133,22 +140,22 @@ extension MySettingProfileIntent: MySettingProfileIntentProtocol {
         }
     }
     func onTapBirthdaySaveButton(date: Date) {
-        TspApi.updateProfile(nickname: nil, gender: nil, birthday: dateToStr(date: date), regionCode: nil, regionName: nil) { (result: Result<TspResponse<NoReply>, Error>) in
+        Task { @MainActor in
+            let result = await api.updateProfile(nickname: nil, gender: nil, birthday: dateToStr(date: date), regionCode: nil, regionName: nil)
             switch result {
             case .success(let response):
                 if(response.isSuccess) {
-                    TspApi.getAccountInfo() { (result: Result<TspResponse<AccountInfo>, Error>) in
-                        switch result {
-                        case .success(let response):
-                            if(response.isSuccess) {
-                                self.modelAction?.updateProfile(account: response.data!)
-                            } else {
-                                self.modelAction?.displayError(text: response.message ?? "异常")
-                            }
-                        case let .failure(error):
-                            print(error)
-                            self.modelAction?.displayError(text: "请求异常")
+                    let accountResult = await api.getAccountInfo()
+                    switch accountResult {
+                    case .success(let response):
+                        if(response.isSuccess) {
+                            self.modelAction?.updateProfile(account: response.data!)
+                        } else {
+                            self.modelAction?.displayError(text: response.message ?? "异常")
                         }
+                    case let .failure(error):
+                        print(error)
+                        self.modelAction?.displayError(text: "请求异常")
                     }
                 } else {
                     self.modelAction?.displayError(text: response.message ?? "异常")
@@ -162,7 +169,8 @@ extension MySettingProfileIntent: MySettingProfileIntentProtocol {
     func onTapCity(city: String) {
         modelAction?.displayLoading()
         let regionCode = "china"
-        TspApi.updateProfile(nickname: nil, gender: nil, birthday: nil, regionCode: regionCode, regionName: city) { (result: Result<TspResponse<NoReply>, Error>) in
+        Task { @MainActor in
+            let result = await api.updateProfile(nickname: nil, gender: nil, birthday: nil, regionCode: regionCode, regionName: city)
             switch result {
             case .success(let response):
                 if(response.isSuccess) {

@@ -16,16 +16,15 @@ final class ActivityFlowIntegrationTests: XCTestCase {
         super.setUp()
         AuthEnvironment.shared.sessionRepository.clearSession()
         StubURLProtocol.reset()
-        TspManager.networkManagerProvider = { makeStubbedNetworkManager() }
     }
 
     override func tearDown() {
-        TspManager.networkManagerProvider = { NetworkManager.shared }
         StubURLProtocol.reset()
         super.tearDown()
     }
 
     func testActivityDetailCommentLikeFlow() {
+        var liked = false
         StubURLProtocol.handler = { request in
             let path = request.url?.path ?? ""
             let method = request.httpMethod ?? "GET"
@@ -37,9 +36,9 @@ final class ActivityFlowIntegrationTests: XCTestCase {
                 return .json(communityEnvelope(data: [
                     "bizType": "ACTIVITY",
                     "bizId": "act-1",
-                    "likeCount": 5,
+                    "likeCount": liked ? 6 : 5,
                     "commentCount": 4,
-                    "liked": false,
+                    "liked": liked,
                     "likeable": true
                 ]))
             }
@@ -64,6 +63,7 @@ final class ActivityFlowIntegrationTests: XCTestCase {
                 return .json(communityEnvelope(data: nil))
             }
             if path == "/api/mobile/comm/v1/like" && method == "POST" {
+                liked = true
                 return .json(communityEnvelope(data: ["liked": true, "likeCount": 6]))
             }
             return .json(communityEnvelope(data: nil, code: "104011"))
@@ -72,8 +72,8 @@ final class ActivityFlowIntegrationTests: XCTestCase {
         let model = CommunityActivityModel()
         let intent = CommunityActivityIntent(model: model,
                                              activityId: "act-1",
-                                             exploreService: RealExploreService(),
-                                             communityService: RealCommunityService())
+                                             exploreService: RealExploreService(api: makeStubbedDependencies().exploreAPI),
+                                             communityService: RealCommunityService(api: makeStubbedDependencies().communityAPI))
         intent.viewOnAppear()
 
         XCTAssertTrue(waitUntil { model.detail != nil && !model.comments.isEmpty })
@@ -110,8 +110,8 @@ final class ActivityFlowIntegrationTests: XCTestCase {
         let model = CommunityActivityModel()
         let intent = CommunityActivityIntent(model: model,
                                              activityId: "act-404",
-                                             exploreService: RealExploreService(),
-                                             communityService: RealCommunityService())
+                                             exploreService: RealExploreService(api: makeStubbedDependencies().exploreAPI),
+                                             communityService: RealCommunityService(api: makeStubbedDependencies().communityAPI))
         intent.viewOnAppear()
 
         XCTAssertTrue(waitUntil {

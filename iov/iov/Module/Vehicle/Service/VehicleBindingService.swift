@@ -49,10 +49,22 @@ final class RealVehicleBindingService: VehicleBindingServiceProtocol {
     typealias RelationFetcher = (String,
                                  @escaping (Result<TspResponse<UserVehicleRelationResult>, Error>) -> Void) -> Void
 
+    private let api: VehicleBindingAPI
     private let relationFetcher: RelationFetcher
 
-    init(relationFetcher: @escaping RelationFetcher = TspApi.queryUserVehicleRelation) {
-        self.relationFetcher = relationFetcher
+    init(api: VehicleBindingAPI = AppDependencies.shared.vehicleBindingAPI,
+         relationFetcher: RelationFetcher? = nil) {
+        self.api = api
+        if let relationFetcher = relationFetcher {
+            self.relationFetcher = relationFetcher
+        } else {
+            self.relationFetcher = { vin, completion in
+                Task { @MainActor in
+                    let result = await api.queryUserVehicleRelation(vin: vin)
+                    completion(result)
+                }
+            }
+        }
     }
 
     func queryRelationship(context: VehiclePageContext,
@@ -122,7 +134,8 @@ final class RealVehicleBindingService: VehicleBindingServiceProtocol {
 
     func scanActivationSession(qrToken: String,
                                completion: @escaping (Result<ActivationScanResult, VehicleBindingFailure>) -> Void) {
-        TspApi.scanActivationSession(qrToken: qrToken) { result in
+        Task { @MainActor in
+            let result = await api.scanActivationSession(qrToken: qrToken)
             switch result {
             case let .failure(error):
                 let failure = BindingErrorClassifier.classify(error: error)
@@ -136,7 +149,8 @@ final class RealVehicleBindingService: VehicleBindingServiceProtocol {
 
     func cancelActivationSession(sessionId: String,
                                  completion: @escaping (Result<Void, VehicleBindingFailure>) -> Void) {
-        TspApi.cancelActivationSession(sessionId: sessionId) { result in
+        Task { @MainActor in
+            let result = await api.cancelActivationSession(sessionId: sessionId)
             switch result {
             case let .failure(error):
                 let failure = BindingErrorClassifier.classify(error: error)
@@ -156,7 +170,8 @@ final class RealVehicleBindingService: VehicleBindingServiceProtocol {
     func confirmVehicleBinding(sessionId: String,
                                idempotencyKey: String,
                                completion: @escaping (Result<ActivationConfirmResult, VehicleBindingFailure>) -> Void) {
-        TspApi.confirmVehicleBinding(sessionId: sessionId, idempotencyKey: idempotencyKey) { result in
+        Task { @MainActor in
+            let result = await api.confirmVehicleBinding(sessionId: sessionId, idempotencyKey: idempotencyKey)
             switch result {
             case let .failure(error):
                 let failure = BindingErrorClassifier.classify(error: error)
@@ -170,7 +185,8 @@ final class RealVehicleBindingService: VehicleBindingServiceProtocol {
 
     func queryBindingOperation(operationId: String,
                                completion: @escaping (Result<ActivationOperationResult, VehicleBindingFailure>) -> Void) {
-        TspApi.queryBindingOperation(operationId: operationId) { result in
+        Task { @MainActor in
+            let result = await api.queryBindingOperation(operationId: operationId)
             switch result {
             case let .failure(error):
                 let failure = BindingErrorClassifier.classify(error: error)

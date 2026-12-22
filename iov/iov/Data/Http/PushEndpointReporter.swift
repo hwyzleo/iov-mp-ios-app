@@ -110,11 +110,18 @@ final class UserDefaultsPushStateStore: PushReportingStateStoring {
 
 // MARK: - 网络出口实现
 
-/// 走 `TspApi` / `TspManager` 的真实出口（自动附带既有公共头与 token 刷新能力）
+/// 走 `PushAPI` / `APIClient` 的真实出口（自动附带既有公共头与 token 刷新能力）
 final class TspApiPushEndpointSender: PushEndpointSending {
 
+    private let api: PushAPI
+
+    init(api: PushAPI = AppDependencies.shared.pushAPI) {
+        self.api = api
+    }
+
     func send(_ request: DevicePushReportRequest, completion: @escaping (PushEndpointSendResult) -> Void) {
-        TspApi.reportDevicePush(request) { result in
+        Task { @MainActor in
+            let result = await api.reportDevicePush(request)
             switch result {
             case let .success(response):
                 completion(Self.classify(code: response.code))

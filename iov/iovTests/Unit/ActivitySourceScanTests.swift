@@ -69,7 +69,7 @@ final class ActivitySourceScanTests: XCTestCase {
     // MARK: - 端点集中在网络层
 
     func testActivityEndpointsLiveInTspApiOnly() throws {
-        let api = try source("iov/Data/Http/TspApi.swift")
+        let api = try source("iov/Data/Http/API/ExploreAPI.swift") + source("iov/Data/Http/API/CommunityAPI.swift")
         XCTAssertTrue(api.contains("/api/mobile/activity/v1/activities/"))
         XCTAssertTrue(api.contains("\"/comment/list\""))
         XCTAssertTrue(api.contains("\"/interaction/stat\""))

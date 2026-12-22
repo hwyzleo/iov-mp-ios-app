@@ -19,11 +19,9 @@ final class RemoteControlContractTests: XCTestCase {
         AuthEnvironment.shared.sessionRepository.clearSession()
         AppGlobalState.shared.refreshLoginStatus()
         StubURLProtocol.reset()
-        TspManager.networkManagerProvider = { makeStubbedNetworkManager() }
     }
 
     override func tearDown() {
-        TspManager.networkManagerProvider = { NetworkManager.shared }
         StubURLProtocol.reset()
         super.tearDown()
     }
@@ -309,7 +307,7 @@ final class RemoteControlContractTests: XCTestCase {
 
         let done = expectation(description: "submit")
         var outcome: Result<RemoteControlHTTPEnvelope<RemoteOperationAcceptedDTO>, Error>?
-        TspApi.submitRemoteOperation(vin: "LSGJA52U1NH000001",
+        submitRemoteOperation(vin: "LSGJA52U1NH000001",
                                     request: request,
                                     idempotencyKey: "op0123456789abcdef0123456789abcdef") { result in
             outcome = result
@@ -356,7 +354,7 @@ final class RemoteControlContractTests: XCTestCase {
                                                   operationType: "STATE_REFRESH",
                                                   requestedFields: ["LOCK_STATE"])
         let done = expectation(description: "refresh request")
-        TspApi.submitRemoteOperation(vin: "LSGJA52U1NH000001",
+        submitRemoteOperation(vin: "LSGJA52U1NH000001",
                                     request: request,
                                     idempotencyKey: IdempotencyKeyFactory.make()) { _ in done.fulfill() }
         wait(for: [done], timeout: 5)
@@ -379,7 +377,7 @@ final class RemoteControlContractTests: XCTestCase {
                                                      durationMinutes: 10)
         )
         let done = expectation(description: "climate request")
-        TspApi.submitRemoteOperation(vin: "LSGJA52U1NH000001",
+        submitRemoteOperation(vin: "LSGJA52U1NH000001",
                                     request: request,
                                     idempotencyKey: IdempotencyKeyFactory.make()) { _ in done.fulfill() }
         wait(for: [done], timeout: 5)
@@ -398,7 +396,7 @@ final class RemoteControlContractTests: XCTestCase {
         }
         let done = expectation(description: "query")
         var outcome: Result<RemoteControlHTTPEnvelope<RemoteOperationDTO>, Error>?
-        TspApi.queryRemoteOperation(operationId: "RMT01J8ZQ4M8W7K3D5F6G7H8J9K0") { result in
+        queryRemoteOperation(operationId: "RMT01J8ZQ4M8W7K3D5F6G7H8J9K0") { result in
             outcome = result
             done.fulfill()
         }
@@ -422,7 +420,7 @@ final class RemoteControlContractTests: XCTestCase {
 
         let snapshotDone = expectation(description: "snapshot")
         var snapshotOutcome: Result<RemoteControlHTTPEnvelope<VehicleStatusSnapshotDTO>, Error>?
-        TspApi.getVehicleStatus(vin: "LSGJA52U1NH000001") { result in
+        getVehicleStatus(vin: "LSGJA52U1NH000001") { result in
             snapshotOutcome = result
             snapshotDone.fulfill()
         }
@@ -435,7 +433,7 @@ final class RemoteControlContractTests: XCTestCase {
 
         let refreshDone = expectation(description: "refresh")
         var refreshOutcome: Result<RemoteControlHTTPEnvelope<RemoteOperationAcceptedDTO>, Error>?
-        TspApi.refreshVehicleStatus(vin: "LSGJA52U1NH000001",
+        refreshVehicleStatus(vin: "LSGJA52U1NH000001",
                                     requestedFields: nil,
                                     idempotencyKey: "op0123456789abcdef0123456789abcdef") { result in
             refreshOutcome = result
@@ -492,10 +490,10 @@ final class RemoteControlContractTests: XCTestCase {
         let key = IdempotencyKeyFactory.make()
         let first = expectation(description: "refresh 1")
         let second = expectation(description: "refresh 2")
-        TspApi.refreshVehicleStatus(vin: "LSGJA52U1NH000001", requestedFields: nil, idempotencyKey: key) { _ in
+        refreshVehicleStatus(vin: "LSGJA52U1NH000001", requestedFields: nil, idempotencyKey: key) { _ in
             first.fulfill()
         }
-        TspApi.refreshVehicleStatus(vin: "LSGJA52U1NH000001", requestedFields: nil, idempotencyKey: key) { _ in
+        refreshVehicleStatus(vin: "LSGJA52U1NH000001", requestedFields: nil, idempotencyKey: key) { _ in
             second.fulfill()
         }
         wait(for: [first, second], timeout: 5)
@@ -508,5 +506,35 @@ final class RemoteControlContractTests: XCTestCase {
         let operationsPath = "/api/mobile/remote-operation/v1/operations"
         let refreshPath = "/api/mobile/remote-operation/v1/vehicles/LSGJA52U1NH000001/status/refresh"
         XCTAssertNotEqual(operationsPath, refreshPath)
+    }
+
+    // MARK: - API 适配（IOS-APP-DSN-CR-036）
+
+    private func submitRemoteOperation(vin: String,
+                                       request: RemoteOperationSubmitRequest,
+                                       idempotencyKey: String,
+                                       completion: @escaping (Result<RemoteControlHTTPEnvelope<RemoteOperationAcceptedDTO>, Error>) -> Void) {
+        let api = RemoteControlAPI(client: makeStubbedAPIClient())
+        Task { completion(await api.submitRemoteOperation(vin: vin, request: request, idempotencyKey: idempotencyKey)) }
+    }
+
+    private func queryRemoteOperation(operationId: String,
+                                      completion: @escaping (Result<RemoteControlHTTPEnvelope<RemoteOperationDTO>, Error>) -> Void) {
+        let api = RemoteControlAPI(client: makeStubbedAPIClient())
+        Task { completion(await api.queryRemoteOperation(operationId: operationId)) }
+    }
+
+    private func getVehicleStatus(vin: String,
+                                  completion: @escaping (Result<RemoteControlHTTPEnvelope<VehicleStatusSnapshotDTO>, Error>) -> Void) {
+        let api = RemoteControlAPI(client: makeStubbedAPIClient())
+        Task { completion(await api.getVehicleStatus(vin: vin)) }
+    }
+
+    private func refreshVehicleStatus(vin: String,
+                                      requestedFields: [String]?,
+                                      idempotencyKey: String,
+                                      completion: @escaping (Result<RemoteControlHTTPEnvelope<RemoteOperationAcceptedDTO>, Error>) -> Void) {
+        let api = RemoteControlAPI(client: makeStubbedAPIClient())
+        Task { completion(await api.refreshVehicleStatus(vin: vin, requestedFields: requestedFields, idempotencyKey: idempotencyKey)) }
     }
 }

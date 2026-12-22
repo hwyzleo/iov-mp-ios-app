@@ -27,7 +27,7 @@ final class CommSourceScanTests: XCTestCase {
     private func communitySources() throws -> String {
         let paths = [
             "iov/Data/Bean/CommBean.swift",
-            "iov/Data/Http/TspApi.swift",
+            "iov/Data/Http/API/CommunityAPI.swift",
             "iov/Domain/Community/CommunityProfileServiceProtocol.swift",
             "iov/Domain/Community/RealCommunityProfileService.swift",
             "iov/Domain/Community/CommunityProfileOverlay.swift",
@@ -90,7 +90,7 @@ final class CommSourceScanTests: XCTestCase {
     // MARK: - 契约常量
 
     func testEndpointAndPathVariable() throws {
-        let api = try source("iov/Data/Http/TspApi.swift")
+        let api = try source("iov/Data/Http/API/CommunityAPI.swift")
 
         XCTAssertTrue(api.contains("static let commBasePath = \"/api/mobile/comm/v1\""))
         XCTAssertTrue(api.contains("commBasePath + \"/user/\" + encoded + \"/profile\""))

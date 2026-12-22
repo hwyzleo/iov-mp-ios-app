@@ -18,11 +18,9 @@ final class CommunityComposeFlowIntegrationTests: XCTestCase {
         super.setUp()
         AuthEnvironment.shared.sessionRepository.clearSession()
         StubURLProtocol.reset()
-        TspManager.networkManagerProvider = { makeStubbedNetworkManager() }
     }
 
     override func tearDown() {
-        TspManager.networkManagerProvider = { NetworkManager.shared }
         StubURLProtocol.reset()
         super.tearDown()
     }
@@ -60,7 +58,7 @@ final class CommunityComposeFlowIntegrationTests: XCTestCase {
         }
 
         let model = CommunityComposeModel(mode: .create)
-        let intent = CommunityComposeIntent(model: model, mode: .create, service: RealCommunityService())
+        let intent = CommunityComposeIntent(model: model, mode: .create, service: RealCommunityService(api: makeStubbedDependencies().communityAPI))
 
         intent.addImages([CommunityComposeImagePayload(data: communityImageData(),
                                                        filename: "image-1.png",
@@ -109,7 +107,7 @@ final class CommunityComposeFlowIntegrationTests: XCTestCase {
         }
 
         let model = CommunityComposeModel(mode: .edit(postId: "post-1"))
-        let intent = CommunityComposeIntent(model: model, mode: .edit(postId: "post-1"), service: RealCommunityService())
+        let intent = CommunityComposeIntent(model: model, mode: .edit(postId: "post-1"), service: RealCommunityService(api: makeStubbedDependencies().communityAPI))
 
         intent.viewOnAppear()
         waitUntil("预填完成") { model.text == "原正文" }
@@ -139,7 +137,7 @@ final class CommunityComposeFlowIntegrationTests: XCTestCase {
         }
 
         let model = CommunityComposeModel(mode: .repost(postId: "post-1"))
-        let intent = CommunityComposeIntent(model: model, mode: .repost(postId: "post-1"), service: RealCommunityService())
+        let intent = CommunityComposeIntent(model: model, mode: .repost(postId: "post-1"), service: RealCommunityService(api: makeStubbedDependencies().communityAPI))
 
         intent.viewOnAppear()
         waitUntil("原帖加载") { model.originalPost != nil }
@@ -169,7 +167,7 @@ final class CommunityComposeFlowIntegrationTests: XCTestCase {
         }
 
         let model = CommunityPostModel()
-        let intent = CommunityPostIntent(model: model, postId: "post-1", service: RealCommunityService())
+        let intent = CommunityPostIntent(model: model, postId: "post-1", service: RealCommunityService(api: makeStubbedDependencies().communityAPI))
         intent.viewOnAppear()
         waitUntil("详情加载") { model.detail != nil }
 
@@ -187,7 +185,7 @@ final class CommunityComposeFlowIntegrationTests: XCTestCase {
         }
 
         let model = CommunityComposeModel(mode: .create)
-        let intent = CommunityComposeIntent(model: model, mode: .create, service: RealCommunityService())
+        let intent = CommunityComposeIntent(model: model, mode: .create, service: RealCommunityService(api: makeStubbedDependencies().communityAPI))
 
         intent.addImages([CommunityComposeImagePayload(data: communityImageData(),
                                                        filename: "image-1.png",

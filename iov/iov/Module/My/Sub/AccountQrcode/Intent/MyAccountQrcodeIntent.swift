@@ -9,14 +9,18 @@ import SwiftUI
 
 class MyAccountQrcodeIntent: MviIntentProtocol {
     private weak var modelAction: MyAccountQrcodeModelActionProtocol?
+    private let api: AccountProfileAPI
     
-    init(model: MyAccountQrcodeModelActionProtocol) {
+    init(model: MyAccountQrcodeModelActionProtocol,
+         api: AccountProfileAPI = AppDependencies.shared.accountProfileAPI) {
         self.modelAction = model
+        self.api = api
     }
     
     func viewOnAppear() {
         modelAction?.displayLoading()
-        TspApi.getAccountQrcode { (result: Result<TspResponse<AccountQrcode>, Error>) in
+        Task { @MainActor in
+            let result = await api.getAccountQrcode()
             switch result {
             case .success(let response):
                 if response.isSuccess {

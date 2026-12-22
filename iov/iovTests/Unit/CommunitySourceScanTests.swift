@@ -88,7 +88,7 @@ final class CommunitySourceScanTests: XCTestCase {
     // MARK: - 写范围（CR-032 起发帖 / 编辑 / 删除 / 转发与图片上传）
 
     func testPostWriteEndpointsLiveInTspApi() throws {
-        let api = try source("iov/Data/Http/TspApi.swift")
+        let api = try source("iov/Data/Http/API/CommunityAPI.swift")
         XCTAssertTrue(api.contains("/api/mobile/comm/v1"))
         XCTAssertTrue(api.contains("\"/post/\""))
         XCTAssertTrue(api.contains("/comment"))

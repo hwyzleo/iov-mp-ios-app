@@ -19,14 +19,12 @@ final class PushEndpointContractTests: XCTestCase {
     override func setUp() {
         super.setUp()
         StubURLProtocol.reset()
-        TspManager.networkManagerProvider = { makeStubbedNetworkManager() }
         try? AuthEnvironment.shared.sessionRepository.saveSession(makeSession())
         AppGlobalState.shared.refreshLoginStatus()
         stubSuccess()
     }
 
     override func tearDown() {
-        TspManager.networkManagerProvider = { NetworkManager.shared }
         StubURLProtocol.reset()
         AuthEnvironment.shared.sessionRepository.clearSession()
         super.tearDown()
@@ -50,7 +48,7 @@ final class PushEndpointContractTests: XCTestCase {
     private func sendAndCaptureCode(_ request: DevicePushReportRequest) -> String? {
         var code: String?
         let done = expectation(description: "push-report")
-        TspApi.reportDevicePush(request) { result in
+        reportDevicePush(request) { result in
             if case let .success(response) = result {
                 code = response.code
             }
@@ -118,5 +116,11 @@ final class PushEndpointContractTests: XCTestCase {
 
         XCTAssertEqual(code, "701303")
         XCTAssertEqual(TspApiPushEndpointSender.classify(code: code ?? ""), .rejected(code: "701303"))
+    }
+
+    private func reportDevicePush(_ request: DevicePushReportRequest,
+                                  completion: @escaping (Result<TspResponse<NoReply>, Error>) -> Void) {
+        let api = PushAPI(client: makeStubbedAPIClient())
+        Task { completion(await api.reportDevicePush(request)) }
     }
 }

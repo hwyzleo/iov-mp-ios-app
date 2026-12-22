@@ -12,11 +12,15 @@ class VehicleModelConfigIntent: MviIntentProtocol {
     private weak var modelRouter: VehicleModelConfigModelRouterProtocol?
     /// 路由携带的销售车型代码（优先于全局参数）
     private let routeSaleModelCode: String
+    private let orderAPI: OrderAPI
     
-    init(model: VehicleModelConfigModelActionProtocol & VehicleModelConfigModelRouterProtocol, saleModelCode: String = "") {
+    init(model: VehicleModelConfigModelActionProtocol & VehicleModelConfigModelRouterProtocol,
+         saleModelCode: String = "",
+         orderAPI: OrderAPI = AppDependencies.shared.orderAPI) {
         self.modelAction = model
         self.modelRouter = model
         self.routeSaleModelCode = saleModelCode
+        self.orderAPI = orderAPI
     }
     
     func viewOnAppear() {
@@ -78,7 +82,8 @@ class VehicleModelConfigIntent: MviIntentProtocol {
             }
         } else {
             if let wishlistId = MarketingWishlistLookup.currentWishlistId() {
-                TspApi.getWishlist(wishlistId: wishlistId) { (result: Result<TspResponse<Wishlist>, Error>) in
+                Task { @MainActor in
+                    let result = await orderAPI.getWishlist(wishlistId: wishlistId)
                     switch result {
                     case .success(let res):
                         if let wishlist = res.data {
@@ -165,7 +170,8 @@ class VehicleModelConfigIntent: MviIntentProtocol {
                     self.modelAction?.updateFeatureRanges(saleCode: saleCode, featureRanges: featureRanges, basePrice: basePrice)
                     
                     if let wishlistId = MarketingWishlistLookup.currentWishlistId() {
-                        TspApi.getWishlist(wishlistId: wishlistId) { (result: Result<TspResponse<Wishlist>, Error>) in
+                        Task { @MainActor in
+                            let result = await self.orderAPI.getWishlist(wishlistId: wishlistId)
                             switch result {
                             case .success(let res):
                                 if let wishlist = res.data {
@@ -318,7 +324,9 @@ extension VehicleModelConfigIntent: VehicleModelConfigIntentProtocol {
         let currentId = MarketingWishlistLookup.currentWishlistId()
         
         if let wishlistId = currentId {
-            TspApi.modifyWishlist(wishlistId: wishlistId, modelCode: modelCode, variantCode: variantCode, optionCodes: optionCodes) { [weak self] (result: Result<TspResponse<String>, Error>) in
+            Task { @MainActor [weak self] in
+                guard let self = self else { return }
+                let result = await self.orderAPI.modifyWishlist(wishlistId: wishlistId, modelCode: modelCode, variantCode: variantCode, optionCodes: optionCodes)
                 switch result {
                 case .success(let res):
                     if res.isSuccess {
@@ -328,14 +336,16 @@ extension VehicleModelConfigIntent: VehicleModelConfigIntentProtocol {
                             AppRouter.shared.popToRoot()
                         }
                     } else {
-                        self?.modelAction?.displayError(text: res.message ?? "请求异常")
+                        self.modelAction?.displayError(text: res.message ?? "请求异常")
                     }
                 case .failure(_):
-                    self?.modelAction?.displayError(text: "请求异常")
+                    self.modelAction?.displayError(text: "请求异常")
                 }
             }
         } else {
-            TspApi.createWishlist(saleModelCode: saleModelCode, modelCode: modelCode, variantCode: variantCode, optionCodes: optionCodes) { [weak self] (result: Result<TspResponse<String>, Error>) in
+            Task { @MainActor [weak self] in
+                guard let self = self else { return }
+                let result = await self.orderAPI.createWishlist(saleModelCode: saleModelCode, modelCode: modelCode, variantCode: variantCode, optionCodes: optionCodes)
                 switch result {
                 case .success(let res):
                     if res.isSuccess {
@@ -348,10 +358,10 @@ extension VehicleModelConfigIntent: VehicleModelConfigIntentProtocol {
                             AppRouter.shared.popToRoot()
                         }
                     } else {
-                        self?.modelAction?.displayError(text: res.message ?? "请求异常")
+                        self.modelAction?.displayError(text: res.message ?? "请求异常")
                     }
                 case .failure(_):
-                    self?.modelAction?.displayError(text: "请求异常")
+                    self.modelAction?.displayError(text: "请求异常")
                 }
             }
         }
