@@ -45,7 +45,6 @@ struct LoginPage: View {
             .animation(.easeInOut(duration: 0.2), value: state.errorMessage)
         }
         .onAppear {
-            appGlobalState.currentView = "Login"
         }
     }
     

@@ -84,7 +84,6 @@ private extension MySettingAccountChangeView {
                 Spacer()
             }
             .onAppear {
-                appGlobalState.currentView = "MySettingAccountChange"
             }
         }
     }

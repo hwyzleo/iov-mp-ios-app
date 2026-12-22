@@ -75,7 +75,6 @@ private extension MySettingAccountSecurityView {
                 Spacer()
             }
             .onAppear {
-                appGlobalState.currentView = "MySettingAccountSecuriy"
             }
         }
     }

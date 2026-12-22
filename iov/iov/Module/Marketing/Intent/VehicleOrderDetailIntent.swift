@@ -14,75 +14,69 @@ class VehicleOrderDetailIntent: MviIntentProtocol {
     private var agreementsLoaded = false
     /// 路由传入的订单号/心愿单号（不再通过 AppGlobalState.parameters 传递，避免视图更新期间发布变更）
     private let orderNo: String
+    /// 路由传入的初始视图（类型化，替代 `parameters["orderDetailView"]` 字符串）；
+    /// 页面内「心愿单 → 立即订购」会切换为 `.order` 并重新 `viewOnAppear`，故为 var。
+    private var initialView: VehicleOrderDetailInitialView?
     
-    init(model: VehicleOrderDetailModelActionProtocol & VehicleOrderDetailModelRouterProtocol, orderNo: String = "") {
+    init(model: VehicleOrderDetailModelActionProtocol & VehicleOrderDetailModelRouterProtocol,
+         orderNo: String = "",
+         initialView: VehicleOrderDetailInitialView? = nil) {
         self.modelAction = model
         self.modelRouter = model
         self.orderNo = orderNo
+        self.initialView = initialView
     }
     
 func viewOnAppear() {
         let currentState = modelAction?.getContentState()
         
-        if modelAction?.getContentState() == .order && AppGlobalState.shared.parameters["orderDetailView"] == nil {
+        if modelAction?.getContentState() == .order && initialView == nil {
             return
         }
         if currentState != .loading && currentState != .wishlist {
             return
         }
         
-        var viewName: String? = AppGlobalState.shared.parameters["orderDetailView"] as? String
+        var viewName: VehicleOrderDetailInitialView? = initialView
         
         let orderNum: String? = orderNo.isEmpty ? VehicleManager.shared.getCurrentVehicleId() : orderNo
         
-        if viewName != nil {
-            AppGlobalState.shared.parameters["orderDetailView"] = nil
-        } else {
-            if let id = orderNum, let vehicle = VehicleManager.shared.getVehiclesForMock()[id] {
-                switch vehicle.subState {
-                case 100: viewName = "WISHLIST"
-                case 200: viewName = "EARNEST_MONEY_UNPAID"
-                case 210: viewName = "EARNEST_MONEY_PAID"
-                case 300: viewName = "DOWN_PAYMENT_UNPAID"
-                case 310: viewName = "DOWN_PAYMENT_PAID"
-                case 400: viewName = "ARRANGE_PRODUCTION"
-                case 450, 470: viewName = "ALLOCATION_VEHICLE"
-                case 500, 550: viewName = "PREPARE_TRANSPORT"
-                case 600: viewName = "PREPARE_DELIVER"
-                case 620: viewName = "FINAL_PAYMENT_PAID"
-                case 630: viewName = "INVOICED"
-                case 650, 900: viewName = "DELIVERED"
-                case 950, 960, 970: viewName = "INVALID"
-                default: break
-                }
+        if viewName == nil {
+            if let id = orderNum,
+               let vehicle = VehicleManager.shared.getVehiclesForMock()[id],
+               let orderState = OrderState(rawValue: vehicle.subState) {
+                // 心愿单在默认推导里是合法初始视图（区别于 `onTapOrderDetail` 的 .WISHLIST 不指定）
+                viewName = orderState == .WISHLIST ? .wishlist : VehicleOrderDetailInitialView(orderState: orderState)
             }
         }
         
         if viewName == nil, let vehicle = VehicleManager.shared.getCurrentVehicle() {
-            if vehicle.type == .WISHLIST { viewName = "WISHLIST" }
-            else {
-                if vehicle.subState == 200 { viewName = "EARNEST_MONEY_UNPAID" }
-                else if vehicle.subState == 210 { viewName = "EARNEST_MONEY_PAID" }
+            if vehicle.type == .WISHLIST {
+                viewName = .wishlist
+            } else if vehicle.subState == 200 {
+                viewName = .earnestMoneyUnpaid
+            } else if vehicle.subState == 210 {
+                viewName = .earnestMoneyPaid
             }
         }
         
         if let view = viewName {
             modelAction?.displayLoading()
             switch view {
-            case "WISHLIST": handleWishlist()
-            case "EARNEST_MONEY_UNPAID": handleEarnestMoneyUnpaid()
-            case "EARNEST_MONEY_PAID": handleEarnestMoneyPaid()
-            case "DOWN_PAYMENT_UNPAID": handleDownPaymentUnpaid()
-            case "DOWN_PAYMENT_PAID": handleDownPaymentPaid()
-            case "ARRANGE_PRODUCTION": handleArrangeProduction()
-            case "ALLOCATION_VEHICLE": handleAllocationVehicle()
-            case "PREPARE_TRANSPORT": handlePrepareTransport()
-            case "PREPARE_DELIVER": handlePrepareDeliver()
-            case "FINAL_PAYMENT_PAID": handleFinalPaymentPaid()
-            case "INVOICED": handleInvoiced()
-            case "DELIVERED": handleDelivered()
-            case "INVALID": handleInvalidOrder()
-            default: handleOrder()
+            case .wishlist: handleWishlist()
+            case .order: handleOrder()
+            case .earnestMoneyUnpaid: handleEarnestMoneyUnpaid()
+            case .earnestMoneyPaid: handleEarnestMoneyPaid()
+            case .downPaymentUnpaid: handleDownPaymentUnpaid()
+            case .downPaymentPaid: handleDownPaymentPaid()
+            case .arrangeProduction: handleArrangeProduction()
+            case .allocationVehicle: handleAllocationVehicle()
+            case .prepareTransport: handlePrepareTransport()
+            case .prepareDeliver: handlePrepareDeliver()
+            case .finalPaymentPaid: handleFinalPaymentPaid()
+            case .invoiced: handleInvoiced()
+            case .delivered: handleDelivered()
+            case .invalid: handleInvalidOrder()
             }
         }
     }
@@ -95,7 +89,7 @@ func viewOnAppear() {
             return
         }
         let localState = VehicleManager.shared.getVehiclesForMock()[orderNum]?.subState
-        ServiceContainer.marketingService.getOrder(orderNo: orderNum) { [weak self] (result: Result<TspResponse<Order>, Error>) in
+        AppDependencies.shared.marketingService.getOrder(orderNo: orderNum) { [weak self] (result: Result<TspResponse<Order>, Error>) in
             guard let self = self else { return }
             switch result {
             case .success(let res):
@@ -175,7 +169,7 @@ private func convertToDynamicConfigs(configName: [String: String]?, configPrice:
             modelAction?.displayError(text: String(localized: "wishlist_unavailable"))
             return
         }
-        ServiceContainer.marketingService.getWishlist(wishlistId: wishlistId) { [weak self] (result: Result<TspResponse<Wishlist>, Error>) in
+        AppDependencies.shared.marketingService.getWishlist(wishlistId: wishlistId) { [weak self] (result: Result<TspResponse<Wishlist>, Error>) in
             guard let self = self else { return }
             switch result {
             case .success(let res):
@@ -246,7 +240,7 @@ private func convertToDynamicConfigs(configName: [String: String]?, configPrice:
             completion()
             return
         }
-        ServiceContainer.marketingService.getPurchaseAgreements(saleModelCode: saleModelCode) { [weak self] result in
+        AppDependencies.shared.marketingService.getPurchaseAgreements(saleModelCode: saleModelCode) { [weak self] result in
             DispatchQueue.main.async {
                 switch result {
                 case .success(let response):
@@ -278,7 +272,7 @@ private func convertToDynamicConfigs(configName: [String: String]?, configPrice:
         let regionCode = AppGlobalState.shared.parameters["licenseCityCode"] as? String ?? ""
         let savedOptionCodes = AppGlobalState.shared.parameters["optionCodes"] as? [String] ?? []
         
-        ServiceContainer.marketingService.getConfigurator(saleModelCode: saleModelCode, regionCode: regionCode) { [weak self] (result: Result<TspResponse<ConfiguratorResult>, Error>) in
+        AppDependencies.shared.marketingService.getConfigurator(saleModelCode: saleModelCode, regionCode: regionCode) { [weak self] (result: Result<TspResponse<ConfiguratorResult>, Error>) in
             switch result {
             case .success(let res):
                 if res.isSuccess {
@@ -296,7 +290,7 @@ private func convertToDynamicConfigs(configName: [String: String]?, configPrice:
                         AppGlobalState.shared.parameters["selectedModelCode"] = firstModel.modelCode
                         AppGlobalState.shared.parameters["selectedVariantCode"] = firstVariant.variantCode
                         
-                        ServiceContainer.marketingService.getQuote(
+                        AppDependencies.shared.marketingService.getQuote(
                             saleModelCode: saleModelCode,
                             modelCode: firstModel.modelCode,
                             variantCode: firstVariant.variantCode,
@@ -406,7 +400,7 @@ private func convertToDynamicConfigs(configName: [String: String]?, configPrice:
     }
     private func handleEarnestMoneyUnpaid() {
         if let orderNum = VehicleManager.shared.getCurrentVehicleId() {
-            ServiceContainer.marketingService.getOrder(orderNo: orderNum) { (result: Result<TspResponse<Order>, Error>) in
+            AppDependencies.shared.marketingService.getOrder(orderNo: orderNum) { (result: Result<TspResponse<Order>, Error>) in
                 switch result {
                 case .success(let res):
                     guard let orderResponse = res.data else {
@@ -439,7 +433,7 @@ private func convertToDynamicConfigs(configName: [String: String]?, configPrice:
                         self.modelAction?.displayEarnestMoneyUnpaid()
                     } else if let saleModelCode = orderResponse.saleModelCode {
                         let regionCode = orderResponse.licenseCityCode ?? ""
-                        ServiceContainer.marketingService.getConfigurator(saleModelCode: saleModelCode, regionCode: regionCode) { [weak self] (configuratorResult: Result<TspResponse<ConfiguratorResult>, Error>) in
+                        AppDependencies.shared.marketingService.getConfigurator(saleModelCode: saleModelCode, regionCode: regionCode) { [weak self] (configuratorResult: Result<TspResponse<ConfiguratorResult>, Error>) in
                             switch configuratorResult {
                             case .success(let configuratorRes):
                                 if let configurator = configuratorRes.data,
@@ -464,7 +458,7 @@ private func convertToDynamicConfigs(configName: [String: String]?, configPrice:
     }
     private func handleEarnestMoneyPaid() {
         if let orderNum = VehicleManager.shared.getCurrentVehicleId() {
-            ServiceContainer.marketingService.getOrder(orderNo: orderNum) { (result: Result<TspResponse<Order>, Error>) in
+            AppDependencies.shared.marketingService.getOrder(orderNo: orderNum) { (result: Result<TspResponse<Order>, Error>) in
                 switch result {
                 case .success(let res):
                     guard let orderResponse = res.data else {
@@ -501,7 +495,7 @@ private func convertToDynamicConfigs(configName: [String: String]?, configPrice:
                         self.modelAction?.displayEarnestMoneyPaid()
                     } else if let saleModelCode = orderResponse.saleModelCode {
                         let regionCode = orderResponse.licenseCityCode ?? ""
-                        ServiceContainer.marketingService.getConfigurator(saleModelCode: saleModelCode, regionCode: regionCode) { [weak self] (configuratorResult: Result<TspResponse<ConfiguratorResult>, Error>) in
+                        AppDependencies.shared.marketingService.getConfigurator(saleModelCode: saleModelCode, regionCode: regionCode) { [weak self] (configuratorResult: Result<TspResponse<ConfiguratorResult>, Error>) in
                             switch configuratorResult {
                             case .success(let configuratorRes):
                                 if let configurator = configuratorRes.data,
@@ -527,7 +521,7 @@ private func convertToDynamicConfigs(configName: [String: String]?, configPrice:
     private func handleDownPaymentUnpaidFromEarnestMoneyPaid() {
         if let orderNum = VehicleManager.shared.getCurrentVehicleId() {
             modelAction?.displayLoading()
-            ServiceContainer.marketingService.getOrder(orderNo: orderNum) { (result: Result<TspResponse<Order>, Error>) in
+            AppDependencies.shared.marketingService.getOrder(orderNo: orderNum) { (result: Result<TspResponse<Order>, Error>) in
                 switch result {
                 case .success(let res):
                     guard let orderResponse = res.data else {
@@ -580,7 +574,7 @@ private func convertToDynamicConfigs(configName: [String: String]?, configPrice:
                         self.modelAction?.displayDownPaymentUnpaid()
                     } else if let saleModelCode = orderResponse.saleModelCode {
                         let regionCode = orderResponse.licenseCityCode ?? ""
-                        ServiceContainer.marketingService.getConfigurator(saleModelCode: saleModelCode, regionCode: regionCode) { [weak self] (configuratorResult: Result<TspResponse<ConfiguratorResult>, Error>) in
+                        AppDependencies.shared.marketingService.getConfigurator(saleModelCode: saleModelCode, regionCode: regionCode) { [weak self] (configuratorResult: Result<TspResponse<ConfiguratorResult>, Error>) in
                             switch configuratorResult {
                             case .success(let configuratorRes):
                                 if let configurator = configuratorRes.data,
@@ -605,7 +599,7 @@ private func convertToDynamicConfigs(configName: [String: String]?, configPrice:
     }
     private func handleDownPaymentUnpaid() {
         if let orderNum = VehicleManager.shared.getCurrentVehicleId() {
-            ServiceContainer.marketingService.getOrder(orderNo: orderNum) { (result: Result<TspResponse<Order>, Error>) in
+            AppDependencies.shared.marketingService.getOrder(orderNo: orderNum) { (result: Result<TspResponse<Order>, Error>) in
                 switch result {
                 case .success(let res):
                     guard let orderResponse = res.data else {
@@ -658,7 +652,7 @@ private func convertToDynamicConfigs(configName: [String: String]?, configPrice:
                         self.modelAction?.displayDownPaymentUnpaid()
                     } else if let saleModelCode = orderResponse.saleModelCode {
                         let regionCode = orderResponse.licenseCityCode ?? ""
-                        ServiceContainer.marketingService.getConfigurator(saleModelCode: saleModelCode, regionCode: regionCode) { [weak self] (configuratorResult: Result<TspResponse<ConfiguratorResult>, Error>) in
+                        AppDependencies.shared.marketingService.getConfigurator(saleModelCode: saleModelCode, regionCode: regionCode) { [weak self] (configuratorResult: Result<TspResponse<ConfiguratorResult>, Error>) in
                             switch configuratorResult {
                             case .success(let configuratorRes):
                                 if let configurator = configuratorRes.data,
@@ -683,7 +677,7 @@ private func convertToDynamicConfigs(configName: [String: String]?, configPrice:
     }
     private func handleDownPaymentPaid() {
         if let orderNum = VehicleManager.shared.getCurrentVehicleId() {
-            ServiceContainer.marketingService.getOrder(orderNo: orderNum) { (result: Result<TspResponse<Order>, Error>) in
+            AppDependencies.shared.marketingService.getOrder(orderNo: orderNum) { (result: Result<TspResponse<Order>, Error>) in
                 switch result {
                 case .success(let res):
                     guard let orderResponse = res.data else {
@@ -735,7 +729,7 @@ private func convertToDynamicConfigs(configName: [String: String]?, configPrice:
                         self.modelAction?.displayDownPaymentPaid()
                     } else if let saleModelCode = orderResponse.saleModelCode {
                         let regionCode = orderResponse.licenseCityCode ?? ""
-                        ServiceContainer.marketingService.getConfigurator(saleModelCode: saleModelCode, regionCode: regionCode) { [weak self] (configuratorResult: Result<TspResponse<ConfiguratorResult>, Error>) in
+                        AppDependencies.shared.marketingService.getConfigurator(saleModelCode: saleModelCode, regionCode: regionCode) { [weak self] (configuratorResult: Result<TspResponse<ConfiguratorResult>, Error>) in
                             switch configuratorResult {
                             case .success(let configuratorRes):
                                 if let configurator = configuratorRes.data,
@@ -760,7 +754,7 @@ private func convertToDynamicConfigs(configName: [String: String]?, configPrice:
     }
     private func handleArrangeProduction() {
         if let orderNum = VehicleManager.shared.getCurrentVehicleId() {
-            ServiceContainer.marketingService.getOrder(orderNo: orderNum) { (result: Result<TspResponse<Order>, Error>) in
+            AppDependencies.shared.marketingService.getOrder(orderNo: orderNum) { (result: Result<TspResponse<Order>, Error>) in
                 switch result {
                 case .success(let res):
                     guard let orderResponse = res.data else {
@@ -812,7 +806,7 @@ private func convertToDynamicConfigs(configName: [String: String]?, configPrice:
                         self.modelAction?.displayArrangeProduction()
                     } else if let saleModelCode = orderResponse.saleModelCode {
                         let regionCode = orderResponse.licenseCityCode ?? ""
-                        ServiceContainer.marketingService.getConfigurator(saleModelCode: saleModelCode, regionCode: regionCode) { [weak self] (configuratorResult: Result<TspResponse<ConfiguratorResult>, Error>) in
+                        AppDependencies.shared.marketingService.getConfigurator(saleModelCode: saleModelCode, regionCode: regionCode) { [weak self] (configuratorResult: Result<TspResponse<ConfiguratorResult>, Error>) in
                             switch configuratorResult {
                             case .success(let configuratorRes):
                                 if let configurator = configuratorRes.data,
@@ -837,7 +831,7 @@ private func convertToDynamicConfigs(configName: [String: String]?, configPrice:
     }
     private func handleAllocationVehicle() {
         if let orderNum = VehicleManager.shared.getCurrentVehicleId() {
-            ServiceContainer.marketingService.getOrder(orderNo: orderNum) { (result: Result<TspResponse<Order>, Error>) in
+            AppDependencies.shared.marketingService.getOrder(orderNo: orderNum) { (result: Result<TspResponse<Order>, Error>) in
                 switch result {
                 case .success(let res):
                     guard let orderResponse = res.data else {
@@ -871,7 +865,7 @@ private func convertToDynamicConfigs(configName: [String: String]?, configPrice:
                         self.modelAction?.displayAllocationVehicle()
                     } else if let saleModelCode = orderResponse.saleModelCode {
                         let regionCode = orderResponse.licenseCityCode ?? ""
-                        ServiceContainer.marketingService.getConfigurator(saleModelCode: saleModelCode, regionCode: regionCode) { [weak self] (configuratorResult: Result<TspResponse<ConfiguratorResult>, Error>) in
+                        AppDependencies.shared.marketingService.getConfigurator(saleModelCode: saleModelCode, regionCode: regionCode) { [weak self] (configuratorResult: Result<TspResponse<ConfiguratorResult>, Error>) in
                             switch configuratorResult {
                             case .success(let configuratorRes):
                                 if let configurator = configuratorRes.data,
@@ -896,7 +890,7 @@ private func convertToDynamicConfigs(configName: [String: String]?, configPrice:
     }
     private func handlePrepareTransport() {
         if let orderNum = VehicleManager.shared.getCurrentVehicleId() {
-            ServiceContainer.marketingService.getOrder(orderNo: orderNum) { (result: Result<TspResponse<Order>, Error>) in
+            AppDependencies.shared.marketingService.getOrder(orderNo: orderNum) { (result: Result<TspResponse<Order>, Error>) in
                 switch result {
                 case .success(let res):
                     guard let orderResponse = res.data else {
@@ -929,7 +923,7 @@ private func convertToDynamicConfigs(configName: [String: String]?, configPrice:
                         self.modelAction?.displayPrepareTransport()
                     } else if let saleModelCode = orderResponse.saleModelCode {
                         let regionCode = orderResponse.licenseCityCode ?? ""
-                        ServiceContainer.marketingService.getConfigurator(saleModelCode: saleModelCode, regionCode: regionCode) { [weak self] (configuratorResult: Result<TspResponse<ConfiguratorResult>, Error>) in
+                        AppDependencies.shared.marketingService.getConfigurator(saleModelCode: saleModelCode, regionCode: regionCode) { [weak self] (configuratorResult: Result<TspResponse<ConfiguratorResult>, Error>) in
                             switch configuratorResult {
                             case .success(let configuratorRes):
                                 if let configurator = configuratorRes.data,
@@ -954,7 +948,7 @@ private func convertToDynamicConfigs(configName: [String: String]?, configPrice:
     }
     private func handlePrepareDeliver() {
         if let orderNum = VehicleManager.shared.getCurrentVehicleId() {
-            ServiceContainer.marketingService.getOrder(orderNo: orderNum) { (result: Result<TspResponse<Order>, Error>) in
+            AppDependencies.shared.marketingService.getOrder(orderNo: orderNum) { (result: Result<TspResponse<Order>, Error>) in
                 switch result {
                 case .success(let res):
                     guard let orderResponse = res.data else {
@@ -992,7 +986,7 @@ private func convertToDynamicConfigs(configName: [String: String]?, configPrice:
                         self.modelAction?.displayPrepareDeliver()
                     } else if let saleModelCode = orderResponse.saleModelCode {
                         let regionCode = orderResponse.licenseCityCode ?? ""
-                        ServiceContainer.marketingService.getConfigurator(saleModelCode: saleModelCode, regionCode: regionCode) { [weak self] (configuratorResult: Result<TspResponse<ConfiguratorResult>, Error>) in
+                        AppDependencies.shared.marketingService.getConfigurator(saleModelCode: saleModelCode, regionCode: regionCode) { [weak self] (configuratorResult: Result<TspResponse<ConfiguratorResult>, Error>) in
                             switch configuratorResult {
                             case .success(let configuratorRes):
                                 if let configurator = configuratorRes.data,
@@ -1017,7 +1011,7 @@ private func convertToDynamicConfigs(configName: [String: String]?, configPrice:
     }
     private func handleFinalPaymentPaid() {
         if let orderNum = VehicleManager.shared.getCurrentVehicleId() {
-            ServiceContainer.marketingService.getOrder(orderNo: orderNum) { (result: Result<TspResponse<Order>, Error>) in
+            AppDependencies.shared.marketingService.getOrder(orderNo: orderNum) { (result: Result<TspResponse<Order>, Error>) in
                 switch result {
                 case .success(let res):
                     guard let orderResponse = res.data else {
@@ -1050,7 +1044,7 @@ private func convertToDynamicConfigs(configName: [String: String]?, configPrice:
                         self.modelAction?.displayFinalPaymentPaid()
                     } else if let saleModelCode = orderResponse.saleModelCode {
                         let regionCode = orderResponse.licenseCityCode ?? ""
-                        ServiceContainer.marketingService.getConfigurator(saleModelCode: saleModelCode, regionCode: regionCode) { [weak self] (configuratorResult: Result<TspResponse<ConfiguratorResult>, Error>) in
+                        AppDependencies.shared.marketingService.getConfigurator(saleModelCode: saleModelCode, regionCode: regionCode) { [weak self] (configuratorResult: Result<TspResponse<ConfiguratorResult>, Error>) in
                             switch configuratorResult {
                             case .success(let configuratorRes):
                                 if let configurator = configuratorRes.data,
@@ -1075,7 +1069,7 @@ private func convertToDynamicConfigs(configName: [String: String]?, configPrice:
     }
     private func handleInvoiced() {
         if let orderNum = VehicleManager.shared.getCurrentVehicleId() {
-            ServiceContainer.marketingService.getOrder(orderNo: orderNum) { (result: Result<TspResponse<Order>, Error>) in
+            AppDependencies.shared.marketingService.getOrder(orderNo: orderNum) { (result: Result<TspResponse<Order>, Error>) in
                 switch result {
                 case .success(let res):
                     guard let orderResponse = res.data else {
@@ -1108,7 +1102,7 @@ private func convertToDynamicConfigs(configName: [String: String]?, configPrice:
                         self.modelAction?.displayInvoiced()
                     } else if let saleModelCode = orderResponse.saleModelCode {
                         let regionCode = orderResponse.licenseCityCode ?? ""
-                        ServiceContainer.marketingService.getConfigurator(saleModelCode: saleModelCode, regionCode: regionCode) { [weak self] (configuratorResult: Result<TspResponse<ConfiguratorResult>, Error>) in
+                        AppDependencies.shared.marketingService.getConfigurator(saleModelCode: saleModelCode, regionCode: regionCode) { [weak self] (configuratorResult: Result<TspResponse<ConfiguratorResult>, Error>) in
                             switch configuratorResult {
                             case .success(let configuratorRes):
                                 if let configurator = configuratorRes.data,
@@ -1133,7 +1127,7 @@ private func convertToDynamicConfigs(configName: [String: String]?, configPrice:
     }
     private func handleDelivered() {
         if let orderNum = VehicleManager.shared.getCurrentVehicleId() {
-            ServiceContainer.marketingService.getOrder(orderNo: orderNum) { (result: Result<TspResponse<Order>, Error>) in
+            AppDependencies.shared.marketingService.getOrder(orderNo: orderNum) { (result: Result<TspResponse<Order>, Error>) in
                 switch result {
                 case .success(let res):
                     guard let orderResponse = res.data else {
@@ -1166,7 +1160,7 @@ private func convertToDynamicConfigs(configName: [String: String]?, configPrice:
                         self.modelAction?.displayDelivered()
                     } else if let saleModelCode = orderResponse.saleModelCode {
                         let regionCode = orderResponse.licenseCityCode ?? ""
-                        ServiceContainer.marketingService.getConfigurator(saleModelCode: saleModelCode, regionCode: regionCode) { [weak self] (configuratorResult: Result<TspResponse<ConfiguratorResult>, Error>) in
+                        AppDependencies.shared.marketingService.getConfigurator(saleModelCode: saleModelCode, regionCode: regionCode) { [weak self] (configuratorResult: Result<TspResponse<ConfiguratorResult>, Error>) in
                             switch configuratorResult {
                             case .success(let configuratorRes):
                                 if let configurator = configuratorRes.data,
@@ -1195,7 +1189,7 @@ extension VehicleOrderDetailIntent: VehicleOrderDetailIntentProtocol {
     func onTapDelete() {
         if let vehiclePo = VehicleManager.shared.getCurrentVehicle() {
             if vehiclePo.type == .WISHLIST {
-                ServiceContainer.marketingService.deleteWishlist(wishlistId: vehiclePo.id) { (result: Result<TspResponse<NoReply>, Error>) in
+                AppDependencies.shared.marketingService.deleteWishlist(wishlistId: vehiclePo.id) { (result: Result<TspResponse<NoReply>, Error>) in
                     switch result {
                     case .success(let res):
                         if res.isSuccess {
@@ -1225,7 +1219,7 @@ extension VehicleOrderDetailIntent: VehicleOrderDetailIntentProtocol {
             return
         }
         modelAction?.displayLoading()
-        ServiceContainer.marketingService.getWishlist(wishlistId: wishlistId) { [weak self] (result: Result<TspResponse<Wishlist>, Error>) in
+        AppDependencies.shared.marketingService.getWishlist(wishlistId: wishlistId) { [weak self] (result: Result<TspResponse<Wishlist>, Error>) in
             guard let self = self else { return }
             switch result {
             case .success(let res):
@@ -1248,7 +1242,7 @@ extension VehicleOrderDetailIntent: VehicleOrderDetailIntentProtocol {
             return
         }
         modelAction?.displayLoading()
-        ServiceContainer.marketingService.getWishlist(wishlistId: wishlistId) { [weak self] (result: Result<TspResponse<Wishlist>, Error>) in
+        AppDependencies.shared.marketingService.getWishlist(wishlistId: wishlistId) { [weak self] (result: Result<TspResponse<Wishlist>, Error>) in
             guard let self = self else { return }
             switch result {
             case .success(let res):
@@ -1268,7 +1262,7 @@ extension VehicleOrderDetailIntent: VehicleOrderDetailIntentProtocol {
 
                 AppGlobalState.shared.parameters["saleModelCode"] = wishlist.saleModelCode
                 AppGlobalState.shared.parameters["saleModelConfigType"] = featureCodes
-                AppGlobalState.shared.parameters["orderDetailView"] = "ORDER"
+                self.initialView = .order
                 AppGlobalState.shared.parameters["lastView"] = "ORDER_DETAIL"
                 self.viewOnAppear()
             case .failure(_):
@@ -1308,7 +1302,7 @@ extension VehicleOrderDetailIntent: VehicleOrderDetailIntentProtocol {
         let variantCode = AppGlobalState.shared.parameters["selectedVariantCode"] as? String ?? ""
         let savedOptionCodes = AppGlobalState.shared.parameters["optionCodes"] as? [String] ?? []
         let optionCodes = savedOptionCodes.isEmpty ? self.extractSelectedOptionCodes(from: nil, saleModelConfigType: saleModelConfigType) : savedOptionCodes
-        ServiceContainer.marketingService.earnestMoneyOrder(
+        AppDependencies.shared.marketingService.earnestMoneyOrder(
             saleModelCode: AppGlobalState.shared.parameters["saleModelCode"] as? String ?? "",
             modelCode: modelCode,
             variantCode: variantCode,
@@ -1350,7 +1344,7 @@ extension VehicleOrderDetailIntent: VehicleOrderDetailIntentProtocol {
         let optionCodes = savedOptionCodes.isEmpty ? self.extractSelectedOptionCodes(from: nil, saleModelConfigType: saleModelConfigType) : savedOptionCodes
         let customerType = "personal"
         let paymentMethod = purchasePlan == 1 ? "full_payment" : "loan"
-        ServiceContainer.marketingService.downPaymentOrder(
+        AppDependencies.shared.marketingService.downPaymentOrder(
             saleModelCode: AppGlobalState.shared.parameters["saleModelCode"] as? String ?? "",
             orderNo: orderNo,
             modelCode: modelCode,
@@ -1382,7 +1376,6 @@ extension VehicleOrderDetailIntent: VehicleOrderDetailIntentProtocol {
                     VehicleManager.shared.add(seed: VehicleSeed(orderNum: newOrderNo, type: .ORDER, displayName: saleModelName))
                     VehicleManager.shared.setCurrentVehicleId(id: newOrderNo)
                 }
-                AppGlobalState.shared.needRefresh = true
                 let lastView = AppGlobalState.shared.parameters["lastView"] as? String ?? ""
                 if lastView == "MODEL_CONFIG" {
                     AppGlobalState.shared.parameters["backCount"] = 1
@@ -1434,7 +1427,7 @@ extension VehicleOrderDetailIntent: VehicleOrderDetailIntentProtocol {
     func onTapCancelOrder() {
         if let orderNo = VehicleManager.shared.getCurrentVehicleId() {
             modelAction?.displayLoading()
-            ServiceContainer.marketingService.cancelOrder(orderNo: orderNo) { (result: Result<TspResponse<NoReply>, Error>) in
+            AppDependencies.shared.marketingService.cancelOrder(orderNo: orderNo) { (result: Result<TspResponse<NoReply>, Error>) in
                 switch result {
                 case .success(_):
                     VehicleManager.shared.delete(orderNum: orderNo)
@@ -1467,7 +1460,6 @@ extension VehicleOrderDetailIntent: VehicleOrderDetailIntentProtocol {
                 if let vehicle = VehicleManager.shared.getCurrentVehicle(), vehicle.type == .WISHLIST {
                     VehicleManager.shared.add(seed: VehicleSeed(orderNum: orderNo, type: .ORDER, subState: nextSubState, displayName: vehicle.displayName))
                 }
-                AppGlobalState.shared.needRefresh = true
                 self?.viewOnAppear()
             case .failure(let error):
                 self?.modelAction?.displayError(text: error.localizedDescription)
@@ -1485,7 +1477,7 @@ extension VehicleOrderDetailIntent: VehicleOrderDetailIntentProtocol {
         }
         guard modelAction?.getCanSignContract() == true else { return }
         modelAction?.setContractBusy(true)
-        ServiceContainer.marketingService.initiateContractSign(orderNo: orderNo) { [weak self] (result: Result<TspResponse<ContractInfo>, Error>) in
+        AppDependencies.shared.marketingService.initiateContractSign(orderNo: orderNo) { [weak self] (result: Result<TspResponse<ContractInfo>, Error>) in
             guard let self = self else { return }
             self.modelAction?.setContractBusy(false)
             switch result {
@@ -1511,7 +1503,7 @@ extension VehicleOrderDetailIntent: VehicleOrderDetailIntentProtocol {
     func onTapRefreshContract() {
         guard let orderNo = currentOrderNo() else { return }
         modelAction?.setContractBusy(true)
-        ServiceContainer.marketingService.getContract(orderNo: orderNo) { [weak self] (result: Result<TspResponse<ContractInfo>, Error>) in
+        AppDependencies.shared.marketingService.getContract(orderNo: orderNo) { [weak self] (result: Result<TspResponse<ContractInfo>, Error>) in
             guard let self = self else { return }
             self.modelAction?.setContractBusy(false)
             switch result {
@@ -1569,7 +1561,7 @@ extension VehicleOrderDetailIntent: VehicleOrderDetailIntentProtocol {
 
     /// 加载合同：201061 视为未签署；其他错误不阻断详情页，交给后续操作暴露
     private func loadContract(orderNo: String) {
-        ServiceContainer.marketingService.getContract(orderNo: orderNo) { [weak self] (result: Result<TspResponse<ContractInfo>, Error>) in
+        AppDependencies.shared.marketingService.getContract(orderNo: orderNo) { [weak self] (result: Result<TspResponse<ContractInfo>, Error>) in
             guard let self = self else { return }
             switch result {
             case .success(let res):
@@ -1586,7 +1578,7 @@ extension VehicleOrderDetailIntent: VehicleOrderDetailIntentProtocol {
 
     /// 尾款支付成功：重新拉订单，以服务端状态刷新页面
     private func refreshAfterTailPayment(orderNo: String) {
-        ServiceContainer.marketingService.getOrder(orderNo: orderNo) { [weak self] (result: Result<TspResponse<Order>, Error>) in
+        AppDependencies.shared.marketingService.getOrder(orderNo: orderNo) { [weak self] (result: Result<TspResponse<Order>, Error>) in
             guard let self = self else { return }
             switch result {
             case .success(let res):
@@ -1595,7 +1587,6 @@ extension VehicleOrderDetailIntent: VehicleOrderDetailIntentProtocol {
                     return
                 }
                 VehicleManager.shared.updateSubState(id: orderNo, subState: order.orderState)
-                AppGlobalState.shared.needRefresh = true
                 if order.orderState == OrderState.FINAL_PAYMENT_PAID.rawValue {
                     self.handleFinalPaymentPaid()
                 } else {
@@ -1620,7 +1611,7 @@ extension VehicleOrderDetailIntent: VehicleOrderDetailIntentProtocol {
         if let orderNo = VehicleManager.shared.getCurrentVehicleId() {
             modelAction?.displayLoading()
             
-            ServiceContainer.marketingService.getOrder(orderNo: orderNo) { [weak self] (result: Result<TspResponse<Order>, Error>) in
+            AppDependencies.shared.marketingService.getOrder(orderNo: orderNo) { [weak self] (result: Result<TspResponse<Order>, Error>) in
                 switch result {
                 case .success(let res):
                     guard let orderResponse = res.data else {
@@ -1673,7 +1664,7 @@ extension VehicleOrderDetailIntent: VehicleOrderDetailIntentProtocol {
                 "orderStoreCode": dealership,
                 "deliveryStoreCode": deliveryCenter
             ]
-            ServiceContainer.marketingService.earnestMoneyToDownPayment(parameters: parameters) { [weak self] (result: Result<TspResponse<EarnestToDownResponse>, Error>) in
+            AppDependencies.shared.marketingService.earnestMoneyToDownPayment(parameters: parameters) { [weak self] (result: Result<TspResponse<EarnestToDownResponse>, Error>) in
                 switch result {
                 case .success(let res):
                     if res.isSuccess {
@@ -1683,7 +1674,6 @@ extension VehicleOrderDetailIntent: VehicleOrderDetailIntentProtocol {
                             return
                         }
                         VehicleManager.shared.updateSubState(id: orderNo, subState: 310)
-                        AppGlobalState.shared.needRefresh = true
                         self?.handleDownPaymentPaid()
                     } else {
                         self?.modelAction?.displayError(text: res.message ?? "请求异常")
@@ -1697,12 +1687,11 @@ extension VehicleOrderDetailIntent: VehicleOrderDetailIntentProtocol {
     func onTapLockOrder() {
         if let orderNo = VehicleManager.shared.getCurrentVehicleId() {
             modelAction?.displayLoading()
-            ServiceContainer.marketingService.lockOrder(orderNo: orderNo) { [weak self] (result: Result<TspResponse<NoReply>, Error>) in
+            AppDependencies.shared.marketingService.lockOrder(orderNo: orderNo) { [weak self] (result: Result<TspResponse<NoReply>, Error>) in
                 switch result {
                 case .success(let res):
                     if res.isSuccess {
                         VehicleManager.shared.updateSubState(id: orderNo, subState: 400)
-                        AppGlobalState.shared.needRefresh = true
                         self?.viewOnAppear()
                     } else {
                         self?.modelAction?.displayError(text: res.message ?? "请求异常")
@@ -1721,7 +1710,7 @@ func onTapModifyOrderConfig() {
         }
         modelAction?.displayLoading()
         
-        ServiceContainer.marketingService.getOrder(orderNo: orderNo) { [weak self] (result: Result<TspResponse<Order>, Error>) in
+        AppDependencies.shared.marketingService.getOrder(orderNo: orderNo) { [weak self] (result: Result<TspResponse<Order>, Error>) in
             switch result {
             case .success(let res):
                 guard let order = res.data else {

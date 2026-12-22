@@ -6,7 +6,6 @@
 //
 
 import SwiftUI
-import SwiftData
 
 @main
 struct IovApp: App {
@@ -26,7 +25,7 @@ struct IovApp: App {
                 .onChange(of: scenePhase) { phase in
                     // 已登录态回到前台：校验/补发推送端点（IOS-APP-DSN-CR-015 FR-IOS-015-06）
                     guard phase == .active else { return }
-                    ServiceContainer.pushEndpointReporter.reportIfNeeded(.foreground)
+                    PushEndpointReporter.shared.reportIfNeeded(.foreground)
                 }
                 .onOpenURL { url in
                     // 深链：解析成功则 push 对应页面，失败静默忽略（不崩溃、不弹错）
@@ -51,7 +50,7 @@ func requestNotificationPrivillege() {
             print("通知权限未获得")
         }
         DispatchQueue.main.async {
-            ServiceContainer.pushEndpointReporter.handlePermissionResult(granted: granted)
+            PushEndpointReporter.shared.handlePermissionResult(granted: granted)
         }
     }
 }

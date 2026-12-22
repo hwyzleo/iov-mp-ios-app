@@ -10,7 +10,7 @@ import SwiftUI
 extension LoginPage {
     
     static func buildMobileLogin(
-        loginService: LoginServiceProtocol = ServiceContainer.loginService,
+        loginService: LoginServiceProtocol = AppDependencies.shared.loginService,
         sessionRepository: AuthSessionRepositoryProtocol = AuthEnvironment.shared.sessionRepository,
         authState: LoginAuthPublishing = AppGlobalState.shared,
         profileRefresher: LoginProfileRefreshing = TspLoginProfileRefresher()
@@ -26,7 +26,7 @@ extension LoginPage {
     }
     
     static func buildMobileVerifyCode(
-        loginService: LoginServiceProtocol = ServiceContainer.loginService,
+        loginService: LoginServiceProtocol = AppDependencies.shared.loginService,
         sessionRepository: AuthSessionRepositoryProtocol = AuthEnvironment.shared.sessionRepository,
         authState: LoginAuthPublishing = AppGlobalState.shared,
         profileRefresher: LoginProfileRefreshing = TspLoginProfileRefresher()

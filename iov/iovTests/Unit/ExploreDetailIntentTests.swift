@@ -54,7 +54,7 @@ final class ExploreDetailIntentTests: XCTestCase {
 
         intent.viewOnAppear()
 
-        guard case let .marketing(.orderDetail(orderNo)) = AppRouter.shared.routeStack.last else {
+        guard case let .marketing(.orderDetail(orderNo, _)) = AppRouter.shared.routeStack.last else {
             return XCTFail("expected native route")
         }
         XCTAssertEqual(orderNo, "UGC")

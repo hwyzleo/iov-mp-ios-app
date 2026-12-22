@@ -102,7 +102,6 @@ private extension MySettingAccountBindingView {
                 Spacer()
             }
             .onAppear {
-                appGlobalState.currentView = "MySettingAccountBinding"
             }
         }
     }

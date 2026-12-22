@@ -42,7 +42,7 @@ class MarketingIndexIntent: MviIntentProtocol {
     }
     
     private func fetchMyVehicleListFirst() {
-        ServiceContainer.marketingService.getMyVehicleList { [weak self] (result: Result<TspResponse<[MyVehicleVo]>, Error>) in
+        AppDependencies.shared.marketingService.getMyVehicleList { [weak self] (result: Result<TspResponse<[MyVehicleVo]>, Error>) in
             switch result {
             case .success(let res):
                 if res.isSuccess {
@@ -73,7 +73,7 @@ class MarketingIndexIntent: MviIntentProtocol {
     }
     
     private func fetchSaleModelList() {
-        ServiceContainer.marketingService.getSaleModelList { [weak self] result in
+        AppDependencies.shared.marketingService.getSaleModelList { [weak self] result in
             switch result {
             case .success(let res):
                 if res.isSuccess, let saleModelList = res.data, !saleModelList.isEmpty {
@@ -118,7 +118,7 @@ extension MarketingIndexIntent: MarketingIndexIntentProtocol {
             return
         }
         modelAction?.displayLoading()
-        ServiceContainer.marketingService.getWishlist(wishlistId: wishlistId) { [weak self] (result: Result<TspResponse<Wishlist>, Error>) in
+        AppDependencies.shared.marketingService.getWishlist(wishlistId: wishlistId) { [weak self] (result: Result<TspResponse<Wishlist>, Error>) in
             switch result {
             case .success(let res):
                 guard res.isSuccess, let wishlist = res.data else {
@@ -136,10 +136,9 @@ extension MarketingIndexIntent: MarketingIndexIntentProtocol {
 
                 AppGlobalState.shared.parameters["saleModelCode"] = wishlist.saleModelCode
                 AppGlobalState.shared.parameters["saleModelConfigType"] = featureCodes
-                AppGlobalState.shared.parameters["orderDetailView"] = "ORDER"
                 AppGlobalState.shared.parameters["lastView"] = "MARKETING_INDEX"
                 DispatchQueue.main.async {
-                    AppRouter.shared.push(.marketing(.orderDetail(orderNo: "")))
+                    AppRouter.shared.push(.marketing(.orderDetail(orderNo: "", initialView: .order)))
                 }
             case .failure(_):
                 self?.fallbackToBuyPage(message: nil)
@@ -160,8 +159,7 @@ extension MarketingIndexIntent: MarketingIndexIntentProtocol {
             onTapBuyNewVehicle()
             return
         }
-        AppGlobalState.shared.parameters["orderDetailView"] = "WISHLIST"
-        AppRouter.shared.push(.marketing(.orderDetail(orderNo: wishlistId)))
+        AppRouter.shared.push(.marketing(.orderDetail(orderNo: wishlistId, initialView: .wishlist)))
     }
 
     /// 卡片上展示的那台车，且只有心愿单才返回 id
@@ -183,36 +181,7 @@ extension MarketingIndexIntent: MarketingIndexIntentProtocol {
         onTapBuyNewVehicle()
     }
     func onTapOrderDetail(orderState: OrderState) {
-        switch orderState {
-        case .WISHLIST:
-            break
-        case .EARNEST_MONEY_UNPAID:
-            AppGlobalState.shared.parameters["orderDetailView"] = "EARNEST_MONEY_UNPAID"
-        case .EARNEST_MONEY_PAID:
-            AppGlobalState.shared.parameters["orderDetailView"] = "EARNEST_MONEY_PAID"
-        case .DOWN_PAYMENT_UNPAID:
-            AppGlobalState.shared.parameters["orderDetailView"] = "DOWN_PAYMENT_UNPAID"
-        case .DOWN_PAYMENT_PAID:
-            AppGlobalState.shared.parameters["orderDetailView"] = "DOWN_PAYMENT_PAID"
-        case .ARRANGE_PRODUCTION:
-            AppGlobalState.shared.parameters["orderDetailView"] = "ARRANGE_PRODUCTION"
-        case .ALLOCATION_VEHICLE, .SHIPPING_APPLY:
-            AppGlobalState.shared.parameters["orderDetailView"] = "ALLOCATION_VEHICLE"
-        case .PREPARE_TRANSPORT, .TRANSPORTING:
-            AppGlobalState.shared.parameters["orderDetailView"] = "PREPARE_TRANSPORT"
-        case .PREPARE_DELIVER:
-            AppGlobalState.shared.parameters["orderDetailView"] = "PREPARE_DELIVER"
-        case .FINAL_PAYMENT_PAID:
-            AppGlobalState.shared.parameters["orderDetailView"] = "FINAL_PAYMENT_PAID"
-        case .INVOICED:
-            AppGlobalState.shared.parameters["orderDetailView"] = "INVOICED"
-        case .DELIVERED, .COMPLETED:
-            AppGlobalState.shared.parameters["orderDetailView"] = "DELIVERED"
-        case .EXPIRED, .CANCEL, .CLOSED:
-            // 终态：进入只读失效视图（可重新支付），不再进入待支付页
-            AppGlobalState.shared.parameters["orderDetailView"] = "INVALID"
-        }
-        AppRouter.shared.push(.marketing(.orderDetail(orderNo: "")))
+        AppRouter.shared.push(.marketing(.orderDetail(orderNo: "", initialView: VehicleOrderDetailInitialView(orderState: orderState))))
     }
     func onTapPayOrder(orderPaymentPhase: Int, paymentAmount: Decimal, paymentChannel: String) {
         guard let orderNo = VehicleManager.shared.getCurrentVehicleId() else { return }
@@ -233,7 +202,6 @@ extension MarketingIndexIntent: MarketingIndexIntentProtocol {
                 if let vehicle = VehicleManager.shared.getCurrentVehicle(), vehicle.type == .WISHLIST {
                     VehicleManager.shared.add(seed: VehicleSeed(orderNum: orderNo, type: .ORDER, subState: nextSubState, displayName: vehicle.displayName))
                 }
-                AppGlobalState.shared.needRefresh = true
                 self?.viewOnAppear()
             case .failure(let error):
                 self?.modelAction?.displayError(text: error.localizedDescription)
@@ -260,7 +228,7 @@ extension MarketingIndexIntent: MarketingIndexIntentProtocol {
     func onTapCancelOrder() {
         if let orderNo = VehicleManager.shared.getCurrentVehicleId() {
             modelAction?.displayLoading()
-            ServiceContainer.marketingService.cancelOrder(orderNo: orderNo) { [weak self] (result: Result<TspResponse<NoReply>, Error>) in
+            AppDependencies.shared.marketingService.cancelOrder(orderNo: orderNo) { [weak self] (result: Result<TspResponse<NoReply>, Error>) in
                 switch result {
                 case .success(let res):
                     if res.isSuccess {
@@ -279,7 +247,7 @@ extension MarketingIndexIntent: MarketingIndexIntentProtocol {
         if let orderNo = VehicleManager.shared.getCurrentVehicleId() {
             modelAction?.displayLoading()
             let parameters: [String: Any] = ["orderNo": orderNo]
-            ServiceContainer.marketingService.earnestMoneyToDownPayment(parameters: parameters) { [weak self] (result: Result<TspResponse<EarnestToDownResponse>, Error>) in
+            AppDependencies.shared.marketingService.earnestMoneyToDownPayment(parameters: parameters) { [weak self] (result: Result<TspResponse<EarnestToDownResponse>, Error>) in
                 switch result {
                 case .success(let res):
                     if res.isSuccess {
@@ -296,7 +264,7 @@ extension MarketingIndexIntent: MarketingIndexIntentProtocol {
     func onTapLockOrder() {
         if let orderNo = VehicleManager.shared.getCurrentVehicleId() {
             modelAction?.displayLoading()
-            ServiceContainer.marketingService.lockOrder(orderNo: orderNo) { [weak self] (result: Result<TspResponse<NoReply>, Error>) in
+            AppDependencies.shared.marketingService.lockOrder(orderNo: orderNo) { [weak self] (result: Result<TspResponse<NoReply>, Error>) in
                 switch result {
                 case .success(let res):
                     if res.isSuccess {

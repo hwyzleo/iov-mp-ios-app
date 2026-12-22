@@ -109,7 +109,7 @@ final class PaymentFlowService {
     /// 重新发起支付（订单已失效时由用户主动触发）
     func reopenPayment(orderNo: String,
                        completion: @escaping (Result<ReopenPaymentResult, Error>) -> Void) {
-        ServiceContainer.marketingService.reopenPayment(orderNo: orderNo) { result in
+        AppDependencies.shared.marketingService.reopenPayment(orderNo: orderNo) { result in
             switch result {
             case .success(let response):
                 guard response.isSuccess, let data = response.data else {
@@ -132,7 +132,7 @@ final class PaymentFlowService {
                           paymentChannel: String,
                           allowRecover: Bool,
                           completion: @escaping (Result<PaymentRecord?, Error>) -> Void) {
-        ServiceContainer.marketingService.initiatePayment(orderNo: orderNo, paymentChannel: paymentChannel) { [weak self] result in
+        AppDependencies.shared.marketingService.initiatePayment(orderNo: orderNo, paymentChannel: paymentChannel) { [weak self] result in
             guard let self = self else { return }
             switch result {
             case .success(let response):
@@ -206,7 +206,7 @@ final class PaymentFlowService {
                              remaining: Int? = nil,
                              completion: @escaping (Result<PaymentRecord?, Error>) -> Void) {
         let attemptsLeft = (remaining ?? maxPollCount) - 1
-        ServiceContainer.marketingService.getPayment(orderNo: orderNo, paymentNo: paymentNo) { [weak self] result in
+        AppDependencies.shared.marketingService.getPayment(orderNo: orderNo, paymentNo: paymentNo) { [weak self] result in
             guard let self = self else { return }
             switch result {
             case .success(let response):

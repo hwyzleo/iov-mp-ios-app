@@ -20,7 +20,6 @@ struct MySettingUserProtocolView: View {
             Spacer()
         }
         .onAppear {
-            appGlobalState.currentView = "MySettingUserProtocol"
         }
     }
 }

@@ -44,7 +44,6 @@ struct MyArticleView: View {
             }
         }
         .onAppear {
-            appGlobalState.currentView = "MyArticle"
         }
     }
     

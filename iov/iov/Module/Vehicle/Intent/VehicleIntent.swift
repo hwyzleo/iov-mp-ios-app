@@ -43,8 +43,8 @@ class VehicleIntent: MviIntentProtocol {
          loginGate: LoginGateProviding = AppLoginGate.shared,
          pendingQRTokenStore: PendingQRTokenStore = PendingQRTokenStore(),
          remoteCoordinator: RemoteOperationCoordinator = RemoteOperationCoordinator(),
-         bodyService: VehicleBodyServiceProtocol = ServiceContainer.vehicleBodyService,
-         bindingService: VehicleBindingServiceProtocol = ServiceContainer.vehicleBindingService) {
+         bodyService: VehicleBodyServiceProtocol = AppDependencies.shared.vehicleBodyService,
+         bindingService: VehicleBindingServiceProtocol = AppDependencies.shared.vehicleBindingService) {
         self.modelAction = model
         self.modelRouter = model
         self.loginGate = loginGate
@@ -135,7 +135,7 @@ class VehicleIntent: MviIntentProtocol {
         let missingLocator = !locator.isResolvable
         guard missingVin || missingLocator else { return }
         didRequestVehicleList = true
-        ServiceContainer.marketingService.getMyVehicleList { result in
+        AppDependencies.shared.marketingService.getMyVehicleList { result in
             switch result {
             case .success(let response):
                 if response.isSuccess, let list = response.data {
@@ -365,8 +365,7 @@ extension VehicleIntent: VehicleIntentProtocol {
         let orderNo = VehicleManager.shared.getCurrentVehicleId() ?? ""
         guard !orderNo.isEmpty else { return }
         // 650/900 复用既有「已提车」只读详情页
-        AppGlobalState.shared.parameters["orderDetailView"] = "DELIVERED"
-        AppRouter.shared.push(.marketing(.orderDetail(orderNo: orderNo)))
+        AppRouter.shared.push(.marketing(.orderDetail(orderNo: orderNo, initialView: .delivered)))
     }
 
     // MARK: - 远程操作（IOS-APP-DSN-CR-014 §5.1）

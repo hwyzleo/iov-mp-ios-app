@@ -20,7 +20,6 @@ struct MySettingPrivacyAgreementView: View {
             Spacer()
         }
         .onAppear {
-            appGlobalState.currentView = "MySettingPrivacyAgreement"
         }
     }
 }

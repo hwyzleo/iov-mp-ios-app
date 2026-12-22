@@ -151,8 +151,8 @@ final class RemoteControlSourceScanTests: XCTestCase {
     }
 
     func testRemoteControlChainIsDecoupledFromGlobalMockFlag() throws {
-        let container = try contents(Self.appRoot.appendingPathComponent("Utils/ServiceContainer.swift"))
-        let code = codeOnly(container)
+        let coordinator = try contents(Self.appRoot.appendingPathComponent("Module/Vehicle/Domain/RemoteOperationCoordinator.swift"))
+        let code = codeOnly(coordinator)
         XCTAssertTrue(code.contains("RealRemoteControlService"))
         XCTAssertTrue(code.contains("RealStatusSnapshotService"))
         // 快照 / 远控不得出现在 isMock 分支内

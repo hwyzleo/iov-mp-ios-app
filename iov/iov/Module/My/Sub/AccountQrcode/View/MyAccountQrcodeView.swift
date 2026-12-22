@@ -87,7 +87,6 @@ struct MyAccountQrcodeView: View {
             }
         }
         .onAppear {
-            appGlobalState.currentView = "MyAccountQrcode"
             intent.viewOnAppear()
         }
     }

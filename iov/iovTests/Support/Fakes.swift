@@ -61,9 +61,9 @@ final class FakeLegacyCredentialStore: LegacyCredentialStoring {
 final class FakeLoginService: LoginServiceProtocol {
     private let lock = NSLock()
 
-    private var sendResults: [Result<TspResponse<NoReply>, Error>] = []
-    private var loginResults: [Result<TspResponse<LoginResponse>, Error>] = []
-    private var heldSendCompletions: [(Result<TspResponse<NoReply>, Error>) -> Void] = []
+    private var sendResults: [Result<Void, AuthError>] = []
+    private var loginResults: [Result<LoginResponse, AuthError>] = []
+    private var heldSendContinuations: [CheckedContinuation<Result<Void, AuthError>, Never>] = []
 
     /// 挂起发送请求，用于验证处理中状态与重复提交
     var holdSend = false
@@ -73,47 +73,48 @@ final class FakeLoginService: LoginServiceProtocol {
     private(set) var lastSentMobiles: [String] = []
     private(set) var lastVerifyCodes: [String] = []
 
-    func enqueueSend(_ result: Result<TspResponse<NoReply>, Error>) {
+    func enqueueSend(_ result: Result<Void, AuthError>) {
         lock.lock(); defer { lock.unlock() }
         sendResults.append(result)
     }
 
-    func enqueueLogin(_ result: Result<TspResponse<LoginResponse>, Error>) {
+    func enqueueLogin(_ result: Result<LoginResponse, AuthError>) {
         lock.lock(); defer { lock.unlock() }
         loginResults.append(result)
     }
 
-    func releaseSend(_ result: Result<TspResponse<NoReply>, Error>) {
+    func releaseSend(_ result: Result<Void, AuthError>) {
         lock.lock()
-        let completions = heldSendCompletions
-        heldSendCompletions.removeAll()
+        let continuations = heldSendContinuations
+        heldSendContinuations.removeAll()
         lock.unlock()
-        completions.forEach { $0(result) }
+        continuations.forEach { $0.resume(returning: result) }
     }
 
-    func sendMobileVerifyCode(countryRegionCode: String, mobile: String, completion: @escaping (Result<TspResponse<NoReply>, Error>) -> Void) {
+    func sendMobileVerifyCode(countryRegionCode: String, mobile: String) async -> Result<Void, AuthError> {
         lock.lock()
         sendCallCount += 1
         lastSentMobiles.append(mobile)
         if holdSend {
-            heldSendCompletions.append(completion)
-            lock.unlock()
-            return
+            return await withCheckedContinuation { continuation in
+                heldSendContinuations.append(continuation)
+                lock.unlock()
+            }
         }
-        let result = sendResults.isEmpty ? Result<TspResponse<NoReply>, Error>.success(TspResponse(code: "000000")) : sendResults.removeFirst()
+        let result = sendResults.isEmpty ? Result<Void, AuthError>.success(()) : sendResults.removeFirst()
         lock.unlock()
-        completion(result)
+        return result
     }
 
-    func mobileVerifyCodeLogin(countryRegionCode: String, mobile: String, verifyCode: String, completion: @escaping (Result<TspResponse<LoginResponse>, Error>) -> Void) {
+    func mobileVerifyCodeLogin(countryRegionCode: String, mobile: String, verifyCode: String) async -> Result<LoginResponse, AuthError> {
         lock.lock()
         loginCallCount += 1
         lastVerifyCodes.append(verifyCode)
         let result = loginResults.isEmpty
-            ? Result<TspResponse<LoginResponse>, Error>.failure(AuthError.unknown)
+            ? Result<LoginResponse, AuthError>.failure(.unknown)
             : loginResults.removeFirst()
         lock.unlock()
-        completion(result)
+        return result
     }
 }
 

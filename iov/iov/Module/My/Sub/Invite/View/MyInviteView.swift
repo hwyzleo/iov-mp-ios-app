@@ -100,7 +100,6 @@ struct MyInviteView: View {
                         Spacer()
                     }
                     .onAppear {
-                        appGlobalState.currentView = "MyInvite"
                     }
                 }
             }

@@ -11,16 +11,11 @@ import Foundation
 /// 只有满足当前契约的响应才能生成有效 AuthSession。
 enum LoginResponseValidator {
 
-    /// 校验登录响应并生成会话
-    static func session(from response: TspResponse<LoginResponse>, now: Date = Date()) -> Result<AuthSession, AuthError> {
-        guard response.isSuccess else {
-            return .failure(AuthError.mapServerCode(response.code))
-        }
-
-        guard let data = response.data else {
-            return .failure(.invalidServerResponse)
-        }
-
+    /// 校验登录响应并生成会话。
+    ///
+    /// 入参为服务层已解包的 `LoginResponse`（业务码 / 网络错误已由 `RealLoginService` 映射为 `AuthError`），
+    /// 此处只负责把合法响应数据构造为 `AuthSession`。
+    static func session(from data: LoginResponse, now: Date = Date()) -> Result<AuthSession, AuthError> {
         // 挑战语义本 CR 不支持，安全拒绝
         if data.challengeRequired == true || data.fallbackRequired == true {
             return .failure(.challengeUnsupported)

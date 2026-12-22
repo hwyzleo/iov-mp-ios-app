@@ -136,7 +136,7 @@ class VehicleModelConfigIntent: MviIntentProtocol {
     
     private func loadOrderConfig(saleCode: String) {
         let regionCode = AppGlobalState.shared.parameters["licenseCityCode"] as? String ?? ""
-        ServiceContainer.marketingService.getConfigurator(saleModelCode: saleCode, regionCode: regionCode) { (result: Result<TspResponse<ConfiguratorResult>, Error>) in
+        AppDependencies.shared.marketingService.getConfigurator(saleModelCode: saleCode, regionCode: regionCode) { (result: Result<TspResponse<ConfiguratorResult>, Error>) in
             switch result {
             case .success(let res):
                 if let configurator = res.data {
@@ -161,7 +161,7 @@ class VehicleModelConfigIntent: MviIntentProtocol {
     
     private func loadWishlistConfig(saleCode: String) {
         let regionCode = AppGlobalState.shared.parameters["licenseCityCode"] as? String ?? ""
-        ServiceContainer.marketingService.getConfigurator(saleModelCode: saleCode, regionCode: regionCode) { (result: Result<TspResponse<ConfiguratorResult>, Error>) in
+        AppDependencies.shared.marketingService.getConfigurator(saleModelCode: saleCode, regionCode: regionCode) { (result: Result<TspResponse<ConfiguratorResult>, Error>) in
             switch result {
             case .success(let res):
                 if let configurator = res.data {
@@ -272,7 +272,7 @@ extension VehicleModelConfigIntent: VehicleModelConfigIntentProtocol {
             }
         }
         
-        ServiceContainer.marketingService.modifyConfig(
+        AppDependencies.shared.marketingService.modifyConfig(
             orderNo: orderNo,
             optionCodes: optionCodes
         ) { [weak self] result in
@@ -331,8 +331,7 @@ extension VehicleModelConfigIntent: VehicleModelConfigIntentProtocol {
                 case .success(let res):
                     if res.isSuccess {
                         AppGlobalState.shared.backRefresh = true
-                        AppGlobalState.shared.parameters["orderDetailView"] = "WISHLIST"
-                        DispatchQueue.main.async {
+                                        DispatchQueue.main.async {
                             AppRouter.shared.popToRoot()
                         }
                     } else {
@@ -353,8 +352,7 @@ extension VehicleModelConfigIntent: VehicleModelConfigIntentProtocol {
                         VehicleManager.shared.add(seed: VehicleSeed(orderNum: res.data!, type: .WISHLIST, displayName: modelName))
                         VehicleManager.shared.setCurrentVehicleId(id: res.data!)
                         AppGlobalState.shared.backRefresh = true
-                        AppGlobalState.shared.parameters["orderDetailView"] = "WISHLIST"
-                        DispatchQueue.main.async {
+                                        DispatchQueue.main.async {
                             AppRouter.shared.popToRoot()
                         }
                     } else {
@@ -383,12 +381,11 @@ extension VehicleModelConfigIntent: VehicleModelConfigIntentProtocol {
         }
         
         AppGlobalState.shared.parameters["lastView"] = "MODEL_CONFIG"
-        AppGlobalState.shared.parameters["orderDetailView"] = "ORDER"
         AppGlobalState.shared.parameters["saleModelCode"] = saleCode
         AppGlobalState.shared.parameters["saleModelConfigType"] = saleModelConfigType
         AppGlobalState.shared.parameters["optionCodes"] = optionCodes
         
-        AppRouter.shared.push(.marketing(.orderDetail(orderNo: "")))
+        AppRouter.shared.push(.marketing(.orderDetail(orderNo: "", initialView: .order)))
     }
     
     func onTapReselectModel() {

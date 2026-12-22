@@ -32,7 +32,6 @@ struct MyOrderView: View {
             Spacer()
         }
         .onAppear {
-            appGlobalState.currentView = "MyOrder"
             loadMallOrderCount()
         }
         .background(

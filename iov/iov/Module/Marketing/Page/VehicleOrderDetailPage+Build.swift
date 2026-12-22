@@ -9,9 +9,9 @@ import SwiftUI
 
 extension VehicleOrderDetailPage {
     
-    static func buildContainer(orderNo: String = "") -> some MviContainer<VehicleOrderDetailIntentProtocol, VehicleOrderDetailModelStateProtocol> {
+    static func buildContainer(orderNo: String = "", initialView: VehicleOrderDetailInitialView? = nil) -> some MviContainer<VehicleOrderDetailIntentProtocol, VehicleOrderDetailModelStateProtocol> {
         let model = VehicleOrderDetailModel()
-        let intent = VehicleOrderDetailIntent(model: model, orderNo: orderNo)
+        let intent = VehicleOrderDetailIntent(model: model, orderNo: orderNo, initialView: initialView)
         let container = MviContainer(
             intent: intent as VehicleOrderDetailIntentProtocol,
             model: model as VehicleOrderDetailModelStateProtocol,
@@ -26,8 +26,8 @@ extension VehicleOrderDetailPage {
     ///   向 `@Published` 属性写入会触发 "Publishing changes from within view updates is not allowed"，
     ///   并导致「发布 → 重绘 → 再次 build → 再次发布」的无限循环。
     ///   订单号改为通过 Intent 直接传递。
-    static func build(orderNo: String = "") -> some View {
-        VehicleOrderDetailPage(container: buildContainer(orderNo: orderNo))
+    static func build(orderNo: String = "", initialView: VehicleOrderDetailInitialView? = nil) -> some View {
+        VehicleOrderDetailPage(container: buildContainer(orderNo: orderNo, initialView: initialView))
     }
     
 }

@@ -8,13 +8,16 @@
 import XCTest
 @testable import iov
 
-/// TC-001-4：data 缺失、空 Token、非法 TTL、挑战响应均不崩溃且不登录
+/// TC-001-4：空 Token、非法 TTL、挑战响应均不崩溃且不登录。
+///
+/// 业务码 / data 缺失的映射已下沉到 `RealLoginService`（服务层解包），
+/// 此处只验证「合法响应数据 → AuthSession」的字段级校验。
 final class LoginResponseValidatorTests: XCTestCase {
 
     func testValidResponseBuildsSession() {
         let now = Date()
-        let response = makeLoginResponsePayload(code: "000000", data: makeLoginResponse())
-        let result = LoginResponseValidator.session(from: response, now: now)
+        let data = makeLoginResponse()
+        let result = LoginResponseValidator.session(from: data, now: now)
 
         guard case let .success(session) = result else {
             return XCTFail("合法响应应生成会话")
@@ -26,50 +29,40 @@ final class LoginResponseValidatorTests: XCTestCase {
         XCTAssertEqual(session.accessTokenExpiresAt.timeIntervalSince1970, now.addingTimeInterval(3600).timeIntervalSince1970, accuracy: 0.001)
     }
 
-    func testMissingDataRejected() {
-        let response = makeLoginResponsePayload(code: "000000", data: nil)
-        XCTAssertEqual(LoginResponseValidator.session(from: response), .failure(.invalidServerResponse))
-    }
-
     func testEmptyAccessTokenRejected() {
-        let response = makeLoginResponsePayload(code: "000000", data: makeLoginResponse(["accessToken": ""]))
-        XCTAssertEqual(LoginResponseValidator.session(from: response), .failure(.invalidServerResponse))
+        let data = makeLoginResponse(["accessToken": ""])
+        XCTAssertEqual(LoginResponseValidator.session(from: data), .failure(.invalidServerResponse))
     }
 
     func testEmptyRefreshTokenRejected() {
-        let response = makeLoginResponsePayload(code: "000000", data: makeLoginResponse(["refreshToken": ""]))
-        XCTAssertEqual(LoginResponseValidator.session(from: response), .failure(.invalidServerResponse))
+        let data = makeLoginResponse(["refreshToken": ""])
+        XCTAssertEqual(LoginResponseValidator.session(from: data), .failure(.invalidServerResponse))
     }
 
     func testNonPositiveTtlRejected() {
-        let zero = makeLoginResponsePayload(code: "000000", data: makeLoginResponse(["accessTokenTtl": 0]))
+        let zero = makeLoginResponse(["accessTokenTtl": 0])
         XCTAssertEqual(LoginResponseValidator.session(from: zero), .failure(.invalidServerResponse))
 
-        let negative = makeLoginResponsePayload(code: "000000", data: makeLoginResponse(["accessTokenTtl": -1]))
+        let negative = makeLoginResponse(["accessTokenTtl": -1])
         XCTAssertEqual(LoginResponseValidator.session(from: negative), .failure(.invalidServerResponse))
     }
 
     func testEmptySessionIdRejected() {
-        let response = makeLoginResponsePayload(code: "000000", data: makeLoginResponse(["sessionId": ""]))
-        XCTAssertEqual(LoginResponseValidator.session(from: response), .failure(.invalidServerResponse))
+        let data = makeLoginResponse(["sessionId": ""])
+        XCTAssertEqual(LoginResponseValidator.session(from: data), .failure(.invalidServerResponse))
     }
 
     func testChallengeRequiredRejected() {
-        let response = makeLoginResponsePayload(code: "000000", data: makeLoginResponse(["challengeRequired": true]))
-        XCTAssertEqual(LoginResponseValidator.session(from: response), .failure(.challengeUnsupported))
+        let data = makeLoginResponse(["challengeRequired": true])
+        XCTAssertEqual(LoginResponseValidator.session(from: data), .failure(.challengeUnsupported))
     }
 
     func testFallbackRequiredRejected() {
-        let response = makeLoginResponsePayload(code: "000000", data: makeLoginResponse(["fallbackRequired": true]))
-        XCTAssertEqual(LoginResponseValidator.session(from: response), .failure(.challengeUnsupported))
+        let data = makeLoginResponse(["fallbackRequired": true])
+        XCTAssertEqual(LoginResponseValidator.session(from: data), .failure(.challengeUnsupported))
     }
 
-    func testBusinessFailureMapsToAuthError() {
-        let invalidCode = makeLoginResponsePayload(code: AuthServerCode.verificationCodeInvalid, data: nil)
-        XCTAssertEqual(LoginResponseValidator.session(from: invalidCode), .failure(.verificationCodeInvalid))
-    }
-
-    // MARK: - 刷新响应
+    // MARK: - 刷新响应（仍接收 TspResponse，刷新链路不经 LoginService 解包）
 
     func testRefreshedSessionPreservesMetadataWhenResponseOmitsIt() {
         let previous = makeSession()

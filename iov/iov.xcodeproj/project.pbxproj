@@ -10,6 +10,7 @@
 		C03600000000000000000301 /* APIClientTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C03600000000000000000300 /* APIClientTests.swift */; };
 		C03600000000000000000303 /* AuthAPITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C03600000000000000000302 /* AuthAPITests.swift */; };
 		C03600000000000000000305 /* NetworkRefactorSourceScanTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C03600000000000000000304 /* NetworkRefactorSourceScanTests.swift */; };
+		C03600000000000000000311 /* RealLoginServiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C03600000000000000000310 /* RealLoginServiceTests.swift */; };
 		C03600000000000000000201 /* APIClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = C03600000000000000000200 /* APIClient.swift */; };
 		C03600000000000000000203 /* APIEndpoint.swift in Sources */ = {isa = PBXBuildFile; fileRef = C03600000000000000000202 /* APIEndpoint.swift */; };
 		C03600000000000000000205 /* AppDependencies.swift in Sources */ = {isa = PBXBuildFile; fileRef = C03600000000000000000204 /* AppDependencies.swift */; };
@@ -248,7 +249,6 @@
 		BF554B1F2CD35C750025E7D4 /* DeliveryCenterPage+Build.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF554B1E2CD35C750025E7D4 /* DeliveryCenterPage+Build.swift */; };
 		BF6D81522D204048003F1756 /* VehicleOrderDetailPage_AllocationVehicle.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF6D81512D204048003F1756 /* VehicleOrderDetailPage_AllocationVehicle.swift */; };
 		BF8914972F65336200A3F0FE /* L10n.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF8914962F65336200A3F0FE /* L10n.swift */; };
-		BF8914992F6537D200A3F0FE /* ServiceContainer.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF8914982F6537D200A3F0FE /* ServiceContainer.swift */; };
 		BF8914A52F65479000A3F0FE /* LoginService.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF8914A32F65479000A3F0FE /* LoginService.swift */; };
 		BF8914A82F6549F600A3F0FE /* MarketingService.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF8914A62F6549F600A3F0FE /* MarketingService.swift */; };
 		BF95DD0D2FB420410008EF8C /* EarnestMoneyPayInfo.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF95DD092FB420410008EF8C /* EarnestMoneyPayInfo.swift */; };
@@ -488,9 +488,6 @@
 		BFA18A602C8439E6004D625D /* MallPage_Category.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA18A5F2C8439E6004D625D /* MallPage_Category.swift */; };
 		BFA18A622C8439FF004D625D /* MallPage+Build.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA18A612C8439FF004D625D /* MallPage+Build.swift */; };
 		BFA18A642C843A12004D625D /* MallIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA18A632C843A12004D625D /* MallIntent.swift */; };
-		BFA18A662C843C67004D625D /* BaseViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA18A652C843C67004D625D /* BaseViewModel.swift */; };
-		BFA18A682C843C9C004D625D /* MviModelStateProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA18A672C843C9C004D625D /* MviModelStateProtocol.swift */; };
-		BFA18A6A2C843CB7004D625D /* MviActionProcessor.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA18A692C843CB7004D625D /* MviActionProcessor.swift */; };
 		BFA18A6E2C843D33004D625D /* DataExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA18A6D2C843D33004D625D /* DataExtension.swift */; };
 		BFA18A702C843D48004D625D /* StringExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA18A6F2C843D48004D625D /* StringExtension.swift */; };
 		BFA18A722C843D80004D625D /* Extension.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA18A712C843D80004D625D /* Extension.swift */; };
@@ -743,6 +740,7 @@
 		C03600000000000000000300 /* APIClientTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = APIClientTests.swift; sourceTree = "<group>"; };
 		C03600000000000000000302 /* AuthAPITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthAPITests.swift; sourceTree = "<group>"; };
 		C03600000000000000000304 /* NetworkRefactorSourceScanTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkRefactorSourceScanTests.swift; sourceTree = "<group>"; };
+		C03600000000000000000310 /* RealLoginServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RealLoginServiceTests.swift; sourceTree = "<group>"; };
 		C03600000000000000000200 /* APIClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = APIClient.swift; sourceTree = "<group>"; };
 		C03600000000000000000202 /* APIEndpoint.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = APIEndpoint.swift; sourceTree = "<group>"; };
 		C03600000000000000000204 /* AppDependencies.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDependencies.swift; sourceTree = "<group>"; };
@@ -976,7 +974,6 @@
 		BF6D81512D204048003F1756 /* VehicleOrderDetailPage_AllocationVehicle.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = VehicleOrderDetailPage_AllocationVehicle.swift; sourceTree = "<group>"; };
 		BF7F08678B74B1D0B2852567 /* AvatarUploadService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AvatarUploadService.swift; sourceTree = "<group>"; };
 		BF8914962F65336200A3F0FE /* L10n.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = L10n.swift; sourceTree = "<group>"; };
-		BF8914982F6537D200A3F0FE /* ServiceContainer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServiceContainer.swift; sourceTree = "<group>"; };
 		BF8914A32F65479000A3F0FE /* LoginService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginService.swift; sourceTree = "<group>"; };
 		BF8914A62F6549F600A3F0FE /* MarketingService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarketingService.swift; sourceTree = "<group>"; };
 		BF95DCFE2FB420410008EF8C /* EarnestMoneyPayIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EarnestMoneyPayIntent.swift; sourceTree = "<group>"; };
@@ -1219,9 +1216,6 @@
 		BFA18A5F2C8439E6004D625D /* MallPage_Category.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MallPage_Category.swift; sourceTree = "<group>"; };
 		BFA18A612C8439FF004D625D /* MallPage+Build.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MallPage+Build.swift"; sourceTree = "<group>"; };
 		BFA18A632C843A12004D625D /* MallIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MallIntent.swift; sourceTree = "<group>"; };
-		BFA18A652C843C67004D625D /* BaseViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BaseViewModel.swift; sourceTree = "<group>"; };
-		BFA18A672C843C9C004D625D /* MviModelStateProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MviModelStateProtocol.swift; sourceTree = "<group>"; };
-		BFA18A692C843CB7004D625D /* MviActionProcessor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MviActionProcessor.swift; sourceTree = "<group>"; };
 		BFA18A6D2C843D33004D625D /* DataExtension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DataExtension.swift; sourceTree = "<group>"; };
 		BFA18A6F2C843D48004D625D /* StringExtension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StringExtension.swift; sourceTree = "<group>"; };
 		BFA18A712C843D80004D625D /* Extension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Extension.swift; sourceTree = "<group>"; };
@@ -1544,6 +1538,7 @@
 				9B60AA4B0E63C35BB7E58216 /* AuthSessionRepositoryProtocol.swift */,
 				E0394547327690BA3DED96BB /* LoginResponseValidator.swift */,
 				CC8DB6DF7F9168D72EA8AA6E /* MobileNumber.swift */,
+				BF8914A32F65479000A3F0FE /* LoginService.swift */,
 			);
 			path = Auth;
 			sourceTree = "<group>";
@@ -1661,14 +1656,7 @@
 			path = Service;
 			sourceTree = "<group>";
 		};
-		BF8914A42F65479000A3F0FE /* Service */ = {
-			isa = PBXGroup;
-			children = (
-				BF8914A32F65479000A3F0FE /* LoginService.swift */,
-			);
-			path = Service;
-			sourceTree = "<group>";
-		};
+
 		BF8914A72F6549F600A3F0FE /* Service */ = {
 			isa = PBXGroup;
 			children = (
@@ -1861,12 +1849,9 @@
 			isa = PBXGroup;
 			children = (
 				BFA187992C8408AE004D625D /* Router */,
-				BFA18A652C843C67004D625D /* BaseViewModel.swift */,
-				BFA18A692C843CB7004D625D /* MviActionProcessor.swift */,
 				BFA187882C832CB8004D625D /* MviContainer.swift */,
 				BFA188172C841434004D625D /* MviModelActionProtocol.swift */,
 				BFA188192C84144D004D625D /* MviModelRouterProtocol.swift */,
-				BFA18A672C843C9C004D625D /* MviModelStateProtocol.swift */,
 				BFA1878D2C832D27004D625D /* MviIntentProtocol.swift */,
 			);
 			path = Base;
@@ -2088,7 +2073,6 @@
 				BFA187E62C84113D004D625D /* Model */,
 				BFA187E02C8410F4004D625D /* Page */,
 				BFA187E32C841118004D625D /* Intent */,
-				BF8914A42F65479000A3F0FE /* Service */,
 			);
 			path = Login;
 			sourceTree = "<group>";
@@ -2347,7 +2331,6 @@
 			children = (
 				BF9DD5D6D68FCB89352CD31D /* AvatarImageProcessor.swift */,
 				C0320000000000000000A002 /* CommunityComposeImageProcessor.swift */,
-				BF8914982F6537D200A3F0FE /* ServiceContainer.swift */,
 				BFA18A782C843E27004D625D /* CodableDefault.swift */,
 				BFA1887D2C841E94004D625D /* CommonUtil.swift */,
 				BFA188552C841A1B004D625D /* RealmManager.swift */,
@@ -3539,6 +3522,7 @@
 				C03600000000000000000300 /* APIClientTests.swift */,
 				C03600000000000000000302 /* AuthAPITests.swift */,
 				C03600000000000000000304 /* NetworkRefactorSourceScanTests.swift */,
+				C03600000000000000000310 /* RealLoginServiceTests.swift */,
 				C0260000000000000000D002 /* CommunityDecodingTests.swift */,
 				C0260000000000000000D003 /* CommunityViewStateMapperTests.swift */,
 				C0260000000000000000D004 /* CommunityPagingTests.swift */,
@@ -4663,7 +4647,6 @@
 				BFA1894F2C842B73004D625D /* MySettingPrivillegeTypes.swift in Sources */,
 				BFA189AB2C843056004D625D /* MyRightsTypes.swift in Sources */,
 				BFA189932C842F47004D625D /* MyPointsModelProtocol.swift in Sources */,
-				BFA18A662C843C67004D625D /* BaseViewModel.swift in Sources */,
 				BFA189032C84277C004D625D /* MySettingAccountChangeView.swift in Sources */,
 				BFA188662C841B98004D625D /* TspManager.swift in Sources */,
 				BFA18A792C843E27004D625D /* CodableDefault.swift in Sources */,
@@ -4676,7 +4659,6 @@
 				BF554B092CD34A620025E7D4 /* DealershipModelProtocol.swift in Sources */,
 				BF3CA31C2CBBBF9B006CD801 /* MarketingIndexPage_Order.swift in Sources */,
 				BFA1878C2C832D00004D625D /* CommunityIntentProtocol.swift in Sources */,
-				BFA18A682C843C9C004D625D /* MviModelStateProtocol.swift in Sources */,
 				BFA188A82C8420FF004D625D /* CommunityArticleView+Build.swift in Sources */,
 				BFA188E92C842581004D625D /* MySettingProfileTypes.swift in Sources */,
 				BF3CA32A2CC3F582006CD801 /* VehicleOrderDetailPage_Wishlist.swift in Sources */,
@@ -4728,7 +4710,6 @@
 				BF3CA3102CBB7F57006CD801 /* VehicleOrderDetailIntentProtocol.swift in Sources */,
 				BFA189672C842D09004D625D /* MySettingCommunityConventionView.swift in Sources */,
 				BFA1890D2C8427DD004D625D /* MySettingAccountChangeModel.swift in Sources */,
-				BFA18A6A2C843CB7004D625D /* MviActionProcessor.swift in Sources */,
 				BFA1878E2C832D27004D625D /* MviIntentProtocol.swift in Sources */,
 				BFA244242CDB8D5100AAAB6F /* SecurityManager.swift in Sources */,
 				BFA18A132C843595004D625D /* ServiceIntentProtocol.swift in Sources */,
@@ -4814,7 +4795,6 @@
 				BF6D81522D204048003F1756 /* VehicleOrderDetailPage_AllocationVehicle.swift in Sources */,
 				BFA18A602C8439E6004D625D /* MallPage_Category.swift in Sources */,
 				BF554B152CD358060025E7D4 /* DeliveryCenterModelProtocol.swift in Sources */,
-				BF8914992F6537D200A3F0FE /* ServiceContainer.swift in Sources */,
 				BFADC2AB2CAD2B4E00834608 /* RoundedCornerButton.swift in Sources */,
 				BF8914972F65336200A3F0FE /* L10n.swift in Sources */,
 				BFA1896E2C842D68004D625D /* MySettingPrivacyAgreementView+Build.swift in Sources */,
@@ -5144,6 +5124,7 @@
 							C03600000000000000000301 /* APIClientTests.swift in Sources */,
 				C03600000000000000000303 /* AuthAPITests.swift in Sources */,
 				C03600000000000000000305 /* NetworkRefactorSourceScanTests.swift in Sources */,
+				C03600000000000000000311 /* RealLoginServiceTests.swift in Sources */,
 );
 			runOnlyForDeploymentPostprocessing = 0;
 		};

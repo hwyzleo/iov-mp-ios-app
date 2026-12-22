@@ -19,7 +19,7 @@ class LicenseAreaIntent: MviIntentProtocol {
     func viewOnAppear() {
         AppGlobalState.shared.backRefresh = false
         modelAction?.displayLoading()
-        ServiceContainer.marketingService.getLicenseArea { [weak self] (result: Result<TspResponse<[LicenseArea]>, Error>) in
+        AppDependencies.shared.marketingService.getLicenseArea { [weak self] (result: Result<TspResponse<[LicenseArea]>, Error>) in
             switch result {
             case .success(let res):
                 if res.isSuccess {

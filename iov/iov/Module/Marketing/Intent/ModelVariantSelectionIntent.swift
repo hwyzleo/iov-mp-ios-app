@@ -24,7 +24,7 @@ class ModelVariantSelectionIntent: MviIntentProtocol {
         let regionCode = AppGlobalState.shared.parameters["licenseCityCode"] as? String ?? ""
         
         modelAction?.displayLoading()
-        ServiceContainer.marketingService.getConfigurator(saleModelCode: saleModelCode, regionCode: regionCode) { [weak self] (result: Result<TspResponse<ConfiguratorResult>, Error>) in
+        AppDependencies.shared.marketingService.getConfigurator(saleModelCode: saleModelCode, regionCode: regionCode) { [weak self] (result: Result<TspResponse<ConfiguratorResult>, Error>) in
             switch result {
             case .success(let res):
                 if res.isSuccess, let configurator = res.data {

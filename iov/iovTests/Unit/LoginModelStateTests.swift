@@ -14,6 +14,15 @@ final class LoginModelStateTests: XCTestCase {
 
     private var cancellables = Set<AnyCancellable>()
 
+    /// 等待主线程上的 async Task（@MainActor）完成后再断言。
+    /// 使用轮询 + RunLoop 驱动，确保嵌套的 @MainActor Task 与全局池 async 服务调用都有机会完成。
+    private func waitForAsync() {
+        let deadline = Date().addingTimeInterval(0.15)
+        while Date() < deadline {
+            RunLoop.main.run(until: Date().addingTimeInterval(0.01))
+        }
+    }
+
     private struct Harness {
         let model: LoginModel
         let intent: LoginIntent
@@ -78,6 +87,7 @@ final class LoginModelStateTests: XCTestCase {
         harness.intent.onChangeMobile("1380013")
 
         harness.intent.onTapSendVerifyCodeButton(countryRegionCode: "+86", mobile: harness.model.mobile)
+        waitForAsync()
 
         XCTAssertEqual(harness.loginService.sendCallCount, 0)
         XCTAssertEqual(harness.model.step, .inputMobile)
@@ -90,6 +100,7 @@ final class LoginModelStateTests: XCTestCase {
         harness.model.updateAgree(false)
 
         harness.intent.onTapSendVerifyCodeButton(countryRegionCode: "+86", mobile: harness.model.mobile)
+        waitForAsync()
 
         XCTAssertEqual(harness.loginService.sendCallCount, 0)
         XCTAssertEqual(harness.model.step, .inputMobile)
@@ -102,6 +113,7 @@ final class LoginModelStateTests: XCTestCase {
         let before = Date()
 
         harness.intent.onTapSendVerifyCodeButton(countryRegionCode: "+86", mobile: harness.model.mobile)
+        waitForAsync()
 
         XCTAssertEqual(harness.loginService.sendCallCount, 1)
         XCTAssertEqual(harness.model.step, .inputVerifyCode)
@@ -119,9 +131,10 @@ final class LoginModelStateTests: XCTestCase {
         let harness = makeHarness()
         harness.model.updateAgree(true)
         harness.model.updateMobile("138 0013 8000")
-        harness.loginService.enqueueSend(.success(TspResponse(code: AuthServerCode.authenticationRejected)))
+        harness.loginService.enqueueSend(.failure(.authenticationRejected))
 
         harness.intent.onTapSendVerifyCodeButton(countryRegionCode: "+86", mobile: harness.model.mobile)
+        waitForAsync()
 
         XCTAssertEqual(harness.model.step, .inputMobile, "发送失败必须停留在手机号步骤")
         XCTAssertEqual(harness.model.operation, .idle)
@@ -135,12 +148,15 @@ final class LoginModelStateTests: XCTestCase {
         harness.model.updateMobile("138 0013 8000")
 
         harness.intent.onTapSendVerifyCodeButton(countryRegionCode: "+86", mobile: harness.model.mobile)
+        waitForAsync()
         XCTAssertEqual(harness.model.operation, .sendingCode)
         harness.intent.onTapSendVerifyCodeButton(countryRegionCode: "+86", mobile: harness.model.mobile)
+        waitForAsync()
 
         XCTAssertEqual(harness.loginService.sendCallCount, 1, "处理中必须阻止重复发送")
 
-        harness.loginService.releaseSend(.success(TspResponse(code: "000000")))
+        harness.loginService.releaseSend(.success(()))
+        waitForAsync()
         XCTAssertEqual(harness.model.step, .inputVerifyCode)
         XCTAssertEqual(harness.model.operation, .idle)
     }
@@ -151,9 +167,11 @@ final class LoginModelStateTests: XCTestCase {
         let harness = makeHarness()
         harness.model.updateAgree(true)
         harness.intent.onTapSendVerifyCodeButton(countryRegionCode: "+86", mobile: "138 0013 8000")
+        waitForAsync()
         let sendCount = harness.loginService.sendCallCount
 
         harness.intent.onTapResendVerifyCodeText(countryRegionCode: "+86", mobile: harness.model.mobile)
+        waitForAsync()
 
         XCTAssertEqual(harness.loginService.sendCallCount, sendCount)
         XCTAssertEqual(harness.model.step, .inputVerifyCode)
@@ -167,6 +185,7 @@ final class LoginModelStateTests: XCTestCase {
         let before = Date()
 
         harness.intent.onTapResendVerifyCodeText(countryRegionCode: "+86", mobile: harness.model.mobile)
+        waitForAsync()
 
         XCTAssertEqual(harness.model.step, .inputVerifyCode)
         guard let availableAt = harness.model.resendAvailableAt else {
@@ -180,9 +199,10 @@ final class LoginModelStateTests: XCTestCase {
         let past = Date().addingTimeInterval(-1)
         harness.model.completeSendingCode(countryRegionCode: "+86", mobile: "138 0013 8000", resendAvailableAt: past)
         harness.model.updateAgree(true)
-        harness.loginService.enqueueSend(.success(TspResponse(code: AuthServerCode.authenticationRejected)))
+        harness.loginService.enqueueSend(.failure(.authenticationRejected))
 
         harness.intent.onTapResendVerifyCodeText(countryRegionCode: "+86", mobile: harness.model.mobile)
+        waitForAsync()
 
         XCTAssertEqual(harness.model.step, .inputVerifyCode, "重发失败必须保持当前步骤")
         XCTAssertEqual(harness.model.resendAvailableAt, past, "重发失败不得启动虚假倒计时")
@@ -195,11 +215,12 @@ final class LoginModelStateTests: XCTestCase {
     func testLoginSuccessSavesCredentialsBeforePublishing() {
         let harness = makeHarness()
         harness.model.completeSendingCode(countryRegionCode: "+86", mobile: "138 0013 8000", resendAvailableAt: Date().addingTimeInterval(60))
-        harness.loginService.enqueueLogin(.success(makeLoginResponsePayload(code: "000000", data: makeLoginResponse())))
+        harness.loginService.enqueueLogin(.success(makeLoginResponse()))
         AppRouter.shared.popToRoot()
         AppRouter.shared.push(.login)
 
         harness.intent.onTapVerifyCodeLoginButton(countryRegionCode: "+86", mobile: harness.model.mobile, verifyCode: "123456")
+        waitForAsync()
 
         XCTAssertEqual(harness.credentialStore.stored?.accessToken, "access-token-1")
         XCTAssertEqual(harness.authState.completedCount, 1)
@@ -212,9 +233,10 @@ final class LoginModelStateTests: XCTestCase {
     func testLoginFailureStaysOnVerifyStep() {
         let harness = makeHarness()
         harness.model.completeSendingCode(countryRegionCode: "+86", mobile: "138 0013 8000", resendAvailableAt: Date().addingTimeInterval(60))
-        harness.loginService.enqueueLogin(.success(makeLoginResponsePayload(code: AuthServerCode.verificationCodeInvalid, data: nil)))
+        harness.loginService.enqueueLogin(.failure(.verificationCodeInvalid))
 
         harness.intent.onTapVerifyCodeLoginButton(countryRegionCode: "+86", mobile: harness.model.mobile, verifyCode: "000000")
+        waitForAsync()
 
         XCTAssertEqual(harness.model.step, .inputVerifyCode)
         XCTAssertEqual(harness.model.errorMessage, AuthError.verificationCodeInvalid.localizedMessage)
@@ -225,9 +247,10 @@ final class LoginModelStateTests: XCTestCase {
     func testInvalidLoginResponseDoesNotPublishLogin() {
         let harness = makeHarness()
         harness.model.completeSendingCode(countryRegionCode: "+86", mobile: "138 0013 8000", resendAvailableAt: Date().addingTimeInterval(60))
-        harness.loginService.enqueueLogin(.success(makeLoginResponsePayload(code: "000000", data: makeLoginResponse(["accessToken": ""]))))
+        harness.loginService.enqueueLogin(.success(makeLoginResponse(["accessToken": ""])))
 
         harness.intent.onTapVerifyCodeLoginButton(countryRegionCode: "+86", mobile: harness.model.mobile, verifyCode: "123456")
+        waitForAsync()
 
         XCTAssertEqual(harness.authState.completedCount, 0)
         XCTAssertNil(harness.credentialStore.stored)
@@ -238,9 +261,10 @@ final class LoginModelStateTests: XCTestCase {
     func testChallengeResponseDoesNotPublishLogin() {
         let harness = makeHarness()
         harness.model.completeSendingCode(countryRegionCode: "+86", mobile: "138 0013 8000", resendAvailableAt: Date().addingTimeInterval(60))
-        harness.loginService.enqueueLogin(.success(makeLoginResponsePayload(code: "000000", data: makeLoginResponse(["challengeRequired": true]))))
+        harness.loginService.enqueueLogin(.success(makeLoginResponse(["challengeRequired": true])))
 
         harness.intent.onTapVerifyCodeLoginButton(countryRegionCode: "+86", mobile: harness.model.mobile, verifyCode: "123456")
+        waitForAsync()
 
         XCTAssertEqual(harness.authState.completedCount, 0)
         XCTAssertNil(harness.credentialStore.stored)
@@ -251,9 +275,10 @@ final class LoginModelStateTests: XCTestCase {
         let harness = makeHarness()
         harness.credentialStore.saveError = AuthError.credentialPersistenceFailed
         harness.model.completeSendingCode(countryRegionCode: "+86", mobile: "138 0013 8000", resendAvailableAt: Date().addingTimeInterval(60))
-        harness.loginService.enqueueLogin(.success(makeLoginResponsePayload(code: "000000", data: makeLoginResponse())))
+        harness.loginService.enqueueLogin(.success(makeLoginResponse()))
 
         harness.intent.onTapVerifyCodeLoginButton(countryRegionCode: "+86", mobile: harness.model.mobile, verifyCode: "123456")
+        waitForAsync()
 
         XCTAssertEqual(harness.authState.completedCount, 0, "保存失败不得发布登录状态")
         XCTAssertEqual(harness.model.errorMessage, AuthError.credentialPersistenceFailed.localizedMessage)
@@ -264,9 +289,10 @@ final class LoginModelStateTests: XCTestCase {
         let harness = makeHarness()
         harness.profileRefresher.account = nil
         harness.model.completeSendingCode(countryRegionCode: "+86", mobile: "138 0013 8000", resendAvailableAt: Date().addingTimeInterval(60))
-        harness.loginService.enqueueLogin(.success(makeLoginResponsePayload(code: "000000", data: makeLoginResponse())))
+        harness.loginService.enqueueLogin(.success(makeLoginResponse()))
 
         harness.intent.onTapVerifyCodeLoginButton(countryRegionCode: "+86", mobile: harness.model.mobile, verifyCode: "123456")
+        waitForAsync()
 
         XCTAssertEqual(harness.authState.completedCount, 1)
         XCTAssertEqual(harness.credentialStore.stored?.accessToken, "access-token-1")
@@ -280,6 +306,7 @@ final class LoginModelStateTests: XCTestCase {
         harness.model.beginLoggingIn()
 
         harness.intent.onTapVerifyCodeLoginButton(countryRegionCode: "+86", mobile: harness.model.mobile, verifyCode: "123456")
+        waitForAsync()
 
         XCTAssertEqual(harness.loginService.loginCallCount, 0)
     }
@@ -289,6 +316,7 @@ final class LoginModelStateTests: XCTestCase {
         harness.model.completeSendingCode(countryRegionCode: "+86", mobile: "138 0013 8000", resendAvailableAt: Date().addingTimeInterval(60))
 
         harness.intent.onTapVerifyCodeLoginButton(countryRegionCode: "+86", mobile: harness.model.mobile, verifyCode: "123")
+        waitForAsync()
 
         XCTAssertEqual(harness.loginService.loginCallCount, 0)
         XCTAssertEqual(harness.model.errorMessage, AuthError.invalidInput.localizedMessage)

@@ -364,7 +364,7 @@ final class ExploreModelIntentTests: XCTestCase {
 
         customIntent.onTapItem(target: .native(routeCode: "order.detail", params: ["orderNo": "O1"]))
 
-        guard case let .marketing(.orderDetail(orderNo)) = AppRouter.shared.routeStack.last else {
+        guard case let .marketing(.orderDetail(orderNo, _)) = AppRouter.shared.routeStack.last else {
             return XCTFail("expected native order detail route")
         }
         XCTAssertEqual(orderNo, "O1")

@@ -64,7 +64,7 @@ final class RemoteControlLegacyRemovalTests: XCTestCase {
         let serviceURL = Self.appRoot.appendingPathComponent("Module/Vehicle/Service/VehicleService.swift")
         XCTAssertFalse(FileManager.default.fileExists(atPath: serviceURL.path),
                        "VehicleService/MockVehicleService 必须删除")
-        let container = codeOnly(try source("Utils/ServiceContainer.swift"))
+        let container = codeOnly(try source("Data/Http/AppDependencies.swift"))
         XCTAssertFalse(container.contains("vehicleService"), "不得再暴露 mock 车辆信息服务")
         XCTAssertFalse(container.contains("getVehicleIndex"))
     }

@@ -60,13 +60,13 @@ class LoginIntent {
     private let pushReporter: PushEndpointReporting
 
     init(model: LoginModelActionProtocol & LoginModelRouterProtocol & LoginModelStateProtocol,
-         loginService: LoginServiceProtocol = ServiceContainer.loginService,
+         loginService: LoginServiceProtocol = AppDependencies.shared.loginService,
          sessionRepository: AuthSessionRepositoryProtocol = AuthEnvironment.shared.sessionRepository,
          authState: LoginAuthPublishing = AppGlobalState.shared,
          profileRefresher: LoginProfileRefreshing = TspLoginProfileRefresher(),
          profileUpdater: @escaping (LoginResponse) -> Void = { UserManager.updateProfile(response: $0) },
          now: @escaping () -> Date = Date.init,
-         pushReporter: PushEndpointReporting = ServiceContainer.pushEndpointReporter) {
+         pushReporter: PushEndpointReporting = PushEndpointReporter.shared) {
         self.modelAction = model
         self.modelState = model
         self.modelRouter = model
@@ -113,25 +113,19 @@ extension LoginIntent: LoginIntentProtocol {
         let formattedMobile = MobileNumber.formatted(normalizedMobile)
         modelAction?.beginSendingCode()
 
-        loginService.sendMobileVerifyCode(countryRegionCode: countryRegionCode, mobile: normalizedMobile) { [weak self] result in
-            guard let self = self else { return }
-            self.runOnMain {
-                switch result {
-                case let .success(response):
-                    if response.isSuccess {
-                        self.modelAction?.completeSendingCode(
-                            countryRegionCode: countryRegionCode,
-                            mobile: formattedMobile,
-                            resendAvailableAt: self.now().addingTimeInterval(LoginModel.resendInterval)
-                        )
-                    } else {
-                        self.modelAction?.completeOperation()
-                        self.display(AuthError.mapServerCode(response.code))
-                    }
-                case let .failure(error):
-                    self.modelAction?.completeOperation()
-                    self.display(AuthError.mapNetworkError(error))
-                }
+        Task { @MainActor [weak self] in
+            guard let self else { return }
+            let result = await loginService.sendMobileVerifyCode(countryRegionCode: countryRegionCode, mobile: normalizedMobile)
+            switch result {
+            case .success:
+                self.modelAction?.completeSendingCode(
+                    countryRegionCode: countryRegionCode,
+                    mobile: formattedMobile,
+                    resendAvailableAt: self.now().addingTimeInterval(LoginModel.resendInterval)
+                )
+            case let .failure(error):
+                self.modelAction?.completeOperation()
+                self.display(error)
             }
         }
     }
@@ -155,25 +149,19 @@ extension LoginIntent: LoginIntentProtocol {
         let normalizedMobile = MobileNumber.normalized(mobile)
         modelAction?.beginResendingCode()
 
-        loginService.sendMobileVerifyCode(countryRegionCode: countryRegionCode, mobile: normalizedMobile) { [weak self] result in
-            guard let self = self else { return }
-            self.runOnMain {
-                switch result {
-                case let .success(response):
-                    if response.isSuccess {
-                        // 只有发送成功才重启完整倒计时
-                        self.modelAction?.completeResendingCode(
-                            resendAvailableAt: self.now().addingTimeInterval(LoginModel.resendInterval)
-                        )
-                    } else {
-                        // 重发失败：保持当前步骤与原有倒计时
-                        self.modelAction?.completeOperation()
-                        self.display(AuthError.mapServerCode(response.code))
-                    }
-                case let .failure(error):
-                    self.modelAction?.completeOperation()
-                    self.display(AuthError.mapNetworkError(error))
-                }
+        Task { @MainActor [weak self] in
+            guard let self else { return }
+            let result = await loginService.sendMobileVerifyCode(countryRegionCode: countryRegionCode, mobile: normalizedMobile)
+            switch result {
+            case .success:
+                // 只有发送成功才重启完整倒计时
+                self.modelAction?.completeResendingCode(
+                    resendAvailableAt: self.now().addingTimeInterval(LoginModel.resendInterval)
+                )
+            case let .failure(error):
+                // 重发失败：保持当前步骤与原有倒计时
+                self.modelAction?.completeOperation()
+                self.display(error)
             }
         }
     }
@@ -189,11 +177,10 @@ extension LoginIntent: LoginIntentProtocol {
         modelAction?.beginLoggingIn()
         let normalizedMobile = MobileNumber.normalized(mobile)
 
-        loginService.mobileVerifyCodeLogin(countryRegionCode: countryRegionCode, mobile: normalizedMobile, verifyCode: code) { [weak self] result in
-            guard let self = self else { return }
-            self.runOnMain {
-                self.handleLoginResult(result)
-            }
+        Task { @MainActor [weak self] in
+            guard let self else { return }
+            let result = await loginService.mobileVerifyCodeLogin(countryRegionCode: countryRegionCode, mobile: normalizedMobile, verifyCode: code)
+            self.handleLoginResult(result)
         }
     }
 }
@@ -202,15 +189,15 @@ extension LoginIntent: LoginIntentProtocol {
 
 private extension LoginIntent {
 
-    func handleLoginResult(_ result: Result<TspResponse<LoginResponse>, Error>) {
+    func handleLoginResult(_ result: Result<LoginResponse, AuthError>) {
         switch result {
         case let .failure(error):
-            // 网络失败：停留在验证码步骤，允许重试
+            // 网络/业务失败：停留在验证码步骤，允许重试
             modelAction?.completeOperation()
-            display(AuthError.mapNetworkError(error))
+            display(error)
 
-        case let .success(response):
-            switch LoginResponseValidator.session(from: response) {
+        case let .success(loginResponse):
+            switch LoginResponseValidator.session(from: loginResponse) {
             case let .failure(error):
                 // 响应不合法或需要挑战：保持未登录，停留在可恢复页面
                 modelAction?.completeOperation()
@@ -226,9 +213,7 @@ private extension LoginIntent {
                     return
                 }
 
-                if let data = response.data {
-                    profileUpdater(data)
-                }
+                profileUpdater(loginResponse)
 
                 modelAction?.completeOperation()
                 authState.handleLoginCompleted()
@@ -253,13 +238,5 @@ private extension LoginIntent {
     func display(_ error: AuthError) {
         SafeLog.log("登录流程失败:", error.logCategory)
         modelAction?.showError(message: error.localizedMessage)
-    }
-
-    func runOnMain(_ action: @escaping () -> Void) {
-        if Thread.isMainThread {
-            action()
-        } else {
-            DispatchQueue.main.async(execute: action)
-        }
     }
 }

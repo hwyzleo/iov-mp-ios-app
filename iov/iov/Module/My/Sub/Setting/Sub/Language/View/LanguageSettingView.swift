@@ -33,7 +33,6 @@ struct LanguageSettingView: View {
         }
         .appBackground()
         .onAppear {
-            appGlobalState.currentView = "LanguageSetting"
         }
     }
 }

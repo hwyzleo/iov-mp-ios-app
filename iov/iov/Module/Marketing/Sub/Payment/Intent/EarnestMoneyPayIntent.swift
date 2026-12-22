@@ -62,7 +62,6 @@ class EarnestMoneyPayIntent: EarnestMoneyPayIntentProtocol {
             case .success:
                 self?.modelAction?.displaySuccess()
                 DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
-                    AppGlobalState.shared.needRefresh = true
                     AppGlobalState.shared.needCloseOrderDetail = true
                     DispatchQueue.main.async {
                         AppRouter.shared.popToRoot()

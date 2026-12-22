@@ -108,11 +108,6 @@ struct ContentView: View {
             // 系统返回手势 / 导航栏返回键会直接改 path（不经 pop()），同步类型化路由栈以支持 popTo
             appRouter.syncStackToPath()
         }
-        .onChange(of: globalState.needRefresh) { _ in
-            if globalState.needRefresh {
-                globalState.needRefresh = false
-            }
-        }
     }
     
     @ViewBuilder
@@ -146,8 +141,8 @@ struct ContentView: View {
         case .modelConfig(let saleModelCode):
             VehicleModelConfigPage.build(saleModelCode: saleModelCode)
                 .navigationBarHidden(true)
-        case .orderDetail(let orderNo):
-            VehicleOrderDetailPage.build(orderNo: orderNo)
+        case .orderDetail(let orderNo, let initialView):
+            VehicleOrderDetailPage.build(orderNo: orderNo, initialView: initialView)
                 .navigationBarHidden(true)
         case .licenseArea:
             LicenseAreaPage.build()

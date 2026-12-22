@@ -234,7 +234,6 @@ struct PermissionManagementView: View {
         }
         .appBackground()
         .onAppear {
-            appGlobalState.currentView = "PermissionManagement"
             checkAllPermissions()
         }
         .onReceive(timer) { _ in
@@ -411,7 +410,6 @@ struct AboutUsView: View {
         }
         .appBackground()
         .onAppear {
-            appGlobalState.currentView = "AboutUs"
         }
     }
 }

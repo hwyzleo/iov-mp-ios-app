@@ -20,7 +20,6 @@ struct MySettingCommunityConventionView: View {
             Spacer()
         }
         .onAppear {
-            appGlobalState.currentView = "MySettingCommunityConvention"
         }
     }
 }

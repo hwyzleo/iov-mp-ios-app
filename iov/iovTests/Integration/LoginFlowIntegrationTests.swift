@@ -15,6 +15,14 @@ final class LoginFlowIntegrationTests: XCTestCase {
     private var service: String!
     private var cancellables = Set<AnyCancellable>()
 
+    /// 等待主线程上的 async Task（@MainActor）完成后再断言。
+    private func waitForAsync() {
+        let deadline = Date().addingTimeInterval(0.15)
+        while Date() < deadline {
+            RunLoop.main.run(until: Date().addingTimeInterval(0.01))
+        }
+    }
+
     override func setUp() {
         super.setUp()
         service = "net.hwyz.iov.mp.app.tests.flow.\(UUID().uuidString)"
@@ -58,9 +66,10 @@ final class LoginFlowIntegrationTests: XCTestCase {
     func testSuccessfulLoginPersistsSessionInKeychain() {
         let harness = makeHarness()
         prepareVerifyStep(harness.model)
-        harness.service.enqueueLogin(.success(makeLoginResponsePayload(code: "000000", data: makeLoginResponse())))
+        harness.service.enqueueLogin(.success(makeLoginResponse()))
 
         harness.intent.onTapVerifyCodeLoginButton(countryRegionCode: "+86", mobile: harness.model.mobile, verifyCode: "123456")
+        waitForAsync()
 
         XCTAssertEqual(harness.authState.completedCount, 1)
         XCTAssertEqual(harness.model.step, .inputVerifyCode)
@@ -74,7 +83,7 @@ final class LoginFlowIntegrationTests: XCTestCase {
     func testCredentialSaveFailureBlocksLoginPublication() {
         let harness = makeHarness()
         prepareVerifyStep(harness.model)
-        harness.service.enqueueLogin(.success(makeLoginResponsePayload(code: "000000", data: makeLoginResponse())))
+        harness.service.enqueueLogin(.success(makeLoginResponse()))
 
         // 用不可写账户模拟 Keychain 保存失败
         let failingStore = FailingCredentialStore()
@@ -88,6 +97,7 @@ final class LoginFlowIntegrationTests: XCTestCase {
         )
 
         failingIntent.onTapVerifyCodeLoginButton(countryRegionCode: "+86", mobile: harness.model.mobile, verifyCode: "123456")
+        waitForAsync()
 
         XCTAssertEqual(harness.authState.completedCount, 0)
         XCTAssertEqual(harness.model.errorMessage, AuthError.credentialPersistenceFailed.localizedMessage)

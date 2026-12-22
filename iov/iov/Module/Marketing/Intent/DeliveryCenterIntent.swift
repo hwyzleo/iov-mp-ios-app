@@ -19,7 +19,7 @@ class DeliveryCenterIntent: MviIntentProtocol {
     func viewOnAppear() {
         AppGlobalState.shared.backRefresh = false
         modelAction?.displayLoading()
-        ServiceContainer.marketingService.getDeliveryCenter { [weak self] (result: Result<TspResponse<[Dealership]>, Error>) in
+        AppDependencies.shared.marketingService.getDeliveryCenter { [weak self] (result: Result<TspResponse<[Dealership]>, Error>) in
             switch result {
             case .success(let res):
                 if res.isSuccess {

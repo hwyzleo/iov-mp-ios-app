@@ -27,7 +27,6 @@ struct MyPointsView: View {
         .background(AppTheme.colors.background)
         .navigationBarHidden(true)
         .onAppear {
-            appGlobalState.currentView = "MyPoints"
             intent.viewOnAppear()
         }
     }

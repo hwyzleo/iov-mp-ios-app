@@ -69,9 +69,9 @@ final class PushEndpointSourceScanTests: XCTestCase {
         XCTAssertTrue(code.contains("clearBeforeLogout(timeout: 3)"), "登出前必须清除端点并设超时上限")
     }
 
-    func testReporterIsExposedThroughServiceContainer() throws {
-        let code = codeOnly(try source("Utils/ServiceContainer.swift"))
-        XCTAssertTrue(code.contains("pushEndpointReporter: PushEndpointReporting"))
+    func testReporterIsExposedAsSharedSingleton() throws {
+        let code = codeOnly(try source("Data/Http/PushEndpointReporter.swift"))
+        XCTAssertTrue(code.contains("static let shared"), "推送上报器必须作为单例暴露")
     }
 
     // MARK: - 单一标识来源（D-015-3）

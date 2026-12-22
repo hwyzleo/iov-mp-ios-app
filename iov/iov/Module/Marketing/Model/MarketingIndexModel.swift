@@ -65,7 +65,6 @@ extension MarketingIndexModel: MarketingIndexModelActionProtocol {
         contentState = .content
     }
     func displayVehicle() {
-        AppGlobalState.shared.needRefresh = true
         self.hasOrder = true
         self.currentVehicleType = .ACTIVATED
         self.orderState = .COMPLETED

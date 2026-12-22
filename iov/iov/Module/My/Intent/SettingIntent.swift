@@ -15,7 +15,7 @@ class SettingIntent: MviIntentProtocol {
     private let authAPI: AuthAPI
 
     init(model: SettingModelActionProtocol & SettingModelRouterProtocol,
-         pushReporter: PushEndpointReporting = ServiceContainer.pushEndpointReporter,
+         pushReporter: PushEndpointReporting = PushEndpointReporter.shared,
          authAPI: AuthAPI = AppDependencies.shared.authAPI) {
         self.modelAction = model
         self.modelRouter = model

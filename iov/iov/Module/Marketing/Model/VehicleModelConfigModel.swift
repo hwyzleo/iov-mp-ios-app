@@ -47,7 +47,6 @@ extension VehicleModelConfigModel: VehicleModelConfigModelActionProtocol {
     
     func saveOrder(orderNum: String) {
         VehicleManager.order(orderNum: orderNum)
-        AppGlobalState.shared.needRefresh = true
         AppRouter.shared.pop()
     }
     

@@ -28,7 +28,6 @@ struct MyRightsView: View {
             Spacer()
         }
         .onAppear {
-            appGlobalState.currentView = "MyRights"
         }
     }
     
