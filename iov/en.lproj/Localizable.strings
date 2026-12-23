@@ -729,3 +729,10 @@
 "my_follow_list_empty" = "No users yet";
 "my_follow_list_follow" = "Follow";
 "my_follow_list_follow_back" = "Follow back";
+"vehicle_model_3d_entry" = "View 3D Car";
+"vehicle_model_3d_title" = "3D View";
+"vehicle_model_3d_loading" = "Loading 3D view…";
+"vehicle_model_3d_error" = "Failed to load 3D view";
+"vehicle_model_3d_retry" = "Retry";
+"vehicle_model_3d_close" = "Close";
+"vehicle_model_3d_hint" = "Drag left or right to rotate";

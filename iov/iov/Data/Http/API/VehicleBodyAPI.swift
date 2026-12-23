@@ -8,22 +8,45 @@
 import Foundation
 import Alamofire
 
-/// MDM 车体图渲染清单端点（IOS-APP-DSN-CR-021 §29.4）
+/// MDM 车体图渲染清单端点（IOS-APP-DSN-CR-021 §29.4 / IOS-APP-DSN-CR-037 §45.3）
 enum VehicleBodyEndpoint: APIEndpoint {
     case resolve(parameters: Parameters)
+    case resolveModel3d(parameters: Parameters)
+    case reissueModel3d(model3dId: String)
 
-    var path: String { "/api/mobile/vehicleBody/v1/resolve" }
-    var method: APIHTTPMethod { .post }
+    var path: String {
+        switch self {
+        case .resolve:
+            return "/api/mobile/vehicleBody/v1/resolve"
+        case .resolveModel3d:
+            return "/api/mobile/vehicleBody/v1/models3d/resolve"
+        case let .reissueModel3d(model3dId):
+            return "/api/mobile/vehicleBody/v1/models3d/" + APIPath.encodePathSegment(model3dId)
+        }
+    }
+
+    var method: APIHTTPMethod {
+        switch self {
+        case .resolve, .resolveModel3d:
+            return .post
+        case .reissueModel3d:
+            return .get
+        }
+    }
 
     var parameters: Parameters {
         switch self {
         case let .resolve(parameters):
             return parameters
+        case let .resolveModel3d(parameters):
+            return parameters
+        case .reissueModel3d:
+            return [:]
         }
     }
 }
 
-/// 车体图域 API 客户端（1 个接口）
+/// 车体图域 API 客户端（2D 清单 1 个接口 + 3D 车模 2 个接口）
 struct VehicleBodyAPI {
 
     private let client: any APIClientProtocol
@@ -40,5 +63,21 @@ struct VehicleBodyAPI {
     func resolveVehicleBody(_ parameters: [String: Any]) async -> Result<TspResponse<VehicleBodyResolveResponse>, Error> {
         await client.request(VehicleBodyEndpoint.resolve(parameters: parameters),
                           as: TspResponse<VehicleBodyResolveResponse>.self)
+    }
+
+    /// MDM 移动端 3D 车模解析（MDM-DSN-CR-045 补充修订 / IOS-APP-DSN-CR-037 §45.3）。
+    ///
+    /// `POST /api/mobile/vehicleBody/v1/models3d/resolve`；入参二选一：
+    /// `configurationCode` 或显式 `modelCode`（+ `variantCode` / `bodyColorOptionCode`）。
+    /// 成功码 `000000`；`812159 / 812161 / 812162 / 812154` 等由 Service 统一降级为不可用。
+    func resolveVehicleBodyModel3d(_ parameters: [String: Any]) async -> Result<TspResponse<VehicleBodyModel3dBean>, Error> {
+        await client.request(VehicleBodyEndpoint.resolveModel3d(parameters: parameters),
+                          as: TspResponse<VehicleBodyModel3dBean>.self)
+    }
+
+    /// 按 `model3dId` 重新签发短期下载地址（`GET /api/mobile/vehicleBody/v1/models3d/{id}`）。
+    func reissueVehicleBodyModel3d(model3dId: String) async -> Result<TspResponse<VehicleBodyModel3dBean>, Error> {
+        await client.request(VehicleBodyEndpoint.reissueModel3d(model3dId: model3dId),
+                          as: TspResponse<VehicleBodyModel3dBean>.self)
     }
 }

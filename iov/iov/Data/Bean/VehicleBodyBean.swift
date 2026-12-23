@@ -50,6 +50,17 @@ enum VehicleBodyDecoding {
         }
         return nil
     }
+
+    /// 时间字段容错：ISO-8601 / 数字 epoch（毫秒或秒）/ 数字字符串；解析失败返回 nil
+    static func date<K: CodingKey>(_ container: KeyedDecodingContainer<K>, _ key: K) -> Date? {
+        if let text = try? container.decodeIfPresent(String.self, forKey: key) {
+            return TspManager.parseTimestamp(from: text)
+        }
+        if let value = try? container.decodeIfPresent(Double.self, forKey: key) {
+            return TspManager.date(fromEpochNumber: value)
+        }
+        return nil
+    }
 }
 
 // MARK: - 响应模型
@@ -213,3 +224,91 @@ struct VehicleBodyAsset: Codable, Equatable {
         imageUrl = VehicleBodyDecoding.string(container, .imageUrl)
     }
 }
+
+// MARK: - 3D 车模（IOS-APP-DSN-CR-037 / MDM-DSN-CR-045 手机端只读契约）
+
+/// 3D 文件描述（GLB / USDZ 共用；downloadUrl 为短期凭证，不落缓存键）
+struct VehicleBodyModel3dFileView: Codable, Equatable {
+    var contentType: String?
+    var sizeBytes: Int64?
+    var sha256: String?
+    var downloadUrl: String?
+    var downloadExpiresAt: Date?
+
+    enum CodingKeys: String, CodingKey {
+        case contentType, sizeBytes, sha256, downloadUrl, downloadExpiresAt
+    }
+
+    init(contentType: String? = nil,
+         sizeBytes: Int64? = nil,
+         sha256: String? = nil,
+         downloadUrl: String? = nil,
+         downloadExpiresAt: Date? = nil) {
+        self.contentType = contentType
+        self.sizeBytes = sizeBytes
+        self.sha256 = sha256
+        self.downloadUrl = downloadUrl
+        self.downloadExpiresAt = downloadExpiresAt
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        contentType = VehicleBodyDecoding.string(container, .contentType)
+        sizeBytes = VehicleBodyDecoding.int64(container, .sizeBytes)
+        sha256 = VehicleBodyDecoding.string(container, .sha256)
+        downloadUrl = VehicleBodyDecoding.string(container, .downloadUrl)
+        downloadExpiresAt = VehicleBodyDecoding.date(container, .downloadExpiresAt)
+    }
+}
+
+/// `POST /api/mobile/vehicleBody/v1/models3d/resolve` 与 `GET .../models3d/{id}` 的 data
+/// 数值与字符串双形态容错；`glb` 必填、`usdz` 可选（iOS 只消费 usdz）；可选字段缺失不抛错。
+struct VehicleBodyModel3dBean: Codable, Equatable {
+    var model3dId: String?
+    var modelCode: String?
+    var variantCode: String?
+    var bodyColorOptionCode: String?
+    var status: String?
+    var version: Int64?
+    var updatedAt: Date?
+    var glb: VehicleBodyModel3dFileView?
+    var usdz: VehicleBodyModel3dFileView?
+
+    enum CodingKeys: String, CodingKey {
+        case model3dId, modelCode, variantCode, bodyColorOptionCode, status, version, updatedAt, glb, usdz
+    }
+
+    init(model3dId: String? = nil,
+         modelCode: String? = nil,
+         variantCode: String? = nil,
+         bodyColorOptionCode: String? = nil,
+         status: String? = nil,
+         version: Int64? = nil,
+         updatedAt: Date? = nil,
+         glb: VehicleBodyModel3dFileView? = nil,
+         usdz: VehicleBodyModel3dFileView? = nil) {
+        self.model3dId = model3dId
+        self.modelCode = modelCode
+        self.variantCode = variantCode
+        self.bodyColorOptionCode = bodyColorOptionCode
+        self.status = status
+        self.version = version
+        self.updatedAt = updatedAt
+        self.glb = glb
+        self.usdz = usdz
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        model3dId = VehicleBodyDecoding.string(container, .model3dId)
+        modelCode = VehicleBodyDecoding.string(container, .modelCode)
+        variantCode = VehicleBodyDecoding.string(container, .variantCode)
+        bodyColorOptionCode = VehicleBodyDecoding.string(container, .bodyColorOptionCode)
+        status = VehicleBodyDecoding.string(container, .status)
+        version = VehicleBodyDecoding.int64(container, .version)
+        updatedAt = VehicleBodyDecoding.date(container, .updatedAt)
+        glb = try? container.decodeIfPresent(VehicleBodyModel3dFileView.self, forKey: .glb)
+        usdz = try? container.decodeIfPresent(VehicleBodyModel3dFileView.self, forKey: .usdz)
+    }
+}
+

@@ -729,3 +729,10 @@
 "my_follow_list_empty" = "暂无用户";
 "my_follow_list_follow" = "关注";
 "my_follow_list_follow_back" = "回关";
+"vehicle_model_3d_entry" = "查看 3D 车辆";
+"vehicle_model_3d_title" = "3D 看车";
+"vehicle_model_3d_loading" = "正在加载 3D 车辆…";
+"vehicle_model_3d_error" = "3D 车辆加载失败";
+"vehicle_model_3d_retry" = "重试";
+"vehicle_model_3d_close" = "关闭";
+"vehicle_model_3d_hint" = "左右拖动旋转查看";

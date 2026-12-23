@@ -30,6 +30,18 @@ class VehicleIntent: MviIntentProtocol {
     /// 车体图请求代次：定位变化后丢弃迟到响应
     private var bodyLoadGeneration = 0
 
+    // MARK: - 3D 车模（IOS-APP-DSN-CR-037）
+    /// 3D 车模解析/下载服务（真实链路，无 mock 成功实现）
+    private let bodyModel3dService: VehicleBodyModel3dServiceProtocol
+    /// 已经发起过 3D 解析的定位维度
+    private var startedModel3dLocator: VehicleBodyLocator?
+    /// 3D 解析代次：上下文 / 定位变化后丢弃迟到响应
+    private var model3dResolveGeneration = 0
+    /// 3D 下载代次：关闭页面 / 切车后丢弃迟到下载回调
+    private var model3dDownloadGeneration = 0
+    /// 当前上下文的 3D 可用性（Intent 侧镜像，用于点击入口时校验）
+    private var currentModel3dAvailability: BodyModel3dAvailability = .unavailable
+
     // MARK: - 扫码前登录门禁（IOS-APP-DSN-CR-011 D-011-1）
 
     private let loginGate: LoginGateProviding
@@ -44,6 +56,7 @@ class VehicleIntent: MviIntentProtocol {
          pendingQRTokenStore: PendingQRTokenStore = PendingQRTokenStore(),
          remoteCoordinator: RemoteOperationCoordinator = RemoteOperationCoordinator(),
          bodyService: VehicleBodyServiceProtocol = AppDependencies.shared.vehicleBodyService,
+         bodyModel3dService: VehicleBodyModel3dServiceProtocol = AppDependencies.shared.vehicleBodyModel3dService,
          bindingService: VehicleBindingServiceProtocol = AppDependencies.shared.vehicleBindingService) {
         self.modelAction = model
         self.modelRouter = model
@@ -52,6 +65,7 @@ class VehicleIntent: MviIntentProtocol {
         self.bindingCoordinator = VehicleBindingCoordinator(service: bindingService)
         self.remoteCoordinator = remoteCoordinator
         self.bodyService = bodyService
+        self.bodyModel3dService = bodyModel3dService
         if let output = model as? RemoteOperationCoordinatorOutput {
             remoteCoordinator.output = output
         }
@@ -121,6 +135,7 @@ class VehicleIntent: MviIntentProtocol {
         }
         // 回到页面：定位维度未变化则零请求（幂等）
         loadBodyImageIfNeeded(for: context)
+        loadBodyModel3dIfNeeded(for: context)
         refreshVehicleListIfNeeded()
     }
 
@@ -161,6 +176,7 @@ class VehicleIntent: MviIntentProtocol {
         } else {
             // 同一车辆上下文内 VSO 可能补全/变更定位字段：仅在定位变化时重新解析
             loadBodyImageIfNeeded(for: context)
+            loadBodyModel3dIfNeeded(for: context)
             refreshVehicleListIfNeeded()
         }
     }
@@ -176,6 +192,8 @@ class VehicleIntent: MviIntentProtocol {
         modelAction?.displayContent()
         // IOS-APP-DSN-CR-021：车体图随上下文建立加载一次
         loadBodyImage(for: context, locator: VehicleManager.shared.getCurrentBodyLocator())
+        // IOS-APP-DSN-CR-037：3D 车模并行（非阻塞）解析，与 2D 车体图互不影响
+        loadBodyModel3d(for: context, locator: VehicleManager.shared.getCurrentBodyLocator())
     }
 
     // MARK: - 车体图加载（IOS-APP-DSN-CR-021）
@@ -226,6 +244,57 @@ class VehicleIntent: MviIntentProtocol {
                     // 本次无更新数据：状态转回退，但保留最近一次真实可用图（模型层策略）
                     self.modelAction?.updateBodyImage(url: nil, state: .fallback, context: context)
                 }
+            }
+        }
+    }
+
+    // MARK: - 3D 车模加载（IOS-APP-DSN-CR-037）
+
+    /// 定位维度变化才重新解析（同一定位零请求）
+    private func loadBodyModel3dIfNeeded(for context: VehiclePageContext) {
+        guard !context.vehicleId.isEmpty else { return }
+        let locator = VehicleManager.shared.getCurrentBodyLocator()
+        guard startedModel3dLocator != locator else { return }
+        loadBodyModel3d(for: context, locator: locator)
+    }
+
+    /// 解析 3D 可用性（不阻塞 2D 车体图；失败一律 unavailable → 不显示入口）
+    private func loadBodyModel3d(for context: VehiclePageContext, locator: VehicleBodyLocator) {
+        startedModel3dLocator = locator
+        model3dResolveGeneration &+= 1
+        model3dDownloadGeneration &+= 1
+        let generation = model3dResolveGeneration
+        currentModel3dAvailability = .unavailable
+        modelAction?.resetBodyModel3d(context: context)
+
+        guard locator.model3dRequest != nil else { return }
+        bodyModel3dService.resolveAvailability(vehicle: locator) { [weak self] availability in
+            let apply = { [weak self] in
+                guard let self, generation == self.model3dResolveGeneration else { return }
+                self.currentModel3dAvailability = availability
+                self.modelAction?.updateBodyModel3dAvailability(availability, context: context)
+            }
+            if Thread.isMainThread {
+                apply()
+            } else {
+                DispatchQueue.main.async(execute: apply)
+            }
+        }
+    }
+
+    private func startBodyModel3dDownload(asset: BodyModel3dAsset, context: VehiclePageContext) {
+        model3dDownloadGeneration &+= 1
+        let generation = model3dDownloadGeneration
+        modelAction?.updateBodyModel3dDownloadState(.loading, context: context)
+        bodyModel3dService.downloadUsdz(for: .available(asset)) { [weak self] state in
+            let apply = { [weak self] in
+                guard let self, generation == self.model3dDownloadGeneration else { return }
+                self.modelAction?.updateBodyModel3dDownloadState(state, context: context)
+            }
+            if Thread.isMainThread {
+                apply()
+            } else {
+                DispatchQueue.main.async(execute: apply)
             }
         }
     }
@@ -487,6 +556,31 @@ extension VehicleIntent: VehicleIntentProtocol {
     func onCancelRemoteControl() {
         pendingRemoteConfirm = nil
         modelAction?.updateRemoteConfirmation(nil)
+    }
+
+    // MARK: - 3D 车模入口（IOS-APP-DSN-CR-037）
+
+    /// 点击「3D」图标：仅在 available 时打开全屏 3D 查看页并开始下载/读缓存（已缓存则即时 loaded）
+    func onTapBodyModel3d() {
+        guard case let .available(asset) = currentModel3dAvailability else { return }
+        let context = startedContext ?? makePageContext()
+        modelRouter?.routeToBodyModel3d()
+        startBodyModel3dDownload(asset: asset, context: context)
+    }
+
+    /// 3D 页内可重试错误态：重新按原可用性下载（服务层处理缓存与重签）
+    func onRetryBodyModel3dDownload() {
+        guard case let .available(asset) = currentModel3dAvailability else { return }
+        let context = startedContext ?? makePageContext()
+        startBodyModel3dDownload(asset: asset, context: context)
+    }
+
+    /// 关闭 3D 页：丢弃迟到下载回调并回到 2D 爱车页
+    func onDismissBodyModel3d() {
+        model3dDownloadGeneration &+= 1
+        let context = startedContext ?? makePageContext()
+        modelAction?.updateBodyModel3dDownloadState(.idle, context: context)
+        modelRouter?.dismissBodyModel3d()
     }
 }
 

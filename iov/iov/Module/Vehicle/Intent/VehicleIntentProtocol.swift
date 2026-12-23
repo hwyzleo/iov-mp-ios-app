@@ -58,4 +58,10 @@ protocol VehicleIntentProtocol : MviIntentProtocol {
     func onConfirmRemoteControl()
     /// 取消高风险车控动作（不产生请求、不消耗幂等键）
     func onCancelRemoteControl()
+    /// 点击爱车页「3D」入口（仅 3D 可用时生效）
+    func onTapBodyModel3d()
+    /// 3D 查看页重试下载
+    func onRetryBodyModel3dDownload()
+    /// 关闭 3D 查看页
+    func onDismissBodyModel3d()
 }

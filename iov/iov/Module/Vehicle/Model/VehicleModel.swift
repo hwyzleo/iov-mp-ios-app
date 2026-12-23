@@ -13,6 +13,8 @@ final class VehicleModel: ObservableObject, VehicleModelStateProtocol {
     @Published var showScan = false
     /// 扫码前登录门禁 fullScreenCover
     @Published var showLogin = false
+    /// 3D 车模全屏查看页
+    @Published var showBodyModel3d = false
 
     // MARK: - 内容态（IOS-APP-DSN-CR-016：不再依赖本地车辆信息接口）
 
@@ -40,6 +42,12 @@ final class VehicleModel: ObservableObject, VehicleModelStateProtocol {
     @Published private(set) var bodyImageState: BodyImageState = .idle
     /// 车体图重载令牌：服务端换包但 `imageUrl` 不变时，用它强制重建图片视图（否则命中 KF 旧位图）
     @Published private(set) var bodyImageReloadToken: Int = 0
+
+    // MARK: - 3D 车模（IOS-APP-DSN-CR-037）
+    /// 3D 可用性（仅 available 时显示入口）
+    @Published private(set) var bodyModel3dAvailability: BodyModel3dAvailability = .unavailable
+    /// usdz 下载状态（idle / loading / loaded / error）
+    @Published private(set) var bodyModel3dDownloadState: BodyModel3dDownloadState = .idle
 
     // MARK: - 绑定 / 关系状态（IOS-APP-DSN-CR-010）
 
@@ -118,6 +126,10 @@ extension VehicleModel: VehicleModelActionProtocol {
         // 车体图属于车辆上下文，上下文切换必须清空（不把旧配置的图带到新车辆）
         bodyImageUrl = nil
         bodyImageState = .idle
+        // 3D 车模属于车辆上下文：切车重置可用性与下载态，同时关闭 3D 页
+        bodyModel3dAvailability = .unavailable
+        bodyModel3dDownloadState = .idle
+        showBodyModel3d = false
     }
 
     func resetBodyImage(url: String?, context: VehiclePageContext) {
@@ -137,6 +149,25 @@ extension VehicleModel: VehicleModelActionProtocol {
         // 失败一律回退展示营销图；**保留最近一次真实可用车体图**（真实数据，不是伪造）。
         // 定位变化时 Intent 会先 reset 为 nil，因此旧配置的图不会残留。
         bodyImageState = state == .loading ? .loading : .fallback
+    }
+
+    func resetBodyModel3d(context: VehiclePageContext) {
+        guard isCurrent(context) else { return }
+        bodyModel3dAvailability = .unavailable
+        bodyModel3dDownloadState = .idle
+    }
+
+    func updateBodyModel3dAvailability(_ availability: BodyModel3dAvailability, context: VehiclePageContext) {
+        guard isCurrent(context) else { return }
+        bodyModel3dAvailability = availability
+        if !availability.isAvailable {
+            bodyModel3dDownloadState = .idle
+        }
+    }
+
+    func updateBodyModel3dDownloadState(_ state: BodyModel3dDownloadState, context: VehiclePageContext) {
+        guard isCurrent(context) else { return }
+        bodyModel3dDownloadState = state
     }
 
     func updateRelationship(_ state: VehicleRelationshipState, context: VehiclePageContext) {
@@ -252,6 +283,12 @@ extension VehicleModel: VehicleModelRouterProtocol {
     }
     func routeToLogin() {
         showLogin = true
+    }
+    func routeToBodyModel3d() {
+        showBodyModel3d = true
+    }
+    func dismissBodyModel3d() {
+        showBodyModel3d = false
     }
 }
 

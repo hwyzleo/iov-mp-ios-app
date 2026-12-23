@@ -15,6 +15,8 @@ protocol VehicleModelStateProtocol: ObservableObject {
     var showScan: Bool { get set }
     /// 扫码前登录门禁 fullScreenCover
     var showLogin: Bool { get set }
+    /// 3D 车模全屏查看页
+    var showBodyModel3d: Bool { get set }
 
     // MARK: 远控（IOS-APP-DSN-CR-014）
     /// 车控入口 busy（提交期间即时禁用 + loading）
@@ -39,6 +41,10 @@ protocol VehicleModelStateProtocol: ObservableObject {
     var bodyImageState: BodyImageState { get }
     /// 车体图重载令牌（换包但 URL 不变时强制重建图片视图）
     var bodyImageReloadToken: Int { get }
+    /// 3D 车模可用性（false → 不显示入口）
+    var bodyModel3dAvailability: BodyModel3dAvailability { get }
+    /// 3D usdz 下载 / 加载状态
+    var bodyModel3dDownloadState: BodyModel3dDownloadState { get }
 
     /// 当前账号与选中车辆的关系状态
     var relationshipState: VehicleRelationshipState { get }
@@ -84,6 +90,12 @@ protocol VehicleModelActionProtocol: MviModelActionProtocol {
     func resetBodyImage(url: String?, context: VehiclePageContext)
     /// 应用车体图结果（nil = 本次无可用图：状态转 fallback，但保留最近一次真实可用 url）
     func updateBodyImage(url: String?, state: BodyImageState, context: VehiclePageContext)
+    /// 重置 3D 车模状态（上下文 / 定位变化：不保留旧配置的入口与下载态）
+    func resetBodyModel3d(context: VehiclePageContext)
+    /// 更新 3D 可用性（仅当前上下文生效）
+    func updateBodyModel3dAvailability(_ availability: BodyModel3dAvailability, context: VehiclePageContext)
+    /// 更新 3D usdz 下载状态（仅当前上下文生效）
+    func updateBodyModel3dDownloadState(_ state: BodyModel3dDownloadState, context: VehiclePageContext)
     /// 更新关系状态（仅当前上下文生效）
     func updateRelationship(_ state: VehicleRelationshipState, context: VehiclePageContext)
     /// 更新扫码会话（仅当前上下文生效）
@@ -113,4 +125,7 @@ protocol VehicleModelRouterProtocol: MviModelRouterProtocol {
     func routeToScan()
     /// 跳转至登录页（扫码前登录门禁）
     func routeToLogin()
+    /// 打开 / 关闭全屏 3D 车模查看页
+    func routeToBodyModel3d()
+    func dismissBodyModel3d()
 }

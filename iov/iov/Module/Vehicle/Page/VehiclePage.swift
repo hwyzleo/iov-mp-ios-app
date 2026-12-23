@@ -141,6 +141,16 @@ struct VehiclePage: View {
         )) {
             LoginPage.buildMobileLogin()
         }
+        .fullScreenCover(isPresented: Binding(
+            get: { state.showBodyModel3d },
+            set: { presented in
+                if !presented { intent.onDismissBodyModel3d() }
+            }
+        )) {
+            VehicleModel3dView(downloadState: state.bodyModel3dDownloadState,
+                               onRetry: { intent.onRetryBodyModel3dDownload() },
+                               onClose: { intent.onDismissBodyModel3d() })
+        }
     }
 
     @ViewBuilder
@@ -150,6 +160,7 @@ struct VehiclePage: View {
             imageUrl: VehicleManager.shared.getCurrentVehicle()?.imageUrl,
             bodyImageUrl: state.bodyImageUrl,
             bodyImageReloadToken: state.bodyImageReloadToken,
+            bodyModel3dAvailability: state.bodyModel3dAvailability,
             displayState: state.displayState,
             maskedVin: state.maskedVin,
             displayName: VehicleManager.shared.getCurrentVehicle()?.displayName,
@@ -157,7 +168,8 @@ struct VehiclePage: View {
             rateLimitedUntil: state.rateLimitedUntil,
             snapshot: state.snapshot,
             operation: state.operation,
-            onHowToBind: { showHowToBind = true }
+            onHowToBind: { showHowToBind = true },
+            onTapBodyModel3d: { intent.onTapBodyModel3d() }
         )
     }
 }
@@ -172,6 +184,8 @@ extension VehiclePage {
         var bodyImageUrl: String? = nil
         /// 车体图重载令牌（换包但 URL 不变时强制重建 KFImage，避免命中旧位图缓存）
         var bodyImageReloadToken: Int = 0
+        /// 3D 车模可用性（仅 available 时显示入口）
+        var bodyModel3dAvailability: BodyModel3dAvailability = .unavailable
         var displayState: VehiclePageDisplayState
         var maskedVin: String?
         var displayName: String?
@@ -184,6 +198,7 @@ extension VehiclePage {
         /// 操作区九态视图态
         var operation: OperationViewState?
         var onHowToBind: () -> Void
+        var onTapBodyModel3d: () -> Void = {}
 
         var body: some View {
             VStack(spacing: 0) {
@@ -290,10 +305,8 @@ extension VehiclePage {
             .padding(.vertical, 4)
 
             // 车辆图片：车体图优先，无则回退 VSO 营销图；两者皆无则不渲染
-            // 车体图是独立图层，命中整屏动效背景之上，绸带从车后穿过
-            if let displayImageUrl = displayImageUrl, let url = URL(string: displayImageUrl) {
-                VehicleHeroCar(url: url, reloadToken: bodyImageReloadToken)
-            }
+            // 默认 2D 图片 + 「3D」图标入口（仅 3D available 时显示）；点击进入全屏 3D 查看
+            vehicleImageArea
 
             // 快捷控车面板（锁 / 车窗 / 寻车）：硬朗档切角动作键，同一容器内分组
             VehicleControlPanel(entries: [
@@ -368,6 +381,50 @@ extension VehiclePage {
         }
 
         // MARK: 快照派生展示（无值即「未知」）
+
+        private var isModel3dAvailable: Bool {
+            bodyModel3dAvailability.isAvailable
+        }
+
+        /// 车辆图片区：2D 图优先（车体图 → 营销图），叠加仅 3D 可用时显示的「3D」入口；
+        /// 2D 不可用但 3D 可用时保留中性占位区以免入口丢失。
+        @ViewBuilder
+        private var vehicleImageArea: some View {
+            ZStack(alignment: .topTrailing) {
+                if let displayImageUrl, let url = URL(string: displayImageUrl) {
+                    VehicleHeroCar(url: url, reloadToken: bodyImageReloadToken)
+                } else if isModel3dAvailable {
+                    RoundedRectangle(cornerRadius: AppTheme.layout.radiusCard, style: .continuous)
+                        .fill(AppTheme.colors.surface1)
+                        .overlay(
+                            RoundedRectangle(cornerRadius: AppTheme.layout.radiusCard, style: .continuous)
+                                .strokeBorder(AppTheme.colors.border, lineWidth: AppTheme.layout.borderWidth)
+                        )
+                        .frame(height: 180)
+                        .accessibilityHidden(true)
+                }
+                if isModel3dAvailable {
+                    Button(action: onTapBodyModel3d) {
+                        Text("3D")
+                            .font(.system(size: 14, weight: .bold, design: .rounded))
+                            .foregroundColor(AppTheme.colors.brand)
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 8)
+                            .background(AppTheme.colors.surface2)
+                            .clipShape(RoundedRectangle(cornerRadius: AppTheme.layout.radiusBadge, style: .continuous))
+                            .overlay(
+                                RoundedRectangle(cornerRadius: AppTheme.layout.radiusBadge, style: .continuous)
+                                    .strokeBorder(AppTheme.colors.border, lineWidth: AppTheme.layout.borderWidth)
+                            )
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(Text(L10n.vehicle_model_3d_entry))
+                    .padding(.top, 12)
+                    .padding(.trailing, 4)
+                }
+            }
+            .frame(maxWidth: .infinity)
+        }
 
         /// 图片展示优先级：车体图（MDM manifest 选出的 imageUrl）→ VSO 营销图 → 不渲染
         private var displayImageUrl: String? {

@@ -34,6 +34,7 @@ final class AppDependencies {
     let marketingService: MarketingServiceProtocol
     let vehicleBindingService: VehicleBindingServiceProtocol
     let vehicleBodyService: VehicleBodyServiceProtocol
+    let vehicleBodyModel3dService: VehicleBodyModel3dServiceProtocol
 
     init(apiClient: any APIClientProtocol) {
         self.apiClient = apiClient
@@ -54,6 +55,7 @@ final class AppDependencies {
         self.marketingService = RealMarketingService(api: orderAPI)
         self.vehicleBindingService = RealVehicleBindingService(api: vehicleBindingAPI)
         self.vehicleBodyService = RealVehicleBodyService(api: vehicleBodyAPI)
+        self.vehicleBodyModel3dService = RealVehicleBodyModel3dService(api: vehicleBodyAPI)
     }
 
     private convenience init() {

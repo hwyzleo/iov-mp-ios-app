@@ -356,6 +356,9 @@ struct StubVehicleIntent: VehicleIntentProtocol {
     func onAppBecomeActive() {}
     func onConfirmRemoteControl() {}
     func onCancelRemoteControl() {}
+    func onTapBodyModel3d() {}
+    func onRetryBodyModel3dDownload() {}
+    func onDismissBodyModel3d() {}
 }
 
 // MARK: - 探索页走查用空意图 / 空状态

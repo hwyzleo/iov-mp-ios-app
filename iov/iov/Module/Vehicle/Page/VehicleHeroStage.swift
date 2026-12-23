@@ -26,6 +26,8 @@ import Kingfisher
 struct VehicleAuroraBackdrop: View {
     /// 背景高度（覆盖顶栏 + 续航读数 + 车体图），超出后完全融入页面底色
     var height: CGFloat = 624
+    /// 是否播放流光动画（转场期间可先冻结为静态构图，待转场结束再启动，避免与转场动画争抢帧）
+    var isAnimated: Bool = true
 
     var body: some View {
         ZStack(alignment: .bottom) {
@@ -33,7 +35,7 @@ struct VehicleAuroraBackdrop: View {
             AppTheme.colors.background
 
             // 流光绸带（全部在车体图之下）
-            VehicleAuroraRibbons()
+            VehicleAuroraRibbons(isAnimated: isAnimated)
 
             // 底部渐隐：绸带溶进页面底色，避免出现「一块背景」的硬边
             LinearGradient(stops: [.init(color: AppTheme.colors.background.opacity(0), location: 0),
@@ -52,9 +54,10 @@ struct VehicleAuroraBackdrop: View {
 /// 多条正弦绸带：宽光带模糊打底形成绸缎体积，细亮线压核心形成高光
 private struct VehicleAuroraRibbons: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    var isAnimated: Bool = true
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: reduceMotion)) { timeline in
+        TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: reduceMotion || !isAnimated)) { timeline in
             let seconds = timeline.date.timeIntervalSinceReferenceDate
             Canvas { context, size in
                 // 上下文按背景高度归一化：baseY 是相对背景高度的比例
