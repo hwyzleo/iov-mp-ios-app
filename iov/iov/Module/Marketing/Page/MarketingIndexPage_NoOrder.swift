@@ -13,7 +13,9 @@ extension MarketingIndexPage {
         @StateObject var container: MviContainer<MarketingIndexIntentProtocol, MarketingIndexModelStateProtocol>
         private var intent: MarketingIndexIntentProtocol { container.intent }
         private var state: MarketingIndexModelStateProtocol { container.model }
-        
+        /// 订阅车辆数据变化，判断是否有未下单心愿单（「我的心愿单」入口显隐）
+        @ObservedObject private var vehicleManager = VehicleManager.shared
+
         var body: some View {
             ZStack(alignment: .bottom) {
                 SaleModelImageSlider(
@@ -40,6 +42,29 @@ extension MarketingIndexPage {
                     }
                     .frame(width: 300)
                     .padding(.bottom, 50)
+                }
+            }
+            .overlay(alignment: .topTrailing) {
+                if vehicleManager.hasWishlist() {
+                    Button {
+                        intent.onTapWishlist()
+                    } label: {
+                        HStack(spacing: 6) {
+                            AppIcon(systemName: "heart")
+                            Text(LocalizedStringKey("my_wishlist"))
+                        }
+                        .font(AppTheme.fonts.subtext)
+                        .foregroundColor(AppTheme.colors.brand)
+                        .padding(.horizontal, 14)
+                        .padding(.vertical, 8)
+                        .background(AppTheme.colors.surface1)
+                        .clipShape(RoundedRectangle(cornerRadius: AppTheme.layout.radiusBadge, style: .continuous))
+                        .overlay(RoundedRectangle(cornerRadius: AppTheme.layout.radiusBadge, style: .continuous)
+                            .stroke(AppTheme.colors.border, lineWidth: 1))
+                    }
+                    .buttonStyle(.plain)
+                    .padding(.top, kStatusBarHeight + 8)
+                    .padding(.trailing, AppTheme.layout.margin)
                 }
             }
         }

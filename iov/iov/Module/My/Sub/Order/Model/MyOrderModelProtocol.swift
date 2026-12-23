@@ -21,4 +21,6 @@ protocol MyOrderModelActionProtocol: MviModelActionProtocol {
 // MARK: - Route
 
 protocol MyOrderModelRouterProtocol: MviModelRouterProtocol {
+    /// 进入购车订单列表
+    func routeToVehicleOrderList()
 }

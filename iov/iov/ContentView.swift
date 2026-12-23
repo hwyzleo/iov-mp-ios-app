@@ -264,6 +264,9 @@ struct ContentView: View {
         case .myOrder:
             MyOrderView.build()
                 .navigationBarHidden(true)
+        case .vehicleOrderList:
+            VehicleOrderListView.build()
+                .navigationBarHidden(true)
         case .myInvite:
             MyInviteView.build()
                 .navigationBarHidden(true)

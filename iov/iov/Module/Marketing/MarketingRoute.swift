@@ -29,7 +29,7 @@ enum VehicleOrderDetailInitialView: Hashable {
 }
 
 extension VehicleOrderDetailInitialView {
-    /// `OrderState` → 初始视图映射；`.WISHLIST` 返回 nil（心愿单走 `onTapWishlistDetail`，不经 `onTapOrderDetail`）。
+    /// `OrderState` → 初始视图映射；`.WISHLIST` 返回 nil（心愿单走 `.wishlist` 初始视图，不经订单态映射）。
     init?(orderState: OrderState) {
         switch orderState {
         case .WISHLIST:

@@ -141,12 +141,16 @@ struct LoginResponse: Codable {
 
 /// 车辆销售订单
 struct VehicleSaleOrder: Codable {
-    /// 订单号
-    var orderNum: String
+    /// 订单号（对齐 VSO `OrderVo.orderNo`）
+    var orderNo: String
     /// 订单状态
     var orderState: Int
-    /// 显示名称
-    var displayName: String
+    /// 车型名称（可选）
+    var modelName: String?
+    /// 版本名称（可选）
+    var variantName: String?
+    /// 销售车型描述（可选）
+    var saleModelDesc: String?
     /// 车辆 VIN（OTD-VSO-DSN-CR-017：未交付车辆时为空）
     var vin: String? = nil
 }

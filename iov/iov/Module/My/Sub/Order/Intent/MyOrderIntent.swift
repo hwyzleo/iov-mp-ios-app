@@ -23,4 +23,7 @@ class MyOrderIntent: MviIntentProtocol {
 }
 
 extension MyOrderIntent: MyOrderIntentProtocol {
+    func onTapVehicleOrder() {
+        modelRouter?.routeToVehicleOrderList()
+    }
 }

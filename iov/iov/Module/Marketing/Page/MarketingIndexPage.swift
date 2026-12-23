@@ -35,22 +35,12 @@ struct MarketingIndexPage: View {
 extension MarketingIndexPage {
     struct Content: View {
         @StateObject var container: MviContainer<MarketingIndexIntentProtocol, MarketingIndexModelStateProtocol>
-        private var intent: MarketingIndexIntentProtocol { container.intent }
-        private var state: MarketingIndexModelStateProtocol { container.model }
-        
+
         var body: some View {
-            if(!state.hasOrder) {
-                MarketingIndexPage.NoOrder(container: container)
-            } else {
-                MarketingIndexPage.Order(
-                    container: container,
-                    currentVehicleType: state.currentVehicleType,
-                    orderState: state.orderState,
-                    saleModelImages: state.saleModelImages,
-                    totalPrice: state.totalPrice,
-                    saleModelDesc: state.saleModelDesc
-                )
-            }
+            // 购车首页只做「购车」：恒渲染车型展示 + 立即订购。
+            // 有已交付/已完成车辆时，中间 Tab 由 VehicleManager.hasVehicle() 自动切到爱车页，
+            // 不再在本页展示订单/车辆状态卡片。
+            MarketingIndexPage.NoOrder(container: container)
         }
     }
 }

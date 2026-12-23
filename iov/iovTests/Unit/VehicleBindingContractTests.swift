@@ -118,11 +118,11 @@ final class VehicleBindingContractTests: XCTestCase {
     }
 
     func testOrderListDecodesOptionalVinFromVso() throws {
-        let withVin = #"{"orderNum":"ORD-1","orderState":650,"displayName":"Model X","vin":"LSVAA123456789012"}"#
+        let withVin = #"{"orderNo":"ORD-1","orderState":650,"modelName":"Model X","vin":"LSVAA123456789012"}"#
         let decoded = try decoder.decode(VehicleSaleOrder.self, from: Data(withVin.utf8))
         XCTAssertEqual(decoded.vin, "LSVAA123456789012")
 
-        let withoutVin = #"{"orderNum":"ORD-2","orderState":600,"displayName":"Model Y"}"#
+        let withoutVin = #"{"orderNo":"ORD-2","orderState":600,"modelName":"Model Y"}"#
         XCTAssertNil(try decoder.decode(VehicleSaleOrder.self, from: Data(withoutVin.utf8)).vin)
     }
 

@@ -31,6 +31,10 @@ extension MyOrderModel: MyOrderModelRouterProtocol {
     func closeScreen() {
         
     }
+
+    func routeToVehicleOrderList() {
+        AppRouter.shared.push(.my(.vehicleOrderList))
+    }
     
 }
 

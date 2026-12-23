@@ -22,6 +22,7 @@ enum MyRoute: Hashable {
     case myPointsLedger
     case myRights
     case myOrder
+    case vehicleOrderList
     case myInvite
     case testDriveReport
     case chargingPile

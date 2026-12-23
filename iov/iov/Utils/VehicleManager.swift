@@ -55,6 +55,16 @@ class VehicleManager: ObservableObject {
     func hasOrder() -> Bool {
         return !vehicles.isEmpty
     }
+
+    /// 是否拥有未下单心愿单（购车配置草稿）
+    func hasWishlist() -> Bool {
+        for vehicle in vehicles.values {
+            if vehicle.type == .WISHLIST {
+                return true
+            }
+        }
+        return false
+    }
     
     /// 订购车辆
     class func order(orderNum: String) {
@@ -85,10 +95,10 @@ class VehicleManager: ObservableObject {
             default:
                 type = .ORDER
             }
-            add(seed: VehicleSeed(orderNum: vehicleSaleOrder.orderNum,
+            add(seed: VehicleSeed(orderNum: vehicleSaleOrder.orderNo,
                                   type: type,
                                   subState: vehicleSaleOrder.orderState,
-                                  displayName: vehicleSaleOrder.displayName,
+                                  displayName: vehicleSaleOrder.modelName ?? "",
                                   vin: vehicleSaleOrder.vin))
         }
         if !vehicles.isEmpty && (currentVehicleId == nil || !vehicles.keys.contains(currentVehicleId!)) {

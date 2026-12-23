@@ -114,7 +114,7 @@ final class MallSourceScanTests: XCTestCase {
         guard let myOrder = read(projectRoot.appendingPathComponent("iov/Module/My/Sub/Order/View/MyOrderView.swift")) else {
             return XCTFail("MyOrderView.swift not found")
         }
-        XCTAssertTrue(myOrder.contains("OrderPage.build()"))
+        XCTAssertTrue(myOrder.contains(".mall(.orders)"), "商品订单必须经统一路由进入商城订单列表")
         XCTAssertTrue(myOrder.contains("RealMallService().orders("))
         XCTAssertFalse(myOrder.contains("mallOrderCount = 1"), "count must not be faked")
     }
