@@ -234,6 +234,19 @@ enum TolerantNumber {
         return nil
     }
 
+    /// 小数容错：接受 JSON 数字或数字字符串；非有限值 / 非法文本返回 nil（不补 0）
+    static func double<K: CodingKey>(_ container: KeyedDecodingContainer<K>, forKey key: K) -> Double? {
+        if let value = try? container.decode(Double.self, forKey: key) {
+            return value.isFinite ? value : nil
+        }
+        if let text = try? container.decode(String.self, forKey: key) {
+            let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !trimmed.isEmpty, let value = Double(trimmed), value.isFinite else { return nil }
+            return value
+        }
+        return nil
+    }
+
     static func bool<K: CodingKey>(_ container: KeyedDecodingContainer<K>, forKey key: K) -> Bool? {
         if let value = try? container.decode(Bool.self, forKey: key) {
             return value

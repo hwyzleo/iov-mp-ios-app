@@ -136,6 +136,7 @@ func communityPostDTO(_ postId: String,
                       images: [String] = [],
                       topics: [String] = [],
                       groupId: String? = nil,
+                      location: [String: Any]? = nil,
                       viewCount: Int64 = 10,
                       likeCount: Int64 = 2,
                       commentCount: Int64 = 1,
@@ -158,6 +159,7 @@ func communityPostDTO(_ postId: String,
     ]
     if let authorName = authorName { payload["authorName"] = authorName }
     if let groupId = groupId { payload["groupId"] = groupId }
+    if let location = location { payload["location"] = location }
     return payload
 }
 
@@ -450,12 +452,14 @@ final class FakeCommunityService: CommunityServiceProtocol {
     struct CreatePostCall: Equatable {
         let content: String?
         let images: [String]
+        let location: CommunityPostLocation?
     }
 
     struct UpdatePostCall: Equatable {
         let postId: String
         let content: String?
         let images: [String]
+        let location: CommunityPostLocation?
     }
 
     struct RepostCall: Equatable {
@@ -487,8 +491,9 @@ final class FakeCommunityService: CommunityServiceProtocol {
 
     func createPost(content: String?,
                     images: [String],
+                    location: CommunityPostLocation?,
                     completion: @escaping (Result<ExplorePostItemViewState, CommunityFailure>) -> Void) {
-        createPostCalls.append(CreatePostCall(content: content, images: images))
+        createPostCalls.append(CreatePostCall(content: content, images: images, location: location))
         guard !createPostResults.isEmpty else {
             completion(.failure(.invalidResponse))
             return
@@ -499,8 +504,9 @@ final class FakeCommunityService: CommunityServiceProtocol {
     func updatePost(postId: String,
                     content: String?,
                     images: [String],
+                    location: CommunityPostLocation?,
                     completion: @escaping (Result<ExplorePostItemViewState, CommunityFailure>) -> Void) {
-        updatePostCalls.append(UpdatePostCall(postId: postId, content: content, images: images))
+        updatePostCalls.append(UpdatePostCall(postId: postId, content: content, images: images, location: location))
         guard !updatePostResults.isEmpty else {
             completion(.failure(.invalidResponse))
             return

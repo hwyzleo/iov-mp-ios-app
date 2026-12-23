@@ -269,6 +269,24 @@ struct L10n {
     static let my_follow_list_empty = LocalizedStringKey("my_follow_list_empty")
     static let my_follow_list_follow = LocalizedStringKey("my_follow_list_follow")
     static let my_follow_list_follow_back = LocalizedStringKey("my_follow_list_follow_back")
+
+    // MARK: - 发帖带定位（IOS-APP-DSN-CR-039）
+    static let community_location_section_title = LocalizedStringKey("community_location_section_title")
+    static let community_location_add = LocalizedStringKey("community_location_add")
+    static let community_location_clear = LocalizedStringKey("community_location_clear")
+    static let community_location_title = LocalizedStringKey("community_location_title")
+    static let community_location_search_placeholder = LocalizedStringKey("community_location_search_placeholder")
+    static let community_location_search = LocalizedStringKey("community_location_search")
+    static let community_location_current = LocalizedStringKey("community_location_current")
+    static let community_location_confirm = LocalizedStringKey("community_location_confirm")
+    static let community_location_loading = LocalizedStringKey("community_location_loading")
+    static let community_location_empty = LocalizedStringKey("community_location_empty")
+    static let community_location_search_empty = LocalizedStringKey("community_location_search_empty")
+    static let community_location_search_failed = LocalizedStringKey("community_location_search_failed")
+    static let community_location_permission_denied = LocalizedStringKey("community_location_permission_denied")
+    static let community_location_unavailable = LocalizedStringKey("community_location_unavailable")
+    static let community_location_geocode_failed = LocalizedStringKey("community_location_geocode_failed")
+    static let community_location_open_map = LocalizedStringKey("community_location_open_map")
 }
 
 

@@ -122,14 +122,17 @@ protocol CommunityServiceProtocol {
     // 响应复用既有 `CommPostDTO`，经 `CommunityViewStateMapper` 映射为帖子卡片状态。
 
     /// 发帖（正文与图片不能同时为空；成功后进入待审核，不立即出现在信息流）
+    /// `location` 可选（IOS-APP-DSN-CR-039）：nil / 全空视为未定位，不传 location 字段
     func createPost(content: String?,
                     images: [String],
+                    location: CommunityPostLocation?,
                     completion: @escaping (Result<ExplorePostItemViewState, CommunityFailure>) -> Void)
 
-    /// 编辑自己的帖子（重新进入待审核）
+    /// 编辑自己的帖子（重新进入待审核；`location` nil 表示清除位置）
     func updatePost(postId: String,
                     content: String?,
                     images: [String],
+                    location: CommunityPostLocation?,
                     completion: @escaping (Result<ExplorePostItemViewState, CommunityFailure>) -> Void)
 
     /// 删除自己的帖子

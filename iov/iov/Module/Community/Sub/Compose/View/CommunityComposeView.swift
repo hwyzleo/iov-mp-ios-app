@@ -30,6 +30,7 @@ struct CommunityComposeView: View {
 
     @State private var pickerItems: [PhotosPickerItem] = []
     @State private var isLoadingPickedImages = false
+    @State private var showsLocationPicker = false
     @FocusState private var editorFocused: Bool
 
     var body: some View {
@@ -78,6 +79,11 @@ struct CommunityComposeView: View {
                 intent.onSuccessToastDismissed()
             }
         }
+        .fullScreenCover(isPresented: $showsLocationPicker) {
+            CommunityLocationPickerView(initialLocation: state.location) { location in
+                intent.onSelectLocation(location)
+            }
+        }
     }
 
     // MARK: - 内容
@@ -107,6 +113,10 @@ struct CommunityComposeView: View {
                             Text(L10n.community_compose_repost_no_image)
                                 .font(AppTheme.fonts.subtext)
                                 .foregroundColor(AppTheme.colors.textTertiary)
+                        }
+
+                        if state.mode.allowsLocation {
+                            locationSection
                         }
                     }
                     .padding(.horizontal, AppTheme.layout.margin)
@@ -191,6 +201,94 @@ struct CommunityComposeView: View {
 
     private var isContentTooLong: Bool {
         return CommunityComposeRules.isContentTooLong(state.text)
+    }
+
+    // MARK: - 位置（IOS-APP-DSN-CR-039 §47.6）
+
+    private var locationSection: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(L10n.community_location_section_title)
+                .font(AppTheme.fonts.title1)
+                .foregroundColor(AppTheme.colors.textPrimary)
+
+            if let location = state.location, location.hasDisplayText {
+                selectedLocationRow(location)
+            } else {
+                addLocationButton
+            }
+        }
+    }
+
+    private func selectedLocationRow(_ location: CommunityPostLocation) -> some View {
+        HStack(alignment: .top, spacing: 10) {
+            Button(action: { showsLocationPicker = true }) {
+                HStack(alignment: .top, spacing: 8) {
+                    AppIcon(systemName: "mappin.and.ellipse", size: 16, tint: AppTheme.colors.brand)
+                    VStack(alignment: .leading, spacing: 3) {
+                        if !location.name.isEmpty {
+                            Text(location.name)
+                                .font(AppTheme.fonts.body.weight(.semibold))
+                                .foregroundColor(AppTheme.colors.textPrimary)
+                                .multilineTextAlignment(.leading)
+                        }
+                        if !location.address.isEmpty, location.address != location.name {
+                            Text(location.address)
+                                .font(AppTheme.fonts.subtext)
+                                .foregroundColor(AppTheme.colors.textSecondary)
+                                .multilineTextAlignment(.leading)
+                        }
+                    }
+                    Spacer(minLength: 0)
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+
+            Button(action: { intent.onClearLocation() }) {
+                AppIcon(systemName: "xmark", size: 12, tint: AppTheme.colors.textSecondary)
+                    .frame(width: 28, height: 28)
+                    .background(AppTheme.colors.surface1)
+                    .clipShape(Circle())
+                    .overlay(
+                        Circle().strokeBorder(AppTheme.colors.border,
+                                              lineWidth: AppTheme.layout.borderWidth)
+                    )
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(Text(L10n.community_location_clear))
+        }
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(AppTheme.colors.surface2)
+        .clipShape(RoundedRectangle(cornerRadius: AppTheme.layout.radiusCard, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: AppTheme.layout.radiusCard, style: .continuous)
+                .strokeBorder(AppTheme.colors.border, lineWidth: AppTheme.layout.borderWidth)
+        )
+    }
+
+    private var addLocationButton: some View {
+        Button(action: { showsLocationPicker = true }) {
+            HStack(spacing: 8) {
+                AppIcon(systemName: "mappin.and.ellipse", size: 16, tint: AppTheme.colors.brand)
+                Text(L10n.community_location_add)
+                    .font(AppTheme.fonts.body)
+                    .foregroundColor(AppTheme.colors.textSecondary)
+                Spacer(minLength: 0)
+                AppIcon(systemName: "chevron.right", size: 12, tint: AppTheme.colors.textTertiary)
+            }
+            .padding(12)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(Rectangle())
+            .background(AppTheme.colors.surface2)
+            .clipShape(RoundedRectangle(cornerRadius: AppTheme.layout.radiusCard, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: AppTheme.layout.radiusCard, style: .continuous)
+                    .strokeBorder(AppTheme.colors.border, lineWidth: AppTheme.layout.borderWidth)
+            )
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text(L10n.community_location_add))
     }
 
     private var textBinding: Binding<String> {

@@ -92,6 +92,25 @@ extension CommunityComposeIntent: CommunityComposeIntentProtocol {
         modelAction?.removeImage(id: id)
     }
 
+    func onSelectLocation(_ location: CommunityPostLocation) {
+        guard mode.allowsLocation else { return }
+        let normalized = CommunityComposeRules.normalizedLocation(location)
+        guard let normalized = normalized else {
+            modelAction?.clearLocation()
+            return
+        }
+        guard normalized.isValidForSubmission else {
+            modelAction?.setPresentationError(.invalidArgument)
+            return
+        }
+        modelAction?.applyLocation(normalized)
+    }
+
+    func onClearLocation() {
+        guard mode.allowsLocation else { return }
+        modelAction?.clearLocation()
+    }
+
     func submit() {
         guard let state = modelState else { return }
         guard CommunityComposeRules.canSubmit(mode: state.mode,
@@ -103,15 +122,20 @@ extension CommunityComposeIntent: CommunityComposeIntentProtocol {
         }
         let content = CommunityComposeRules.normalizedContent(state.text)
         let images = CommunityComposeRules.accessURLs(from: state.images)
+        let location = mode.allowsLocation ? CommunityComposeRules.normalizedLocation(state.location) : nil
+        if let location = location, !location.isValidForSubmission {
+            modelAction?.setPresentationError(.invalidArgument)
+            return
+        }
         modelAction?.beginSubmit()
 
         switch mode {
         case .create:
-            service.createPost(content: content, images: images) { [weak self] result in
+            service.createPost(content: content, images: images, location: location) { [weak self] result in
                 self?.handleSubmit(result)
             }
         case let .edit(postId):
-            service.updatePost(postId: postId, content: content, images: images) { [weak self] result in
+            service.updatePost(postId: postId, content: content, images: images, location: location) { [weak self] result in
                 self?.handleSubmit(result)
             }
         case let .repost(postId):

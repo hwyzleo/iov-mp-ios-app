@@ -97,7 +97,8 @@ enum ExploreSearchMapper {
             likeCount: ExploreViewStateMapper.nonNegative(dto.likeCount),
             commentCount: ExploreViewStateMapper.nonNegative(dto.commentCount),
             createdAt: ExploreViewStateMapper.parseDate(dto.createdAt),
-            target: .post(postId: postId)
+            target: .post(postId: postId),
+            location: CommunityViewStateMapper.mapLocation(dto.location)
         )
     }
 

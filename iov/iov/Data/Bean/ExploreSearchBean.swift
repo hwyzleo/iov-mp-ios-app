@@ -101,12 +101,14 @@ struct ExploreSearchPostDTO: Codable {
     var viewCount: Int64?
     var likeCount: Int64?
     var commentCount: Int64?
+    /// 地点（CMS 透传 mkt-comm location；nil = 未定位）
+    var location: CommPostLocationDTO?
     /// 服务端原始时间文本（ISO-8601），解析交给映射层
     var createdAt: String?
 
     enum CodingKeys: String, CodingKey {
         case postId, userId, authorName, authorAvatarUrl, content, images, topics
-        case groupId, viewCount, likeCount, commentCount, createdAt
+        case groupId, viewCount, likeCount, commentCount, location, createdAt
     }
 
     init(from decoder: Decoder) throws {
@@ -123,6 +125,7 @@ struct ExploreSearchPostDTO: Codable {
         viewCount = TolerantNumber.int64(container, forKey: .viewCount)
         likeCount = TolerantNumber.int64(container, forKey: .likeCount)
         commentCount = TolerantNumber.int64(container, forKey: .commentCount)
+        location = try? container.decodeIfPresent(CommPostLocationDTO.self, forKey: .location)
         createdAt = TolerantNumber.timestampText(container, forKey: .createdAt)
     }
 }

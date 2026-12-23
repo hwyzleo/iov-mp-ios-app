@@ -15,6 +15,8 @@ final class CommunityComposeModel: ObservableObject, CommunityComposeModelStateP
     @Published private(set) var text: String = ""
     @Published private(set) var images: [CommunityComposeImageViewState] = []
     @Published private(set) var originalPost: ExplorePostItemViewState?
+    /// 已选地点（发帖 / 编辑可带；CR-039）
+    @Published private(set) var location: CommunityPostLocation?
     @Published private(set) var isSubmitting = false
     @Published private(set) var imageRejection: CommunityComposeImageRejection?
     @Published private(set) var presentationError: CommunityFailure?
@@ -69,6 +71,17 @@ extension CommunityComposeModel: CommunityComposeModelActionProtocol {
         contentState = .content
         presentationError = nil
         prefetchIfNeeded(post)
+    }
+
+    func applyLocation(_ location: CommunityPostLocation?) {
+        let normalized = CommunityComposeRules.normalizedLocation(location)
+        self.location = normalized
+        presentationError = nil
+    }
+
+    func clearLocation() {
+        location = nil
+        presentationError = nil
     }
 
     func displayLoadError(_ failure: CommunityFailure) {
@@ -148,12 +161,15 @@ extension CommunityComposeModel: CommunityComposeModelActionProtocol {
 
     // MARK: - Private
 
-    /// 编辑模式预填正文与原图（原图已是服务端 `accessUrl`，无需重新上传）
+    /// 编辑模式预填正文、原图与地点（原图已是服务端 `accessUrl`，无需重新上传）
     private func prefetchIfNeeded(_ post: ExplorePostItemViewState) {
         guard mode.isEdit, !didPrefill else { return }
         didPrefill = true
         if text.isEmpty, let content = post.content {
             text = content
+        }
+        if location == nil, let existing = post.location {
+            location = CommunityComposeRules.normalizedLocation(existing)
         }
         guard images.isEmpty else { return }
         images = post.images.compactMap { image in

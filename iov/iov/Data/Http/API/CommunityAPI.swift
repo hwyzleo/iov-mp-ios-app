@@ -27,8 +27,8 @@ enum CommunityEndpoint: APIEndpoint {
     case interactionStat(bizType: String, bizId: String)
     case like(targetType: String, targetId: String)
     case unlike(targetType: String, targetId: String)
-    case postCreate(content: String?, images: [String])
-    case postUpdate(postId: String, content: String?, images: [String])
+    case postCreate(content: String?, images: [String], location: CommPostLocationDTO?)
+    case postUpdate(postId: String, content: String?, images: [String], location: CommPostLocationDTO?)
     case postDelete(postId: String)
     case postRepost(postId: String, content: String?)
     case imageUploadGenerate(originalFilename: String, contentType: String, size: Int64)
@@ -73,7 +73,7 @@ enum CommunityEndpoint: APIEndpoint {
             return CommunityAPI.commBasePath + "/like?targetType=" + type + "&targetId=" + id
         case .postCreate:
             return CommunityAPI.commBasePath + "/post"
-        case let .postUpdate(postId, _, _):
+        case let .postUpdate(postId, _, _, _):
             return CommunityAPI.commBasePath + "/post/" + APIPath.encodePathSegment(postId)
         case let .postDelete(postId):
             return CommunityAPI.commBasePath + "/post/" + APIPath.encodePathSegment(postId)
@@ -100,10 +100,17 @@ enum CommunityEndpoint: APIEndpoint {
         }
     }
 
-    static func postBody(content: String?, images: [String]) -> [String: Any] {
+    static func postBody(content: String?, images: [String], location: CommPostLocationDTO? = nil) -> [String: Any] {
         var body: [String: Any] = ["images": images]
         if let content = content, !content.isEmpty {
             body["content"] = content
+        }
+        if let location = location {
+            let object = location.jsonObject()
+            // 仅当地点存在（非空对象）时编码；空对象不伪造 location
+            if !object.isEmpty {
+                body["location"] = object
+            }
         }
         return body
     }
@@ -146,10 +153,10 @@ enum CommunityEndpoint: APIEndpoint {
             return ["targetType": targetType, "targetId": targetId]
         case .unlike:
             return [:]
-        case let .postCreate(content, images):
-            return Self.postBody(content: content, images: images)
-        case let .postUpdate(_, content, images):
-            return Self.postBody(content: content, images: images)
+        case let .postCreate(content, images, location):
+            return Self.postBody(content: content, images: images, location: location)
+        case let .postUpdate(_, content, images, location):
+            return Self.postBody(content: content, images: images, location: location)
         case .postDelete:
             return [:]
         case let .postRepost(_, content):
@@ -301,18 +308,23 @@ struct CommunityAPI {
 
     // MARK: - 社区帖子写操作与图片上传（IOS-APP-DSN-CR-032 §40.3）
 
-    /// 发帖（`content` 可空：仅图片）
+    /// 发帖（`content` 可空：仅图片；`location` 可选，nil 不编码）
     func commPostCreate(content: String?,
-                        images: [String]) async -> Result<TspManager.MetadataEnvelope<CommPostDTO>, Error> {
-        await client.sendWithMetadata(CommunityEndpoint.postCreate(content: content, images: images),
+                        images: [String],
+                        location: CommPostLocationDTO? = nil) async -> Result<TspManager.MetadataEnvelope<CommPostDTO>, Error> {
+        await client.sendWithMetadata(CommunityEndpoint.postCreate(content: content, images: images, location: location),
                                       as: CommPostDTO.self)
     }
 
-    /// 编辑帖子（重新进入待审核）
+    /// 编辑帖子（重新进入待审核；`location` 为 nil 表示清除位置）
     func commPostUpdate(postId: String,
                         content: String?,
-                        images: [String]) async -> Result<TspManager.MetadataEnvelope<CommPostDTO>, Error> {
-        await client.sendWithMetadata(CommunityEndpoint.postUpdate(postId: postId, content: content, images: images),
+                        images: [String],
+                        location: CommPostLocationDTO? = nil) async -> Result<TspManager.MetadataEnvelope<CommPostDTO>, Error> {
+        await client.sendWithMetadata(CommunityEndpoint.postUpdate(postId: postId,
+                                                                   content: content,
+                                                                   images: images,
+                                                                   location: location),
                                       as: CommPostDTO.self)
     }
 

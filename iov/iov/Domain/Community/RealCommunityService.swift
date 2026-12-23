@@ -510,14 +510,23 @@ final class RealCommunityService: CommunityServiceProtocol {
 
     func createPost(content: String?,
                     images: [String],
+                    location: CommunityPostLocation?,
                     completion: @escaping (Result<ExplorePostItemViewState, CommunityFailure>) -> Void) {
         // 正文空且无图本地拦截，不发请求（服务端 104004 兜底）；正文超长同样不发请求（104003）
         guard let payload = Self.normalizedPostPayload(content: content, images: images) else {
             completion(.failure(.invalidArgument))
             return
         }
+        let locationResult = Self.normalizedLocation(location)
+        guard case let .success(normalizedLocation) = locationResult else {
+            completion(.failure(.invalidArgument))
+            return
+        }
+        let locationDTO = normalizedLocation.map(Self.requestLocation(from:))
         Task { @MainActor in
-            let result = await api.commPostCreate(content: payload.content, images: payload.images)
+            let result = await api.commPostCreate(content: payload.content,
+                                                  images: payload.images,
+                                                  location: locationDTO)
             Self.handlePostResult(result, completion: completion)
         }
     }
@@ -525,6 +534,7 @@ final class RealCommunityService: CommunityServiceProtocol {
     func updatePost(postId: String,
                     content: String?,
                     images: [String],
+                    location: CommunityPostLocation?,
                     completion: @escaping (Result<ExplorePostItemViewState, CommunityFailure>) -> Void) {
         guard let postId = normalized(postId) else {
             completion(.failure(.invalidArgument))
@@ -534,8 +544,17 @@ final class RealCommunityService: CommunityServiceProtocol {
             completion(.failure(.invalidArgument))
             return
         }
+        let locationResult = Self.normalizedLocation(location)
+        guard case let .success(normalizedLocation) = locationResult else {
+            completion(.failure(.invalidArgument))
+            return
+        }
+        let locationDTO = normalizedLocation.map(Self.requestLocation(from:))
         Task { @MainActor in
-            let result = await api.commPostUpdate(postId: postId, content: payload.content, images: payload.images)
+            let result = await api.commPostUpdate(postId: postId,
+                                                  content: payload.content,
+                                                  images: payload.images,
+                                                  location: locationDTO)
             Self.handlePostResult(result, completion: completion)
         }
     }
@@ -764,6 +783,26 @@ final class RealCommunityService: CommunityServiceProtocol {
         }
         guard normalizedContent != nil || !normalizedImages.isEmpty else { return nil }
         return (normalizedContent, normalizedImages)
+    }
+
+    /// 地点归一与本地校验（IOS-APP-DSN-CR-039 §47.3 / §47.8）：
+    /// 全空视为未定位（nil，不编码）；非法字段本地拦截（服务端 104003 / 104011 兜底）。
+    private static func normalizedLocation(_ location: CommunityPostLocation?) -> Result<CommunityPostLocation?, CommunityFailure> {
+        guard let location = location else { return .success(nil) }
+        let value = location.normalized
+        if value.isEmpty { return .success(nil) }
+        guard value.isValidForSubmission else { return .failure(.invalidArgument) }
+        return .success(value)
+    }
+
+    /// 领域地点 → 请求 DTO：`poiId` 保留空串（MapKit 无原生 poiId，服务端允许）
+    private static func requestLocation(from location: CommunityPostLocation) -> CommPostLocationDTO {
+        return CommPostLocationDTO(poiId: location.poiId,
+                                   name: location.name,
+                                   address: location.address,
+                                   longitude: location.longitude,
+                                   latitude: location.latitude,
+                                   coordType: location.coordType)
     }
 
     /// 预签名上传凭证严格校验（方法 / 绝对地址 / 过期时间），避免用失效凭证直传

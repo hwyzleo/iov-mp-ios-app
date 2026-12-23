@@ -19,6 +19,8 @@ protocol CommunityComposeModelStateProtocol: AnyObject {
     var images: [CommunityComposeImageViewState] { get }
     /// 编辑 / 转发模式下的原帖（编辑用于预填、转发用于摘要）
     var originalPost: ExplorePostItemViewState? { get }
+    /// 已选地点（发帖 / 编辑可带；nil = 未定位；IOS-APP-DSN-CR-039）
+    var location: CommunityPostLocation? { get }
     var isSubmitting: Bool { get }
     /// 图片被本地校验拒绝的原因（提示后自动清除）
     var imageRejection: CommunityComposeImageRejection? { get }
@@ -43,6 +45,11 @@ protocol CommunityComposeModelActionProtocol: MviModelActionProtocol {
     func applyOriginalPost(_ post: ExplorePostItemViewState)
     /// 原帖加载失败
     func displayLoadError(_ failure: CommunityFailure)
+
+    /// 选定地点（选点页回传；nil / 全空视为清除）
+    func applyLocation(_ location: CommunityPostLocation?)
+    /// 清除地点（编辑模式清除后提交不带 location）
+    func clearLocation()
 
     func appendImages(_ images: [CommunityComposeImageViewState])
     func removeImage(id: String)

@@ -374,7 +374,8 @@ enum ExploreViewStateMapper {
             commentCount: nonNegative(dto.commentCount),
             createdAt: parseDate(dto.createdAt),
             target: mapTarget(dto.target),
-            followed: dto.followed
+            followed: dto.followed,
+            location: CommunityViewStateMapper.mapLocation(dto.location)
         )
     }
 

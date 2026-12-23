@@ -18,6 +18,10 @@ protocol CommunityComposeIntentProtocol: MviIntentProtocol {
     func retryImage(id: String)
     /// 移除单张图片（上传中 / 失败 / 已上传都可移除）
     func removeImage(id: String)
+    /// 选定地点（选点页回传；转发模式忽略）
+    func onSelectLocation(_ location: CommunityPostLocation)
+    /// 清除已选地点（发帖 / 编辑）
+    func onClearLocation()
     /// 提交（发帖 / 编辑 / 转发，按模式分派）
     func submit()
     /// 关闭图片被拒的提示

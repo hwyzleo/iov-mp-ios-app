@@ -40,8 +40,26 @@ enum CommunityViewStateMapper {
             commentCount: nonNegative(dto.stat?.commentCount),
             createdAt: parseDate(dto.createdAt),
             target: .post(postId: dto.postId),
-            followed: dto.followed
+            followed: dto.followed,
+            location: mapLocation(dto.location)
         )
+    }
+
+    // MARK: - 地点（CR-039）
+
+    /// 帖子地点映射（服务端只存不解析）：
+    /// - 缺失 / 全空 → nil（未定位）；
+    /// - 数值容错已在 DTO 完成；`coordType` 非法不本地伪造（归一为 nil）；
+    /// - 缺失字段不补 0（保持 nil）。
+    static func mapLocation(_ dto: CommPostLocationDTO?) -> CommunityPostLocation? {
+        guard let dto = dto else { return nil }
+        let location = CommunityPostLocation(poiId: dto.poiId ?? "",
+                                             name: dto.name ?? "",
+                                             address: dto.address ?? "",
+                                             longitude: dto.longitude,
+                                             latitude: dto.latitude,
+                                             coordType: dto.coordType).normalized
+        return location.isEmpty ? nil : location
     }
 
     // MARK: - 评论

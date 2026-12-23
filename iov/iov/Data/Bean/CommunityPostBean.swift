@@ -52,6 +52,59 @@ struct CommStatDTO: Codable, Equatable {
     }
 }
 
+/// 帖子地点（IOS-APP-DSN-CR-039 §47.3，MKT-COMM-DSN-CR-011 §23.3）
+///
+/// 服务端只存不解析；整体可空，全空视为未定位。
+/// `coordType` 原样保留（不做本地推测/伪造），由映射层按受控枚举校验。
+struct CommPostLocationDTO: Codable, Equatable {
+    var poiId: String?
+    var name: String?
+    var address: String?
+    var longitude: Double?
+    var latitude: Double?
+    var coordType: String?
+
+    enum CodingKeys: String, CodingKey {
+        case poiId, name, address, longitude, latitude, coordType
+    }
+
+    init(poiId: String? = nil,
+         name: String? = nil,
+         address: String? = nil,
+         longitude: Double? = nil,
+         latitude: Double? = nil,
+         coordType: String? = nil) {
+        self.poiId = poiId
+        self.name = name
+        self.address = address
+        self.longitude = longitude
+        self.latitude = latitude
+        self.coordType = coordType
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        poiId = TolerantNumber.nonEmptyString(container, forKey: .poiId)
+        name = TolerantNumber.nonEmptyString(container, forKey: .name)
+        address = TolerantNumber.nonEmptyString(container, forKey: .address)
+        longitude = TolerantNumber.double(container, forKey: .longitude)
+        latitude = TolerantNumber.double(container, forKey: .latitude)
+        coordType = TolerantNumber.nonEmptyString(container, forKey: .coordType)
+    }
+
+    /// 可编码为 URL 请求 body 的字典（nil 字段不编码，空串保留）
+    func jsonObject() -> [String: Any] {
+        var object: [String: Any] = [:]
+        if let poiId = poiId { object["poiId"] = poiId }
+        if let name = name { object["name"] = name }
+        if let address = address { object["address"] = address }
+        if let longitude = longitude { object["longitude"] = longitude }
+        if let latitude = latitude { object["latitude"] = latitude }
+        if let coordType = coordType { object["coordType"] = coordType }
+        return object
+    }
+}
+
 /// 帖子（信息流 / 详情共用）
 struct CommPostDTO: Codable {
     var postId: String
@@ -71,6 +124,8 @@ struct CommPostDTO: Codable {
     var liked: Bool
     var favorited: Bool
     var followed: Bool
+    /// 地点（IOS-APP-DSN-CR-039 §47.3）：nil = 未定位
+    var location: CommPostLocationDTO?
     /// 服务端原始时间文本（ISO-8601），解析交给展示层
     var createdAt: String?
     var updatedAt: String?
@@ -78,7 +133,7 @@ struct CommPostDTO: Codable {
     enum CodingKeys: String, CodingKey {
         case postId, userId, authorName, authorAvatarUrl, content, images, topics
         case status, repostOfPostId, groupId, groupPinned
-        case originalDeleted, stat, liked, favorited, followed, createdAt, updatedAt
+        case originalDeleted, stat, liked, favorited, followed, location, createdAt, updatedAt
     }
 
     init(postId: String,
@@ -97,6 +152,7 @@ struct CommPostDTO: Codable {
          liked: Bool = false,
          favorited: Bool = false,
          followed: Bool = false,
+         location: CommPostLocationDTO? = nil,
          createdAt: String? = nil,
          updatedAt: String? = nil) {
         self.postId = postId
@@ -115,6 +171,7 @@ struct CommPostDTO: Codable {
         self.liked = liked
         self.favorited = favorited
         self.followed = followed
+        self.location = location
         self.createdAt = createdAt
         self.updatedAt = updatedAt
     }
@@ -146,6 +203,7 @@ struct CommPostDTO: Codable {
         liked = TolerantNumber.bool(container, forKey: .liked) ?? false
         favorited = TolerantNumber.bool(container, forKey: .favorited) ?? false
         followed = TolerantNumber.bool(container, forKey: .followed) ?? false
+        location = try? container.decodeIfPresent(CommPostLocationDTO.self, forKey: .location)
         createdAt = TolerantNumber.timestampText(container, forKey: .createdAt)
         updatedAt = TolerantNumber.timestampText(container, forKey: .updatedAt)
     }
@@ -434,14 +492,17 @@ struct CommPostCreateRequest: Codable, Equatable {
     var content: String?
     /// 图片访问地址（EDD-OSS accessUrl），服务端按顺序落库
     var images: [String]
+    /// 地点（可选，nil 不编码）
+    var location: CommPostLocationDTO?
 
     enum CodingKeys: String, CodingKey {
-        case content, images
+        case content, images, location
     }
 
-    init(content: String? = nil, images: [String] = []) {
+    init(content: String? = nil, images: [String] = [], location: CommPostLocationDTO? = nil) {
         self.content = content
         self.images = images
+        self.location = location
     }
 
     init(from decoder: Decoder) throws {
@@ -452,6 +513,7 @@ struct CommPostCreateRequest: Codable, Equatable {
         } else {
             images = []
         }
+        location = try? container.decodeIfPresent(CommPostLocationDTO.self, forKey: .location)
     }
 }
 
@@ -459,14 +521,17 @@ struct CommPostCreateRequest: Codable, Equatable {
 struct CommPostUpdateRequest: Codable, Equatable {
     var content: String?
     var images: [String]
+    /// 地点（可选；nil = 清空位置）
+    var location: CommPostLocationDTO?
 
     enum CodingKeys: String, CodingKey {
-        case content, images
+        case content, images, location
     }
 
-    init(content: String? = nil, images: [String] = []) {
+    init(content: String? = nil, images: [String] = [], location: CommPostLocationDTO? = nil) {
         self.content = content
         self.images = images
+        self.location = location
     }
 
     init(from decoder: Decoder) throws {
@@ -477,6 +542,7 @@ struct CommPostUpdateRequest: Codable, Equatable {
         } else {
             images = []
         }
+        location = try? container.decodeIfPresent(CommPostLocationDTO.self, forKey: .location)
     }
 }
 

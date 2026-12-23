@@ -320,7 +320,7 @@ final class CommunityComposeContractTests: XCTestCase {
     private func waitCreatePost(content: String, images: [String]) -> ExplorePostItemViewState? {
         let expectation = expectation(description: "create post")
         var output: ExplorePostItemViewState?
-        service.createPost(content: content, images: images) { result in
+        service.createPost(content: content, images: images, location: nil) { result in
             if case let .success(value) = result { output = value }
             expectation.fulfill()
         }
@@ -331,7 +331,7 @@ final class CommunityComposeContractTests: XCTestCase {
     private func waitCreatePostFailure(content: String, images: [String]) -> CommunityFailure? {
         let expectation = expectation(description: "create post failure")
         var output: CommunityFailure?
-        service.createPost(content: content, images: images) { result in
+        service.createPost(content: content, images: images, location: nil) { result in
             if case let .failure(failure) = result { output = failure }
             expectation.fulfill()
         }
@@ -342,7 +342,7 @@ final class CommunityComposeContractTests: XCTestCase {
     private func waitUpdatePost(postId: String, content: String?, images: [String]) -> ExplorePostItemViewState? {
         let expectation = expectation(description: "update post")
         var output: ExplorePostItemViewState?
-        service.updatePost(postId: postId, content: content, images: images) { result in
+        service.updatePost(postId: postId, content: content, images: images, location: nil) { result in
             if case let .success(value) = result { output = value }
             expectation.fulfill()
         }

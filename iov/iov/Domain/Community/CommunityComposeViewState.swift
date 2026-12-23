@@ -50,6 +50,9 @@ enum CommunityComposeMode: Equatable {
     /// 是否允许选择 / 上传图片（转发只收附言，不传图片）
     var allowsImages: Bool { !isRepost }
 
+    /// 是否允许选择位置（IOS-APP-DSN-CR-039：发帖 / 编辑可带定位，转发不带）
+    var allowsLocation: Bool { !isRepost }
+
     /// 正文是否可空（仅转发允许纯转发）
     var allowsEmptyContent: Bool { isRepost }
 }
@@ -168,6 +171,12 @@ enum CommunityComposeRules {
     static func normalizedContent(_ text: String) -> String? {
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         return trimmed.isEmpty ? nil : trimmed
+    }
+
+    /// 地点归一：全空视为未定位（nil）；非法地点由 Intent 本地拦截
+    static func normalizedLocation(_ location: CommunityPostLocation?) -> CommunityPostLocation? {
+        guard let value = location?.normalized, !value.isEmpty else { return nil }
+        return value
     }
 
     /// 正文是否超限（字符数，与 Java `String.length()` 口径一致按字符计）

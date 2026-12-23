@@ -52,6 +52,10 @@ struct CommunityPostDetailHeader: View {
                 topicsRow
             }
 
+            if let location = post.location, !location.normalized.name.isEmpty {
+                CommunityPostLocationRow(location: location)
+            }
+
             if hasMetrics {
                 divider
                 metricsRow

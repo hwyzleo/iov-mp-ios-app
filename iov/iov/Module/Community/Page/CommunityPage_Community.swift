@@ -191,6 +191,10 @@ struct CommunityPostCard: View {
                 }
             }
 
+            if let location = item.location, !location.normalized.name.isEmpty {
+                CommunityPostLocationRow(location: location)
+            }
+
             footer
         }
         .frame(maxWidth: .infinity, alignment: .leading)

@@ -93,6 +93,8 @@ struct ExplorePostItemViewState: Identifiable, Equatable {
     /// `nil` = 服务端未提供作者关注态（CMS 探索页信息流 / 搜索结果契约不含个性化状态），
     /// 此时卡片不渲染关注按钮，也不本地猜测；群帖子等 mkt-comm 直连列表由服务端下发真实状态。
     var followed: Bool? = nil
+    /// 地点（IOS-APP-DSN-CR-039）：nil / 空 = 未定位（不渲染地点行，不伪造）
+    var location: CommunityPostLocation? = nil
 
     /// 是否具备可展示的只读计数（缺失不渲染，不用 0 冒充）
     var hasMetrics: Bool {
