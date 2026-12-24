@@ -256,6 +256,7 @@ class UserManager: Object {
             }
             UserProfileStore.shared.notifyChanged()
             VehicleManager.shared.clear()
+            VehicleNicknameStore.shared.clear()
         } catch {
             SafeLog.log("清除用户信息失败:", error.localizedDescription)
         }

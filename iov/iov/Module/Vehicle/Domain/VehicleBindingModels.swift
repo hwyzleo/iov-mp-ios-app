@@ -123,6 +123,8 @@ enum VehicleBindingFailure: Equatable, Error {
     case invalidResponse
     /// 请求被网关拒绝（`SGW-403001`）→ 不重试、不引导登录
     case forbidden
+    /// 当前账号无权设置该车辆昵称（`401122`：无 ACTIVE 绑定关系或非本人车辆）
+    case vehicleNicknameForbidden
 
     /// 数字错误码 → 语义（IOV-TSP-DSN-CR-017：401101 ~ 401114）
     static func from(code: String, message: String? = nil) -> VehicleBindingFailure {
@@ -139,6 +141,7 @@ enum VehicleBindingFailure: Equatable, Error {
         case "401110": return .idempotencyConflict
         case "401111": return .agreementNotAccepted
         case "401112": return .invalidRequest
+        case "401122": return .vehicleNicknameForbidden
         default:
             if let message, !message.isEmpty {
                 return .server(message: message)
@@ -200,7 +203,7 @@ enum VehicleBindingFailure: Equatable, Error {
             // 需刷新/重新生成二维码
             return .needsNewQr
         case .vehicleNotFound, .eligibilityRejected, .eligibilityUndetermined,
-             .relationConflict, .idempotencyConflict, .forbidden:
+             .relationConflict, .idempotencyConflict, .forbidden, .vehicleNicknameForbidden:
             // 需人工（交付人员/客服）；`.forbidden` 明确不重试、不引导登录
             return .needsManual
         case .authenticationSessionExpired, .authenticationRejected:
@@ -234,6 +237,7 @@ enum VehicleBindingFailure: Equatable, Error {
         case .authenticationRejected: return "vehicle_binding_error_authentication_rejected"
         case .invalidResponse: return "vehicle_binding_error_invalid_response"
         case .forbidden: return "vehicle_binding_error_forbidden"
+        case .vehicleNicknameForbidden: return "vehicle_binding_error_nickname_forbidden"
         }
     }
 }
@@ -477,5 +481,36 @@ enum VehicleVinMask {
         guard let trimmed = VehicleVin.normalize(vin) else { return nil }
         guard trimmed.count > 7 else { return "****" }
         return "\(trimmed.prefix(3))****\(trimmed.suffix(4))"
+    }
+}
+
+/// 车辆昵称规范化与校验（对齐 IOV-TSP-DSN-CR-028 后端策略）。
+/// - 空串/仅空白 → 清除（nil）；
+/// - 拒绝换行/控制字符；
+/// - trim 后按 Unicode 码点计数，最多 20 个（emoji 按 1 个码点计）。
+enum VehicleNicknamePolicy {
+    static let maxCodePoints = 20
+
+    enum ValidationError: Error, Equatable {
+        case tooLong
+        case invalidCharacter
+
+        var messageKey: String {
+            switch self {
+            case .tooLong: return "vehicle_nickname_error_too_long"
+            case .invalidCharacter: return "vehicle_nickname_error_invalid_char"
+            }
+        }
+    }
+
+    static func normalize(_ raw: String?) -> Result<String?, ValidationError> {
+        guard let raw, !raw.isEmpty else { return .success(nil) }
+        if raw.unicodeScalars.contains(where: { CharacterSet.controlCharacters.contains($0) }) {
+            return .failure(.invalidCharacter)
+        }
+        let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return .success(nil) }
+        guard trimmed.unicodeScalars.count <= maxCodePoints else { return .failure(.tooLong) }
+        return .success(trimmed)
     }
 }

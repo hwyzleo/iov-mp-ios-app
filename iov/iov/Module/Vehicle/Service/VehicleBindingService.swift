@@ -39,6 +39,15 @@ protocol VehicleBindingServiceProtocol {
     /// 查询绑定操作权威结果（仅本人操作）
     func queryBindingOperation(operationId: String,
                                completion: @escaping (Result<ActivationOperationResult, VehicleBindingFailure>) -> Void)
+
+    /// 查询当前账号全部有效绑定车辆及昵称（IOV-TSP-DSN-CR-028）
+    func queryVehicleBindings(completion: @escaping (Result<[VehicleBindingItemResult], VehicleBindingFailure>) -> Void)
+
+    /// 设置/清除当前账号下指定车辆的昵称（IOV-TSP-DSN-CR-028）
+    /// - nickname 为 nil 或空白表示清除
+    func updateVehicleNickname(vin: String,
+                               nickname: String?,
+                               completion: @escaping (Result<VehicleNicknameResult, VehicleBindingFailure>) -> Void)
 }
 
 /// 真实实现：对接 IOV-TSP-DSN-CR-017 / CR-018 已发布的手机端接口。
@@ -117,6 +126,8 @@ final class RealVehicleBindingService: VehicleBindingServiceProtocol {
             return .authenticationRejected
         case .forbidden:
             return .forbidden
+        case .vehicleNicknameForbidden:
+            return .forbidden
         case .invalidResponse, .invalidRequest:
             // 400/参数非法与解码失败都属响应不可用，保留既有 `401112 → invalidResponse` 口径
             return .invalidResponse
@@ -194,6 +205,56 @@ final class RealVehicleBindingService: VehicleBindingServiceProtocol {
                 completion(.failure(failure))
             case let .success(response):
                 completion(Self.map(response))
+            }
+        }
+    }
+
+    func queryVehicleBindings(completion: @escaping (Result<[VehicleBindingItemResult], VehicleBindingFailure>) -> Void) {
+        Task { @MainActor in
+            let result = await api.queryUserVehicleBindings()
+            switch result {
+            case let .failure(error):
+                let failure = BindingErrorClassifier.classify(error: error)
+                SafeLog.log("查询车辆绑定列表失败:", failure.localizationKey)
+                completion(.failure(failure))
+            case let .success(response):
+                completion(Self.map(response))
+            }
+        }
+    }
+
+    func updateVehicleNickname(vin: String,
+                               nickname: String?,
+                               completion: @escaping (Result<VehicleNicknameResult, VehicleBindingFailure>) -> Void) {
+        guard let normalizedVin = VehicleVin.normalize(vin), VehicleVin.isValid(normalizedVin) else {
+            completion(.failure(.invalidRequest))
+            return
+        }
+        let normalizedNickname: String?
+        switch VehicleNicknamePolicy.normalize(nickname) {
+        case let .success(value):
+            normalizedNickname = value
+        case .failure:
+            completion(.failure(.invalidRequest))
+            return
+        }
+        Task { @MainActor in
+            let result = await api.updateVehicleNickname(vin: normalizedVin, vehicleNickname: normalizedNickname)
+            switch result {
+            case let .failure(error):
+                let failure = BindingErrorClassifier.classify(error: error)
+                SafeLog.log("更新车辆昵称失败:", failure.localizationKey)
+                completion(.failure(failure))
+            case let .success(response):
+                guard response.isSuccess else {
+                    completion(.failure(BindingErrorClassifier.classify(code: response.code, message: response.message)))
+                    return
+                }
+                guard let data = response.data else {
+                    completion(.failure(.invalidResponse))
+                    return
+                }
+                completion(.success(data))
             }
         }
     }

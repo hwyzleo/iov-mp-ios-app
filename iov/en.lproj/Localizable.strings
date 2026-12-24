@@ -772,3 +772,32 @@
 
 "community_topic_posts_title" = "Topic Posts";
 "community_topic_posts_empty" = "No posts in this topic yet";
+
+// Vehicle settings: current vehicle info + unified style
+"vehicle_setting_title" = "Vehicle Settings";
+"vehicle_setting_info_title" = "Vehicle Info";
+"vehicle_setting_name" = "Vehicle Name";
+"vehicle_setting_vin" = "VIN";
+"vehicle_setting_real_name" = "Real-name Verification";
+"vehicle_setting_software_version" = "Vehicle Software Version";
+"vehicle_setting_emergency_contact" = "Emergency Contact";
+"vehicle_setting_set" = "Set";
+"vehicle_setting_unavailable" = "Not available";
+"vehicle_setting_copy_vin" = "Copy VIN";
+"vehicle_setting_vin_copied" = "VIN copied";
+
+// Vehicle switcher on vehicle page
+"vehicle_switcher_title" = "Select Vehicle";
+"vehicle_switcher_close" = "Close";
+"vehicle_unnamed" = "Unnamed Vehicle";
+
+// Vehicle nickname (IOV-TSP-DSN-CR-028)
+"vehicle_setting_nickname" = "Vehicle Nickname";
+"vehicle_setting_nickname_not_set" = "Not set";
+"vehicle_setting_nickname_placeholder" = "Enter vehicle nickname";
+"vehicle_setting_nickname_hint" = "Up to 20 characters. Leave blank and save to clear.";
+"vehicle_setting_nickname_save" = "Save";
+"vehicle_nickname_error_too_long" = "Nickname can be up to 20 characters";
+"vehicle_nickname_error_invalid_char" = "Nickname cannot contain line breaks or control characters";
+"vehicle_nickname_error_vin" = "Current VIN is invalid, unable to set nickname";
+"vehicle_binding_error_nickname_forbidden" = "This account cannot set a nickname for this vehicle. Make sure it is bound to this account.";

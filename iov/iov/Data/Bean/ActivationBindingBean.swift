@@ -51,4 +51,25 @@ struct UserVehicleRelationResult: Codable {
     var relationId: String?
     var role: String?
     @FlexibleTimestamp var boundAt: Int64?
+    /// 车辆昵称（IOV-TSP-DSN-CR-028；未设置或 NOT_BOUND 为 nil）
+    var vehicleNickname: String? = nil
+}
+
+/// 当前账号有效绑定车辆（含昵称）
+/// - 对应 IOV-TSP-DSN-CR-028 `GET /api/mobile/activation/v1/bindings`
+struct VehicleBindingItemResult: Codable, Identifiable {
+    var vin: String
+    var relationId: String?
+    var role: String?
+    @FlexibleTimestamp var boundAt: Int64?
+    var vehicleNickname: String? = nil
+
+    var id: String { vin }
+}
+
+/// 设置/清除车辆昵称响应
+/// - 对应 IOV-TSP-DSN-CR-028 `PUT /api/mobile/activation/v1/binding/nickname`
+struct VehicleNicknameResult: Codable {
+    var vin: String?
+    var vehicleNickname: String? = nil
 }

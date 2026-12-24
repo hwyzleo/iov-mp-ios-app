@@ -68,6 +68,16 @@ final class StubBindingService: VehicleBindingServiceProtocol {
                                completion: @escaping (Result<ActivationOperationResult, VehicleBindingFailure>) -> Void) {
         operationCalls.append(OperationCall(operationId: operationId, completion: completion))
     }
+
+    func queryVehicleBindings(completion: @escaping (Result<[VehicleBindingItemResult], VehicleBindingFailure>) -> Void) {
+        completion(.success([]))
+    }
+
+    func updateVehicleNickname(vin: String,
+                               nickname: String?,
+                               completion: @escaping (Result<VehicleNicknameResult, VehicleBindingFailure>) -> Void) {
+        completion(.failure(.server(message: nil)))
+    }
 }
 
 // MARK: - 手动调度器

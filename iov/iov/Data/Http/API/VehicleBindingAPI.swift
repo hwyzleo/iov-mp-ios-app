@@ -8,9 +8,11 @@
 import Foundation
 import Alamofire
 
-/// 绑车激活域端点（IOS-APP-DSN-CR-036）
+/// 绑车激活域端点（IOS-APP-DSN-CR-036；IOV-TSP-DSN-CR-028 新增 bindings / nickname）
 enum VehicleBindingEndpoint: APIEndpoint {
     case queryUserVehicleRelation(vin: String)
+    case queryUserVehicleBindings
+    case updateVehicleNickname(vin: String, vehicleNickname: String)
     case scanActivationSession(qrToken: String)
     case cancelActivationSession(sessionId: String)
     case confirmVehicleBinding(sessionId: String, idempotencyKey: String)
@@ -20,6 +22,10 @@ enum VehicleBindingEndpoint: APIEndpoint {
         switch self {
         case .queryUserVehicleRelation:
             return "/api/mobile/activation/v1/binding"
+        case .queryUserVehicleBindings:
+            return "/api/mobile/activation/v1/bindings"
+        case .updateVehicleNickname:
+            return "/api/mobile/activation/v1/binding/nickname"
         case .scanActivationSession:
             return "/api/mobile/activation/v1/session/scan"
         case let .cancelActivationSession(sessionId):
@@ -35,8 +41,10 @@ enum VehicleBindingEndpoint: APIEndpoint {
 
     var method: APIHTTPMethod {
         switch self {
-        case .queryUserVehicleRelation, .queryBindingOperation:
+        case .queryUserVehicleRelation, .queryUserVehicleBindings, .queryBindingOperation:
             return .get
+        case .updateVehicleNickname:
+            return .put
         case .scanActivationSession, .cancelActivationSession, .confirmVehicleBinding:
             return .post
         }
@@ -46,6 +54,10 @@ enum VehicleBindingEndpoint: APIEndpoint {
         switch self {
         case let .queryUserVehicleRelation(vin):
             return ["vin": vin]
+        case .queryUserVehicleBindings:
+            return [:]
+        case let .updateVehicleNickname(vin, vehicleNickname):
+            return ["vin": vin, "vehicleNickname": vehicleNickname]
         case let .scanActivationSession(qrToken):
             return ["qrToken": qrToken]
         case .cancelActivationSession, .queryBindingOperation:
@@ -71,6 +83,23 @@ struct VehicleBindingAPI {
     func queryUserVehicleRelation(vin: String) async -> Result<TspResponse<UserVehicleRelationResult>, Error> {
         await client.request(VehicleBindingEndpoint.queryUserVehicleRelation(vin: vin),
                           as: TspResponse<UserVehicleRelationResult>.self)
+    }
+
+    /// 查询当前账号全部有效绑定车辆及昵称（IOV-TSP-DSN-CR-028）
+    /// GET /api/mobile/activation/v1/bindings
+    func queryUserVehicleBindings() async -> Result<TspResponse<[VehicleBindingItemResult]>, Error> {
+        await client.request(VehicleBindingEndpoint.queryUserVehicleBindings,
+                          as: TspResponse<[VehicleBindingItemResult]>.self)
+    }
+
+    /// 设置或清除当前账号下指定车辆的昵称（IOV-TSP-DSN-CR-028）
+    /// PUT /api/mobile/activation/v1/binding/nickname
+    /// - vehicleNickname 为 nil 时发送空串，服务端按清除处理
+    func updateVehicleNickname(vin: String,
+                               vehicleNickname: String?) async -> Result<TspResponse<VehicleNicknameResult>, Error> {
+        await client.request(VehicleBindingEndpoint.updateVehicleNickname(vin: vin,
+                                                                        vehicleNickname: vehicleNickname ?? ""),
+                          as: TspResponse<VehicleNicknameResult>.self)
     }
 
     /// 扫码认领激活会话并获取最小待确认车辆信息

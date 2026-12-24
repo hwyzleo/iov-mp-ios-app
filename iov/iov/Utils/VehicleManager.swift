@@ -287,6 +287,15 @@ class VehicleManager: ObservableObject {
         }
         return vehicles[id]
     }
+
+    /// 爱车顶栏可切换车辆：已交付 / 已完成（`.ACTIVATED`）车辆，按订单号稳定排序。
+    /// 订单 / 心愿单属于购车流程，不进入车控页切换列表。
+    /// - Note: 纯读接口，不修改任何状态（含 `@Published`），可安全地在视图 body 中调用
+    func getActivatedVehicles() -> [VehiclePo] {
+        return vehicles.values
+            .filter { $0.type == .ACTIVATED }
+            .sorted { $0.id < $1.id }
+    }
     
     /// 获取当前选择车辆的 VIN（缺失返回 nil；VSO 订单当前可能不返回 VIN）
     /// - Note: 纯读接口，不修改任何状态（含 `@Published`），可安全地在视图 body 中调用

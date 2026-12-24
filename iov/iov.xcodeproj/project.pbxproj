@@ -536,6 +536,7 @@
 		BFADC2FA2CB3952800834608 /* VehicleModelConfigPage+Build.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFADC2F92CB3952800834608 /* VehicleModelConfigPage+Build.swift */; };
 		BFADC9EF2D9BD9DF004C2655 /* VehicleOrderDetailPage_BookMethodCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFADC9EE2D9BD9C8004C2655 /* VehicleOrderDetailPage_BookMethodCard.swift */; };
 		BFCC00032F9B000100A3F0FE /* VehicleBindingModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFCC00022F9B000100A3F0FE /* VehicleBindingModels.swift */; };
+		C0420000000000000000B003 /* VehicleNicknameStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0420000000000000000A003 /* VehicleNicknameStore.swift */; };
 		BFCC00052F9B000100A3F0FE /* VehicleBindingCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFCC00042F9B000100A3F0FE /* VehicleBindingCoordinator.swift */; };
 		BFCC00072F9B000100A3F0FE /* VehicleBindingService.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFCC00062F9B000100A3F0FE /* VehicleBindingService.swift */; };
 		BFCC00092F9B000100A3F0FE /* VehicleBindingViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFCC00082F9B000100A3F0FE /* VehicleBindingViews.swift */; };
@@ -766,6 +767,9 @@
 		C0410000000000000000E003 /* CommunityTopicPostsModelIntentTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0410000000000000000D003 /* CommunityTopicPostsModelIntentTests.swift */; };
 		C0410000000000000000E004 /* CommunityTopicPostsSourceScanTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0410000000000000000D004 /* CommunityTopicPostsSourceScanTests.swift */; };
 		C0410000000000000000E005 /* CommunityTopicPostsFlowIntegrationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0410000000000000000D005 /* CommunityTopicPostsFlowIntegrationTests.swift */; };
+		C0420000000000000000E001 /* VehicleSettingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0420000000000000000D001 /* VehicleSettingTests.swift */; };
+		C0420000000000000000E002 /* VehicleSwitcherTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0420000000000000000D002 /* VehicleSwitcherTests.swift */; };
+		C0420000000000000000E003 /* VehicleNicknameTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0420000000000000000D003 /* VehicleNicknameTests.swift */; };
 		C0390000000000000000E001 /* CommunityPostLocationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0390000000000000000D001 /* CommunityPostLocationTests.swift */; };
 		C0390000000000000000E002 /* CommunityPostLocationContractTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0390000000000000000D002 /* CommunityPostLocationContractTests.swift */; };
 		C0390000000000000000E003 /* CommunityPostLocationComposeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0390000000000000000D003 /* CommunityPostLocationComposeTests.swift */; };
@@ -1311,6 +1315,7 @@
 		BFADC9EE2D9BD9C8004C2655 /* VehicleOrderDetailPage_BookMethodCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VehicleOrderDetailPage_BookMethodCard.swift; sourceTree = "<group>"; };
 		BFB689BCF83B39F49E470129 /* AvatarUploadServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AvatarUploadServiceTests.swift; sourceTree = "<group>"; };
 		BFCC00022F9B000100A3F0FE /* VehicleBindingModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VehicleBindingModels.swift; sourceTree = "<group>"; };
+		C0420000000000000000A003 /* VehicleNicknameStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VehicleNicknameStore.swift; sourceTree = "<group>"; };
 		BFCC00042F9B000100A3F0FE /* VehicleBindingCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VehicleBindingCoordinator.swift; sourceTree = "<group>"; };
 		BFCC00062F9B000100A3F0FE /* VehicleBindingService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VehicleBindingService.swift; sourceTree = "<group>"; };
 		BFCC00082F9B000100A3F0FE /* VehicleBindingViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VehicleBindingViews.swift; sourceTree = "<group>"; };
@@ -1558,6 +1563,9 @@
 		C0410000000000000000D003 /* CommunityTopicPostsModelIntentTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommunityTopicPostsModelIntentTests.swift; sourceTree = "<group>"; };
 		C0410000000000000000D004 /* CommunityTopicPostsSourceScanTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommunityTopicPostsSourceScanTests.swift; sourceTree = "<group>"; };
 		C0410000000000000000D005 /* CommunityTopicPostsFlowIntegrationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommunityTopicPostsFlowIntegrationTests.swift; sourceTree = "<group>"; };
+		C0420000000000000000D001 /* VehicleSettingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VehicleSettingTests.swift; sourceTree = "<group>"; };
+		C0420000000000000000D002 /* VehicleSwitcherTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VehicleSwitcherTests.swift; sourceTree = "<group>"; };
+		C0420000000000000000D003 /* VehicleNicknameTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VehicleNicknameTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -3573,6 +3581,7 @@
 			children = (
 				B8CA85D68AD3B62D0CDC7F3C /* RemoteOperationCoordinator.swift */,
 				BFCC00022F9B000100A3F0FE /* VehicleBindingModels.swift */,
+				C0420000000000000000A003 /* VehicleNicknameStore.swift */,
 				BFCC00042F9B000100A3F0FE /* VehicleBindingCoordinator.swift */,
 				BFCC20002F9B000100A3F0FE /* LoginGate.swift */,
 				BFCC22002F9B000100A3F0FE /* BindingResultPoller.swift */,
@@ -3747,6 +3756,9 @@
 				C0410000000000000000D002 /* CommunityTopicPostsContractTests.swift */,
 				C0410000000000000000D003 /* CommunityTopicPostsModelIntentTests.swift */,
 				C0410000000000000000D004 /* CommunityTopicPostsSourceScanTests.swift */,
+				C0420000000000000000D001 /* VehicleSettingTests.swift */,
+				C0420000000000000000D002 /* VehicleSwitcherTests.swift */,
+				C0420000000000000000D003 /* VehicleNicknameTests.swift */,
 				C0220000000000000000C002 /* MessageDecodingTests.swift */,
 				C0220000000000000000C003 /* MessageErrorTests.swift */,
 				C0220000000000000000C004 /* MessageDeepLinkResolverTests.swift */,
@@ -4749,6 +4761,7 @@
 				E57D0C86F0E0B476107BA959 /* RemoteOperationContextStore.swift in Sources */,
 				25DF179E5BB5A0171E2EDE16 /* RemoteControlBean.swift in Sources */,
 				BFCC00032F9B000100A3F0FE /* VehicleBindingModels.swift in Sources */,
+				C0420000000000000000B003 /* VehicleNicknameStore.swift in Sources */,
 				BFCC00052F9B000100A3F0FE /* VehicleBindingCoordinator.swift in Sources */,
 				BFCC21002F9B000100A3F0FE /* LoginGate.swift in Sources */,
 				BFCC23002F9B000100A3F0FE /* BindingResultPoller.swift in Sources */,
@@ -5230,6 +5243,9 @@
 				C0410000000000000000E003 /* CommunityTopicPostsModelIntentTests.swift in Sources */,
 				C0410000000000000000E004 /* CommunityTopicPostsSourceScanTests.swift in Sources */,
 				C0410000000000000000E005 /* CommunityTopicPostsFlowIntegrationTests.swift in Sources */,
+				C0420000000000000000E001 /* VehicleSettingTests.swift in Sources */,
+				C0420000000000000000E002 /* VehicleSwitcherTests.swift in Sources */,
+				C0420000000000000000E003 /* VehicleNicknameTests.swift in Sources */,
 				C0340000000000000000E001 /* CommunityFollowTestSupport.swift in Sources */,
 				C0340000000000000000E002 /* CommunityFollowDecodingTests.swift in Sources */,
 				C0340000000000000000E003 /* CommunityFollowMapperTests.swift in Sources */,

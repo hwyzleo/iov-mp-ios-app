@@ -772,3 +772,32 @@
 
 "community_topic_posts_title" = "话题帖子";
 "community_topic_posts_empty" = "该话题暂无帖子";
+
+// 车辆设置页：当前车辆信息 + 统一视觉
+"vehicle_setting_title" = "车辆设置";
+"vehicle_setting_info_title" = "车辆信息";
+"vehicle_setting_name" = "车辆名称";
+"vehicle_setting_vin" = "车架号";
+"vehicle_setting_real_name" = "实名认证";
+"vehicle_setting_software_version" = "车辆软件版本";
+"vehicle_setting_emergency_contact" = "紧急联系人";
+"vehicle_setting_set" = "设置";
+"vehicle_setting_unavailable" = "未获取";
+"vehicle_setting_copy_vin" = "复制车架号";
+"vehicle_setting_vin_copied" = "车架号已复制";
+
+// 爱车页车辆切换
+"vehicle_switcher_title" = "选择车辆";
+"vehicle_switcher_close" = "关闭";
+"vehicle_unnamed" = "未命名车辆";
+
+// 车辆昵称（IOV-TSP-DSN-CR-028）
+"vehicle_setting_nickname" = "车辆昵称";
+"vehicle_setting_nickname_not_set" = "未设置";
+"vehicle_setting_nickname_placeholder" = "请输入车辆昵称";
+"vehicle_setting_nickname_hint" = "最多 20 个字符，留空保存可清除昵称";
+"vehicle_setting_nickname_save" = "保存";
+"vehicle_nickname_error_too_long" = "昵称最多 20 个字符";
+"vehicle_nickname_error_invalid_char" = "昵称不能包含换行或控制字符";
+"vehicle_nickname_error_vin" = "当前车辆车架号无效，无法设置昵称";
+"vehicle_binding_error_nickname_forbidden" = "当前账号无权设置该车辆昵称，请确认车辆已绑定当前账号";
