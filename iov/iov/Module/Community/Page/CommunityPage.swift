@@ -339,6 +339,7 @@ extension CommunityPage {
                                 action: { intent.onTapItem(target: $0) },
                                 onTapAuthor: { intent.onTapUser($0) },
                                 onTapFollow: onTapFollow,
+                                onTapTopic: { intent.onTapTopic(topicId: $0, name: $1) },
                                 followingUserIds: followingUserIds,
                                 loadMore: { intent.loadMore(componentId: component.id) }
                             )
@@ -498,6 +499,7 @@ private final class PreviewCommunityIntent: CommunityIntentProtocol {
     func loadMore(componentId: String) {}
     func onTapItem(target: ExploreTargetViewState) {}
     func onTapUser(_ userId: String) {}
+    func onTapTopic(topicId: String, name: String?) {}
     func retryPresentationError() {}
     func dismissPresentationError() {}
     func onTapSearch() {}

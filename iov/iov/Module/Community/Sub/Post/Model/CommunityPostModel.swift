@@ -265,4 +265,12 @@ extension CommunityPostModel: CommunityPostModelRouterProtocol {
         guard !postId.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
         AppRouter.shared.push(.community(.composeRepost(postId: postId)))
     }
+
+    func routeToCommunityTopic(topicId: String, name: String?) {
+        let trimmed = topicId.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return }
+        let trimmedName = (name ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        AppRouter.shared.push(.community(.communityTopic(topicId: trimmed,
+                                                         name: trimmedName.isEmpty ? nil : trimmedName)))
+    }
 }

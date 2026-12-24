@@ -28,6 +28,8 @@ protocol CommunitySearchIntentProtocol: MviIntentProtocol {
     func onTapResult(target: ExploreTargetViewState)
     /// 点击用户结果条目：进入该用户他人主页（CR-034）；话题仍不可点
     func onTapUser(_ userId: String)
+    /// 点击帖子结果卡片话题 chip：进入话题帖子列表（CR-041）
+    func onTapTopic(topicId: String, name: String?)
     /// 帖子结果卡片作者关注 / 取关（CR-034；登录门禁与取关二次确认由视图层承担）
     func onTapFollow(userId: String)
     /// 关闭关注失败提示

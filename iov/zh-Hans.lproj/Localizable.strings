@@ -769,3 +769,6 @@
 "community_topic_insert_too_long" = "添加话题后正文超过 500 字，请精简后再试";
 "community_topic_insert_invalid_name" = "话题名称不合法";
 "community_topic_insert_already_added" = "该话题已添加";
+
+"community_topic_posts_title" = "话题帖子";
+"community_topic_posts_empty" = "该话题暂无帖子";

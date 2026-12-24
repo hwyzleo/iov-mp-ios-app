@@ -368,6 +368,7 @@ enum ExploreViewStateMapper {
             imageCount: imageCount,
             imageLayout: images.isEmpty ? nil : resolveImageLayout(declared: dto.imageLayout, count: imageCount),
             topics: mapTopics(dto.topics),
+            topicRefs: CommunityViewStateMapper.mapTopicRefs(dto.topicRefs),
             groupId: nonEmpty(dto.groupId),
             viewCount: nonNegative(dto.viewCount),
             likeCount: nonNegative(dto.likeCount),

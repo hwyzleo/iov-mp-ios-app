@@ -20,10 +20,12 @@ extension CommunityPage {
         let state: ExploreCommunityFeedComponentViewState
         let isLoadingMore: Bool
         let action: (ExploreTargetViewState) -> Void
-        /// 点击卡片作者进入他人主页
+        /// 点击信息流卡片作者进入他人主页
         let onTapAuthor: (String) -> Void
         /// 点击卡片作者右侧关注按钮（CR-034）
         let onTapFollow: (String, Bool) -> Void
+        /// 点击卡片话题 chip（CR-041）：进入话题帖子列表
+        var onTapTopic: (String, String?) -> Void = { _, _ in }
         /// 关注 / 取关在途的作者
         let followingUserIds: Set<String>
         let loadMore: () -> Void
@@ -40,7 +42,8 @@ extension CommunityPage {
                                           action: action,
                                           onTapAuthor: onTapAuthor,
                                           onTapFollow: onTapFollow,
-                                          isFollowBusy: followingUserIds.contains(item.userId ?? ""))
+                                          isFollowBusy: followingUserIds.contains(item.userId ?? ""),
+                                          onTapTopic: onTapTopic)
                     }
                 }
 
@@ -152,6 +155,9 @@ struct CommunityPostCard: View {
     var onTapFollow: ((String, Bool) -> Void)?
     /// 该卡片的关注 / 取关请求在途（按钮置灰防重复）
     var isFollowBusy: Bool = false
+    /// 点击话题 chip（IOS-APP-DSN-CR-041）：仅当 `topicRefs` 按位置存在且 topicId 非空时触发；
+    /// 参数为（topicId, 话题展示名）
+    var onTapTopic: ((String, String?) -> Void)?
 
     /// 图集呈现状态：点击图片时写入，非空即全屏打开
     @State private var gallery: ExploreImageGalleryContext?
@@ -185,9 +191,7 @@ struct CommunityPostCard: View {
                 }
 
                 if !item.topics.isEmpty {
-                    detailButton {
-                        topicsRow
-                    }
+                    topicsRow
                 }
             }
 
@@ -296,18 +300,37 @@ struct CommunityPostCard: View {
 
     private var topicsRow: some View {
         HStack(spacing: 8) {
-            ForEach(item.topics.prefix(3), id: \.self) { topic in
-                Text("#\(topic)")
-                    .font(AppTheme.fonts.subtext)
-                    .foregroundColor(AppTheme.colors.brand)
-                    .lineLimit(1)
-                    .padding(.horizontal, 8)
-                    .padding(.vertical, 3)
-                    .background(AppTheme.colors.brand.opacity(0.10))
-                    .clipShape(RoundedRectangle(cornerRadius: AppTheme.layout.radiusHard, style: .continuous))
+            ForEach(Array(item.topics.prefix(3).enumerated()), id: \.offset) { index, topic in
+                topicChip(topic, index: index)
             }
             Spacer(minLength: 0)
         }
+    }
+
+    /// 话题 chip：有对应非空 topicId 且提供了回调时可点（进话题帖子列表）；
+    /// 否则仅展示、不可点击（不伪造 topicId、不回退按名字跳转）。
+    @ViewBuilder
+    private func topicChip(_ topic: String, index: Int) -> some View {
+        if let topicId = item.clickableTopicId(at: index), let onTapTopic = onTapTopic {
+            Button(action: { onTapTopic(topicId, topic) }) {
+                topicChipLabel(topic)
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint(Text(L10n.community_topic_posts_title))
+        } else {
+            topicChipLabel(topic)
+        }
+    }
+
+    private func topicChipLabel(_ topic: String) -> some View {
+        Text("#\(topic)")
+            .font(AppTheme.fonts.subtext)
+            .foregroundColor(AppTheme.colors.brand)
+            .lineLimit(1)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 3)
+            .background(AppTheme.colors.brand.opacity(0.10))
+            .clipShape(RoundedRectangle(cornerRadius: AppTheme.layout.radiusHard, style: .continuous))
     }
 
     // MARK: 只读指标

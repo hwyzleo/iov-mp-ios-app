@@ -105,6 +105,32 @@ struct CommPostLocationDTO: Codable, Equatable {
     }
 }
 
+/// 话题引用（IOS-APP-DSN-CR-041，帖子 / 探索条目 `topicRefs[]`）
+///
+/// 契约：`{topicId, name}`；与既有 `topics:[String]` 并存、按位置对应。
+/// - `topicId` 缺失 / 空串保留为空串（不伪造，不丢弃条目：位置对齐依赖它）；
+/// - `name` 缺失 / 空白为 nil；
+/// - 非法元素（null / 数字 / 字符串）由 `TolerantArrayDecoding` 丢弃。
+struct CommTopicRefDTO: Codable, Equatable {
+    var topicId: String
+    var name: String?
+
+    enum CodingKeys: String, CodingKey {
+        case topicId, name
+    }
+
+    init(topicId: String = "", name: String? = nil) {
+        self.topicId = topicId
+        self.name = name
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        topicId = TolerantNumber.nonEmptyString(container, forKey: .topicId) ?? ""
+        name = TolerantNumber.nonEmptyString(container, forKey: .name)
+    }
+}
+
 /// 帖子（信息流 / 详情共用）
 struct CommPostDTO: Codable {
     var postId: String
@@ -114,6 +140,8 @@ struct CommPostDTO: Codable {
     var content: String?
     var images: [String]
     var topics: [String]
+    /// 话题引用（CR-041）：与 `topics` 并存、按位置对应；缺失为 `[]`
+    var topicRefs: [CommTopicRefDTO]
     var status: String?
     var repostOfPostId: String?
     var groupId: String?
@@ -131,7 +159,7 @@ struct CommPostDTO: Codable {
     var updatedAt: String?
 
     enum CodingKeys: String, CodingKey {
-        case postId, userId, authorName, authorAvatarUrl, content, images, topics
+        case postId, userId, authorName, authorAvatarUrl, content, images, topics, topicRefs
         case status, repostOfPostId, groupId, groupPinned
         case originalDeleted, stat, liked, favorited, followed, location, createdAt, updatedAt
     }
@@ -143,6 +171,7 @@ struct CommPostDTO: Codable {
          content: String? = nil,
          images: [String] = [],
          topics: [String] = [],
+         topicRefs: [CommTopicRefDTO] = [],
          status: String? = nil,
          repostOfPostId: String? = nil,
          groupId: String? = nil,
@@ -162,6 +191,7 @@ struct CommPostDTO: Codable {
         self.content = content
         self.images = images
         self.topics = topics
+        self.topicRefs = topicRefs
         self.status = status
         self.repostOfPostId = repostOfPostId
         self.groupId = groupId
@@ -194,6 +224,8 @@ struct CommPostDTO: Codable {
         } else {
             topics = []
         }
+        // 话题引用元素级容错（CR-041）：非法元素丢弃，合法条目保持服务端顺序
+        topicRefs = TolerantArrayDecoding.decode(container, forKey: .topicRefs)
         status = TolerantNumber.nonEmptyString(container, forKey: .status)
         repostOfPostId = TolerantNumber.nonEmptyString(container, forKey: .repostOfPostId)
         groupId = TolerantNumber.nonEmptyString(container, forKey: .groupId)

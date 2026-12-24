@@ -155,6 +155,13 @@ extension CommunityIntent: CommunityIntentProtocol {
         modelRouter?.routeToUserProfile(userId: trimmed)
     }
 
+    /// 信息流卡片话题 chip（CR-041）：进入该话题帖子列表
+    func onTapTopic(topicId: String, name: String?) {
+        let trimmed = topicId.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return }
+        modelRouter?.routeToCommunityTopic(topicId: trimmed, name: name)
+    }
+
     /// 信息流卡片作者关注 / 取关：状态以服务端返回为准，只回写该卡片
     func onTapFollow(userId: String) {
         let trimmed = userId.trimmingCharacters(in: .whitespacesAndNewlines)

@@ -14,6 +14,8 @@ enum CommunityRoute: Hashable {
     case card(cardId: String, revisionId: String)
     case communityPost(postId: String)
     case communityGroup(groupId: String)
+    /// 话题下帖子列表（IOS-APP-DSN-CR-041）；`name` 为话题名（页面标题直接展示话题名）
+    case communityTopic(topicId: String, name: String?)
     case activity(activityId: String)
     case search
     case compose

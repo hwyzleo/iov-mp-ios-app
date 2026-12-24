@@ -392,6 +392,7 @@ struct StubCommunityIntent: CommunityIntentProtocol {
     func loadMore(componentId: String) {}
     func onTapItem(target: ExploreTargetViewState) {}
     func onTapUser(_ userId: String) {}
+    func onTapTopic(topicId: String, name: String?) {}
     func retryPresentationError() {}
     func dismissPresentationError() {}
     func onTapSearch() {}

@@ -769,3 +769,6 @@
 "community_topic_insert_too_long" = "Adding this topic exceeds the 500-character limit.";
 "community_topic_insert_invalid_name" = "Invalid topic name.";
 "community_topic_insert_already_added" = "This topic is already added.";
+
+"community_topic_posts_title" = "Topic Posts";
+"community_topic_posts_empty" = "No posts in this topic yet";

@@ -35,6 +35,29 @@ struct CommunityTopicPageViewState: Equatable {
     let hasMore: Bool
 }
 
+// MARK: - 话题引用与话题帖子列表（IOS-APP-DSN-CR-041）
+
+/// 帖子话题引用（`topicRefs[]` 条目，与 `topics:[String]` 并存、按位置对应）。
+///
+/// 纪律：`topicId` 缺失 / 空串保留为空串（不伪造、不丢弃条目，保证下标对齐）；
+/// 展示层仅在 `topicId` 非空时允许点击，否则仅展示（不回退按名称跳转）。
+struct CommunityTopicRefViewState: Equatable {
+    let topicId: String
+    let name: String?
+}
+
+/// 话题下的帖子列表分页（`GET /topic/{topicId}/posts`）。
+///
+/// `hasMore = (page + 1) * size < total`（带溢出保护，与用户帖子 / 话题列表同口径）。
+struct CommunityTopicPostsViewState: Equatable {
+    let topicId: String
+    let items: [ExplorePostItemViewState]
+    let total: Int
+    let page: Int
+    let size: Int
+    let hasMore: Bool
+}
+
 // MARK: - 正文话题解析与插入（纯函数，可单测）
 
 /// 插入话题失败原因（本地拦截，不发请求、不改正文）

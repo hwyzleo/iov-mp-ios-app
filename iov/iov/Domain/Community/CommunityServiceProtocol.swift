@@ -64,6 +64,18 @@ protocol CommunityServiceProtocol {
                     size: Int,
                     completion: @escaping (Result<CommunityTopicPageViewState, CommunityFailure>) -> Void)
 
+    // MARK: - 话题下帖子列表（IOS-APP-DSN-CR-041）
+    //
+    // 只消费 mkt-comm 已实现契约 `GET /api/mobile/comm/v1/topic/{topicId}/posts`
+    //（匿名可读、仅已发布帖子、物理分页、page 0 基）；
+    // 空 topicId 本地拦截零请求；无 mock 成功实现（沿用既有纪律，源码扫描守护）。
+
+    /// 话题下帖子分页（`page` 从 0 起）
+    func loadTopicPosts(topicId: String,
+                        page: Int,
+                        size: Int,
+                        completion: @escaping (Result<CommunityTopicPostsViewState, CommunityFailure>) -> Void)
+
     // MARK: - 关注 / 粉丝 / 他人主页（IOS-APP-DSN-CR-034 §42.3）
     //
     // 只消费 mkt-comm 已实现契约：`POST|DELETE /follow`、`GET /user/{userId}/followers|following`、

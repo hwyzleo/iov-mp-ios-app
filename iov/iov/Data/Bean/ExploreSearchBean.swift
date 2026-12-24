@@ -97,6 +97,8 @@ struct ExploreSearchPostDTO: Codable {
     /// 图片 URL 列表（仅 URL）
     var images: [String]
     var topics: [String]
+    /// 话题引用（IOS-APP-DSN-CR-041，mkt-cms 透传 mkt-comm）；非法元素丢弃
+    var topicRefs: [CommTopicRefDTO]
     var groupId: String?
     var viewCount: Int64?
     var likeCount: Int64?
@@ -107,7 +109,7 @@ struct ExploreSearchPostDTO: Codable {
     var createdAt: String?
 
     enum CodingKeys: String, CodingKey {
-        case postId, userId, authorName, authorAvatarUrl, content, images, topics
+        case postId, userId, authorName, authorAvatarUrl, content, images, topics, topicRefs
         case groupId, viewCount, likeCount, commentCount, location, createdAt
     }
 
@@ -121,6 +123,7 @@ struct ExploreSearchPostDTO: Codable {
         // 元素级容错：非字符串元素丢弃，不因单个脏值丢掉整组图片 / 话题
         images = ExploreSearchDecoding.stringArray(container, forKey: .images)
         topics = ExploreSearchDecoding.stringArray(container, forKey: .topics)
+        topicRefs = TolerantArrayDecoding.decode(container, forKey: .topicRefs)
         groupId = TolerantNumber.nonEmptyString(container, forKey: .groupId)
         viewCount = TolerantNumber.int64(container, forKey: .viewCount)
         likeCount = TolerantNumber.int64(container, forKey: .likeCount)

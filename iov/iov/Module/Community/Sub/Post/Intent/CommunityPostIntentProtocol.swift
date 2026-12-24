@@ -24,6 +24,8 @@ protocol CommunityPostIntentProtocol: MviIntentProtocol {
     func onTapGroup(groupId: String)
     /// 点击作者 / 评论作者：进入该用户他人主页（CR-034）
     func onTapUser(_ userId: String)
+    /// 点击详情话题 chip：进入话题帖子列表（CR-041）
+    func onTapTopic(topicId: String, name: String?)
     /// 关闭非阻塞错误
     func dismissPresentationError()
     /// 转发当前帖子（CR-032，视图层做登录门禁）

@@ -110,7 +110,8 @@ struct CommunityPostView: View {
                                               accessibilityLabel: detail.post.content,
                                               onTapAuthor: authorTap(detail.post.userId),
                                               onTapFollow: requestFollow,
-                                              isFollowBusy: state.followingUserIds.contains(detail.post.userId ?? ""))
+                                              isFollowBusy: state.followingUserIds.contains(detail.post.userId ?? ""),
+                                              onTapTopic: { intent.onTapTopic(topicId: $0, name: $1) })
                         .alert(L10n.community_user_unfollow_confirm,
                                isPresented: Binding(get: { pendingUnfollowUserId != nil },
                                                     set: { if !$0 { pendingUnfollowUserId = nil } })) {

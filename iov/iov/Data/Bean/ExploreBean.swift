@@ -118,6 +118,8 @@ struct ExploreItemDTO: Codable {
     var userId: String?
     var content: String?
     var topics: [String]?
+    /// 话题引用（IOS-APP-DSN-CR-041，mkt-cms 透传 mkt-comm）：缺失为空数组、元素非法不丢弃整页
+    var topicRefs: [CommTopicRefDTO]
     var groupId: String?
     var viewCount: Int?
     var createdAt: String?
@@ -152,9 +154,64 @@ struct ExploreItemDTO: Codable {
         case imageCount, imageLayout, authorName, authorAvatarUrl, displayAt
         case authorBadge, likeCount, commentCount
         case cardId, name
-        case postId, userId, content, topics, groupId, viewCount, createdAt, location, followed
+        case postId, userId, content, topics, topicRefs, groupId, viewCount, createdAt, location, followed
         case groupType, avatar, description, memberCount, vehicleSeriesId, vehicleSeriesName
         case activityId, regionText, startAt, endAt, phase, interactionsUnavailable
+    }
+
+    /// 自定义解码（CR-041）：仅 `topicRefs` 做元素级容错（非法元素丢弃），
+    /// 其余字段保持原合成口径（可选字段缺失 / null 为 nil，类型不符令整页解码失败）。
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        schemaVersion = try container.decodeIfPresent(Int.self, forKey: .schemaVersion)
+        itemType = try container.decodeIfPresent(String.self, forKey: .itemType)
+        itemId = try container.decodeIfPresent(String.self, forKey: .itemId)
+        sortNo = try container.decodeIfPresent(Int.self, forKey: .sortNo)
+        target = try container.decodeIfPresent(ExploreTargetDTO.self, forKey: .target)
+
+        articleId = try container.decodeIfPresent(String.self, forKey: .articleId)
+        revisionId = try container.decodeIfPresent(String.self, forKey: .revisionId)
+        sourceType = try container.decodeIfPresent(String.self, forKey: .sourceType)
+        title = try container.decodeIfPresent(String.self, forKey: .title)
+        summary = try container.decodeIfPresent(String.self, forKey: .summary)
+        cover = try container.decodeIfPresent(ExploreImageDTO.self, forKey: .cover)
+        images = try container.decodeIfPresent([ExploreImageDTO].self, forKey: .images)
+        imageCount = try container.decodeIfPresent(Int.self, forKey: .imageCount)
+        imageLayout = try container.decodeIfPresent(String.self, forKey: .imageLayout)
+        authorName = try container.decodeIfPresent(String.self, forKey: .authorName)
+        authorAvatarUrl = try container.decodeIfPresent(String.self, forKey: .authorAvatarUrl)
+        displayAt = try container.decodeIfPresent(String.self, forKey: .displayAt)
+        authorBadge = try container.decodeIfPresent(String.self, forKey: .authorBadge)
+        likeCount = try container.decodeIfPresent(Int.self, forKey: .likeCount)
+        commentCount = try container.decodeIfPresent(Int.self, forKey: .commentCount)
+
+        cardId = try container.decodeIfPresent(String.self, forKey: .cardId)
+        name = try container.decodeIfPresent(String.self, forKey: .name)
+
+        postId = try container.decodeIfPresent(String.self, forKey: .postId)
+        userId = try container.decodeIfPresent(String.self, forKey: .userId)
+        content = try container.decodeIfPresent(String.self, forKey: .content)
+        topics = try container.decodeIfPresent([String].self, forKey: .topics)
+        topicRefs = TolerantArrayDecoding.decode(container, forKey: .topicRefs)
+        groupId = try container.decodeIfPresent(String.self, forKey: .groupId)
+        viewCount = try container.decodeIfPresent(Int.self, forKey: .viewCount)
+        createdAt = try container.decodeIfPresent(String.self, forKey: .createdAt)
+        location = try container.decodeIfPresent(CommPostLocationDTO.self, forKey: .location)
+        followed = try container.decodeIfPresent(Bool.self, forKey: .followed)
+
+        groupType = try container.decodeIfPresent(String.self, forKey: .groupType)
+        avatar = try container.decodeIfPresent(String.self, forKey: .avatar)
+        description = try container.decodeIfPresent(String.self, forKey: .description)
+        memberCount = try container.decodeIfPresent(Int.self, forKey: .memberCount)
+        vehicleSeriesId = try container.decodeIfPresent(String.self, forKey: .vehicleSeriesId)
+        vehicleSeriesName = try container.decodeIfPresent(String.self, forKey: .vehicleSeriesName)
+
+        activityId = try container.decodeIfPresent(String.self, forKey: .activityId)
+        regionText = try container.decodeIfPresent(String.self, forKey: .regionText)
+        startAt = try container.decodeIfPresent(String.self, forKey: .startAt)
+        endAt = try container.decodeIfPresent(String.self, forKey: .endAt)
+        phase = try container.decodeIfPresent(String.self, forKey: .phase)
+        interactionsUnavailable = try container.decodeIfPresent(Bool.self, forKey: .interactionsUnavailable)
     }
 }
 

@@ -55,6 +55,28 @@ struct AnyCodable: Codable {
     }
 }
 
+/// 元素级容错数组包装（IOS-APP-DSN-CR-041）：单个非法元素（null / 数字 / 字符串 / 结构不符）
+/// 记为 `nil` 并在提取时丢弃，不影响同一数组中其它合法元素。
+struct TolerantElement<Element: Decodable>: Decodable {
+    let value: Element?
+
+    init(from decoder: Decoder) throws {
+        value = try? Element(from: decoder)
+    }
+}
+
+/// 元素级容错数组解码工具
+enum TolerantArrayDecoding {
+    /// 缺字段 / 非数组 / 元素非法一律丢弃该元素，返回空数组（不抛错）
+    static func decode<Element: Decodable, K: CodingKey>(_ container: KeyedDecodingContainer<K>,
+                                                        forKey key: K) -> [Element] {
+        guard let wrapped = try? container.decode([TolerantElement<Element>].self, forKey: key) else {
+            return []
+        }
+        return wrapped.compactMap(\.value)
+    }
+}
+
 /// TSP平台通用响应实体
 struct TspResponse<Model: Codable>: Codable {
     var code: String

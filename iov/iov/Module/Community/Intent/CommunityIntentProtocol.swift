@@ -18,6 +18,8 @@ protocol CommunityIntentProtocol: MviIntentProtocol {
     func onTapItem(target: ExploreTargetViewState)
     /// 点击帖子卡作者（头像 / 昵称）：进入他人主页（CR-034）
     func onTapUser(_ userId: String)
+    /// 点击帖子卡话题 chip：进入话题帖子列表（CR-041）
+    func onTapTopic(topicId: String, name: String?)
     /// 重试非阻塞错误
     func retryPresentationError()
     /// 关闭非阻塞错误

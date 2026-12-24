@@ -301,6 +301,10 @@ struct L10n {
     static let community_topic_insert_too_long = LocalizedStringKey("community_topic_insert_too_long")
     static let community_topic_insert_invalid_name = LocalizedStringKey("community_topic_insert_invalid_name")
     static let community_topic_insert_already_added = LocalizedStringKey("community_topic_insert_already_added")
+
+    // MARK: - 话题帖子列表（IOS-APP-DSN-CR-041）
+    static let community_topic_posts_title = LocalizedStringKey("community_topic_posts_title")
+    static let community_topic_posts_empty = LocalizedStringKey("community_topic_posts_empty")
 }
 
 

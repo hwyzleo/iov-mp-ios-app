@@ -34,6 +34,7 @@ enum CommunityViewStateMapper {
             imageCount: imageCount,
             imageLayout: ExploreViewStateMapper.resolveImageLayout(declared: nil, count: imageCount),
             topics: mapTopics(dto.topics),
+            topicRefs: mapTopicRefs(dto.topicRefs),
             groupId: nonEmpty(dto.groupId),
             viewCount: nonNegative(dto.stat?.viewCount),
             likeCount: nonNegative(dto.stat?.likeCount),
@@ -246,6 +247,32 @@ enum CommunityViewStateMapper {
         let (product, multiplyOverflow) = nextPage.multipliedReportingOverflow(by: size)
         if multiplyOverflow { return false }
         return product < total
+    }
+
+    // MARK: - 话题引用 / 话题帖子列表（IOS-APP-DSN-CR-041）
+
+    /// 话题引用映射：保持服务端顺序与条目个数（空 topicId 条目保留以维持与 `topics` 的位置对应）；
+    /// `name` 去空白 / 空串归一为 nil。
+    static func mapTopicRefs(_ dtos: [CommTopicRefDTO]) -> [CommunityTopicRefViewState] {
+        return dtos.map { dto in
+            CommunityTopicRefViewState(topicId: dto.topicId.trimmingCharacters(in: .whitespacesAndNewlines),
+                                       name: nonEmpty(dto.name))
+        }
+    }
+
+    /// 话题帖子列表映射：复用帖子卡片映射；`hasMore` 口径同用户帖子 / 话题列表（带溢出保护）。
+    static func mapTopicPosts(_ dto: CommPageDTO<CommPostDTO>,
+                              topicId: String) -> CommunityTopicPostsViewState {
+        let items = dto.items.compactMap(mapPost)
+        let total = nonNegative(dto.total) ?? 0
+        let page = max(dto.page, 0)
+        let size = max(dto.size, 0)
+        return CommunityTopicPostsViewState(topicId: topicId,
+                                            items: items,
+                                            total: total,
+                                            page: page,
+                                            size: size,
+                                            hasMore: hasMoreUserPosts(page: page, size: size, total: total))
     }
 
     // MARK: - 话题列表（IOS-APP-DSN-CR-040 §48.2 / §48.4）

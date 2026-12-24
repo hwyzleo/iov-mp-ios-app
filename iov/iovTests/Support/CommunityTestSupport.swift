@@ -723,6 +723,45 @@ final class FakeCommunityService: CommunityServiceProtocol {
         let pending = pendingTopics.remove(at: index)
         pending.completion(pending.result)
     }
+
+    // MARK: - 话题下帖子列表（CR-041）
+
+    struct TopicPostsCall: Equatable {
+        let topicId: String
+        let page: Int
+        let size: Int
+    }
+
+    var topicPostsResults: [Result<CommunityTopicPostsViewState, CommunityFailure>] = []
+    private(set) var topicPostsCalls: [TopicPostsCall] = []
+    /// 延迟完成模式：为 true 时把话题帖子分页结果挂起，由用例调 `flushTopicPosts(at:)` 触发
+    var defersTopicPostsCompletion = false
+    private(set) var pendingTopicPosts: [(result: Result<CommunityTopicPostsViewState, CommunityFailure>,
+                                          completion: (Result<CommunityTopicPostsViewState, CommunityFailure>) -> Void)] = []
+
+    func loadTopicPosts(topicId: String,
+                        page: Int,
+                        size: Int,
+                        completion: @escaping (Result<CommunityTopicPostsViewState, CommunityFailure>) -> Void) {
+        topicPostsCalls.append(TopicPostsCall(topicId: topicId, page: page, size: size))
+        guard !topicPostsResults.isEmpty else {
+            completion(.failure(.invalidResponse))
+            return
+        }
+        let result = topicPostsResults.removeFirst()
+        if defersTopicPostsCompletion {
+            pendingTopicPosts.append((result, completion))
+            return
+        }
+        completion(result)
+    }
+
+    /// 手动触发挂起的话题帖子分页响应
+    func flushTopicPosts(at index: Int = 0) {
+        guard pendingTopicPosts.indices.contains(index) else { return }
+        let pending = pendingTopicPosts.remove(at: index)
+        pending.completion(pending.result)
+    }
 }
 
 final class CommunityFakeLoginGate: LoginGateProviding {
@@ -839,6 +878,30 @@ func communityGroupPostsState(_ groupId: String,
                               size: Int,
                               hasMore: Bool) -> CommunityGroupPostsViewState {
     CommunityGroupPostsViewState(groupId: groupId,
+                                 items: items,
+                                 total: total,
+                                 page: page,
+                                 size: size,
+                                 hasMore: hasMore)
+}
+
+// MARK: - 话题帖子列表夹具（CR-041）
+
+func communityPostWithTopicRefs(_ postId: String,
+                                topics: [String],
+                                topicRefs: [[String: Any]]) -> [String: Any] {
+    var payload = communityPostDTO(postId, topics: topics)
+    payload["topicRefs"] = topicRefs
+    return payload
+}
+
+func communityTopicPostsState(_ topicId: String = "t-1",
+                              items: [ExplorePostItemViewState],
+                              total: Int,
+                              page: Int,
+                              size: Int,
+                              hasMore: Bool) -> CommunityTopicPostsViewState {
+    CommunityTopicPostsViewState(topicId: topicId,
                                  items: items,
                                  total: total,
                                  page: page,

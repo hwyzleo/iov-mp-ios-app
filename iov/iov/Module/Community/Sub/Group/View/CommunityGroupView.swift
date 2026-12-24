@@ -258,7 +258,8 @@ struct CommunityGroupView: View {
                                               action: { _ in intent.onTapPost(postId: item.postId) },
                                               onTapAuthor: { intent.onTapUser($0) },
                                               onTapFollow: { userId, followed in requestFollow(userId, isFollowed: followed) },
-                                              isFollowBusy: state.followingUserIds.contains(item.userId ?? ""))
+                                              isFollowBusy: state.followingUserIds.contains(item.userId ?? ""),
+                                              onTapTopic: { intent.onTapTopic(topicId: $0, name: $1) })
                         }
                     }
 

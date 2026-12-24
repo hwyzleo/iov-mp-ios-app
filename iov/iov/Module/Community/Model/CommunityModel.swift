@@ -409,6 +409,14 @@ extension CommunityModel: CommunityModelRouterProtocol {
         AppRouter.shared.push(.community(.userProfile(userId: trimmed)))
     }
 
+    func routeToCommunityTopic(topicId: String, name: String?) {
+        let trimmed = topicId.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return }
+        let trimmedName = (name ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        AppRouter.shared.push(.community(.communityTopic(topicId: trimmed,
+                                                         name: trimmedName.isEmpty ? nil : trimmedName)))
+    }
+
     func routeToCompose() {
         AppRouter.shared.push(.community(.compose))
     }

@@ -64,4 +64,6 @@ protocol CommunitySearchModelRouterProtocol: MviModelRouterProtocol {
     func routeToActivity(activityId: String)
     /// 用户主页（CR-034）
     func routeToUserProfile(userId: String)
+    /// 话题帖子列表（CR-041）
+    func routeToCommunityTopic(topicId: String, name: String?)
 }

@@ -92,6 +92,7 @@ enum ExploreSearchMapper {
             imageCount: imageCount,
             imageLayout: ExploreViewStateMapper.resolveImageLayout(declared: nil, count: imageCount),
             topics: ExploreViewStateMapper.mapTopics(dto.topics),
+            topicRefs: CommunityViewStateMapper.mapTopicRefs(dto.topicRefs),
             groupId: dto.groupId,
             viewCount: ExploreViewStateMapper.nonNegative(dto.viewCount),
             likeCount: ExploreViewStateMapper.nonNegative(dto.likeCount),

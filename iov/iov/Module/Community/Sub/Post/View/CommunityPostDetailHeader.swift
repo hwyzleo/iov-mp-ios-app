@@ -23,6 +23,9 @@ struct CommunityPostDetailHeader: View {
     var onTapFollow: ((String, Bool) -> Void)?
     /// 关注 / 取关在途（按钮 loading 且禁用）
     var isFollowBusy: Bool = false
+    /// 点击话题 chip（IOS-APP-DSN-CR-041）：仅当 `topicRefs` 按位置存在且 topicId 非空时触发；
+    /// 参数为（topicId, 话题展示名）
+    var onTapTopic: ((String, String?) -> Void)?
 
     @State private var gallery: ExploreImageGalleryContext?
 
@@ -150,18 +153,37 @@ struct CommunityPostDetailHeader: View {
 
     private var topicsRow: some View {
         HStack(spacing: 8) {
-            ForEach(post.topics.prefix(3), id: \.self) { topic in
-                Text("#\(topic)")
-                    .font(AppTheme.fonts.subtext)
-                    .foregroundColor(AppTheme.colors.brand)
-                    .lineLimit(1)
-                    .padding(.horizontal, 8)
-                    .padding(.vertical, 3)
-                    .background(AppTheme.colors.brand.opacity(0.10))
-                    .clipShape(RoundedRectangle(cornerRadius: AppTheme.layout.radiusHard, style: .continuous))
+            ForEach(Array(post.topics.prefix(3).enumerated()), id: \.offset) { index, topic in
+                topicChip(topic, index: index)
             }
             Spacer(minLength: 0)
         }
+    }
+
+    /// 话题 chip：有对应非空 topicId 且提供了回调时可点（进话题帖子列表）；
+    /// 否则仅展示、不可点击（不伪造 topicId、不回退按名字跳转）。
+    @ViewBuilder
+    private func topicChip(_ topic: String, index: Int) -> some View {
+        if let topicId = post.clickableTopicId(at: index), let onTapTopic = onTapTopic {
+            Button(action: { onTapTopic(topicId, topic) }) {
+                topicChipLabel(topic)
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint(Text(L10n.community_topic_posts_title))
+        } else {
+            topicChipLabel(topic)
+        }
+    }
+
+    private func topicChipLabel(_ topic: String) -> some View {
+        Text("#\(topic)")
+            .font(AppTheme.fonts.subtext)
+            .foregroundColor(AppTheme.colors.brand)
+            .lineLimit(1)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 3)
+            .background(AppTheme.colors.brand.opacity(0.10))
+            .clipShape(RoundedRectangle(cornerRadius: AppTheme.layout.radiusHard, style: .continuous))
     }
 
     // MARK: - 只读指标

@@ -82,6 +82,9 @@ struct ExplorePostItemViewState: Identifiable, Equatable {
     let imageCount: Int
     let imageLayout: ExploreImageLayout?
     let topics: [String]
+    /// 话题引用（IOS-APP-DSN-CR-041）：与 `topics` 并存、按位置对应；
+    /// 缺失 / 元素缺 topicId 为退化态（仅展示、不可点击）。
+    var topicRefs: [CommunityTopicRefViewState] = []
     let groupId: String?
     let viewCount: Int?
     let likeCount: Int?
@@ -99,6 +102,14 @@ struct ExplorePostItemViewState: Identifiable, Equatable {
     /// 是否具备可展示的只读计数（缺失不渲染，不用 0 冒充）
     var hasMetrics: Bool {
         return likeCount != nil || commentCount != nil
+    }
+
+    /// 第 `index` 个话题 chip 的可点击 `topicId`：
+    /// 仅当 `topicRefs` 按位置存在且 `topicId` 去空白后非空时返回（否则不可点，不伪造、不回退按名称跳转）。
+    func clickableTopicId(at index: Int) -> String? {
+        guard index >= 0, topicRefs.indices.contains(index) else { return nil }
+        let trimmed = topicRefs[index].topicId.trimmingCharacters(in: .whitespacesAndNewlines)
+        return trimmed.isEmpty ? nil : trimmed
     }
 
     /// 回写作者关注态（关注 / 取关成功后局部更新，不整页重载）

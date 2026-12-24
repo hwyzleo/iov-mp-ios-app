@@ -408,7 +408,8 @@ private extension CommunitySearchView {
                                       action: { intent.onTapResult(target: $0) },
                                       onTapAuthor: { intent.onTapUser($0) },
                                       onTapFollow: requestFollow,
-                                      isFollowBusy: state.followingUserIds.contains(item.userId ?? ""))
+                                      isFollowBusy: state.followingUserIds.contains(item.userId ?? ""),
+                                      onTapTopic: { intent.onTapTopic(topicId: $0, name: $1) })
                 }
                 loadMoreRow(tab: .posts, hasMore: domain.hasMore, limit: limit)
             }

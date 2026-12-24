@@ -177,6 +177,9 @@ struct ContentView: View {
         case let .communityGroup(groupId):
             CommunityGroupView.build(groupId: groupId)
                 .navigationBarHidden(true)
+        case let .communityTopic(topicId, name):
+            CommunityTopicView.build(topicId: topicId, name: name)
+                .navigationBarHidden(true)
         case let .activity(activityId):
             CommunityActivityView.build(activityId: activityId)
                 .navigationBarHidden(true)

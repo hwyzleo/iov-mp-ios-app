@@ -754,6 +754,18 @@
 		C0400000000000000000E004 /* CommunityTopicPickerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0400000000000000000D004 /* CommunityTopicPickerTests.swift */; };
 		C0400000000000000000E005 /* CommunityTopicSourceScanTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0400000000000000000D005 /* CommunityTopicSourceScanTests.swift */; };
 		C0400000000000000000E006 /* CommunityTopicFlowIntegrationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0400000000000000000D006 /* CommunityTopicFlowIntegrationTests.swift */; };
+		C0410000000000000000B001 /* CommunityTopicTypes.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0410000000000000000A001 /* CommunityTopicTypes.swift */; };
+		C0410000000000000000B002 /* CommunityTopicIntentProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0410000000000000000A002 /* CommunityTopicIntentProtocol.swift */; };
+		C0410000000000000000B003 /* CommunityTopicIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0410000000000000000A003 /* CommunityTopicIntent.swift */; };
+		C0410000000000000000B004 /* CommunityTopicModelProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0410000000000000000A004 /* CommunityTopicModelProtocol.swift */; };
+		C0410000000000000000B005 /* CommunityTopicModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0410000000000000000A005 /* CommunityTopicModel.swift */; };
+		C0410000000000000000B006 /* CommunityTopicView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0410000000000000000A006 /* CommunityTopicView.swift */; };
+		C0410000000000000000B007 /* CommunityTopicView+Build.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0410000000000000000A007 /* CommunityTopicView+Build.swift */; };
+		C0410000000000000000E001 /* CommunityTopicPostsDecodingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0410000000000000000D001 /* CommunityTopicPostsDecodingTests.swift */; };
+		C0410000000000000000E002 /* CommunityTopicPostsContractTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0410000000000000000D002 /* CommunityTopicPostsContractTests.swift */; };
+		C0410000000000000000E003 /* CommunityTopicPostsModelIntentTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0410000000000000000D003 /* CommunityTopicPostsModelIntentTests.swift */; };
+		C0410000000000000000E004 /* CommunityTopicPostsSourceScanTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0410000000000000000D004 /* CommunityTopicPostsSourceScanTests.swift */; };
+		C0410000000000000000E005 /* CommunityTopicPostsFlowIntegrationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0410000000000000000D005 /* CommunityTopicPostsFlowIntegrationTests.swift */; };
 		C0390000000000000000E001 /* CommunityPostLocationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0390000000000000000D001 /* CommunityPostLocationTests.swift */; };
 		C0390000000000000000E002 /* CommunityPostLocationContractTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0390000000000000000D002 /* CommunityPostLocationContractTests.swift */; };
 		C0390000000000000000E003 /* CommunityPostLocationComposeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0390000000000000000D003 /* CommunityPostLocationComposeTests.swift */; };
@@ -1534,6 +1546,18 @@
 		C0400000000000000000D004 /* CommunityTopicPickerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CommunityTopicPickerTests.swift"; sourceTree = "<group>"; };
 		C0400000000000000000D005 /* CommunityTopicSourceScanTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CommunityTopicSourceScanTests.swift"; sourceTree = "<group>"; };
 		C0400000000000000000D006 /* CommunityTopicFlowIntegrationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CommunityTopicFlowIntegrationTests.swift"; sourceTree = "<group>"; };
+		C0410000000000000000A001 /* CommunityTopicTypes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommunityTopicTypes.swift; sourceTree = "<group>"; };
+		C0410000000000000000A002 /* CommunityTopicIntentProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommunityTopicIntentProtocol.swift; sourceTree = "<group>"; };
+		C0410000000000000000A003 /* CommunityTopicIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommunityTopicIntent.swift; sourceTree = "<group>"; };
+		C0410000000000000000A004 /* CommunityTopicModelProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommunityTopicModelProtocol.swift; sourceTree = "<group>"; };
+		C0410000000000000000A005 /* CommunityTopicModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommunityTopicModel.swift; sourceTree = "<group>"; };
+		C0410000000000000000A006 /* CommunityTopicView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommunityTopicView.swift; sourceTree = "<group>"; };
+		C0410000000000000000A007 /* CommunityTopicView+Build.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CommunityTopicView+Build.swift"; sourceTree = "<group>"; };
+		C0410000000000000000D001 /* CommunityTopicPostsDecodingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommunityTopicPostsDecodingTests.swift; sourceTree = "<group>"; };
+		C0410000000000000000D002 /* CommunityTopicPostsContractTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommunityTopicPostsContractTests.swift; sourceTree = "<group>"; };
+		C0410000000000000000D003 /* CommunityTopicPostsModelIntentTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommunityTopicPostsModelIntentTests.swift; sourceTree = "<group>"; };
+		C0410000000000000000D004 /* CommunityTopicPostsSourceScanTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommunityTopicPostsSourceScanTests.swift; sourceTree = "<group>"; };
+		C0410000000000000000D005 /* CommunityTopicPostsFlowIntegrationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommunityTopicPostsFlowIntegrationTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -1634,6 +1658,7 @@
 				C0340000000000000000D008 /* CommunityFollowFlowIntegrationTests.swift */,
 				C0390000000000000000D005 /* CommunityPostLocationFlowIntegrationTests.swift */,
 				C0400000000000000000D006 /* CommunityTopicFlowIntegrationTests.swift */,
+				C0410000000000000000D005 /* CommunityTopicPostsFlowIntegrationTests.swift */,
 				7C39ADB94F361EE7ABBFB537 /* MallFlowIntegrationTests.swift */,
 				D7C0FE8412C60DC77609FDDE /* LoginSessionIntegrationTests.swift */,
 				DC4A13E5A9ED81B55A07DF61 /* LoginFlowIntegrationTests.swift */,
@@ -1980,6 +2005,7 @@
 			children = (
 				C0260000000000000000C001 /* Post */,
 				C0260000000000000000C006 /* Group */,
+				C0410000000000000000C001 /* Topic */,
 				C0270000000000000000C001 /* Activity */,
 				BFA187AA2C840AFC004D625D /* Article */,
 				BFA188962C842035004D625D /* Card */,
@@ -1988,6 +2014,44 @@
 				C0340000000000000000C001 /* UserProfile */,
 			);
 			path = Sub;
+			sourceTree = "<group>";
+		};
+		C0410000000000000000C001 /* Topic */ = {
+			isa = PBXGroup;
+			children = (
+				C0410000000000000000C002 /* Intent */,
+				C0410000000000000000C003 /* Model */,
+				C0410000000000000000C004 /* View */,
+				C0410000000000000000A001 /* CommunityTopicTypes.swift */,
+			);
+			path = Topic;
+			sourceTree = "<group>";
+		};
+		C0410000000000000000C002 /* Intent */ = {
+			isa = PBXGroup;
+			children = (
+				C0410000000000000000A002 /* CommunityTopicIntentProtocol.swift */,
+				C0410000000000000000A003 /* CommunityTopicIntent.swift */,
+			);
+			path = Intent;
+			sourceTree = "<group>";
+		};
+		C0410000000000000000C003 /* Model */ = {
+			isa = PBXGroup;
+			children = (
+				C0410000000000000000A004 /* CommunityTopicModelProtocol.swift */,
+				C0410000000000000000A005 /* CommunityTopicModel.swift */,
+			);
+			path = Model;
+			sourceTree = "<group>";
+		};
+		C0410000000000000000C004 /* View */ = {
+			isa = PBXGroup;
+			children = (
+				C0410000000000000000A006 /* CommunityTopicView.swift */,
+				C0410000000000000000A007 /* CommunityTopicView+Build.swift */,
+			);
+			path = View;
 			sourceTree = "<group>";
 		};
 		BFA187AA2C840AFC004D625D /* Article */ = {
@@ -3679,6 +3743,10 @@
 				C0400000000000000000D003 /* CommunityTopicInsertionTests.swift */,
 				C0400000000000000000D004 /* CommunityTopicPickerTests.swift */,
 				C0400000000000000000D005 /* CommunityTopicSourceScanTests.swift */,
+				C0410000000000000000D001 /* CommunityTopicPostsDecodingTests.swift */,
+				C0410000000000000000D002 /* CommunityTopicPostsContractTests.swift */,
+				C0410000000000000000D003 /* CommunityTopicPostsModelIntentTests.swift */,
+				C0410000000000000000D004 /* CommunityTopicPostsSourceScanTests.swift */,
 				C0220000000000000000C002 /* MessageDecodingTests.swift */,
 				C0220000000000000000C003 /* MessageErrorTests.swift */,
 				C0220000000000000000C004 /* MessageDeepLinkResolverTests.swift */,
@@ -4573,6 +4641,13 @@
 				C0400000000000000000B001 /* CommunityTopic.swift in Sources */,
 				C0400000000000000000B002 /* CommunityComposeTextView.swift in Sources */,
 				C0400000000000000000B003 /* CommunityTopicPickerView.swift in Sources */,
+				C0410000000000000000B001 /* CommunityTopicTypes.swift in Sources */,
+				C0410000000000000000B002 /* CommunityTopicIntentProtocol.swift in Sources */,
+				C0410000000000000000B003 /* CommunityTopicIntent.swift in Sources */,
+				C0410000000000000000B004 /* CommunityTopicModelProtocol.swift in Sources */,
+				C0410000000000000000B005 /* CommunityTopicModel.swift in Sources */,
+				C0410000000000000000B006 /* CommunityTopicView.swift in Sources */,
+				C0410000000000000000B007 /* CommunityTopicView+Build.swift in Sources */,
 				C0320000000000000000B011 /* CommunityComposeView+Build.swift in Sources */,
 				C0260000000000000000B001 /* CommunityPostBean.swift in Sources */,
 				C0260000000000000000B002 /* CommunityFailure.swift in Sources */,
@@ -5150,6 +5225,11 @@
 				C0400000000000000000E004 /* CommunityTopicPickerTests.swift in Sources */,
 				C0400000000000000000E005 /* CommunityTopicSourceScanTests.swift in Sources */,
 				C0400000000000000000E006 /* CommunityTopicFlowIntegrationTests.swift in Sources */,
+				C0410000000000000000E001 /* CommunityTopicPostsDecodingTests.swift in Sources */,
+				C0410000000000000000E002 /* CommunityTopicPostsContractTests.swift in Sources */,
+				C0410000000000000000E003 /* CommunityTopicPostsModelIntentTests.swift in Sources */,
+				C0410000000000000000E004 /* CommunityTopicPostsSourceScanTests.swift in Sources */,
+				C0410000000000000000E005 /* CommunityTopicPostsFlowIntegrationTests.swift in Sources */,
 				C0340000000000000000E001 /* CommunityFollowTestSupport.swift in Sources */,
 				C0340000000000000000E002 /* CommunityFollowDecodingTests.swift in Sources */,
 				C0340000000000000000E003 /* CommunityFollowMapperTests.swift in Sources */,

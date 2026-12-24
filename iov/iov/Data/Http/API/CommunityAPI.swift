@@ -17,6 +17,7 @@ enum CommunityEndpoint: APIEndpoint {
     case followers(userId: String, page: Int, size: Int)
     case following(userId: String, page: Int, size: Int)
     case topics(page: Int, size: Int)
+    case topicPosts(topicId: String, page: Int, size: Int)
     case postDetail(postId: String)
     case commentReplies(rootId: String, page: Int, size: Int)
     case commentCreate(postId: String, content: String, parentId: String?)
@@ -46,6 +47,8 @@ enum CommunityEndpoint: APIEndpoint {
             return CommunityAPI.commBasePath + "/follow"
         case .topics:
             return CommunityAPI.commBasePath + "/topic"
+        case let .topicPosts(topicId, _, _):
+            return CommunityAPI.commBasePath + "/topic/" + APIPath.encodePathSegment(topicId) + "/posts"
         case let .unfollow(targetUserId):
             return CommunityAPI.commBasePath + "/follow?targetUserId=" + APIPath.encodePathSegment(targetUserId)
         case let .followers(userId, _, _):
@@ -91,7 +94,7 @@ enum CommunityEndpoint: APIEndpoint {
 
     var method: APIHTTPMethod {
         switch self {
-        case .profile, .userPosts, .followers, .following, .topics, .postDetail, .commentReplies,
+        case .profile, .userPosts, .followers, .following, .topics, .topicPosts, .postDetail, .commentReplies,
              .groupDetail, .groupPosts, .commentList, .interactionStat:
             return .get
         case .unfollow, .commentDelete, .unlike, .postDelete:
@@ -124,6 +127,7 @@ enum CommunityEndpoint: APIEndpoint {
             return [:]
         case let .userPosts(_, page, size), let .followers(_, page, size), let .following(_, page, size),
              let .topics(page, size),
+             let .topicPosts(_, page, size),
              let .commentReplies(_, page, size), let .groupPosts(_, page, size):
             return ["page": max(page, 0), "size": max(size, 1)]
         case let .follow(targetUserId):
@@ -235,6 +239,15 @@ struct CommunityAPI {
     func commTopics(page: Int, size: Int) async -> Result<TspManager.MetadataEnvelope<CommPageDTO<CommTopicDTO>>, Error> {
         await client.sendWithMetadata(CommunityEndpoint.topics(page: page, size: size),
                                       as: CommPageDTO<CommTopicDTO>.self)
+    }
+
+    /// 话题下帖子列表分页（IOS-APP-DSN-CR-041，`GET /topic/{topicId}/posts`，匿名可读，`page` 从 0 起）
+    ///
+    /// `topicId` 作为路径段严格百分号编码（`/` 不改变路由层级）；
+    /// 响应复用 `CommPageView<CommPostView>` → `CommPageDTO<CommPostDTO>`。
+    func commTopicPosts(topicId: String, page: Int, size: Int) async -> Result<TspManager.MetadataEnvelope<CommPageDTO<CommPostDTO>>, Error> {
+        await client.sendWithMetadata(CommunityEndpoint.topicPosts(topicId: topicId, page: page, size: size),
+                                      as: CommPageDTO<CommPostDTO>.self)
     }
 
     // MARK: - 社区帖子 / 评论 / 社群（IOS-APP-DSN-CR-026 §34.4）

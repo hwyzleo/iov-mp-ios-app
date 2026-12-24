@@ -15,4 +15,6 @@ protocol CommunityPostModelRouterProtocol: MviModelRouterProtocol {
     func routeToEdit(postId: String)
     /// 转发帖子（CR-032）
     func routeToRepost(postId: String)
+    /// 话题帖子列表（CR-041）
+    func routeToCommunityTopic(topicId: String, name: String?)
 }
