@@ -745,6 +745,15 @@
 		C0390000000000000000B002 /* CommunityPostLocationRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0390000000000000000A002 /* CommunityPostLocationRow.swift */; };
 		C0390000000000000000B003 /* CommunityLocationPickerSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0390000000000000000A003 /* CommunityLocationPickerSupport.swift */; };
 		C0390000000000000000B004 /* CommunityLocationPickerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0390000000000000000A004 /* CommunityLocationPickerView.swift */; };
+		C0400000000000000000B001 /* CommunityTopic.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0400000000000000000A001 /* CommunityTopic.swift */; };
+		C0400000000000000000B002 /* CommunityComposeTextView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0400000000000000000A002 /* CommunityComposeTextView.swift */; };
+		C0400000000000000000B003 /* CommunityTopicPickerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0400000000000000000A003 /* CommunityTopicPickerView.swift */; };
+		C0400000000000000000E001 /* CommunityTopicDecodingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0400000000000000000D001 /* CommunityTopicDecodingTests.swift */; };
+		C0400000000000000000E002 /* CommunityTopicContractTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0400000000000000000D002 /* CommunityTopicContractTests.swift */; };
+		C0400000000000000000E003 /* CommunityTopicInsertionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0400000000000000000D003 /* CommunityTopicInsertionTests.swift */; };
+		C0400000000000000000E004 /* CommunityTopicPickerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0400000000000000000D004 /* CommunityTopicPickerTests.swift */; };
+		C0400000000000000000E005 /* CommunityTopicSourceScanTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0400000000000000000D005 /* CommunityTopicSourceScanTests.swift */; };
+		C0400000000000000000E006 /* CommunityTopicFlowIntegrationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0400000000000000000D006 /* CommunityTopicFlowIntegrationTests.swift */; };
 		C0390000000000000000E001 /* CommunityPostLocationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0390000000000000000D001 /* CommunityPostLocationTests.swift */; };
 		C0390000000000000000E002 /* CommunityPostLocationContractTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0390000000000000000D002 /* CommunityPostLocationContractTests.swift */; };
 		C0390000000000000000E003 /* CommunityPostLocationComposeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0390000000000000000D003 /* CommunityPostLocationComposeTests.swift */; };
@@ -1516,6 +1525,15 @@
 		C0390000000000000000D003 /* CommunityPostLocationComposeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CommunityPostLocationComposeTests.swift"; sourceTree = "<group>"; };
 		C0390000000000000000D004 /* CommunityLocationPickerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CommunityLocationPickerTests.swift"; sourceTree = "<group>"; };
 		C0390000000000000000D005 /* CommunityPostLocationFlowIntegrationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CommunityPostLocationFlowIntegrationTests.swift"; sourceTree = "<group>"; };
+		C0400000000000000000A001 /* CommunityTopic.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CommunityTopic.swift"; sourceTree = "<group>"; };
+		C0400000000000000000A002 /* CommunityComposeTextView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CommunityComposeTextView.swift"; sourceTree = "<group>"; };
+		C0400000000000000000A003 /* CommunityTopicPickerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CommunityTopicPickerView.swift"; sourceTree = "<group>"; };
+		C0400000000000000000D001 /* CommunityTopicDecodingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CommunityTopicDecodingTests.swift"; sourceTree = "<group>"; };
+		C0400000000000000000D002 /* CommunityTopicContractTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CommunityTopicContractTests.swift"; sourceTree = "<group>"; };
+		C0400000000000000000D003 /* CommunityTopicInsertionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CommunityTopicInsertionTests.swift"; sourceTree = "<group>"; };
+		C0400000000000000000D004 /* CommunityTopicPickerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CommunityTopicPickerTests.swift"; sourceTree = "<group>"; };
+		C0400000000000000000D005 /* CommunityTopicSourceScanTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CommunityTopicSourceScanTests.swift"; sourceTree = "<group>"; };
+		C0400000000000000000D006 /* CommunityTopicFlowIntegrationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CommunityTopicFlowIntegrationTests.swift"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -1615,6 +1633,7 @@
 				C0330000000000000000D006 /* MyPostsFlowIntegrationTests.swift */,
 				C0340000000000000000D008 /* CommunityFollowFlowIntegrationTests.swift */,
 				C0390000000000000000D005 /* CommunityPostLocationFlowIntegrationTests.swift */,
+				C0400000000000000000D006 /* CommunityTopicFlowIntegrationTests.swift */,
 				7C39ADB94F361EE7ABBFB537 /* MallFlowIntegrationTests.swift */,
 				D7C0FE8412C60DC77609FDDE /* LoginSessionIntegrationTests.swift */,
 				DC4A13E5A9ED81B55A07DF61 /* LoginFlowIntegrationTests.swift */,
@@ -3655,6 +3674,11 @@
 				C0390000000000000000D002 /* CommunityPostLocationContractTests.swift */,
 				C0390000000000000000D003 /* CommunityPostLocationComposeTests.swift */,
 				C0390000000000000000D004 /* CommunityLocationPickerTests.swift */,
+				C0400000000000000000D001 /* CommunityTopicDecodingTests.swift */,
+				C0400000000000000000D002 /* CommunityTopicContractTests.swift */,
+				C0400000000000000000D003 /* CommunityTopicInsertionTests.swift */,
+				C0400000000000000000D004 /* CommunityTopicPickerTests.swift */,
+				C0400000000000000000D005 /* CommunityTopicSourceScanTests.swift */,
 				C0220000000000000000C002 /* MessageDecodingTests.swift */,
 				C0220000000000000000C003 /* MessageErrorTests.swift */,
 				C0220000000000000000C004 /* MessageDeepLinkResolverTests.swift */,
@@ -3837,6 +3861,7 @@
 				C0230000000000000000A004 /* CommunityProfileOverlay.swift */,
 				C0320000000000000000A001 /* CommunityComposeViewState.swift */,
 				C0390000000000000000A001 /* CommunityPostLocation.swift */,
+				C0400000000000000000A001 /* CommunityTopic.swift */,
 			);
 			path = Community;
 			sourceTree = "<group>";
@@ -4325,6 +4350,8 @@
 				C0320000000000000000A011 /* CommunityComposeView+Build.swift */,
 				C0390000000000000000A003 /* CommunityLocationPickerSupport.swift */,
 				C0390000000000000000A004 /* CommunityLocationPickerView.swift */,
+				C0400000000000000000A002 /* CommunityComposeTextView.swift */,
+				C0400000000000000000A003 /* CommunityTopicPickerView.swift */,
 			);
 			path = View;
 			sourceTree = "<group>";
@@ -4543,6 +4570,9 @@
 				C0390000000000000000B002 /* CommunityPostLocationRow.swift in Sources */,
 				C0390000000000000000B003 /* CommunityLocationPickerSupport.swift in Sources */,
 				C0390000000000000000B004 /* CommunityLocationPickerView.swift in Sources */,
+				C0400000000000000000B001 /* CommunityTopic.swift in Sources */,
+				C0400000000000000000B002 /* CommunityComposeTextView.swift in Sources */,
+				C0400000000000000000B003 /* CommunityTopicPickerView.swift in Sources */,
 				C0320000000000000000B011 /* CommunityComposeView+Build.swift in Sources */,
 				C0260000000000000000B001 /* CommunityPostBean.swift in Sources */,
 				C0260000000000000000B002 /* CommunityFailure.swift in Sources */,
@@ -5114,6 +5144,12 @@
 				C0390000000000000000E003 /* CommunityPostLocationComposeTests.swift in Sources */,
 				C0390000000000000000E004 /* CommunityLocationPickerTests.swift in Sources */,
 				C0390000000000000000E005 /* CommunityPostLocationFlowIntegrationTests.swift in Sources */,
+				C0400000000000000000E001 /* CommunityTopicDecodingTests.swift in Sources */,
+				C0400000000000000000E002 /* CommunityTopicContractTests.swift in Sources */,
+				C0400000000000000000E003 /* CommunityTopicInsertionTests.swift in Sources */,
+				C0400000000000000000E004 /* CommunityTopicPickerTests.swift in Sources */,
+				C0400000000000000000E005 /* CommunityTopicSourceScanTests.swift in Sources */,
+				C0400000000000000000E006 /* CommunityTopicFlowIntegrationTests.swift in Sources */,
 				C0340000000000000000E001 /* CommunityFollowTestSupport.swift in Sources */,
 				C0340000000000000000E002 /* CommunityFollowDecodingTests.swift in Sources */,
 				C0340000000000000000E003 /* CommunityFollowMapperTests.swift in Sources */,

@@ -686,6 +686,43 @@ final class FakeCommunityService: CommunityServiceProtocol {
         let pending = pendingProfiles.remove(at: index)
         pending.completion(pending.result)
     }
+
+    // MARK: - 话题列表（CR-040）
+
+    struct TopicsCall: Equatable {
+        let page: Int
+        let size: Int
+    }
+
+    var topicsResults: [Result<CommunityTopicPageViewState, CommunityFailure>] = []
+    private(set) var topicsCalls: [TopicsCall] = []
+    /// 延迟完成模式：为 true 时把话题分页结果挂起，由用例调 `flushTopics(at:)` 触发
+    var defersTopicsCompletion = false
+    private(set) var pendingTopics: [(result: Result<CommunityTopicPageViewState, CommunityFailure>,
+                                      completion: (Result<CommunityTopicPageViewState, CommunityFailure>) -> Void)] = []
+
+    func loadTopics(page: Int,
+                    size: Int,
+                    completion: @escaping (Result<CommunityTopicPageViewState, CommunityFailure>) -> Void) {
+        topicsCalls.append(TopicsCall(page: page, size: size))
+        guard !topicsResults.isEmpty else {
+            completion(.failure(.invalidResponse))
+            return
+        }
+        let result = topicsResults.removeFirst()
+        if defersTopicsCompletion {
+            pendingTopics.append((result, completion))
+            return
+        }
+        completion(result)
+    }
+
+    /// 手动触发挂起的话题分页响应
+    func flushTopics(at index: Int = 0) {
+        guard pendingTopics.indices.contains(index) else { return }
+        let pending = pendingTopics.remove(at: index)
+        pending.completion(pending.result)
+    }
 }
 
 final class CommunityFakeLoginGate: LoginGateProviding {
@@ -868,4 +905,62 @@ func communityImageData(size: Int = 8) -> Data {
         context.fill(CGRect(x: 0, y: 0, width: size, height: size))
     }
     return image.pngData() ?? Data([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A])
+}
+
+
+// MARK: - 话题夹具（CR-040）
+
+func communityTopicViewState(_ topicId: String,
+                             name: String,
+                             postCount: Int? = 3,
+                             top: Bool = false,
+                             description: String? = nil) -> CommunityTopicViewState {
+    return CommunityTopicViewState(id: topicId,
+                                   topicId: topicId,
+                                   name: name,
+                                   description: description,
+                                   iconURL: nil,
+                                   postCount: postCount,
+                                   top: top,
+                                   status: "NORMAL",
+                                   createdAt: Date(timeIntervalSince1970: 1_766_000_000))
+}
+
+func communityTopicPage(_ items: [CommunityTopicViewState],
+                        total: Int? = nil,
+                        page: Int = 0,
+                        size: Int = 20,
+                        hasMore: Bool? = nil) -> CommunityTopicPageViewState {
+    let resolvedTotal = total ?? items.count
+    let resolvedHasMore = hasMore ?? ((page + 1) * size < resolvedTotal)
+    return CommunityTopicPageViewState(items: items,
+                                       total: resolvedTotal,
+                                       page: page,
+                                       size: size,
+                                       hasMore: resolvedHasMore)
+}
+
+func communityTopicJSON(_ topicId: String,
+                        name: String,
+                        postCount: Any? = 3,
+                        top: Any? = false,
+                        description: String? = nil,
+                        icon: String? = nil,
+                        status: String? = "NORMAL",
+                        createdAt: Any? = "2026-12-23T06:25:40.506Z") -> [String: Any] {
+    var payload: [String: Any] = ["topicId": topicId, "name": name]
+    if let postCount = postCount { payload["postCount"] = postCount }
+    if let top = top { payload["top"] = top }
+    if let description = description { payload["description"] = description }
+    if let icon = icon { payload["icon"] = icon }
+    if let status = status { payload["status"] = status }
+    if let createdAt = createdAt { payload["createdAt"] = createdAt }
+    return payload
+}
+
+func communityTopicPageJSON(_ items: [Any],
+                            total: Int,
+                            page: Int,
+                            size: Int) -> [String: Any] {
+    return ["items": items, "total": total, "page": page, "size": size]
 }

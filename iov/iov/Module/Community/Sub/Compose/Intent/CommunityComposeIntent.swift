@@ -20,6 +20,12 @@ final class CommunityComposeIntent: MviIntentProtocol {
     private var generation = 0
     private var isOriginalPostLoading = false
 
+    /// 话题选择器代次：关闭 / 重开 / 重试递增，丢弃迟到响应
+    private var topicsGeneration = 0
+    /// 话题分页游标（当前已应用页码，0 基）
+    private var topicsPage = 0
+    private var topicsSize = CommunityTopicPicker.pageSize
+
     init(model: CommunityComposeModelActionProtocol & CommunityComposeModelRouterProtocol & CommunityComposeModelStateProtocol,
          mode: CommunityComposeMode,
          service: CommunityServiceProtocol = RealCommunityService()) {
@@ -111,6 +117,74 @@ extension CommunityComposeIntent: CommunityComposeIntentProtocol {
         modelAction?.clearLocation()
     }
 
+    // MARK: - 话题选择（CR-040）
+
+    func onUpdateCursorOffset(_ offset: Int) {
+        modelAction?.updateCursorOffset(offset)
+    }
+
+    func onOpenTopicPicker() {
+        guard mode.allowsTopics else { return }
+        modelAction?.openTopicPicker()
+        loadTopicsFirstPage()
+    }
+
+    func onDismissTopicPicker() {
+        guard mode.allowsTopics else { return }
+        topicsGeneration += 1
+        modelAction?.closeTopicPicker()
+    }
+
+    func onRetryTopics() {
+        guard mode.allowsTopics else { return }
+        modelAction?.openTopicPicker()
+        loadTopicsFirstPage()
+    }
+
+    func onLoadMoreTopics() {
+        guard mode.allowsTopics, let state = modelState else { return }
+        guard state.showsTopicPicker,
+              state.topicsState == .content,
+              state.topicsHasMore,
+              !state.isLoadingMoreTopics else { return }
+        let generation = topicsGeneration
+        let nextPage = topicsPage + 1
+        let size = topicsSize > 0 ? topicsSize : CommunityTopicPicker.pageSize
+        modelAction?.beginLoadMoreTopics()
+        service.loadTopics(page: nextPage, size: size) { [weak self] result in
+            guard let self = self else { return }
+            self.onMain {
+                guard generation == self.topicsGeneration, self.modelState?.showsTopicPicker == true else { return }
+                switch result {
+                case let .success(page):
+                    self.topicsPage = max(nextPage, page.page)
+                    self.topicsSize = page.size > 0 ? page.size : size
+                    self.modelAction?.applyTopicPage(page, append: true)
+                case let .failure(failure):
+                    self.modelAction?.displayTopicsLoadMoreError(failure)
+                    self.handleAuthFailure(failure)
+                }
+            }
+        }
+    }
+
+    func onSelectTopic(_ topic: CommunityTopicViewState) {
+        guard mode.allowsTopics, let state = modelState else { return }
+        let selection = NSRange(location: max(state.cursorOffset, 0), length: 0)
+        switch CommunityTopicInsertion.insert(topicName: topic.name,
+                                              into: state.text,
+                                              selection: selection) {
+        case let .success(result):
+            modelAction?.applyTopicInsertion(result)
+        case let .failure(failure):
+            modelAction?.displayTopicInsertionFailure(failure)
+        }
+    }
+
+    func onDismissTopicInsertionFailure() {
+        modelAction?.clearTopicInsertionFailure()
+    }
+
     func submit() {
         guard let state = modelState else { return }
         guard CommunityComposeRules.canSubmit(mode: state.mode,
@@ -189,6 +263,30 @@ private extension CommunityComposeIntent {
                     self.modelAction?.applyOriginalPost(detail.post)
                 case let .failure(failure):
                     self.modelAction?.displayLoadError(failure)
+                    self.handleAuthFailure(failure)
+                }
+            }
+        }
+    }
+
+    // MARK: 话题列表（CR-040）
+
+    func loadTopicsFirstPage() {
+        topicsGeneration += 1
+        let generation = topicsGeneration
+        topicsPage = 0
+        topicsSize = CommunityTopicPicker.pageSize
+        service.loadTopics(page: 0, size: topicsSize) { [weak self] result in
+            guard let self = self else { return }
+            self.onMain {
+                guard generation == self.topicsGeneration, self.modelState?.showsTopicPicker == true else { return }
+                switch result {
+                case let .success(page):
+                    self.topicsPage = max(page.page, 0)
+                    self.topicsSize = page.size > 0 ? page.size : CommunityTopicPicker.pageSize
+                    self.modelAction?.applyTopicPage(page, append: false)
+                case let .failure(failure):
+                    self.modelAction?.displayTopicsError(failure)
                     self.handleAuthFailure(failure)
                 }
             }

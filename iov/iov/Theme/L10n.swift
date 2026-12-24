@@ -287,6 +287,20 @@ struct L10n {
     static let community_location_unavailable = LocalizedStringKey("community_location_unavailable")
     static let community_location_geocode_failed = LocalizedStringKey("community_location_geocode_failed")
     static let community_location_open_map = LocalizedStringKey("community_location_open_map")
+
+    // MARK: - 发帖话题选择（IOS-APP-DSN-CR-040）
+    static let community_topic_section_title = LocalizedStringKey("community_topic_section_title")
+    static let community_topic_add = LocalizedStringKey("community_topic_add")
+    static let community_topic_title = LocalizedStringKey("community_topic_title")
+    static let community_topic_close = LocalizedStringKey("community_topic_close")
+    static let community_topic_empty = LocalizedStringKey("community_topic_empty")
+    static let community_topic_load_more = LocalizedStringKey("community_topic_load_more")
+    static let community_topic_added = LocalizedStringKey("community_topic_added")
+    static let community_topic_pinned = LocalizedStringKey("community_topic_pinned")
+    static let community_topic_post_count = LocalizedStringKey("community_topic_post_count")
+    static let community_topic_insert_too_long = LocalizedStringKey("community_topic_insert_too_long")
+    static let community_topic_insert_invalid_name = LocalizedStringKey("community_topic_insert_invalid_name")
+    static let community_topic_insert_already_added = LocalizedStringKey("community_topic_insert_already_added")
 }
 
 

@@ -756,3 +756,16 @@
 "community_location_unavailable" = "Unable to get location right now. Please try again.";
 "community_location_geocode_failed" = "Unable to resolve this location. Drag the map and try again.";
 "community_location_open_map" = "View on map";
+
+"community_topic_section_title" = "Topics";
+"community_topic_add" = "Add topic";
+"community_topic_title" = "Select topic";
+"community_topic_close" = "Close";
+"community_topic_empty" = "No topics yet";
+"community_topic_load_more" = "Load more";
+"community_topic_added" = "Added";
+"community_topic_pinned" = "Pinned";
+"community_topic_post_count" = "%ld posts";
+"community_topic_insert_too_long" = "Adding this topic exceeds the 500-character limit.";
+"community_topic_insert_invalid_name" = "Invalid topic name.";
+"community_topic_insert_already_added" = "This topic is already added.";

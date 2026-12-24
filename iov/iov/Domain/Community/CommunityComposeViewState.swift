@@ -53,8 +53,27 @@ enum CommunityComposeMode: Equatable {
     /// 是否允许选择位置（IOS-APP-DSN-CR-039：发帖 / 编辑可带定位，转发不带）
     var allowsLocation: Bool { !isRepost }
 
+    /// 是否允许从已有话题选择添加至正文（IOS-APP-DSN-CR-040：发帖 / 编辑可带，转发不带，对齐位置）
+    var allowsTopics: Bool { !isRepost }
+
     /// 正文是否可空（仅转发允许纯转发）
     var allowsEmptyContent: Bool { isRepost }
+}
+
+// MARK: - 话题选择器状态（IOS-APP-DSN-CR-040 §48.4 / §48.6）
+
+/// 话题选择器页大小（`page` 从 0 起，物理分页）
+enum CommunityTopicPicker {
+    static let pageSize = 20
+}
+
+/// 话题选择器加载状态
+enum CommunityTopicPickerState: Equatable {
+    case idle
+    case loading
+    case content
+    case empty
+    case error(CommunityFailure)
 }
 
 // MARK: - 图片状态

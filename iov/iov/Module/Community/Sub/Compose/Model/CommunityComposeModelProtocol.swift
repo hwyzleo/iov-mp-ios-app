@@ -21,6 +21,22 @@ protocol CommunityComposeModelStateProtocol: AnyObject {
     var originalPost: ExplorePostItemViewState? { get }
     /// 已选地点（发帖 / 编辑可带；nil = 未定位；IOS-APP-DSN-CR-039）
     var location: CommunityPostLocation? { get }
+    /// 正文光标位置（UTF-16 偏移，对应 `UITextView.selectedRange.location`；话题插入位置）
+    var cursorOffset: Int { get }
+    /// 话题选择器是否展示（sheet）
+    var showsTopicPicker: Bool { get }
+    /// 话题选择器条目（置顶优先，保持服务端顺序）
+    var topics: [CommunityTopicViewState] { get }
+    /// 话题选择器加载状态（idle / loading / content / empty / error）
+    var topicsState: CommunityTopicPickerState { get }
+    /// 是否正在加载更多话题
+    var isLoadingMoreTopics: Bool { get }
+    /// 话题是否还有下一页
+    var topicsHasMore: Bool { get }
+    /// 加载更多话题失败（非阻塞、可重试）
+    var topicsLoadMoreError: CommunityFailure? { get }
+    /// 话题插入失败（名称非法 / 已添加 / 超过 500 字，本地拦截）
+    var topicInsertionFailure: CommunityTopicInsertionFailure? { get }
     var isSubmitting: Bool { get }
     /// 图片被本地校验拒绝的原因（提示后自动清除）
     var imageRejection: CommunityComposeImageRejection? { get }
@@ -34,6 +50,8 @@ protocol CommunityComposeModelStateProtocol: AnyObject {
     var isLoadingOriginalPost: Bool { get }
     /// 剩余可选图片张数
     var remainingImageSlots: Int { get }
+    /// 正文是否已含同名 `#name#`（选择器「已添加」置灰判定）
+    func isTopicAdded(_ name: String) -> Bool
 }
 
 // MARK: - Intent Action
@@ -50,6 +68,27 @@ protocol CommunityComposeModelActionProtocol: MviModelActionProtocol {
     func applyLocation(_ location: CommunityPostLocation?)
     /// 清除地点（编辑模式清除后提交不带 location）
     func clearLocation()
+
+    /// 更新正文光标位置（来自 `UITextView.selectedRange`）
+    func updateCursorOffset(_ offset: Int)
+    /// 打开话题选择器（重置列表与加载态）
+    func openTopicPicker()
+    /// 关闭话题选择器
+    func closeTopicPicker()
+    /// 加载更多话题开始（清除非阻塞错误）
+    func beginLoadMoreTopics()
+    /// 应用话题分页结果（`append` true 表示分页追加，按 topicId 去重）
+    func applyTopicPage(_ page: CommunityTopicPageViewState, append: Bool)
+    /// 首屏话题加载失败（可重试错误态；已有内容时降级为非阻塞错误）
+    func displayTopicsError(_ failure: CommunityFailure)
+    /// 加载更多话题失败（非阻塞、保留已加载条目）
+    func displayTopicsLoadMoreError(_ failure: CommunityFailure)
+    /// 应用话题插入结果：回写正文与光标、关闭选择器
+    func applyTopicInsertion(_ result: CommunityTopicInsertionResult)
+    /// 话题插入失败（本地拦截，正文不变）
+    func displayTopicInsertionFailure(_ failure: CommunityTopicInsertionFailure)
+    /// 清除话题插入失败提示
+    func clearTopicInsertionFailure()
 
     func appendImages(_ images: [CommunityComposeImageViewState])
     func removeImage(id: String)

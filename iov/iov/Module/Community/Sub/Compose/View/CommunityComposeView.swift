@@ -31,7 +31,7 @@ struct CommunityComposeView: View {
     @State private var pickerItems: [PhotosPickerItem] = []
     @State private var isLoadingPickedImages = false
     @State private var showsLocationPicker = false
-    @FocusState private var editorFocused: Bool
+    @State private var editorFocused = false
 
     var body: some View {
         ZStack(alignment: .top) {
@@ -84,6 +84,22 @@ struct CommunityComposeView: View {
                 intent.onSelectLocation(location)
             }
         }
+        .sheet(isPresented: topicPickerBinding) {
+            CommunityTopicPickerView(topics: state.topics,
+                                    state: state.topicsState,
+                                    hasMore: state.topicsHasMore,
+                                    isLoadingMore: state.isLoadingMoreTopics,
+                                    loadMoreError: state.topicsLoadMoreError,
+                                    insertionFailure: state.topicInsertionFailure,
+                                    isAdded: { state.isTopicAdded($0) },
+                                    onSelect: { intent.onSelectTopic($0) },
+                                    onLoadMore: { intent.onLoadMoreTopics() },
+                                    onRetry: { intent.onRetryTopics() },
+                                    onDismissInsertionError: { intent.onDismissTopicInsertionFailure() },
+                                    onClose: { intent.onDismissTopicPicker() })
+                .presentationDetents([.medium, .large])
+                .presentationDragIndicator(.visible)
+        }
     }
 
     // MARK: - 内容
@@ -117,6 +133,10 @@ struct CommunityComposeView: View {
 
                         if state.mode.allowsLocation {
                             locationSection
+                        }
+
+                        if state.mode.allowsTopics {
+                            topicSection
                         }
                     }
                     .padding(.horizontal, AppTheme.layout.margin)
@@ -153,15 +173,12 @@ struct CommunityComposeView: View {
     private var editor: some View {
         VStack(alignment: .leading, spacing: 8) {
             ZStack(alignment: .topLeading) {
-                TextEditor(text: textBinding)
-                    .font(AppTheme.fonts.body)
-                    .foregroundColor(AppTheme.colors.textPrimary)
-                    .tint(AppTheme.colors.brand)
-                    .scrollContentBackground(.hidden)
+                CommunityComposeTextView(text: textBinding,
+                                         cursorOffset: cursorBinding,
+                                         isFocused: $editorFocused,
+                                         textColor: UIColor(AppTheme.colors.textPrimary),
+                                         tintColor: UIColor(AppTheme.colors.brand))
                     .frame(minHeight: 160)
-                    .focused($editorFocused)
-                    .padding(.horizontal, 8)
-                    .padding(.vertical, 6)
 
                 if state.text.isEmpty {
                     Text(state.mode.isRepost
@@ -293,6 +310,55 @@ struct CommunityComposeView: View {
 
     private var textBinding: Binding<String> {
         Binding(get: { state.text }, set: { intent.updateText($0) })
+    }
+
+    private var cursorBinding: Binding<Int> {
+        Binding(get: { state.cursorOffset }, set: { intent.onUpdateCursorOffset($0) })
+    }
+
+    private var topicPickerBinding: Binding<Bool> {
+        Binding(get: { state.showsTopicPicker }, set: { newValue in
+            if !newValue { intent.onDismissTopicPicker() }
+        })
+    }
+
+    // MARK: - 话题（IOS-APP-DSN-CR-040 §48.4 / §48.6）
+
+    /// 话题入口：位于地点下方，`#` 图标 +「添加话题」，点击弹出话题选择器
+    private var topicSection: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(L10n.community_topic_section_title)
+                .font(AppTheme.fonts.title1)
+                .foregroundColor(AppTheme.colors.textPrimary)
+
+            Button(action: {
+                editorFocused = false
+                intent.onOpenTopicPicker()
+            }) {
+                HStack(spacing: 8) {
+                    Text("#")
+                        .font(.system(size: 17, weight: .bold))
+                        .foregroundColor(AppTheme.colors.brand)
+                        .frame(width: 22, alignment: .center)
+                    Text(L10n.community_topic_add)
+                        .font(AppTheme.fonts.body)
+                        .foregroundColor(AppTheme.colors.textSecondary)
+                    Spacer(minLength: 0)
+                    AppIcon(systemName: "chevron.right", size: 12, tint: AppTheme.colors.textTertiary)
+                }
+                .padding(12)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(Rectangle())
+                .background(AppTheme.colors.surface2)
+                .clipShape(RoundedRectangle(cornerRadius: AppTheme.layout.radiusCard, style: .continuous))
+                .overlay(
+                    RoundedRectangle(cornerRadius: AppTheme.layout.radiusCard, style: .continuous)
+                        .strokeBorder(AppTheme.colors.border, lineWidth: AppTheme.layout.borderWidth)
+                )
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(Text(L10n.community_topic_add))
+        }
     }
 
     // MARK: - 图片

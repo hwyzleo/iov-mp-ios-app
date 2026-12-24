@@ -644,3 +644,61 @@ struct CommImageUploadedImageDTO: Codable, Equatable {
     /// 可用结果：缺 accessUrl 视为确认失败（不得把空地址当图片提交）
     var isValid: Bool { !objectId.isEmpty && accessUrl != nil }
 }
+
+// MARK: - 话题（IOS-APP-DSN-CR-040 §48.2）
+
+/// 话题列表条目（`GET /api/mobile/comm/v1/topic` 的 `data.items[]`）
+///
+/// 契约：`topicId/name/description/icon/postCount/top/status/createdAt`；
+/// 数值 / 布尔走 `TolerantNumber` 容错，时间原样保留后由映射层 `TspManager.parseTimestamp` 解析；
+/// `icon` 非法 URL 由映射层丢弃（不在 DTO 过滤、不伪造）。
+struct CommTopicDTO: Codable, Equatable {
+    var topicId: String?
+    var name: String?
+    var description: String?
+    var icon: String?
+    var postCount: Int64?
+    var top: Bool
+    var status: String?
+    /// 原始时间文本（ISO-8601 或 epoch 数字串），解析交给映射层
+    var createdAt: String?
+
+    enum CodingKeys: String, CodingKey {
+        case topicId, name, description, icon, postCount, top, status, createdAt
+    }
+
+    init(topicId: String? = nil,
+         name: String? = nil,
+         description: String? = nil,
+         icon: String? = nil,
+         postCount: Int64? = nil,
+         top: Bool = false,
+         status: String? = nil,
+         createdAt: String? = nil) {
+        self.topicId = topicId
+        self.name = name
+        self.description = description
+        self.icon = icon
+        self.postCount = postCount
+        self.top = top
+        self.status = status
+        self.createdAt = createdAt
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        topicId = TolerantNumber.nonEmptyString(container, forKey: .topicId)
+        name = TolerantNumber.nonEmptyString(container, forKey: .name)
+        description = TolerantNumber.nonEmptyString(container, forKey: .description)
+        icon = TolerantNumber.nonEmptyString(container, forKey: .icon)
+        postCount = TolerantNumber.int64(container, forKey: .postCount)
+        top = TolerantNumber.bool(container, forKey: .top) ?? false
+        status = TolerantNumber.nonEmptyString(container, forKey: .status)
+        createdAt = TolerantNumber.timestampText(container, forKey: .createdAt)
+    }
+
+    /// 可用话题：缺 `topicId` 或 `name` 的行无法展示 / 插入，映射层直接丢弃
+    var isValid: Bool {
+        return !(topicId ?? "").isEmpty && !(name ?? "").isEmpty
+    }
+}

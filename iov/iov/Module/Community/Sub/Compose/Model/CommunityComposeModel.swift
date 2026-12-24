@@ -17,6 +17,18 @@ final class CommunityComposeModel: ObservableObject, CommunityComposeModelStateP
     @Published private(set) var originalPost: ExplorePostItemViewState?
     /// 已选地点（发帖 / 编辑可带；CR-039）
     @Published private(set) var location: CommunityPostLocation?
+    /// 正文光标位置（UTF-16 偏移；CR-040 话题插入位置）
+    @Published private(set) var cursorOffset: Int = 0
+    /// 话题选择器是否展示（sheet）
+    @Published private(set) var showsTopicPicker = false
+    /// 话题选择器条目（置顶优先，保持服务端顺序）
+    @Published private(set) var topics: [CommunityTopicViewState] = []
+    /// 话题选择器加载状态
+    @Published private(set) var topicsState: CommunityTopicPickerState = .idle
+    @Published private(set) var isLoadingMoreTopics = false
+    @Published private(set) var topicsHasMore = false
+    @Published private(set) var topicsLoadMoreError: CommunityFailure?
+    @Published private(set) var topicInsertionFailure: CommunityTopicInsertionFailure?
     @Published private(set) var isSubmitting = false
     @Published private(set) var imageRejection: CommunityComposeImageRejection?
     @Published private(set) var presentationError: CommunityFailure?
@@ -44,6 +56,10 @@ final class CommunityComposeModel: ObservableObject, CommunityComposeModelStateP
     var remainingImageSlots: Int {
         return CommunityComposeRules.remainingImageSlots(currentImageCount: images.count)
     }
+
+    func isTopicAdded(_ name: String) -> Bool {
+        return CommunityTopicInsertion.containsTopic(name, in: text)
+    }
 }
 
 // MARK: - Action Protocol
@@ -63,6 +79,8 @@ extension CommunityComposeModel: CommunityComposeModelActionProtocol {
 
     func updateText(_ text: String) {
         self.text = text
+        // 正文变短时光标不得悬空（钳到文本末尾）
+        cursorOffset = min(max(cursorOffset, 0), text.utf16.count)
     }
 
     func applyOriginalPost(_ post: ExplorePostItemViewState) {
@@ -82,6 +100,83 @@ extension CommunityComposeModel: CommunityComposeModelActionProtocol {
     func clearLocation() {
         location = nil
         presentationError = nil
+    }
+
+    // MARK: 话题选择器（CR-040）
+
+    func updateCursorOffset(_ offset: Int) {
+        cursorOffset = min(max(offset, 0), text.utf16.count)
+    }
+
+    func openTopicPicker() {
+        showsTopicPicker = true
+        topics = []
+        topicsState = .loading
+        isLoadingMoreTopics = false
+        topicsHasMore = false
+        topicsLoadMoreError = nil
+        topicInsertionFailure = nil
+    }
+
+    func closeTopicPicker() {
+        showsTopicPicker = false
+        isLoadingMoreTopics = false
+    }
+
+    func beginLoadMoreTopics() {
+        isLoadingMoreTopics = true
+        topicsLoadMoreError = nil
+    }
+
+    func applyTopicPage(_ page: CommunityTopicPageViewState, append: Bool) {
+        isLoadingMoreTopics = false
+        topicsLoadMoreError = nil
+        topicsHasMore = page.hasMore
+        if append {
+            var seen = Set(topics.map { $0.topicId })
+            for topic in page.items where !seen.contains(topic.topicId) {
+                seen.insert(topic.topicId)
+                topics.append(topic)
+            }
+            if topics.isEmpty {
+                topicsState = .empty
+            } else if topicsState != .content {
+                topicsState = .content
+            }
+        } else {
+            topics = page.items
+            topicsState = page.items.isEmpty ? .empty : .content
+        }
+    }
+
+    func displayTopicsError(_ failure: CommunityFailure) {
+        isLoadingMoreTopics = false
+        if topics.isEmpty {
+            topicsState = .error(failure)
+        } else {
+            topicsLoadMoreError = failure
+        }
+    }
+
+    func displayTopicsLoadMoreError(_ failure: CommunityFailure) {
+        isLoadingMoreTopics = false
+        topicsLoadMoreError = failure
+    }
+
+    func applyTopicInsertion(_ result: CommunityTopicInsertionResult) {
+        text = result.text
+        cursorOffset = min(max(result.cursor, 0), result.text.utf16.count)
+        topicInsertionFailure = nil
+        showsTopicPicker = false
+        isLoadingMoreTopics = false
+    }
+
+    func displayTopicInsertionFailure(_ failure: CommunityTopicInsertionFailure) {
+        topicInsertionFailure = failure
+    }
+
+    func clearTopicInsertionFailure() {
+        topicInsertionFailure = nil
     }
 
     func displayLoadError(_ failure: CommunityFailure) {

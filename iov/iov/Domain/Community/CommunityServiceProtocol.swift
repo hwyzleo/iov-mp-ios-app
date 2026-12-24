@@ -54,6 +54,16 @@ protocol CommunityServiceProtocol {
                        size: Int,
                        completion: @escaping (Result<CommunityUserPostsViewState, CommunityFailure>) -> Void)
 
+    // MARK: - 话题列表（IOS-APP-DSN-CR-040 §48.3）
+    //
+    // 只消费 mkt-comm 已实现契约 `GET /api/mobile/comm/v1/topic`（仅 NORMAL、置顶优先、物理分页）；
+    // 选择器内失败非阻塞可重试；无 mock 成功实现（沿用既有纪律，源码扫描守护）。
+
+    /// 话题列表分页（`page` 从 0 起）
+    func loadTopics(page: Int,
+                    size: Int,
+                    completion: @escaping (Result<CommunityTopicPageViewState, CommunityFailure>) -> Void)
+
     // MARK: - 关注 / 粉丝 / 他人主页（IOS-APP-DSN-CR-034 §42.3）
     //
     // 只消费 mkt-comm 已实现契约：`POST|DELETE /follow`、`GET /user/{userId}/followers|following`、

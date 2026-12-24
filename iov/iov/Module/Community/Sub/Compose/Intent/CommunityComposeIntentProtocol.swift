@@ -22,6 +22,20 @@ protocol CommunityComposeIntentProtocol: MviIntentProtocol {
     func onSelectLocation(_ location: CommunityPostLocation)
     /// 清除已选地点（发帖 / 编辑）
     func onClearLocation()
+    /// 正文光标变化（来自 `UITextView.selectedRange`，UTF-16 偏移）
+    func onUpdateCursorOffset(_ offset: Int)
+    /// 打开话题选择器（仅发帖 / 编辑；加载第 0 页）
+    func onOpenTopicPicker()
+    /// 关闭话题选择器
+    func onDismissTopicPicker()
+    /// 话题首屏加载失败后重试
+    func onRetryTopics()
+    /// 加载更多话题（有下一页且未在加载时）
+    func onLoadMoreTopics()
+    /// 选中话题：把 `#话题名#` 插入正文当前光标处（超限 / 已添加本地拦截）
+    func onSelectTopic(_ topic: CommunityTopicViewState)
+    /// 关闭话题插入失败提示
+    func onDismissTopicInsertionFailure()
     /// 提交（发帖 / 编辑 / 转发，按模式分派）
     func submit()
     /// 关闭图片被拒的提示

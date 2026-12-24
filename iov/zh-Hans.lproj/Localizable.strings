@@ -756,3 +756,16 @@
 "community_location_unavailable" = "暂时无法获取位置，请稍后重试";
 "community_location_geocode_failed" = "无法解析该位置，请拖动地图重试";
 "community_location_open_map" = "在地图中查看";
+
+"community_topic_section_title" = "话题";
+"community_topic_add" = "添加话题";
+"community_topic_title" = "选择话题";
+"community_topic_close" = "关闭";
+"community_topic_empty" = "暂无话题";
+"community_topic_load_more" = "加载更多";
+"community_topic_added" = "已添加";
+"community_topic_pinned" = "置顶";
+"community_topic_post_count" = "%ld 篇帖子";
+"community_topic_insert_too_long" = "添加话题后正文超过 500 字，请精简后再试";
+"community_topic_insert_invalid_name" = "话题名称不合法";
+"community_topic_insert_already_added" = "该话题已添加";

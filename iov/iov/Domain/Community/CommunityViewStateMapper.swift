@@ -248,6 +248,38 @@ enum CommunityViewStateMapper {
         return product < total
     }
 
+    // MARK: - 话题列表（IOS-APP-DSN-CR-040 §48.2 / §48.4）
+
+    /// 话题条目映射：缺 topicId / name 丢弃；icon 非法 URL 丢弃；postCount 负值按缺失（0 保留）。
+    static func mapTopic(_ dto: CommTopicDTO) -> CommunityTopicViewState? {
+        guard let topicId = nonEmpty(dto.topicId),
+              let name = nonEmpty(dto.name) else {
+            return nil
+        }
+        return CommunityTopicViewState(id: topicId,
+                                       topicId: topicId,
+                                       name: name,
+                                       description: nonEmpty(dto.description),
+                                       iconURL: validRemoteURL(dto.icon),
+                                       postCount: nonNegative(dto.postCount),
+                                       top: dto.top,
+                                       status: nonEmpty(dto.status),
+                                       createdAt: parseDate(dto.createdAt))
+    }
+
+    /// 话题列表分页映射：`hasMore = (page + 1) * size < total`（带溢出保护）
+    static func mapTopicPage(_ dto: CommPageDTO<CommTopicDTO>) -> CommunityTopicPageViewState {
+        let items = dto.items.compactMap(mapTopic)
+        let total = nonNegative(dto.total) ?? 0
+        let page = max(dto.page, 0)
+        let size = max(dto.size, 0)
+        return CommunityTopicPageViewState(items: items,
+                                           total: total,
+                                           page: page,
+                                           size: size,
+                                           hasMore: hasMoreUserPosts(page: page, size: size, total: total))
+    }
+
     // MARK: - 关注 / 粉丝（IOS-APP-DSN-CR-034 §42.4）
 
     /// 关注 / 取关结果：`followed` 与 `followerCount` 一律取自服务端，负值归 0、溢出钳 `Int.max`

@@ -234,6 +234,32 @@ final class RealCommunityService: CommunityServiceProtocol {
         }
     }
 
+    // MARK: - 话题列表（IOS-APP-DSN-CR-040 §48.3）
+
+    func loadTopics(page: Int,
+                    size: Int,
+                    completion: @escaping (Result<CommunityTopicPageViewState, CommunityFailure>) -> Void) {
+        Task { @MainActor in
+            let result = await api.commTopics(page: max(page, 0), size: max(size, 1))
+            switch result {
+            case let .success(payload):
+                if let failure = Self.envelopeFailure(payload.metadata.statusCode,
+                                                      payload.response.code,
+                                                      hasData: payload.response.data != nil) {
+                    completion(.failure(failure))
+                    return
+                }
+                guard let dto = payload.response.data else {
+                    completion(.failure(.invalidResponse))
+                    return
+                }
+                completion(.success(CommunityViewStateMapper.mapTopicPage(dto)))
+            case let .failure(error):
+                completion(.failure(CommunityFailure.from(error: error)))
+            }
+        }
+    }
+
     // MARK: - 关注 / 粉丝 / 他人主页（IOS-APP-DSN-CR-034 §42.3）
 
     func follow(targetUserId: String,
