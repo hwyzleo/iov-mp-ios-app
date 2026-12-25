@@ -101,7 +101,12 @@ final class ServiceIntent: MviIntentProtocol {
             }
             if outcome.isNotModified {
                 loadedContext = currentContext
-                modelAction?.applyNotModified()
+                if let existing = modelState?.page, existing.releaseId == outcome.page.releaseId {
+                    modelAction?.applyNotModified()
+                } else {
+                    // 304 命中同上下文缓存但页面尚无内容 / releaseId 不一致：应用缓存页，避免空态或旧页残留
+                    modelAction?.applyPage(outcome.page, failure: nil)
+                }
                 return
             }
 

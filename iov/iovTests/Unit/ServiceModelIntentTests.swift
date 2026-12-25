@@ -129,6 +129,49 @@ final class ServiceModelIntentTests: XCTestCase {
         XCTAssertFalse(model.isRefreshing)
     }
 
+    // MARK: - 304 命中缓存
+
+    func testNotModifiedWithoutExistingPageAppliesCachedPage() {
+        let model = ServiceModel()
+        let stub = ServiceStubService()
+        let cachedPage = makeServicePageState(releaseId: "sr_cached")
+        stub.enqueue(.success(makeServiceOutcome(page: cachedPage,
+                                                 source: .cache,
+                                                 isNotModified: true,
+                                                 context: stub.context)))
+        let intent = ServiceIntent(model: model, service: stub)
+
+        intent.viewOnAppear()
+
+        XCTAssertEqual(model.contentState, .content, "304 命中缓存时不得因 Model 无页面而进入 empty")
+        XCTAssertEqual(model.page, cachedPage)
+        XCTAssertEqual(model.page?.releaseId, "sr_cached")
+        XCTAssertNil(model.presentationError)
+    }
+
+    func testNotModifiedReplacesExistingPageWithDifferentReleaseId() {
+        let model = ServiceModel()
+        let stub = ServiceStubService()
+        let oldPage = makeServicePageState(releaseId: "sr_old")
+        let cachedPage = makeServicePageState(releaseId: "sr_cached")
+        stub.enqueue(.success(makeServiceOutcome(page: oldPage, context: stub.context)))
+        let intent = ServiceIntent(model: model, service: stub)
+        intent.viewOnAppear()
+        XCTAssertEqual(model.page?.releaseId, "sr_old")
+        XCTAssertEqual(model.contentState, .content)
+
+        stub.enqueue(.success(makeServiceOutcome(page: cachedPage,
+                                                 source: .cache,
+                                                 isNotModified: true,
+                                                 context: stub.context)))
+        intent.onRefresh()
+
+        XCTAssertEqual(model.contentState, .content)
+        XCTAssertEqual(model.page, cachedPage, "releaseId 不一致时 304 缓存页必须替换旧页")
+        XCTAssertEqual(model.page?.releaseId, "sr_cached")
+        XCTAssertNil(model.presentationError)
+    }
+
     func testEmptyOrAllUnknownOutcomeFallsBackToDefaultConfig() {
         let model = ServiceModel()
         let stub = ServiceStubService()
