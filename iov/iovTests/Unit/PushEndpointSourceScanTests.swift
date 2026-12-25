@@ -125,6 +125,15 @@ final class PushEndpointSourceScanTests: XCTestCase {
                           "JPush setup 应在注册通知类型之前完成")
     }
 
+    func testAppDelegateAPNsEnvironmentFollowsBuildConfiguration() throws {
+        let code = codeOnly(try source("AppDelegate.swift"))
+        XCTAssertTrue(code.contains("#if DEBUG"), "Debug 构建需走 APNs 沙盒")
+        XCTAssertTrue(code.contains("let apsForProduction = false"), "Debug 配置 apsForProduction 应为 false")
+        XCTAssertTrue(code.contains("let apsForProduction = true"), "Release 配置 apsForProduction 应为 true")
+        XCTAssertFalse(code.contains("apsForProduction: true"), "不得硬编码生产环境")
+        XCTAssertTrue(code.contains("apsForProduction: apsForProduction"), "setup 应使用按构建配置的值")
+    }
+
     func testIovAppRegistersForRemoteNotificationsInsideGrantedBranch() throws {
         let code = codeOnly(try source("IovApp.swift"))
         let compact = code.split(whereSeparator: { $0.isWhitespace }).joined(separator: " ")
