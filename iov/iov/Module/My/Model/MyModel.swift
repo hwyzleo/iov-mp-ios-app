@@ -82,6 +82,9 @@ extension MyModel: MyModelRouterProtocol {
     func routeToTestDriveReport() {
         AppRouter.shared.push(.my(.testDriveReport))
     }
+    func routeToMyTestDriveAppointments() {
+        AppRouter.shared.push(.my(.testDriveAppointment))
+    }
     func routeToChargingPile() {
         AppRouter.shared.push(.my(.chargingPile))
     }

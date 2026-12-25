@@ -51,6 +51,24 @@ final class AppDeepLinkRouterTests: XCTestCase {
                        .success(.my(.myPoints)))
     }
 
+    // MARK: - 预约试驾（CR-043）
+
+    func testTestDriveAppointmentDeepLink() {
+        XCTAssertEqual(router.resolve(URL(string: "iovapp://marketing.testdrive.appointment?appointmentNo=cta_1")!),
+                       .success(.my(.testDriveAppointmentDetail(appointmentNo: "cta_1"))))
+        XCTAssertEqual(router.resolve(URL(string: "iovapp://MARKETING.TESTDRIVE.APPOINTMENT?AppointmentNo=cta_1")!),
+                       .success(.my(.testDriveAppointmentDetail(appointmentNo: "cta_1"))))
+    }
+
+    func testTestDriveAppointmentDeepLinkRejectsMissingOrExtraParams() {
+        XCTAssertEqual(router.resolve(URL(string: "iovapp://marketing.testdrive.appointment")!),
+                       .failure(.invalidParameters))
+        XCTAssertEqual(router.resolve(URL(string: "iovapp://marketing.testdrive.appointment?appointmentNo=")!),
+                       .failure(.invalidParameters))
+        XCTAssertEqual(router.resolve(URL(string: "iovapp://marketing.testdrive.appointment?appointmentNo=cta_1&extra=x")!),
+                       .failure(.invalidParameters))
+    }
+
     // MARK: - 形态与大小写
 
     func testPathForm() {

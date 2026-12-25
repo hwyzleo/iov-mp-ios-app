@@ -97,6 +97,9 @@ extension MyIntent: MyIntentProtocol {
     func onTapTestDriveReport() {
         modelRouter?.routeToTestDriveReport()
     }
+    func onTapMyTestDriveAppointments() {
+        modelRouter?.routeToMyTestDriveAppointments()
+    }
     func onTapChargingPile() {
         modelRouter?.routeToChargingPile()
     }

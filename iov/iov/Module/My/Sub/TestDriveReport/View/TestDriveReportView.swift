@@ -37,14 +37,32 @@ struct TestDriveReportView: View {
                     .font(.system(size: 14))
                 Spacer()
                     .frame(height: 50)
-                Button("预约试驾") {
-
+                Button {
+                    intent.onTapBookTestDrive()
+                } label: {
+                    Text(LocalizedStringKey("crm_book_test_drive"))
+                        .font(AppTheme.fonts.body.weight(.semibold))
+                        .foregroundColor(AppTheme.colors.onBrand)
+                        .padding(8)
+                        .frame(maxWidth: .infinity)
+                        .background(AppTheme.colors.brand)
+                        .cornerRadius(AppTheme.layout.radiusPanel)
                 }
-                .padding(8)
-                .frame(maxWidth: /*@START_MENU_TOKEN@*/.infinity/*@END_MENU_TOKEN@*/)
-                .foregroundColor(AppTheme.colors.textPrimary)
-                .background(AppTheme.colors.surface3)
-                .cornerRadius(AppTheme.layout.radiusPanel)
+                Button {
+                    intent.onTapMyAppointments()
+                } label: {
+                    Text(LocalizedStringKey("crm_my_appointments"))
+                        .font(AppTheme.fonts.body.weight(.semibold))
+                        .foregroundColor(AppTheme.colors.brand)
+                        .padding(8)
+                        .frame(maxWidth: .infinity)
+                        .background(AppTheme.colors.surface2)
+                        .cornerRadius(AppTheme.layout.radiusPanel)
+                        .overlay(
+                            RoundedRectangle(cornerRadius: AppTheme.layout.radiusPanel)
+                                .strokeBorder(AppTheme.colors.border, lineWidth: AppTheme.layout.borderWidth)
+                        )
+                }
             }
             .padding(20)
             Spacer()

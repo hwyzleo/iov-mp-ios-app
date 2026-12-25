@@ -26,6 +26,8 @@ extension MyPage {
         var tapPointsAction: (() -> Void)?
         var tapRightsAction: (() -> Void)?
         var tapTestDriveReportAction: (() -> Void)?
+        /// 宫格「我的预约」→ 我的预约列表（CR-043）
+        var tapTestDriveAppointmentsAction: (() -> Void)?
         
         private let gridItems = [
             GridItem(.flexible()), GridItem(.flexible()), GridItem(.flexible()), GridItem(.flexible())
@@ -129,7 +131,7 @@ extension MyPage {
                                 FeatureItem(icon: "order", labelKey: "my_order", action: tapOrderAction)
                                 FeatureItem(icon: "icon_lock", labelKey: "my_finance")
                                 FeatureItem(icon: "invite", labelKey: "my_card_pack")
-                                FeatureItem(icon: "icon_vehicle", labelKey: "my_booking")
+                                FeatureItem(icon: "icon_vehicle", labelKey: "my_booking", action: tapTestDriveAppointmentsAction)
                                 FeatureItem(icon: "testDriveReport", labelKey: "my_test_drive", action: tapTestDriveReportAction)
                                 FeatureItem(icon: "icon_circle_check", labelKey: "my_insurance")
                                 FeatureItem(icon: "article", labelKey: "my_activities")

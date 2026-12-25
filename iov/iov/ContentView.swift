@@ -276,6 +276,18 @@ struct ContentView: View {
         case .testDriveReport:
             TestDriveReportView.build()
                 .navigationBarHidden(true)
+        case .testDriveAppointment:
+            TestDriveListView.build()
+                .navigationBarHidden(true)
+        case .testDriveAppointmentCreate:
+            TestDriveFormView.build(mode: .create)
+                .navigationBarHidden(true)
+        case let .testDriveAppointmentDetail(appointmentNo):
+            TestDriveDetailView.build(appointmentNo: appointmentNo)
+                .navigationBarHidden(true)
+        case let .testDriveAppointmentReschedule(appointmentNo):
+            TestDriveFormView.build(mode: .reschedule(appointmentNo: appointmentNo))
+                .navigationBarHidden(true)
         case .chargingPile:
             ChargingPileView.build()
                 .navigationBarHidden(true)

@@ -38,6 +38,8 @@ protocol MyIntentProtocol : MviIntentProtocol {
     func onTapMyInvite()
     /// 点击试驾报告
     func onTapTestDriveReport()
+    /// 点击我的预约
+    func onTapMyTestDriveAppointments()
     /// 点击充电桩
     func onTapChargingPile()
 }

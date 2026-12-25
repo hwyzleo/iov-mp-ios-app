@@ -55,6 +55,8 @@ protocol MyModelRouterProtocol: MviModelRouterProtocol {
     func routeToMyInvite()
     /// 跳转至试驾报告
     func routeToTestDriveReport()
+    /// 跳转至我的预约列表
+    func routeToMyTestDriveAppointments()
     /// 跳转至充电桩
     func routeToChargingPile()
 }

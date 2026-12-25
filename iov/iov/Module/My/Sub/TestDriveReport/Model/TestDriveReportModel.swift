@@ -27,6 +27,14 @@ extension TestDriveReportModel: TestDriveReportModelRouterProtocol {
     func routeToLogin() {
         
     }
+
+    func routeToBookTestDrive() {
+        AppRouter.shared.push(.my(.testDriveAppointmentCreate))
+    }
+
+    func routeToMyTestDriveAppointments() {
+        AppRouter.shared.push(.my(.testDriveAppointment))
+    }
     
     func closeScreen() {
         

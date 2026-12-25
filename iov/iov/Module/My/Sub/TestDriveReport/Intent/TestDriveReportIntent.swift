@@ -20,4 +20,11 @@ class TestDriveReportIntent: MviIntentProtocol {
 }
 
 extension TestDriveReportIntent: TestDriveReportIntentProtocol {
+    func onTapBookTestDrive() {
+        modelRouter?.routeToBookTestDrive()
+    }
+
+    func onTapMyAppointments() {
+        modelRouter?.routeToMyTestDriveAppointments()
+    }
 }

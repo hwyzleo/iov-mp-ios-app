@@ -28,6 +28,7 @@ final class AppDependencies {
     let messageAPI: MessageAPI
     let communityAPI: CommunityAPI
     let pointsAPI: PointsAPI
+    let crmAPI: CrmAPI
 
     // 业务服务（组合根统一装配，取代旧 `ServiceContainer` 的按需新建）
     let loginService: LoginServiceProtocol
@@ -35,6 +36,7 @@ final class AppDependencies {
     let vehicleBindingService: VehicleBindingServiceProtocol
     let vehicleBodyService: VehicleBodyServiceProtocol
     let vehicleBodyModel3dService: VehicleBodyModel3dServiceProtocol
+    let crmService: CrmServiceProtocol
 
     init(apiClient: any APIClientProtocol) {
         self.apiClient = apiClient
@@ -50,12 +52,14 @@ final class AppDependencies {
         self.messageAPI = MessageAPI(client: apiClient)
         self.communityAPI = CommunityAPI(client: apiClient)
         self.pointsAPI = PointsAPI(client: apiClient)
+        self.crmAPI = CrmAPI(client: apiClient)
 
         self.loginService = RealLoginService(api: authAPI)
         self.marketingService = RealMarketingService(api: orderAPI)
         self.vehicleBindingService = RealVehicleBindingService(api: vehicleBindingAPI)
         self.vehicleBodyService = RealVehicleBodyService(api: vehicleBodyAPI)
         self.vehicleBodyModel3dService = RealVehicleBodyModel3dService(api: vehicleBodyAPI)
+        self.crmService = RealCrmService(api: crmAPI)
     }
 
     private convenience init() {

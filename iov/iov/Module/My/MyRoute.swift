@@ -25,6 +25,10 @@ enum MyRoute: Hashable {
     case vehicleOrderList
     case myInvite
     case testDriveReport
+    case testDriveAppointment
+    case testDriveAppointmentCreate
+    case testDriveAppointmentDetail(appointmentNo: String)
+    case testDriveAppointmentReschedule(appointmentNo: String)
     case chargingPile
     case permissionManagement
     case aboutUs

@@ -92,6 +92,11 @@ struct AppDeepLinkRouter {
         AppDeepLinkRegistration(routeCode: "my.points", allowedParamKeys: []) { _ in
             .my(.myPoints)
         },
+        // 预约试驾（IOS-APP-DSN-CR-043）
+        AppDeepLinkRegistration(routeCode: "marketing.testdrive.appointment", allowedParamKeys: ["appointmentno"]) { params in
+            guard let appointmentNo = params["appointmentno"], !appointmentNo.isEmpty else { return nil }
+            return .my(.testDriveAppointmentDetail(appointmentNo: appointmentNo))
+        },
     ])
 
     private let registrations: [String: AppDeepLinkRegistration]

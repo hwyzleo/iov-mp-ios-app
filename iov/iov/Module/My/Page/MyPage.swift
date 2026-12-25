@@ -75,7 +75,8 @@ struct MyPage: View {
             tapChargingPileAction: { intent.onTapChargingPile() },
             tapPointsAction: { intent.onTapMyPoints() },
             tapRightsAction: { intent.onTapMyRights() },
-            tapTestDriveReportAction: { intent.onTapTestDriveReport() }
+            tapTestDriveReportAction: { intent.onTapTestDriveReport() },
+            tapTestDriveAppointmentsAction: { intent.onTapMyTestDriveAppointments() }
         )
     }
 }
