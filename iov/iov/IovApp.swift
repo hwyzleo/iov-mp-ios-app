@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import UIKit
 
 @main
 struct IovApp: App {
@@ -40,7 +41,8 @@ struct IovApp: App {
 /// 请求通知权限
 ///
 /// 通知权限是本 App 唯一的推送开关（IOS-APP-DSN-CR-015 D-015-8）：
-/// 授权后立即上报端点，被拒绝则不上报空 token（仅当曾经上报过时才清除）。
+/// 授权后立即上报端点并注册远程通知（获取 APNs deviceToken），
+/// 被拒绝则不上报空 token（仅当曾经上报过时才清除），也不注册远程通知。
 func requestNotificationPrivillege() {
     let center = UNUserNotificationCenter.current()
     center.requestAuthorization(options: [.alert, .sound, .badge]) { granted, error in
@@ -50,6 +52,9 @@ func requestNotificationPrivillege() {
             print("通知权限未获得")
         }
         DispatchQueue.main.async {
+            if granted {
+                UIApplication.shared.registerForRemoteNotifications()
+            }
             PushEndpointReporter.shared.handlePermissionResult(granted: granted)
         }
     }

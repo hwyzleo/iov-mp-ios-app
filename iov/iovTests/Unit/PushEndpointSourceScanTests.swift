@@ -74,6 +74,68 @@ final class PushEndpointSourceScanTests: XCTestCase {
         XCTAssertTrue(code.contains("static let shared"), "推送上报器必须作为单例暴露")
     }
 
+    // MARK: - APNs 注册与 JPush 回调
+
+    func testAppDelegateAPNsRegistrationCallbackSignature() throws {
+        let code = codeOnly(try source("AppDelegate.swift"))
+        XCTAssertTrue(code.contains("func application(_ application: UIApplication,"),
+                      "APNs 回调必须使用 _ application 标签")
+        XCTAssertTrue(code.contains("didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data)"),
+                      "deviceToken 参数类型必须为 Data")
+        XCTAssertFalse(code.contains("private func application"),
+                       "UIApplicationDelegate 回调不得声明为 private")
+        XCTAssertFalse(code.contains("didRegisterForRemoteNotificationsWithDeviceToken deviceToken: NSData"),
+                       "不得使用旧版 NSData 参数类型")
+        XCTAssertFalse(code.contains("application(application: UIApplication"),
+                       "不得使用旧版 application 参数标签")
+        XCTAssertFalse(code.contains("\\(deviceToken)"),
+                       "不得输出 deviceToken 明文日志")
+    }
+
+    func testAppDelegateForwardsDeviceTokenToJPush() throws {
+        let code = codeOnly(try source("AppDelegate.swift"))
+        XCTAssertTrue(code.contains("JPUSHService.registerDeviceToken(deviceToken)"),
+                      "必须把 APNs deviceToken 转交 JPush")
+    }
+
+    func testAppDelegateImplementsRegistrationFailureCallback() throws {
+        let code = codeOnly(try source("AppDelegate.swift"))
+        XCTAssertTrue(code.contains("didFailToRegisterForRemoteNotificationsWithError error: Error"),
+                      "必须实现远程通知注册失败回调")
+        XCTAssertFalse(code.contains("func application(_ application: UIApplication, didFailToRegisterForRemoteNotificationsWithError error: NSData"),
+                       "失败回调参数必须为 Error")
+    }
+
+    func testAppDelegateRegistersAlertSoundBadgeOnce() throws {
+        let code = codeOnly(try source("AppDelegate.swift"))
+        XCTAssertTrue(code.contains(".alert"), "通知类型必须包含 alert")
+        XCTAssertTrue(code.contains(".sound"), "通知类型必须包含 sound")
+        XCTAssertTrue(code.contains(".badge"), "通知类型必须包含 badge")
+        XCTAssertEqual(code.components(separatedBy: ".badge").count - 1, 1,
+                       "不得重复拼接 badge 掩码")
+        XCTAssertFalse(code.contains("UIUserNotificationType.badge.rawValue | UIUserNotificationType.badge.rawValue"),
+                       "旧版重复 badge 位掩码必须移除")
+        XCTAssertTrue(code.contains("JPUSHService.register(forRemoteNotificationTypes: types.rawValue"),
+                      "通知类型掩码应通过 JPush 注册")
+        guard let setupRange = code.range(of: "JPUSHService.setup(withOption:"),
+              let registerRange = code.range(of: "JPUSHService.register(forRemoteNotificationTypes:") else {
+            return XCTFail("AppDelegate 必须调用 JPush setup 与 register")
+        }
+        XCTAssertLessThan(setupRange.lowerBound, registerRange.lowerBound,
+                          "JPush setup 应在注册通知类型之前完成")
+    }
+
+    func testIovAppRegistersForRemoteNotificationsInsideGrantedBranch() throws {
+        let code = codeOnly(try source("IovApp.swift"))
+        let compact = code.split(whereSeparator: { $0.isWhitespace }).joined(separator: " ")
+        XCTAssertTrue(compact.contains("DispatchQueue.main.async {"), "注册远程通知需切回主队列")
+        XCTAssertTrue(compact.contains("if granted { UIApplication.shared.registerForRemoteNotifications() }"),
+                      "仅在通知权限 granted 分支内注册远程通知")
+        XCTAssertEqual(code.components(separatedBy: "application.registerForRemoteNotifications").count - 1, 0)
+        XCTAssertEqual(code.components(separatedBy: "UIApplication.shared.registerForRemoteNotifications()").count - 1, 1,
+                       "远程通知注册调用应唯一且位于 granted 分支")
+    }
+
     // MARK: - 单一标识来源（D-015-3）
 
     func testNoHardcodedClientIdOrDeviceLiteralInPushFiles() throws {
