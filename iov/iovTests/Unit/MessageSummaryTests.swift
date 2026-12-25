@@ -463,20 +463,37 @@ final class MessageSummaryTests: XCTestCase {
 
     // MARK: - 问题 2：同类卡片命中区与按压反馈源码纪律
 
-    func testCommunityPostSummaryRowUsesWholeCardButtonStyle() throws {
+    func testCommunityPostSummaryRowAvoidsNestedButtonsAndKeepsWholeCardTap() throws {
         let source = try source("iov/Component/Community/CommunityPostSummaryRow.swift")
-        XCTAssertTrue(source.contains("CommunityPostLocationRow(location:"), "保留地点行")
-        XCTAssertTrue(source.contains(".buttonStyle(AppCardButtonStyle())"),
-                      "整卡按钮必须复用 AppCardButtonStyle")
-        XCTAssertTrue(source.contains(".contentShape(RoundedRectangle(cornerRadius: AppTheme.layout.radiusCard"),
-                      "命中区需覆盖圆角整卡（含内边距）")
+        guard let locationRange = source.range(of: "CommunityPostLocationRow(location:") else {
+            return XCTFail("保留地点行")
+        }
+        guard let contentButtonStyleRange = source.range(of: ".buttonStyle(AppCardButtonStyle())") else {
+            return XCTFail("内容区按钮必须复用 AppCardButtonStyle 提供按压反馈")
+        }
+        XCTAssertGreaterThan(locationRange.lowerBound, contentButtonStyleRange.upperBound,
+                             "地点行必须位于内容区 Button 之外，禁止 Button 嵌套")
+        XCTAssertEqual(source.components(separatedBy: "Button(").count - 1, 1,
+                       "本组件不得出现 Button 包 Button（仅内容区一个 Button，地点行在子组件内）")
         XCTAssertFalse(source.contains(".buttonStyle(.plain)"),
                        "不得继续使用无反馈的 plain 按钮样式")
-        XCTAssertTrue(source.contains(".accessibilityElement(children: .contain)"))
+
+        guard let appCardRange = source.range(of: ".appCardStyle()") else {
+            return XCTFail("外层卡片必须复用 appCardStyle")
+        }
+        XCTAssertGreaterThan(appCardRange.lowerBound, locationRange.lowerBound,
+                             "地点行须在卡片样式外层容器内、与内容区按钮平级")
+        XCTAssertTrue(source.contains(".contentShape(RoundedRectangle(cornerRadius: AppTheme.layout.radiusCard"),
+                      "外层命中区需覆盖圆角整卡（含内边距）")
+        guard let tapRange = source.range(of: ".onTapGesture { action() }") else {
+            return XCTFail("外层需用 onTapGesture 补齐内边距/空白区域点击")
+        }
+        XCTAssertGreaterThan(tapRange.lowerBound, appCardRange.lowerBound,
+                             "外层 onTapGesture 挂在卡片样式与 contentShape 之后")
+        XCTAssertTrue(source.contains(".accessibilityElement(children: .contain)"),
+                      "外层仅 contain 分层，不得 combine 吞掉内层地点行按钮")
+        XCTAssertFalse(source.contains(".accessibilityElement(children: .combine)"))
         XCTAssertTrue(source.contains(".accessibilityHint(Text(L10n.community_open_post))"))
-        assertSurfaceInsideButtonLabel(source,
-                                       surface: ".appCardStyle()",
-                                       message: "CommunityPostSummaryRow 卡片样式必须位于 Button label 内")
     }
 
     func testVehicleOrderRowUsesAppCardButtonStyleAndSinglePadding() throws {
