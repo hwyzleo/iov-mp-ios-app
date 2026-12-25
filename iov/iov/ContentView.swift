@@ -209,6 +209,9 @@ struct ContentView: View {
         switch route {
         case .index:
             ServicePage.build()
+        case let .web(url):
+            ServiceWebPage(url: url)
+                .navigationBarHidden(true)
         }
     }
     

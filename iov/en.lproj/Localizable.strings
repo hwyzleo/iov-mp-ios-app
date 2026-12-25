@@ -85,18 +85,12 @@
 "search_explore_placeholder" = "Search Content";
 "search_mall_placeholder" = "Search Products";
 "convenient_service" = "Convenience";
-"energy_service" = "Energy";
-"after_sales_service" = "After-sales";
 "vehicle_service" = "Service";
 "vehicle_tools" = "Tools";
 "pick_up_and_drop_off" = "Valet";
 "data_service" = "Data Plan";
 "roadside_assistance" = "Assistance";
 "edit" = "Edit";
-"distance_from_car" = "Distance";
-"price_unit_per_kwh" = "/kWh";
-"nearest_service_outpost" = "Nearest Center";
-"book_now" = "Book Now";
 "service_booking" = "Booking";
 "pick_up_service" = "Pick-up";
 "vehicle_damage_report" = "Damage Report";
@@ -878,3 +872,19 @@
 "crm_error_invalid_response" = "Invalid server response, please retry later";
 "crm_error_network" = "Network error, please check your connection and retry";
 "crm_error_default" = "Operation failed, please retry later";
+
+// Service page dynamic orchestration (IOS-APP-DSN-CR-044)
+"service_coming_soon" = "Coming soon";
+"service_empty" = "No service items available";
+"service_retry" = "Retry";
+"service_load_failed" = "Failed to load the service page";
+"service_refresh_failed" = "Refresh failed, showing current content";
+"service_target_unavailable" = "This entry is currently unavailable";
+"service_error_invalid_argument" = "Invalid service configuration";
+"service_error_page_unavailable" = "Service page is currently unavailable";
+"service_error_conflict" = "Service configuration changed, please refresh and retry";
+"service_error_unavailable" = "Service temporarily unavailable, please retry later";
+"service_error_unauthorized" = "Please log in first";
+"service_error_invalid_response" = "Invalid server response, please retry later";
+"service_error_network" = "Network error, please check your connection and retry";
+"service_error_unknown" = "Something went wrong, please retry later";

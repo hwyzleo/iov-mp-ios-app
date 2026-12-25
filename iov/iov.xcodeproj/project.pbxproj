@@ -811,6 +811,24 @@
 		F6055E7DF1FCDF63226C85AC /* RemoteOperationPoller.swift in Sources */ = {isa = PBXBuildFile; fileRef = A24B1B0931FFFB14BCE68B3D /* RemoteOperationPoller.swift */; };
 		F825F9595D2D58A9E18CC09C /* Fakes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2AD372472350952DAB25C562 /* Fakes.swift */; };
 		FB26D4F6D8DAB925A9537218 /* RemoteControlTestSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 98613AF2829248C504787682 /* RemoteControlTestSupport.swift */; };
+		C0450000000000000000B001 /* ServiceBean.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0450000000000000000A001 /* ServiceBean.swift */; };
+		C0450000000000000000B002 /* ServiceAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0450000000000000000A002 /* ServiceAPI.swift */; };
+		C0450000000000000000B003 /* ServiceFailure.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0450000000000000000A003 /* ServiceFailure.swift */; };
+		C0450000000000000000B004 /* ServiceViewState.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0450000000000000000A004 /* ServiceViewState.swift */; };
+		C0450000000000000000B005 /* ServiceViewStateMapper.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0450000000000000000A005 /* ServiceViewStateMapper.swift */; };
+		C0450000000000000000B006 /* ServiceDefaultConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0450000000000000000A006 /* ServiceDefaultConfig.swift */; };
+		C0450000000000000000B007 /* ServiceIconCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0450000000000000000A007 /* ServiceIconCatalog.swift */; };
+		C0450000000000000000B008 /* ServiceCachePolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0450000000000000000A008 /* ServiceCachePolicy.swift */; };
+		C0450000000000000000B009 /* ServiceServiceProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0450000000000000000A009 /* ServiceServiceProtocol.swift */; };
+		C0450000000000000000B010 /* RealServiceService.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0450000000000000000A010 /* RealServiceService.swift */; };
+		C0450000000000000000B011 /* ServiceTargetResolver.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0450000000000000000A011 /* ServiceTargetResolver.swift */; };
+		C0450000000000000000B012 /* ServiceLoginCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0450000000000000000A012 /* ServiceLoginCoordinator.swift */; };
+		C0450000000000000000B013 /* ServiceL10n.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0450000000000000000A013 /* ServiceL10n.swift */; };
+		C0450000000000000000B014 /* ServiceTestSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0450000000000000000A014 /* ServiceTestSupport.swift */; };
+		C0450000000000000000B015 /* ServiceDecodingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0450000000000000000A015 /* ServiceDecodingTests.swift */; };
+		C0450000000000000000B016 /* ServiceCacheFailureTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0450000000000000000A016 /* ServiceCacheFailureTests.swift */; };
+		C0450000000000000000B017 /* ServiceModelIntentTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0450000000000000000A017 /* ServiceModelIntentTests.swift */; };
+		C0450000000000000000B018 /* ServiceSourceScanTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0450000000000000000A018 /* ServiceSourceScanTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -1639,6 +1657,24 @@
 		F78CAADEF561D9F991F7EEA1 /* ExploreWebPolicyTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ExploreWebPolicyTests.swift; sourceTree = "<group>"; };
 		F91DCCF983BC811081DBCC41 /* RemoteControlLegacyRemovalTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteControlLegacyRemovalTests.swift; sourceTree = "<group>"; };
 		FA07EA1B6D08EEBA92DEF751 /* ExploreTargetResolverTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ExploreTargetResolverTests.swift; sourceTree = "<group>"; };
+		C0450000000000000000A001 /* ServiceBean.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ServiceBean.swift"; sourceTree = "<group>"; };
+		C0450000000000000000A002 /* ServiceAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ServiceAPI.swift"; sourceTree = "<group>"; };
+		C0450000000000000000A003 /* ServiceFailure.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ServiceFailure.swift"; sourceTree = "<group>"; };
+		C0450000000000000000A004 /* ServiceViewState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ServiceViewState.swift"; sourceTree = "<group>"; };
+		C0450000000000000000A005 /* ServiceViewStateMapper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ServiceViewStateMapper.swift"; sourceTree = "<group>"; };
+		C0450000000000000000A006 /* ServiceDefaultConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ServiceDefaultConfig.swift"; sourceTree = "<group>"; };
+		C0450000000000000000A007 /* ServiceIconCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ServiceIconCatalog.swift"; sourceTree = "<group>"; };
+		C0450000000000000000A008 /* ServiceCachePolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ServiceCachePolicy.swift"; sourceTree = "<group>"; };
+		C0450000000000000000A009 /* ServiceServiceProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ServiceServiceProtocol.swift"; sourceTree = "<group>"; };
+		C0450000000000000000A010 /* RealServiceService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "RealServiceService.swift"; sourceTree = "<group>"; };
+		C0450000000000000000A011 /* ServiceTargetResolver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ServiceTargetResolver.swift"; sourceTree = "<group>"; };
+		C0450000000000000000A012 /* ServiceLoginCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ServiceLoginCoordinator.swift"; sourceTree = "<group>"; };
+		C0450000000000000000A013 /* ServiceL10n.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ServiceL10n.swift"; sourceTree = "<group>"; };
+		C0450000000000000000A014 /* ServiceTestSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ServiceTestSupport.swift"; sourceTree = "<group>"; };
+		C0450000000000000000A015 /* ServiceDecodingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ServiceDecodingTests.swift"; sourceTree = "<group>"; };
+		C0450000000000000000A016 /* ServiceCacheFailureTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ServiceCacheFailureTests.swift"; sourceTree = "<group>"; };
+		C0450000000000000000A017 /* ServiceModelIntentTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ServiceModelIntentTests.swift"; sourceTree = "<group>"; };
+		C0450000000000000000A018 /* ServiceSourceScanTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ServiceSourceScanTests.swift"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -1749,6 +1785,7 @@
 			isa = PBXGroup;
 			children = (
 				C0430000000000000000C001 /* Crm */,
+				C0450000000000000000C001 /* Service */,
 				7ECD0092D79A7AFF94009A97 /* Mall */,
 				BFE0000000000000000000A2 /* RemoteControl */,
 				317E46C74D716ED83B52BEEE /* Auth */,
@@ -2543,6 +2580,7 @@
 			isa = PBXGroup;
 			children = (
 				C0430000000000000000A001 /* CrmBean.swift */,
+				C0450000000000000000A001 /* ServiceBean.swift */,
 				C0260000000000000000A001 /* CommunityPostBean.swift */,
 				439563B964A7E2D8755B7E02 /* MallBean.swift */,
 				87AA83F05DBB21581F3DF96F /* RemoteControlBean.swift */,
@@ -4204,6 +4242,7 @@
 			isa = PBXGroup;
 			children = (
 				C0430000000000000000A002 /* CrmAPI.swift */,
+				C0450000000000000000A002 /* ServiceAPI.swift */,
 				C03600000000000000000206 /* AuthAPI.swift */,
 				C03600000000000000000208 /* AccountProfileAPI.swift */,
 				C0360000000000000000020A /* OrderAPI.swift */,
@@ -4362,6 +4401,7 @@
 			isa = PBXGroup;
 			children = (
 				C0430000000000000000D001 /* CrmTestSupport.swift */,
+				C0450000000000000000A014 /* ServiceTestSupport.swift */,
 				C0260000000000000000D001 /* CommunityTestSupport.swift */,
 				C0270000000000000000D001 /* ActivityTestSupport.swift */,
 				F4DB9646074A21C262A167CD /* MallTestSupport.swift */,
@@ -4403,6 +4443,10 @@
 			isa = PBXGroup;
 			children = (
 				C0430000000000000000D007 /* TestDriveSourceScanTests.swift */,
+				C0450000000000000000A015 /* ServiceDecodingTests.swift */,
+				C0450000000000000000A016 /* ServiceCacheFailureTests.swift */,
+				C0450000000000000000A017 /* ServiceModelIntentTests.swift */,
+				C0450000000000000000A018 /* ServiceSourceScanTests.swift */,
 				C0430000000000000000D006 /* TestDriveModelIntentTests.swift */,
 				C0430000000000000000D005 /* CrmPresenterTests.swift */,
 				C0430000000000000000D004 /* CrmFailureTests.swift */,
@@ -4574,6 +4618,24 @@
 				CAAD1CB23BD55083C90C4AFB /* Pods_iovTests.framework */,
 			);
 			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		C0450000000000000000C001 /* Service */ = {
+			isa = PBXGroup;
+			children = (
+				C0450000000000000000A003 /* ServiceFailure.swift */,
+				C0450000000000000000A004 /* ServiceViewState.swift */,
+				C0450000000000000000A005 /* ServiceViewStateMapper.swift */,
+				C0450000000000000000A006 /* ServiceDefaultConfig.swift */,
+				C0450000000000000000A007 /* ServiceIconCatalog.swift */,
+				C0450000000000000000A008 /* ServiceCachePolicy.swift */,
+				C0450000000000000000A009 /* ServiceServiceProtocol.swift */,
+				C0450000000000000000A010 /* RealServiceService.swift */,
+				C0450000000000000000A011 /* ServiceTargetResolver.swift */,
+				C0450000000000000000A012 /* ServiceLoginCoordinator.swift */,
+				C0450000000000000000A013 /* ServiceL10n.swift */,
+			);
+			path = Service;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -4800,6 +4862,19 @@
 				C0430000000000000000B024 /* TestDriveFormView+Build.swift in Sources */,
 				C0430000000000000000B025 /* TestDriveDetailView.swift in Sources */,
 				C0430000000000000000B026 /* TestDriveDetailView+Build.swift in Sources */,
+				C0450000000000000000B001 /* ServiceBean.swift in Sources */,
+				C0450000000000000000B002 /* ServiceAPI.swift in Sources */,
+				C0450000000000000000B003 /* ServiceFailure.swift in Sources */,
+				C0450000000000000000B004 /* ServiceViewState.swift in Sources */,
+				C0450000000000000000B005 /* ServiceViewStateMapper.swift in Sources */,
+				C0450000000000000000B006 /* ServiceDefaultConfig.swift in Sources */,
+				C0450000000000000000B007 /* ServiceIconCatalog.swift in Sources */,
+				C0450000000000000000B008 /* ServiceCachePolicy.swift in Sources */,
+				C0450000000000000000B009 /* ServiceServiceProtocol.swift in Sources */,
+				C0450000000000000000B010 /* RealServiceService.swift in Sources */,
+				C0450000000000000000B011 /* ServiceTargetResolver.swift in Sources */,
+				C0450000000000000000B012 /* ServiceLoginCoordinator.swift in Sources */,
+				C0450000000000000000B013 /* ServiceL10n.swift in Sources */,
 				C0310000000000000000B001 /* ExploreSearchBean.swift in Sources */,
 				C0310000000000000000B002 /* ExploreSearchViewState.swift in Sources */,
 				C0310000000000000000B003 /* ExploreSearchMapper.swift in Sources */,
@@ -5390,6 +5465,11 @@
 				C0430000000000000000E006 /* TestDriveModelIntentTests.swift in Sources */,
 				C0430000000000000000E007 /* TestDriveSourceScanTests.swift in Sources */,
 				C0430000000000000000E008 /* TestDriveFlowIntegrationTests.swift in Sources */,
+				C0450000000000000000B014 /* ServiceTestSupport.swift in Sources */,
+				C0450000000000000000B015 /* ServiceDecodingTests.swift in Sources */,
+				C0450000000000000000B016 /* ServiceCacheFailureTests.swift in Sources */,
+				C0450000000000000000B017 /* ServiceModelIntentTests.swift in Sources */,
+				C0450000000000000000B018 /* ServiceSourceScanTests.swift in Sources */,
 				C0310000000000000000E001 /* ExploreSearchTestSupport.swift in Sources */,
 				C0310000000000000000E002 /* ExploreSearchDecodingTests.swift in Sources */,
 				C0310000000000000000E003 /* ExploreSearchMapperTests.swift in Sources */,

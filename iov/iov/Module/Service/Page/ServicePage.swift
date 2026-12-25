@@ -1,5 +1,5 @@
 //
-//  ServiceView.swift
+//  ServicePage.swift
 //  iov
 //
 //  Created by hwyz_leo on 2024/9/1.
@@ -9,387 +9,497 @@ import SwiftUI
 import Kingfisher
 
 struct ServicePage: View {
-    
+
     @StateObject var container: MviContainer<ServiceIntentProtocol, ServiceModelStateProtocol>
+    @StateObject private var login = ServiceLoginCoordinator()
+
     private var intent: ServiceIntentProtocol { container.intent }
     private var state: ServiceModelStateProtocol { container.model }
-    
+
     var body: some View {
-        ZStack {
+        ZStack(alignment: .top) {
             switch state.contentState {
             case .loading:
                 ProgressView()
                     .progressViewStyle(.circular)
-                    .scaleEffect(2)
+                    .tint(AppTheme.colors.brand)
+                    .scaleEffect(1.6)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+
             case .content:
-                Content(intent: intent, state: state)
-            case let .error(text):
-                ErrorTip(text: text)
+                if let page = state.page {
+                    Content(intent: intent,
+                            state: state,
+                            onTapItem: handleTapItem)
+                } else {
+                    ServiceEmptyStateView(onRetry: { intent.onRetry() })
+                }
+
+            case .empty:
+                ServiceEmptyStateView(onRetry: { intent.onRetry() })
+
+            case let .error(failure):
+                ServiceErrorStateView(failure: failure, onRetry: { intent.onRetry() })
+            }
+
+            if case .content = state.contentState, let failure = state.presentationError {
+                ServiceInlineErrorBanner(failure: failure,
+                                         onRetry: { intent.onRetry() },
+                                         onDismiss: { intent.onDismissPresentationError() })
+                    .padding(.horizontal, AppTheme.layout.margin)
+                    .padding(.top, 8)
+            }
+
+            if let toastKey = state.toastMessageKey {
+                ServiceToastView(message: ServiceL10n.text(for: toastKey,
+                                                           fallbackKey: "service_coming_soon"))
+                    .padding(.top, 12)
+                    .task(id: toastKey) {
+                        try? await Task.sleep(nanoseconds: 2_000_000_000)
+                        guard !Task.isCancelled else { return }
+                        intent.onDismissToast()
+                    }
             }
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(AppTheme.colors.background)
         .onAppear {
             intent.viewOnAppear()
+        }
+        .onReceive(AppGlobalState.shared.$isLogin.dropFirst()) { _ in
+            // 登录态 / 账号切换：丢弃迟到响应并按新上下文重新加载
+            intent.onContextChanged()
+        }
+        .fullScreenCover(isPresented: $login.showLogin, onDismiss: {
+            login.handleLoginDismissed()
+        }) {
+            LoginPage.buildMobileLogin()
+        }
+    }
+
+    /// 入口点击：`loginRequired=true` 且未登录时先登录，成功后自动续跑一次目标动作
+    private func handleTapItem(_ item: ServiceItemViewState) {
+        if item.loginRequired {
+            login.requireLogin {
+                intent.onTapItem(item)
+            }
+        } else {
+            intent.onTapItem(item)
         }
     }
 }
 
+// MARK: - 内容
+
 extension ServicePage {
-    
+
     struct Content: View {
         let intent: ServiceIntentProtocol
         var state: ServiceModelStateProtocol
-        
+        var onTapItem: ((ServiceItemViewState) -> Void)? = nil
+
         var body: some View {
-            VStack(spacing: 0) {
-                ScrollView {
-                    VStack(spacing: AppTheme.layout.spacing) {
-                        // 便捷服务
-                        VStack(alignment: .leading, spacing: 16) {
-                            HStack {
-                                Text(LocalizedStringKey("convenient_service"))
-                                    .font(AppTheme.fonts.title1)
-                                    .bold()
-                                    .foregroundColor(AppTheme.colors.textPrimary)
-                                Spacer()
-                            }
-                            
-                            HStack(spacing: 0) {
-                                ServiceIconItem(icon: "car.fill", nameKey: "pick_up_and_drop_off")
-                                ServiceIconItem(icon: "antenna.radiowaves.left.and.right", nameKey: "data_service")
-                                ServiceIconItem(icon: "lifepreserver.fill", nameKey: "roadside_assistance")
-                                ServiceIconItem(icon: "square.and.pencil", nameKey: "edit", isAction: true)
+            ScrollView {
+                LazyVStack(spacing: AppTheme.layout.spacing) {
+                    if let page = state.page {
+                        ForEach(page.components.filter { $0.hasRenderableContent }) { component in
+                            ServiceComponentView(component: component) { item in
+                                if let onTapItem = onTapItem {
+                                    onTapItem(item)
+                                } else {
+                                    intent.onTapItem(item)
+                                }
                             }
                         }
-                        .appCardStyle()
-                        
-                        // 能源服务
-                        VStack(alignment: .leading, spacing: 16) {
-                            SectionTitle(titleKey: "energy_service")
-                            
-                            VStack(spacing: 0) {
-                                // 地图组件区域
-                                ZStack {
-                                    Rectangle()
-                                        .fill(AppTheme.colors.fillSubtle)
-                                        .frame(height: 140)
-                                    
-                                    AppIcon(systemName: "map.fill")
-                                        .font(.system(size: 40))
-                                        .foregroundColor(AppTheme.colors.brand.opacity(0.2))
-                                    
-                                    // 模拟车辆位置
-                                    VStack {
-                                        AppIcon(systemName: "location.north.fill")
-                                            .foregroundColor(AppTheme.colors.brand)
-                                            .font(.system(size: 20))
-                                            .shadow(color: AppTheme.colors.brand, radius: 5)
-                                    }
-                                }
-                                .cornerRadius(AppTheme.layout.radiusCard, corners: [.topLeft, .topRight])
-                                
-                                // 最近站点信息
-                                VStack(alignment: .leading, spacing: 12) {
-                                    HStack(alignment: .top) {
-                                        VStack(alignment: .leading, spacing: 4) {
-                                            Text("特来电上海静安中心站")
-                                                .font(.system(size: 16, weight: .bold))
-                                                .foregroundColor(AppTheme.colors.textPrimary)
-                                            Text("上海市静安区南京西路1266号B3层")
-                                                .font(.system(size: 12))
-                                                .foregroundColor(AppTheme.colors.textSecondary)
-                                        }
-                                        Spacer()
-                                        VStack(alignment: .trailing, spacing: 4) {
-                                            Text("1.2 km")
-                                                .font(.system(size: 14, weight: .medium))
-                                                .foregroundColor(AppTheme.colors.brand)
-                                            Text("离车距离")
-                                                .font(.system(size: 10))
-                                                .foregroundColor(AppTheme.colors.textTertiary)
-                                        }
-                                    }
-                                    
-                                    Divider().background(AppTheme.colors.fillSubtle)
-                                    
-                                    HStack {
-                                        // 充电枪状态
-                                        HStack(spacing: 8) {
-                                            StatusTag(label: "闲 8", color: AppTheme.colors.electric)
-                                            StatusTag(label: "忙 4", color: AppTheme.colors.warning)
-                                        }
-                                        
-                                        Spacer()
-                                        
-                                        // 价格信息
-                                        HStack(alignment: .lastTextBaseline, spacing: 2) {
-                                            Text("￥")
-                                                .font(.system(size: 10))
-                                            Text("1.25")
-                                                .font(.system(size: 16, weight: .bold, design: .rounded))
-                                            Text("/度")
-                                                .font(.system(size: 10))
-                                        }
-                                        .foregroundColor(AppTheme.colors.textPrimary)
-                                    }
-                                }
-                                .padding(16)
-                                .background(AppTheme.colors.fillGhost)
-                                .cornerRadius(AppTheme.layout.radiusCard, corners: [.bottomLeft, .bottomRight])
-                            }
-                            
-                            // 附近站点汇总
-                            HStack {
-                                AppIcon(systemName: "bolt.car.fill")
-                                    .foregroundColor(AppTheme.colors.brand)
-                                Text("发现附近共有 24 个充电站")
-                                    .font(.system(size: 13))
-                                    .foregroundColor(AppTheme.colors.textSecondary)
-                                Spacer()
-                                AppIcon(systemName: "chevron.right")
-                                    .font(.system(size: 12))
-                                    .foregroundColor(AppTheme.colors.textTertiary)
-                            }
-                            .padding(.horizontal, 4)
-                        }
-                        .appCardStyle()
-                        
-                        // 售后服务
-                        VStack(alignment: .leading, spacing: 16) {
-                            SectionTitle(titleKey: "after_sales_service")
-                            
-                            // 售后中心概览图
-                            ZStack(alignment: .bottomLeading) {
-                                KFImage(URL(string: "https://i.ibb.co/7tHhCRMf/image-cc-640.png")!)
-                                    .resizable()
-                                    .aspectRatio(contentMode: .fill)
-                                    .frame(height: 140)
-                                    .cornerRadius(AppTheme.layout.radiusCard, corners: [.topLeft, .topRight])
-                                    .clipped()
-                                
-                                LinearGradient(gradient: Gradient(colors: [.clear, .black.opacity(0.6)]), startPoint: .top, endPoint: .bottom)
-                                    .cornerRadius(AppTheme.layout.radiusCard, corners: [.topLeft, .topRight])
-                                
-                                HStack {
-                                    AppIcon(systemName: "house.fill")
-                                        .foregroundColor(AppTheme.colors.brand)
-                                    Text("全国共有 128 家售后服务中心")
-                                        .font(.system(size: 14, weight: .medium))
-                                        .foregroundColor(AppTheme.colors.textPrimary)
-                                }
-                                .padding(16)
-                            }
-                            
-                            // 最近服务网点
-                            VStack(alignment: .leading, spacing: 12) {
-                                Text("最近服务网点")
-                                    .font(.system(size: 12))
-                                    .foregroundColor(AppTheme.colors.textTertiary)
-                                    .padding(.bottom, 4)
-                                
-                                HStack(alignment: .top) {
-                                    VStack(alignment: .leading, spacing: 6) {
-                                        Text("开源汽车上海虹桥维修中心")
-                                            .font(.system(size: 16, weight: .bold))
-                                            .foregroundColor(AppTheme.colors.textPrimary)
-                                        Text("上海市闵行区申昆路1500号")
-                                            .font(.system(size: 13))
-                                            .foregroundColor(AppTheme.colors.textSecondary)
-                                    }
-                                    Spacer()
-                                    VStack(alignment: .trailing, spacing: 4) {
-                                        Text("3.5 km")
-                                            .font(.system(size: 14, weight: .medium))
-                                            .foregroundColor(AppTheme.colors.brand)
-                                        Text("离车距离")
-                                            .font(.system(size: 10))
-                                            .foregroundColor(AppTheme.colors.textTertiary)
-                                    }
-                                }
-                                
-                                Button(action: { /* 预约逻辑 */ }) {
-                                    HStack {
-                                        Spacer()
-                                        Text("立即预约")
-                                            .font(.system(size: 14, weight: .bold))
-                                        Spacer()
-                                    }
-                                    .padding(.vertical, 10)
-                                    .background(AppTheme.colors.brand.opacity(0.1))
-                                    .foregroundColor(AppTheme.colors.brand)
-                                    .cornerRadius(AppTheme.layout.radiusBadge)
-                                }
-                                .padding(.top, 8)
-                            }
-                            .padding(16)
-                            .background(AppTheme.colors.fillGhost)
-                            .cornerRadius(AppTheme.layout.radiusCard, corners: [.bottomLeft, .bottomRight])
-                        }
-                        .appCardStyle()
-                        
-                        // 用车服务
-                        VStack(alignment: .leading, spacing: 16) {
-                            SectionTitle(titleKey: "vehicle_service")
-                            
-                            let columns = [
-                                GridItem(.flexible()),
-                                GridItem(.flexible()),
-                                GridItem(.flexible()),
-                                GridItem(.flexible())
-                            ]
-                            
-                            LazyVGrid(columns: columns, spacing: 20) {
-                                ServiceIconItem(icon: "calendar.badge.plus", nameKey: "service_booking")
-                                ServiceIconItem(icon: "lifepreserver", nameKey: "roadside_assistance")
-                                ServiceIconItem(icon: "car.side.front.open.fill", nameKey: "pick_up_service")
-                                ServiceIconItem(icon: "exclamationmark.shield", nameKey: "vehicle_damage_report")
-                                ServiceIconItem(icon: "doc.text.below.ecg", nameKey: "maintenance_report")
-                            }
-                            .padding(.top, 8)
-                        }
-                        .appCardStyle()
-                        
-                        // 用车工具
-                        VStack(alignment: .leading, spacing: 16) {
-                            SectionTitle(titleKey: "vehicle_tools")
-                            
-                            let columns = [
-                                GridItem(.flexible()),
-                                GridItem(.flexible()),
-                                GridItem(.flexible()),
-                                GridItem(.flexible())
-                            ]
-                            
-                            LazyVGrid(columns: columns, spacing: 20) {
-                                ServiceIconItem(icon: "book.closed.fill", nameKey: "user_manual")
-                                ServiceIconItem(icon: "shield.righthalf.filled", nameKey: "warranty_policy")
-                                ServiceIconItem(icon: "lightbulb.fill", nameKey: "indicator_lights_explanation")
-                                ServiceIconItem(icon: "info.circle.fill", nameKey: "about_vehicle")
-                            }
-                            .padding(.top, 8)
-                        }
-                        .appCardStyle()
-                        
-                        Spacer().frame(height: 100)
                     }
-                    .padding(.horizontal, AppTheme.layout.margin)
-                    .padding(.top, 20)
+                    Spacer().frame(height: 100)
                 }
-                .scrollIndicators(.hidden)
+                .padding(.horizontal, AppTheme.layout.margin)
+                .padding(.top, 20)
+            }
+            .scrollIndicators(.hidden)
+            .refreshable {
+                intent.onRefresh()
             }
             .background(AppTheme.colors.background)
         }
     }
 }
 
-// MARK: - 辅助组件
-private struct SectionTitle: View {
-    var titleKey: String
+// MARK: - 组件渲染
+
+private struct ServiceComponentView: View {
+    let component: ServiceComponentViewState
+    let onTapItem: (ServiceItemViewState) -> Void
+
     var body: some View {
-        Text(LocalizedStringKey(titleKey))
-            .font(AppTheme.fonts.title1)
-            .bold()
-            .foregroundColor(AppTheme.colors.textPrimary)
+        switch component.content {
+        case let .grid(columns, items):
+            ServiceGridComponent(titleKey: component.titleKey,
+                                 columns: columns,
+                                 items: items,
+                                 onTapItem: onTapItem)
+        case let .banner(intervalSeconds, items):
+            ServiceBannerComponent(titleKey: component.titleKey,
+                                   intervalSeconds: intervalSeconds,
+                                   items: items,
+                                   onTapItem: onTapItem)
+        case let .notice(bodyKey):
+            ServiceNoticeComponent(titleKey: component.titleKey, bodyKey: bodyKey)
+        }
     }
 }
 
-private struct ServiceIconItem: View {
-    var icon: String
-    var nameKey: String
-    var useSystemIcon: Bool = true
-    var isAction: Bool = false
-    
+private struct ServiceGridComponent: View {
+    let titleKey: String?
+    let columns: Int
+    let items: [ServiceItemViewState]
+    let onTapItem: (ServiceItemViewState) -> Void
+
     var body: some View {
-        VStack(spacing: 12) {
-            ZStack {
-                Circle()
-                    .fill(AppTheme.colors.fillSubtle)
-                    .frame(width: 48, height: 48)
-                
-                if useSystemIcon {
-                    AppIcon(systemName: icon)
-                        .font(.system(size: 20))
-                        .foregroundColor(isAction ? AppTheme.colors.brand : AppTheme.colors.textPrimary)
-                } else {
-                    Image(icon)
-                        .resizable()
-                        .frame(width: 24, height: 24)
+        VStack(alignment: .leading, spacing: 16) {
+            if let title = ServiceL10n.optionalText(for: titleKey) {
+                Text(title)
+                    .font(AppTheme.fonts.title1)
+                    .foregroundColor(AppTheme.colors.textPrimary)
+            }
+
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: columns),
+                      spacing: 20) {
+                ForEach(items) { item in
+                    ServiceGridItem(item: item) {
+                        onTapItem(item)
+                    }
                 }
             }
-            
-            Text(LocalizedStringKey(nameKey))
-                .font(.system(size: 12))
-                .foregroundColor(AppTheme.colors.textSecondary)
+            .padding(.top, 4)
         }
-        .frame(maxWidth: .infinity)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .appCardStyle()
     }
 }
 
-private struct ImageCard: View {
-    var url: String
-    var title: String
-    var textColor: Color = .white
-    
-    var body: some View {
-        ZStack(alignment: .bottomLeading) {
-            KFImage(URL(string: url)!)
-                .resizable()
-                .aspectRatio(contentMode: .fill)
-                .frame(maxWidth: .infinity)
-                .frame(height: 100)
-                .cornerRadius(AppTheme.layout.radiusBadge)
-                .clipped()
-            
-            LinearGradient(gradient: Gradient(colors: [.clear, .black.opacity(0.4)]), startPoint: .top, endPoint: .bottom)
-                .cornerRadius(AppTheme.layout.radiusBadge)
-            
-            Text(title)
-                .font(.system(size: 14, weight: .bold))
-                .foregroundColor(textColor)
-                .padding(10)
-        }
-    }
-}
+private struct ServiceGridItem: View {
+    let item: ServiceItemViewState
+    let action: () -> Void
 
-private struct AfterSalesItem: View {
-    var icon: String
-    var title: String
-    var subTitle: String
-    
     var body: some View {
-        HStack(spacing: 16) {
-            ZStack {
-                RoundedRectangle(cornerRadius: AppTheme.layout.radiusCard)
-                    .fill(AppTheme.colors.brand.opacity(0.1))
-                    .frame(width: 48, height: 48)
-                AppIcon(systemName: icon)
-                    .font(.system(size: 20))
-                    .foregroundColor(AppTheme.colors.brand)
-            }
-            
-            VStack(alignment: .leading, spacing: 4) {
-                Text(title)
-                    .font(.system(size: 16, weight: .bold))
-                    .foregroundColor(AppTheme.colors.textPrimary)
-                Text(subTitle)
-                    .font(.system(size: 12))
+        Button(action: action) {
+            VStack(spacing: 10) {
+                ZStack {
+                    Circle()
+                        .fill(AppTheme.colors.fillSubtle)
+                        .frame(width: 48, height: 48)
+                    ServiceIconView(icon: item.icon)
+                }
+
+                Text(verbatim: ServiceL10n.text(for: item.titleKey, fallbackKey: "service_coming_soon"))
+                    .font(AppTheme.fonts.subtext)
                     .foregroundColor(AppTheme.colors.textSecondary)
+                    .multilineTextAlignment(.center)
+                    .lineLimit(2)
+
+                if let subtitle = ServiceL10n.optionalText(for: item.subtitleKey) {
+                    Text(verbatim: subtitle)
+                        .font(.system(size: 10))
+                        .foregroundColor(AppTheme.colors.textTertiary)
+                        .lineLimit(1)
+                }
+
+                if let badge = item.badge,
+                   let badgeText = ServiceL10n.optionalText(for: badge) {
+                    Text(verbatim: badgeText)
+                        .font(.system(size: 10, weight: .semibold))
+                        .foregroundColor(AppTheme.colors.brand)
+                        .padding(.horizontal, 6)
+                        .padding(.vertical, 2)
+                        .background(AppTheme.colors.brand.opacity(0.12))
+                        .clipShape(RoundedRectangle(cornerRadius: AppTheme.layout.radiusBadge,
+                                                    style: .continuous))
+                }
             }
-            Spacer()
+            .frame(maxWidth: .infinity, minHeight: 84)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text(verbatim: ServiceL10n.text(for: item.titleKey, fallbackKey: "service_coming_soon")))
+    }
+}
+
+private struct ServiceBannerComponent: View {
+    let titleKey: String?
+    let intervalSeconds: Int
+    let items: [ServiceItemViewState]
+    let onTapItem: (ServiceItemViewState) -> Void
+
+    @State private var currentIndex = 0
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            if let title = ServiceL10n.optionalText(for: titleKey) {
+                Text(title)
+                    .font(AppTheme.fonts.title1)
+                    .foregroundColor(AppTheme.colors.textPrimary)
+            }
+
+            TabView(selection: $currentIndex) {
+                ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
+                    Button(action: { onTapItem(item) }) {
+                        ZStack(alignment: .bottomLeading) {
+                            if let url = item.imageURL {
+                                KFImage(url)
+                                    .resizable()
+                                    .aspectRatio(contentMode: .fill)
+                                    .frame(maxWidth: .infinity)
+                                    .frame(height: 160)
+                                    .clipped()
+                            }
+                            LinearGradient(colors: [.clear, AppTheme.colors.mask],
+                                           startPoint: .top,
+                                           endPoint: .bottom)
+                            if let caption = ServiceL10n.optionalText(for: item.titleKey) {
+                                Text(verbatim: caption)
+                                    .font(AppTheme.fonts.body.weight(.semibold))
+                                    .foregroundColor(AppTheme.colors.textPrimary)
+                                    .lineLimit(2)
+                                    .padding(12)
+                            }
+                        }
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 160)
+                        .background(AppTheme.colors.fillSubtle)
+                        .clipShape(RoundedRectangle(cornerRadius: AppTheme.layout.radiusMedia,
+                                                    style: .continuous))
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .tag(index)
+                }
+            }
+            .tabViewStyle(.page(indexDisplayMode: items.count > 1 ? .automatic : .never))
+            .frame(height: 160)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .appCardStyle()
+        .onChange(of: items.count) { count in
+            if currentIndex >= count { currentIndex = 0 }
+        }
+        .task(id: "\(items.count)-\(intervalSeconds)") {
+            guard items.count > 1 else { return }
+            while !Task.isCancelled {
+                let nanos = UInt64(max(intervalSeconds, 1)) * 1_000_000_000
+                try? await Task.sleep(nanoseconds: nanos)
+                guard !Task.isCancelled, !items.isEmpty else { return }
+                await MainActor.run {
+                    currentIndex = (currentIndex + 1) % items.count
+                }
+            }
         }
     }
 }
 
-private struct StatusTag: View {
-    var label: String
-    var color: Color
+private struct ServiceNoticeComponent: View {
+    let titleKey: String?
+    let bodyKey: String?
+
     var body: some View {
-        Text(label)
-            .font(.system(size: 10, weight: .bold))
-            .foregroundColor(color)
-            .padding(.horizontal, 8)
-            .padding(.vertical, 4)
-            .background(color.opacity(0.1))
-            .cornerRadius(AppTheme.layout.radiusHard)
+        VStack(alignment: .leading, spacing: 10) {
+            if let title = ServiceL10n.optionalText(for: titleKey) {
+                Text(verbatim: title)
+                    .font(AppTheme.fonts.title1)
+                    .foregroundColor(AppTheme.colors.textPrimary)
+            }
+            if let body = ServiceL10n.optionalText(for: bodyKey) {
+                Text(verbatim: body)
+                    .font(AppTheme.fonts.body)
+                    .foregroundColor(AppTheme.colors.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .appCardStyle()
+    }
+}
+
+private struct ServiceIconView: View {
+    let icon: ServiceIconViewState
+
+    var body: some View {
+        switch icon {
+        case let .resourceKey(key):
+            if let symbol = ServiceIconCatalog.symbolName(for: key) {
+                AppIcon(systemName: symbol,
+                        size: AppTheme.layout.iconSize,
+                        tint: AppTheme.colors.textPrimary)
+            }
+        case let .imageURL(url):
+            KFImage(url)
+                .resizable()
+                .scaledToFit()
+                .frame(width: AppTheme.layout.iconSize, height: AppTheme.layout.iconSize)
+        case .none:
+            EmptyView()
+        }
+    }
+}
+
+// MARK: - 状态视图
+
+private struct ServiceErrorStateView: View {
+    let failure: ServiceFailure
+    let onRetry: () -> Void
+
+    var body: some View {
+        VStack(spacing: AppTheme.layout.spacing) {
+            ZStack {
+                Circle()
+                    .fill(AppTheme.colors.surface2)
+                Circle()
+                    .strokeBorder(AppTheme.colors.border, lineWidth: AppTheme.layout.borderWidth)
+                AppIcon(systemName: "exclamationmark.triangle.fill",
+                        size: 28,
+                        tint: AppTheme.colors.warning)
+            }
+            .frame(width: 72, height: 72)
+
+            Text(verbatim: ServiceL10n.text(for: failure.messageKey, fallbackKey: "service_error_unknown"))
+                .font(AppTheme.fonts.body)
+                .foregroundColor(AppTheme.colors.textSecondary)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, AppTheme.layout.margin)
+
+            Button(action: onRetry) {
+                Text(verbatim: ServiceL10n.text(for: "service_retry", fallbackKey: "service_retry"))
+            }
+            .buttonStyle(AppSecondaryButtonStyle())
+            .frame(maxWidth: 240)
+        }
+        .padding(AppTheme.layout.margin)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(AppTheme.colors.background)
+    }
+}
+
+private struct ServiceEmptyStateView: View {
+    let onRetry: () -> Void
+
+    var body: some View {
+        VStack(spacing: AppTheme.layout.spacing) {
+            ZStack {
+                Circle()
+                    .fill(AppTheme.colors.surface2)
+                Circle()
+                    .strokeBorder(AppTheme.colors.border, lineWidth: AppTheme.layout.borderWidth)
+                AppIcon(systemName: "square.grid.2x2",
+                        size: 28,
+                        tint: AppTheme.colors.textTertiary)
+            }
+            .frame(width: 72, height: 72)
+
+            Text(verbatim: ServiceL10n.text(for: "service_empty", fallbackKey: "service_error_unknown"))
+                .font(AppTheme.fonts.body)
+                .foregroundColor(AppTheme.colors.textSecondary)
+                .multilineTextAlignment(.center)
+
+            Button(action: onRetry) {
+                Text(verbatim: ServiceL10n.text(for: "service_retry", fallbackKey: "service_retry"))
+            }
+            .buttonStyle(AppSecondaryButtonStyle())
+            .frame(maxWidth: 240)
+        }
+        .padding(AppTheme.layout.margin)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(AppTheme.colors.background)
+    }
+}
+
+private struct ServiceInlineErrorBanner: View {
+    let failure: ServiceFailure
+    let onRetry: () -> Void
+    let onDismiss: () -> Void
+
+    var body: some View {
+        HStack(alignment: .center, spacing: 10) {
+            AppIcon(systemName: "exclamationmark.triangle.fill",
+                    size: 18,
+                    tint: AppTheme.colors.warning)
+
+            Text(verbatim: ServiceL10n.text(for: failure.messageKey, fallbackKey: "service_error_unknown"))
+                .font(AppTheme.fonts.subtext)
+                .foregroundColor(AppTheme.colors.textPrimary)
+                .fixedSize(horizontal: false, vertical: true)
+
+            Spacer(minLength: 0)
+
+            if failure.isRetryable {
+                Button(action: onRetry) {
+                    Text(verbatim: ServiceL10n.text(for: "service_retry", fallbackKey: "service_retry"))
+                        .font(AppTheme.fonts.subtext.weight(.semibold))
+                        .foregroundColor(AppTheme.colors.brand)
+                }
+                .buttonStyle(.plain)
+            }
+
+            Button(action: onDismiss) {
+                AppIcon(systemName: "xmark",
+                        size: 12,
+                        tint: AppTheme.colors.textTertiary)
+                    .frame(width: 28, height: 28)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 12)
+        .background(AppTheme.colors.surface2)
+        .clipShape(RoundedRectangle(cornerRadius: AppTheme.layout.radiusCard, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: AppTheme.layout.radiusCard, style: .continuous)
+                .strokeBorder(AppTheme.colors.border, lineWidth: AppTheme.layout.borderWidth)
+        )
+        .shadow(color: AppTheme.colors.overlay, radius: 12, x: 0, y: 4)
+    }
+}
+
+private struct ServiceToastView: View {
+    let message: String
+
+    var body: some View {
+        HStack(spacing: 8) {
+            AppIcon(systemName: "info.circle.fill",
+                    size: 16,
+                    tint: AppTheme.colors.brand)
+            Text(verbatim: message)
+                .font(AppTheme.fonts.body)
+                .foregroundColor(AppTheme.colors.textPrimary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 12)
+        .background(AppTheme.colors.surface3)
+        .clipShape(RoundedRectangle(cornerRadius: AppTheme.layout.radiusCard, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: AppTheme.layout.radiusCard, style: .continuous)
+                .strokeBorder(AppTheme.colors.border, lineWidth: AppTheme.layout.borderWidth)
+        )
+        .shadow(color: AppTheme.colors.shadow, radius: 12, y: 6)
+        .accessibilityAddTraits(.isStaticText)
+    }
+}
+
+// MARK: - H5 页面（仅经 ServiceTargetResolver 白名单校验后进入）
+
+struct ServiceWebPage: View {
+    let url: URL
+
+    var body: some View {
+        VStack(spacing: 0) {
+            TopBackTitleBar(titleLocal: L10n.service)
+            WebView(url: url)
+        }
+        .background(AppTheme.colors.background)
+        .navigationBarHidden(true)
     }
 }
 

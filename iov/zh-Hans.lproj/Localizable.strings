@@ -85,18 +85,12 @@
 "search_explore_placeholder" = "搜索感兴趣的内容";
 "search_mall_placeholder" = "搜索商城好物";
 "convenient_service" = "便捷服务";
-"energy_service" = "能源服务";
-"after_sales_service" = "售后服务";
 "vehicle_service" = "用车服务";
 "vehicle_tools" = "用车工具";
 "pick_up_and_drop_off" = "取送车";
 "data_service" = "流量服务";
 "roadside_assistance" = "道路救援";
 "edit" = "编辑";
-"distance_from_car" = "离车距离";
-"price_unit_per_kwh" = "/度";
-"nearest_service_outpost" = "最近服务网点";
-"book_now" = "立即预约";
 "service_booking" = "服务预约";
 "pick_up_service" = "取送服务";
 "vehicle_damage_report" = "车损上报";
@@ -878,3 +872,19 @@
 "crm_error_invalid_response" = "服务响应异常，请稍后重试";
 "crm_error_network" = "网络连接异常，请检查网络后重试";
 "crm_error_default" = "操作失败，请稍后重试";
+
+// Service page dynamic orchestration (IOS-APP-DSN-CR-044)
+"service_coming_soon" = "敬请期待";
+"service_empty" = "暂无服务内容";
+"service_retry" = "重试";
+"service_load_failed" = "服务页加载失败";
+"service_refresh_failed" = "刷新失败，已保留当前内容";
+"service_target_unavailable" = "该入口暂不可用";
+"service_error_invalid_argument" = "服务配置无效";
+"service_error_page_unavailable" = "服务页暂不可用";
+"service_error_conflict" = "服务配置已变更，请刷新重试";
+"service_error_unavailable" = "服务暂不可用，请稍后重试";
+"service_error_unauthorized" = "请先登录";
+"service_error_invalid_response" = "服务响应异常，请稍后重试";
+"service_error_network" = "网络连接异常，请检查网络后重试";
+"service_error_unknown" = "服务异常，请稍后重试";

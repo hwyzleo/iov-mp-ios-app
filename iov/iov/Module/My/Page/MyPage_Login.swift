@@ -267,7 +267,7 @@ struct MyView_Login_Previews: PreviewProvider {
     static var previews: some View {
         let profile = UserProfileSnapshot(
             nickname: "hwyz_leo",
-            avatar: "https://i.ibb.co/btr3Ntz/avatar-default.png",
+            avatar: "https://example.com/avatar.png",
             followingCount: 128,
             followerCount: 2048,
             postCount: 56,

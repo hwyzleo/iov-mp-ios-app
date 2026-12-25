@@ -31,5 +31,7 @@ enum AppRoute: Hashable, Identifiable {
 /// Service模块路由枚举
 enum ServiceRoute: Hashable {
     case index
+    /// 受控 H5 外链页（仅经服务域白名单校验后进入）
+    case web(URL)
 }
 

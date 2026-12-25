@@ -140,7 +140,7 @@ struct CommunityGroupView: View {
                 KFImage(url)
                     .resizable()
                     .aspectRatio(contentMode: .fill)
-                    .frame(width: width * 1.25, height: height * 1.25)
+                    .frame(width: width * 5 / 4, height: height * 5 / 4)
                     .blur(radius: 26)
                     .frame(width: width, height: height)
                     .clipped()

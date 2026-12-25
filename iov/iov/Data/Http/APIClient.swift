@@ -163,6 +163,10 @@ final class APIClient: APIClientProtocol {
                 if conditional.statusCode == 304 {
                     return .success(.notModified(etag: conditional.etag))
                 }
+                // HTTP 401：缺鉴权 / 会话失效（conditonal GET 不解析业务包络）
+                if conditional.statusCode == 401 {
+                    return .failure(AuthError.sessionExpired)
+                }
                 let parsed: Result<TspResponse<T>, Error> = TspManager.parseData(conditional.data, logResponseBody: false)
                 switch parsed {
                 case let .success(response):

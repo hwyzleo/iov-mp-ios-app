@@ -38,7 +38,7 @@ final class NetworkRefactorSourceScanTests: XCTestCase {
         XCTAssertFalse(FileManager.default.fileExists(atPath: legacy.path), "TspApi.swift 必须删除")
     }
 
-    func testThirteenDomainAPIClientsExist() throws {
+    func testFourteenDomainAPIClientsExist() throws {
         let apiRoot = Self.appSourceRoot.appendingPathComponent("Data/Http/API")
         let files = try FileManager.default.contentsOfDirectory(atPath: apiRoot.path)
             .filter { $0.hasSuffix(".swift") }
@@ -46,16 +46,17 @@ final class NetworkRefactorSourceScanTests: XCTestCase {
             "AuthAPI.swift", "AccountProfileAPI.swift", "OrderAPI.swift", "ExploreAPI.swift",
             "VehicleBindingAPI.swift", "MallAPI.swift", "RemoteControlAPI.swift", "PushAPI.swift",
             "VehicleBodyAPI.swift", "MessageAPI.swift", "CommunityAPI.swift", "PointsAPI.swift",
-            "CrmAPI.swift"
+            "CrmAPI.swift", "ServiceAPI.swift"
         ]
-        XCTAssertEqual(Set(files), expected, "必须为 13 个分域 API 客户端（CR-036 12 个 + CR-043 CRM）")
+        XCTAssertEqual(Set(files), expected, "必须为 14 个分域 API 客户端（CR-036 12 个 + CR-043 CRM + CR-044 Service）")
     }
 
     func testAppDependenciesAssemblesAllDomainAPIs() throws {
         let deps = try String(contentsOf: Self.appSourceRoot.appendingPathComponent("Data/Http/AppDependencies.swift"), encoding: .utf8)
         for property in ["apiClient", "authAPI", "accountProfileAPI", "orderAPI", "exploreAPI",
                          "vehicleBindingAPI", "mallAPI", "remoteControlAPI", "pushAPI",
-                         "vehicleBodyAPI", "messageAPI", "communityAPI", "pointsAPI", "crmAPI"] {
+                         "vehicleBodyAPI", "messageAPI", "communityAPI", "pointsAPI", "crmAPI",
+                         "serviceAPI"] {
             XCTAssertTrue(deps.contains("let \(property):"), "组合根必须装配 \(property)")
         }
     }
