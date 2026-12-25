@@ -17,8 +17,8 @@ struct CommunityPostSummaryRow: View {
     let action: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Button(action: action) {
+        Button(action: action) {
+            VStack(alignment: .leading, spacing: 10) {
                 HStack(alignment: .top, spacing: 12) {
                     VStack(alignment: .leading, spacing: 8) {
                         if let content = item.content, !content.isEmpty {
@@ -52,15 +52,18 @@ struct CommunityPostSummaryRow: View {
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
 
-            if let location = item.location, !location.normalized.name.isEmpty {
-                CommunityPostLocationRow(location: location)
+                if let location = item.location, !location.normalized.name.isEmpty {
+                    CommunityPostLocationRow(location: location)
+                }
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .appCardStyle()
+            .contentShape(RoundedRectangle(cornerRadius: AppTheme.layout.radiusCard,
+                                           style: .continuous))
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .appCardStyle()
+        .buttonStyle(AppCardButtonStyle())
+        .accessibilityElement(children: .contain)
+        .accessibilityHint(Text(L10n.community_open_post))
     }
 }

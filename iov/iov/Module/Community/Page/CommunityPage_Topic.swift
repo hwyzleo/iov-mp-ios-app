@@ -96,10 +96,12 @@ extension CommunityPage {
                                 }
                             }
                             .frame(width: 134)
+                            .appSurface(radius: AppTheme.layout.radiusCard,
+                                        padding: AppTheme.layout.compactPadding)
+                            .contentShape(RoundedRectangle(cornerRadius: AppTheme.layout.radiusCard,
+                                                           style: .continuous))
                         }
                         .buttonStyle(AppCardButtonStyle())
-                        .appSurface(radius: AppTheme.layout.radiusCard,
-                                        padding: AppTheme.layout.compactPadding)
                     }
                 }
             }
@@ -135,9 +137,12 @@ extension CommunityPage {
                                 .font(.system(size: 12, weight: .semibold))
                                 .foregroundColor(AppTheme.colors.textTertiary)
                         }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .appSurface(radius: AppTheme.layout.radiusCard, padding: 12)
+                        .contentShape(RoundedRectangle(cornerRadius: AppTheme.layout.radiusCard,
+                                                       style: .continuous))
                     }
                     .buttonStyle(AppCardButtonStyle())
-                    .appSurface(radius: AppTheme.layout.radiusCard, padding: 12)
                 }
             }
         }

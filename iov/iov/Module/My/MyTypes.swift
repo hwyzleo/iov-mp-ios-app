@@ -28,4 +28,14 @@ struct UserProfileSnapshot: Equatable {
     var collectionCount: Int = 0
     var unreadMsgCount: Int = 0
     var latestMsgTitle: String = ""
+
+    /// 消息卡片副标题展示口径：
+    /// - 未读数为 0：一律显示「暂无新消息」，忽略历史消息标题；
+    /// - 未读数为正：取最新消息标题（空白视为无标题，仍回落「暂无新消息」）。
+    /// 返回值 `nil` 表示展示 `no_new_messages` 本地化文案。
+    var displayedMsgTitle: String? {
+        guard unreadMsgCount > 0 else { return nil }
+        let trimmed = latestMsgTitle.trimmingCharacters(in: .whitespacesAndNewlines)
+        return trimmed.isEmpty ? nil : trimmed
+    }
 }

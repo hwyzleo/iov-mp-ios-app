@@ -96,10 +96,14 @@ struct VehicleOrderListView: View {
                         .font(.system(size: 12))
                         .foregroundColor(AppTheme.colors.textTertiary)
                 }
-                .padding(14)
-                .appCardStyle()
+                // 原实现额外 14pt 内边距叠加 appCardStyle 默认 16 构成双内边距；
+                // 去重后合并为单一内边距，保持视觉总内边距 30 不变
+                .appCardStyle(padding: AppTheme.layout.cardPadding + 14)
+                .contentShape(RoundedRectangle(cornerRadius: AppTheme.layout.radiusCard,
+                                               style: .continuous))
             }
-            .buttonStyle(.plain)
+            .buttonStyle(AppCardButtonStyle())
+            .accessibilityElement(children: .combine)
         }
 
         /// 订单状态 → 标题 key（与旧购车首页订单卡片口径一致）

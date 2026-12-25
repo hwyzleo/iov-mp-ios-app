@@ -14,7 +14,7 @@ import XCTest
 
 /// 覆盖：
 /// - 成功覆盖未读总数 + 最新消息标题（2 个 UMR 请求，pageSize=1、不筛选分类/游标）；
-/// - 空列表标题为空、未读 0 归零，保留既有展示规则；
+/// - 未读 0 跳过 /page 并清空旧标题；未读 0 + 历史标题展示「暂无新消息」；0→>0 重新拉取标题；
 /// - 失败保留旧值且不改变页面状态；
 /// - 未登录零请求；
 /// - 「我的」页 onAppear、消息中心返回/已读/全部已读/删除均触发摘要刷新；
@@ -85,9 +85,17 @@ final class MessageSummaryTests: XCTestCase {
                              "摘要成功后必须发布资料变更，供「我的」页重绘")
     }
 
-    func testEmptyPageClearsTitleAndZeroUnreadIsApplied() {
+    func testZeroUnreadSkipsPageAndClearsHistoricalTitle() {
         StubURLProtocol.handler = { [weak self] request in
-            self?.messageResponse(for: request, unreadTotal: 0, items: [])
+            if request.url?.path == "/api/mobile/message/v1/unread-count" {
+                return .json(messageEnvelope(data: messageUnreadPayload(total: 0, categories: [])))
+            }
+            if request.url?.path == "/api/mobile/message/v1/page" {
+                return .json(messageEnvelope(data: messagePagePayload(items: [
+                    messageItemJSON(77, title: "历史消息标题", read: true)
+                ])))
+            }
+            return self?.messageResponse(for: request, unreadTotal: 0, items: [])
                 ?? .json(messageEnvelope(code: "100004"), status: 404)
         }
 
@@ -96,7 +104,50 @@ final class MessageSummaryTests: XCTestCase {
         XCTAssertEqual(try? result.get(), MessageSummary(unreadCount: 0, latestTitle: ""))
         let snapshot = UserManager.snapshot()
         XCTAssertEqual(snapshot?.unreadMsgCount, 0)
-        XCTAssertEqual(snapshot?.latestMsgTitle, "", "空列表时最新标题必须为空串（展示暂无新消息）")
+        XCTAssertEqual(snapshot?.latestMsgTitle, "", "未读 0 时清空旧标题（展示层忽略历史标题）")
+        let paths = StubURLProtocol.requests.compactMap { $0.url?.path }
+        XCTAssertEqual(paths, ["/api/mobile/message/v1/unread-count"],
+                       "未读 0 时无需再请求 /page 获取标题")
+    }
+
+    func testZeroToPositiveUnreadFetchesLatestTitle() {
+        let service = MessageSummaryStubService()
+        service.unreadResult = .success(makeMessageUnread(total: 0, categories: [:]))
+        service.pageResult = .success(makeMessagePage([makeMessageItem(messageId: 1, title: "历史标题", read: true)]))
+        var applied: [MessageSummary] = []
+        let loader = MessageSummaryLoader(service: service,
+                                          userIdProvider: { "user-1" },
+                                          apply: { applied.append($0); return true },
+                                          log: { _ in })
+
+        XCTAssertEqual(try? runLoader(loader).get(), MessageSummary(unreadCount: 0, latestTitle: ""))
+        XCTAssertTrue(service.pageCalls.isEmpty, "未读 0 不得请求 /page")
+
+        service.unreadResult = .success(makeMessageUnread(total: 4, categories: [:]))
+        service.pageResult = .success(makeMessagePage([makeMessageItem(messageId: 2, title: "新的未读标题")]))
+        XCTAssertEqual(try? runLoader(loader).get(),
+                       MessageSummary(unreadCount: 4, latestTitle: "新的未读标题"))
+        XCTAssertEqual(service.pageCalls.count, 1, "未读 0→>0 必须补拉最新标题")
+        XCTAssertEqual(service.pageCalls.first?.pageSize, 1)
+        XCTAssertEqual(applied, [MessageSummary(unreadCount: 0, latestTitle: ""),
+                                 MessageSummary(unreadCount: 4, latestTitle: "新的未读标题")])
+    }
+
+    func testMessageCardDisplayedTitleFollowsUnreadRule() {
+        let zeroWithHistory = UserProfileSnapshot(unreadMsgCount: 0, latestMsgTitle: "历史消息标题")
+        XCTAssertNil(zeroWithHistory.displayedMsgTitle, "未读 0 时无论是否有历史消息都显示暂无新消息")
+
+        let unreadWithTitle = UserProfileSnapshot(unreadMsgCount: 3, latestMsgTitle: "新消息标题")
+        XCTAssertEqual(unreadWithTitle.displayedMsgTitle, "新消息标题")
+
+        let unreadBlankTitle = UserProfileSnapshot(unreadMsgCount: 3, latestMsgTitle: "  ")
+        XCTAssertNil(unreadBlankTitle.displayedMsgTitle, "未读 >0 但标题为空仍回落暂无新消息")
+
+        let unreadEmptyTitle = UserProfileSnapshot(unreadMsgCount: 1, latestMsgTitle: "")
+        XCTAssertNil(unreadEmptyTitle.displayedMsgTitle)
+
+        let trimmedTitle = UserProfileSnapshot(unreadMsgCount: 1, latestMsgTitle: "  标题  ")
+        XCTAssertEqual(trimmedTitle.displayedMsgTitle, "标题")
     }
 
     // MARK: - 失败静默降级：保留旧值
@@ -397,6 +448,10 @@ final class MessageSummaryTests: XCTestCase {
                        "消息卡片不得继续使用无反馈的 plain 按钮样式")
         XCTAssertFalse(card.contains("LocalizedStringKey(user.latestMsgTitle)"),
                        "服务端消息标题不得按本地化 key 解释")
+        XCTAssertTrue(card.contains("user.displayedMsgTitle"),
+                      "副标题展示必须走未读=0/标题为空统一的展示口径")
+        XCTAssertFalse(card.contains("if user.latestMsgTitle.isEmpty"),
+                       "不得直接按 latestMsgTitle 是否为空决定展示，未读 0 也要显示暂无新消息")
 
         guard let appCardRange = card.range(of: ".appCardStyle()"),
               let buttonStyleRange = card.range(of: ".buttonStyle(AppCardButtonStyle())") else {
@@ -406,7 +461,97 @@ final class MessageSummaryTests: XCTestCase {
                           "appCardStyle 必须落在 Button label 内（按钮修饰之前），才能让内边距可点")
     }
 
+    // MARK: - 问题 2：同类卡片命中区与按压反馈源码纪律
+
+    func testCommunityPostSummaryRowUsesWholeCardButtonStyle() throws {
+        let source = try source("iov/Component/Community/CommunityPostSummaryRow.swift")
+        XCTAssertTrue(source.contains("CommunityPostLocationRow(location:"), "保留地点行")
+        XCTAssertTrue(source.contains(".buttonStyle(AppCardButtonStyle())"),
+                      "整卡按钮必须复用 AppCardButtonStyle")
+        XCTAssertTrue(source.contains(".contentShape(RoundedRectangle(cornerRadius: AppTheme.layout.radiusCard"),
+                      "命中区需覆盖圆角整卡（含内边距）")
+        XCTAssertFalse(source.contains(".buttonStyle(.plain)"),
+                       "不得继续使用无反馈的 plain 按钮样式")
+        XCTAssertTrue(source.contains(".accessibilityElement(children: .contain)"))
+        XCTAssertTrue(source.contains(".accessibilityHint(Text(L10n.community_open_post))"))
+        assertSurfaceInsideButtonLabel(source,
+                                       surface: ".appCardStyle()",
+                                       message: "CommunityPostSummaryRow 卡片样式必须位于 Button label 内")
+    }
+
+    func testVehicleOrderRowUsesAppCardButtonStyleAndSinglePadding() throws {
+        let source = try source("iov/Module/My/Sub/VehicleOrderList/View/VehicleOrderListView.swift")
+        XCTAssertTrue(source.contains(".buttonStyle(AppCardButtonStyle())"))
+        XCTAssertFalse(source.contains(".buttonStyle(.plain)"))
+        XCTAssertFalse(source.contains(".padding(14)"), "双重 padding 必须消除")
+        XCTAssertTrue(source.contains(".appCardStyle(padding: AppTheme.layout.cardPadding + 14)"),
+                      "去重后以单一内边距保持原视觉总内边距（16+14=30）不变")
+        XCTAssertTrue(source.contains(".contentShape(RoundedRectangle(cornerRadius: AppTheme.layout.radiusCard"))
+        XCTAssertTrue(source.contains(".accessibilityElement(children: .combine)"))
+        assertSurfaceInsideButtonLabel(source,
+                                       surface: ".appCardStyle(padding:",
+                                       message: "VehicleOrderRow 卡片样式必须位于 Button label 内")
+    }
+
+    func testExploreSingleActionSurfacesStayInsideButtonLabels() throws {
+        let explore = try source("iov/Component/Explore/ExploreCardViews.swift")
+        let articleRow = try section(of: explore,
+                                     from: "struct ExploreCardArticleRow: View {",
+                                     to: "// MARK: - 卡片详情顶部媒体")
+        XCTAssertTrue(articleRow.contains(".appSurface()"),
+                      "占位检查应命中 label 内的 appSurface")
+        assertSurfaceInsideButtonLabel(articleRow,
+                                       surface: ".appSurface()",
+                                       message: "ExploreCardArticleRow 的 appSurface 必须在 Button label 内")
+
+        let topic = try source("iov/Module/Community/Page/CommunityPage_Topic.swift")
+        let horizontal = try section(of: topic,
+                                     from: "private var horizontalScroll: some View {",
+                                     to: "private var imageTextList: some View {")
+        assertSurfaceInsideButtonLabel(horizontal,
+                                       surface: ".appSurface(radius: AppTheme.layout.radiusCard",
+                                       message: "横向卡片 appSurface 必须在 Button label 内")
+        let imageText = try section(of: topic,
+                                    from: "private var imageTextList: some View {",
+                                    to: "\n    }\n}")
+        assertSurfaceInsideButtonLabel(imageText,
+                                       surface: ".appSurface(radius: AppTheme.layout.radiusCard, padding: 12)",
+                                       message: "图文列表卡片 appSurface 必须在 Button label 内")
+    }
+
     // MARK: - 工具
+
+    private func source(_ relativePath: String) throws -> String {
+        let root = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent()   // Unit
+            .deletingLastPathComponent()   // iovTests
+            .deletingLastPathComponent()   // iov（工程根）
+        return try String(contentsOf: root.appendingPathComponent(relativePath), encoding: .utf8)
+    }
+
+    private func section(of text: String, from start: String, to end: String) throws -> String {
+        guard let startRange = text.range(of: start),
+              let endRange = text.range(of: end, range: startRange.upperBound..<text.endIndex) else {
+            throw NSError(domain: "MessageSummaryTests", code: 1,
+                          userInfo: [NSLocalizedDescriptionKey: "找不到 \(start) / \(end) 片段"])
+        }
+        return String(text[startRange.lowerBound..<endRange.lowerBound])
+    }
+
+    private func assertSurfaceInsideButtonLabel(_ source: String,
+                                                surface: String,
+                                                message: String,
+                                                file: StaticString = #filePath,
+                                                line: UInt = #line) {
+        guard let surfaceRange = source.range(of: surface),
+              let buttonStyleRange = source.range(of: ".buttonStyle(AppCardButtonStyle())") else {
+            XCTFail("\(message)：缺少卡片样式或按钮样式", file: file, line: line)
+            return
+        }
+        XCTAssertLessThan(surfaceRange.lowerBound, buttonStyleRange.lowerBound, message, file: file, line: line)
+        XCTAssertTrue(source.contains(".contentShape(RoundedRectangle(cornerRadius: AppTheme.layout.radiusCard"),
+                      "\(message)：需补圆角 contentShape", file: file, line: line)
+    }
 
     private func makeIntegrationLoader() -> MessageSummaryLoader {
         MessageSummaryLoader(service: RealMessageService(api: makeStubbedDependencies().messageAPI))

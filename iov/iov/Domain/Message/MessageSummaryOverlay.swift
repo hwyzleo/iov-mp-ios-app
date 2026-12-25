@@ -11,8 +11,9 @@ import Foundation
 ///
 /// 口径（与 UMR `/api/mobile/message/v1` 契约一致）：
 /// - 未读数取 `GET /unread-count` 的 `total`（与 `categories` 求和一致，仅统计可见且 `read_time IS NULL` 的记录）；
-/// - 最新消息标题取 `GET /page?pageSize=1` 的首条 `title`（`publish_time DESC, id DESC`，不传 `categoryCode`，
-///   因此包含全部有效分类、不区分已读/未读；空列表为空串）。
+/// - 未读为 0 时无需标题，直接跳过 `/page` 并清空旧标题（展示层也一律显示「暂无新消息」）；
+/// - 未读为正时再取 `GET /page?pageSize=1` 的首条 `title`（`publish_time DESC, id DESC`，不传 `categoryCode`，
+///   因此包含全部有效分类，空列表为空串）。
 struct MessageSummary: Equatable {
 
     var unreadCount: Int
@@ -118,6 +119,16 @@ final class MessageSummaryLoader {
             case let .failure(error):
                 self.finishFailure(error, completion: completion)
             case let .success(unread):
+                let unreadCount = MessageSummary.normalizeUnread(unread.total)
+                // 未读为 0 时展示层固定「暂无新消息」，无需再拉最新标题；
+                // 直接以空标题覆盖可避免 0→>0 前残留旧标题，也少一次网络请求。
+                guard unreadCount > 0 else {
+                    self.finishSuccess(MessageSummary(unreadCount: 0, latestTitle: ""),
+                                       requestedUserId: userId,
+                                       generation: generation,
+                                       completion: completion)
+                    return
+                }
                 self.service.page(cursor: nil, pageSize: 1, categoryCode: nil) { [weak self] pageResult in
                     guard let self = self else { return }
                     switch pageResult {

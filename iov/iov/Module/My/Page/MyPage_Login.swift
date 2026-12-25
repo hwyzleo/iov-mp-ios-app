@@ -107,11 +107,11 @@ extension MyPage {
                                         .font(AppTheme.fonts.body)
                                         .foregroundColor(AppTheme.colors.textPrimary)
                                     Group {
-                                        if user.latestMsgTitle.isEmpty {
-                                            Text(LocalizedStringKey("no_new_messages"))
-                                        } else {
+                                        if let title = user.displayedMsgTitle {
                                             // 服务端标题是业务文本，不能按本地化 key 查表
-                                            Text(user.latestMsgTitle)
+                                            Text(title)
+                                        } else {
+                                            Text(LocalizedStringKey("no_new_messages"))
                                         }
                                     }
                                     .font(AppTheme.fonts.subtext)

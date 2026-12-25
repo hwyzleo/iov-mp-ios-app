@@ -563,9 +563,11 @@ struct ExploreCardArticleRow: View {
                 .frame(height: fixedContentHeight, alignment: .topLeading)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
+            .appSurface()
+            .contentShape(RoundedRectangle(cornerRadius: AppTheme.layout.radiusCard,
+                                           style: .continuous))
         }
         .buttonStyle(AppCardButtonStyle())
-        .appSurface()
         .accessibilityElement(children: .contain)
         .accessibilityHint(Text(L10n.explore_open_content))
     }

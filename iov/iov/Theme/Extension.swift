@@ -9,10 +9,11 @@ import SwiftUI
 
 // MARK: - 通用 UI 修饰符
 extension View {
-    /// 一级容器样式：上亮下暗材质 + 1px 受光边缘 + 圆角档 + 统一内边距 + 柔和投影
-    func appCardStyle(radius: CGFloat = AppTheme.layout.radiusCard) -> some View {
+    /// 一级容器样式：上亮下暗材质 + 1px 受光边缘 + 圆角档 + 内边距（默认统一档）+ 柔和投影
+    func appCardStyle(radius: CGFloat = AppTheme.layout.radiusCard,
+                      padding: CGFloat = AppTheme.layout.cardPadding) -> some View {
         let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
-        return self.padding(AppTheme.layout.cardPadding)
+        return self.padding(padding)
             .background(AppTheme.surfaces.card)
             .clipShape(shape)
             .overlay(shape.strokeBorder(AppTheme.colors.border, lineWidth: AppTheme.layout.borderWidth))
