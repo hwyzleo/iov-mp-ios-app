@@ -887,4 +887,6 @@
 "service_error_unauthorized" = "请先登录";
 "service_error_invalid_response" = "服务响应异常，请稍后重试";
 "service_error_network" = "网络连接异常，请检查网络后重试";
+"service_notice_title" = "服务公告";
+"service_notice_body" = "请留意最新服务信息";
 "service_error_unknown" = "服务异常，请稍后重试";

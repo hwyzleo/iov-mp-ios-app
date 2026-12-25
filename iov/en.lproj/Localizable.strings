@@ -887,4 +887,6 @@
 "service_error_unauthorized" = "Please log in first";
 "service_error_invalid_response" = "Invalid server response, please retry later";
 "service_error_network" = "Network error, please check your connection and retry";
+"service_notice_title" = "Service Notice";
+"service_notice_body" = "Please check the latest service updates.";
 "service_error_unknown" = "Something went wrong, please retry later";

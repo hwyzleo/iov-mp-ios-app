@@ -150,11 +150,16 @@ final class ServiceSourceScanTests: XCTestCase {
             "service_error_invalid_argument", "service_error_page_unavailable",
             "service_error_conflict", "service_error_unavailable",
             "service_error_unauthorized", "service_error_invalid_response",
-            "service_error_network", "service_error_unknown"
+            "service_error_network", "service_error_unknown",
+            "service_notice_title", "service_notice_body"
         ]
         for key in required {
             XCTAssertTrue(zh.contains(key), "zh 缺少 key: \(key)")
             XCTAssertTrue(en.contains(key), "en 缺少 key: \(key)")
+        }
+        for key in ["pick_up_and_drop_off", "pick_up_service", "service_notice_title", "service_notice_body"] {
+            XCTAssertTrue(zh.contains(key), "CMS 默认文案 key 必须存在于 zh: \(key)")
+            XCTAssertTrue(en.contains(key), "CMS 默认文案 key 必须存在于 en: \(key)")
         }
         let removed = ["energy_service", "after_sales_service", "distance_from_car",
                        "price_unit_per_kwh", "nearest_service_outpost", "book_now"]
