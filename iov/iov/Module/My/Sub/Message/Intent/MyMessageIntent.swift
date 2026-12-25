@@ -26,6 +26,8 @@ final class MyMessageIntent: MviIntentProtocol, MyMessageIntentProtocol {
     private let loginGate: LoginGateProviding
     /// deepLink 实际跳转入口（测试注入，避免依赖真实 UIApplication）
     private let openURL: (URL) -> Void
+    /// 消息动作成功后同步刷新「我的」页摘要（生产走共享加载器，测试可注入空实现）
+    private let refreshMessageSummary: () -> Void
 
     /// 已成功完成首屏加载（登录后才置位；登录取消后再次进入仍会加载）
     private var didLoad = false
@@ -39,13 +41,15 @@ final class MyMessageIntent: MviIntentProtocol, MyMessageIntentProtocol {
     init(model: MyMessageModel,
          service: MessageServiceProtocol = RealMessageService(),
          loginGate: LoginGateProviding = MessageLoginGate.provider,
-         openURL: @escaping (URL) -> Void = { UIApplication.shared.open($0) }) {
+         openURL: @escaping (URL) -> Void = { UIApplication.shared.open($0) },
+         refreshMessageSummary: @escaping () -> Void = { _ = MessageSummaryLoader.shared.refresh() }) {
         self.modelAction = model
         self.modelRouter = model
         self.state = model
         self.service = service
         self.loginGate = loginGate
         self.openURL = openURL
+        self.refreshMessageSummary = refreshMessageSummary
     }
 
     // MARK: - 生命周期
@@ -75,6 +79,12 @@ final class MyMessageIntent: MviIntentProtocol, MyMessageIntentProtocol {
         }
         // 用户主动点击：允许再次进入登录页
         modelRouter?.routeToLogin()
+    }
+
+    /// 离开消息中心（返回「我的」页）：补拉一次摘要，覆盖其它端已读/删除/新消息等变化
+    func viewOnDisappear() {
+        guard loginGate.isLoggedIn else { return }
+        refreshMessageSummary()
     }
 
     func onRetry() {
@@ -171,6 +181,7 @@ final class MyMessageIntent: MviIntentProtocol, MyMessageIntentProtocol {
                 self.modelAction?.showToast(.read)
                 // 未读数以服务端刷新为准（不本地扣减）
                 self.loadUnread()
+                self.refreshMessageSummary()
             case let .failure(failure):
                 self.handleActionFailure(failure)
             }
@@ -190,6 +201,7 @@ final class MyMessageIntent: MviIntentProtocol, MyMessageIntentProtocol {
                 // 已读态与未读数都回到服务端事实
                 self.loadFirstPage(showLoading: false)
                 self.loadUnread()
+                self.refreshMessageSummary()
             case let .failure(failure):
                 self.handleActionFailure(failure)
             }
@@ -207,6 +219,7 @@ final class MyMessageIntent: MviIntentProtocol, MyMessageIntentProtocol {
                 self.modelAction?.removeMessage(messageId: messageId)
                 self.modelAction?.showToast(.deleted)
                 self.loadUnread()
+                self.refreshMessageSummary()
             case let .failure(failure):
                 self.handleActionFailure(failure)
             }

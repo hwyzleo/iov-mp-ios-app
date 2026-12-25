@@ -28,7 +28,8 @@ final class MessageFlowIntegrationTests: XCTestCase {
         intent = MyMessageIntent(model: model,
                                  service: RealMessageService(api: makeStubbedDependencies().messageAPI),
                                  loginGate: FakeMessageLoginGate(isLoggedIn: true),
-                                 openURL: { [weak self] url in self?.opened.append(url) })
+                                 openURL: { [weak self] url in self?.opened.append(url) },
+                                 refreshMessageSummary: {})
         StubURLProtocol.handler = { [weak self] request in
             self?.respond(request) ?? .json(messageEnvelope(code: "100001"), status: 500)
         }

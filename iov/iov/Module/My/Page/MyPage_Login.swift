@@ -82,6 +82,7 @@ extension MyPage {
                         .appCardStyle()
                         
                         // 第3块：消息提醒
+                        // 卡片样式与点击区必须落在 Button label 内，整卡（含内边距）可点
                         Button(action: { tapMessageAction?() }) {
                             HStack(spacing: 12) {
                                 ZStack {
@@ -105,18 +106,30 @@ extension MyPage {
                                     Text(LocalizedStringKey("message_center"))
                                         .font(AppTheme.fonts.body)
                                         .foregroundColor(AppTheme.colors.textPrimary)
-                                    Text(user.latestMsgTitle.isEmpty ? LocalizedStringKey("no_new_messages") : LocalizedStringKey(user.latestMsgTitle))
-                                        .font(AppTheme.fonts.subtext)
-                                        .foregroundColor(AppTheme.colors.textSecondary)
+                                    Group {
+                                        if user.latestMsgTitle.isEmpty {
+                                            Text(LocalizedStringKey("no_new_messages"))
+                                        } else {
+                                            // 服务端标题是业务文本，不能按本地化 key 查表
+                                            Text(user.latestMsgTitle)
+                                        }
+                                    }
+                                    .font(AppTheme.fonts.subtext)
+                                    .foregroundColor(AppTheme.colors.textSecondary)
                                 }
                                 Spacer()
                                 AppIcon(systemName: "chevron.right")
                                     .font(.system(size: 12))
                                     .foregroundColor(AppTheme.colors.textTertiary)
                             }
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .appCardStyle()
+                            .contentShape(RoundedRectangle(cornerRadius: AppTheme.layout.radiusCard,
+                                                           style: .continuous))
                         }
-                        .buttonStyle(.plain)
-                        .appCardStyle()
+                        .buttonStyle(AppCardButtonStyle())
+                        .accessibilityElement(children: .combine)
+                        .accessibilityHint(Text(LocalizedStringKey("message_center_open")))
                         
                         // 第4块：功能宫格
                         VStack(alignment: .leading, spacing: 16) {

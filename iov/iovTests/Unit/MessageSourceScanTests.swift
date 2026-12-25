@@ -40,6 +40,7 @@ final class MessageSourceScanTests: XCTestCase {
             "iov/Domain/Message/MessagePresenter.swift",
             "iov/Domain/Message/MessageServiceProtocol.swift",
             "iov/Domain/Message/RealMessageService.swift",
+            "iov/Domain/Message/MessageSummaryOverlay.swift",
             "iov/Data/Bean/MessageBean.swift"
         ]
         return try paths.map { try source($0) }
@@ -115,7 +116,7 @@ final class MessageSourceScanTests: XCTestCase {
             "message_deleted", "message_login_required", "message_delete_confirm_title",
             "message_delete_confirm_message", "message_error_unauthorized",
             "message_error_invalid_argument", "message_error_not_found", "message_error_network",
-            "message_error_invalid_response", "message_error_default"
+            "message_error_invalid_response", "message_error_default", "message_center_open"
         ]
         let en = try source("en.lproj/Localizable.strings")
         let zh = try source("zh-Hans.lproj/Localizable.strings")

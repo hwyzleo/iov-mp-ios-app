@@ -45,8 +45,9 @@ class UserManager: Object {
         self.followerCount = response.followerCount ?? 0
         self.postCount = response.postCount ?? 0
         self.collectionCount = response.collectionCount ?? 0
-        self.unreadMsgCount = response.unreadMsgCount ?? 0
-        self.latestMsgTitle = response.latestMsgTitle ?? ""
+        // 消息摘要不再取登录响应兜底，统一由 UMR 接口成功后覆盖
+        self.unreadMsgCount = 0
+        self.latestMsgTitle = ""
     }
     
     /// 获取用户信息
@@ -139,6 +140,12 @@ class UserManager: Object {
     /// 规则：只写入响应显式提供（非空）的字段，缺省字段保留本地既有值；
     /// 这样即使登录响应不含资料，也不会把已缓存的昵称/头像/统计清零。
     static func mergeProfile(response: LoginResponse, into user: UserManager) {
+        // 账号切换时清空上一账号的消息摘要，等待新账号从 UMR 拉取，避免串号展示
+        let previousUserId = user.userId
+        if !previousUserId.isEmpty && previousUserId != response.userId {
+            user.unreadMsgCount = 0
+            user.latestMsgTitle = ""
+        }
         user.userId = response.userId
         if let sessionId = response.sessionId, !sessionId.isEmpty {
             user.sessionId = sessionId
@@ -161,12 +168,34 @@ class UserManager: Object {
         if let collectionCount = response.collectionCount {
             user.collectionCount = collectionCount
         }
-        if let unreadMsgCount = response.unreadMsgCount {
-            user.unreadMsgCount = unreadMsgCount
+        // 消息摘要（未读数 / 最新消息标题）以 UMR 接口为唯一来源，
+        // 登录响应即使携带历史字段也不覆盖本地已拉取的摘要。
+    }
+
+    /// 用消息中心摘要覆盖「我的」页未读数与最新消息标题
+    ///
+    /// 只在 UMR 接口成功时调用；失败保留上一次成功值（由调用方静默降级）。
+    /// 写入后发布 `UserProfileStore` 变更，让「我的」页无需切 Tab 即可重绘。
+    @discardableResult
+    class func applyMessageSummary(unreadMsgCount: Int, latestMsgTitle: String) -> Bool {
+        let realm = RealmManager.user.realm
+        var changed = false
+        do {
+            try realm.write {
+                if let user = realm.objects(UserManager.self).first, !user.isInvalidated {
+                    user.unreadMsgCount = max(unreadMsgCount, 0)
+                    user.latestMsgTitle = latestMsgTitle
+                    changed = true
+                }
+            }
+        } catch {
+            SafeLog.log("更新消息摘要失败:", error.localizedDescription)
+            return false
         }
-        if let latestMsgTitle = response.latestMsgTitle {
-            user.latestMsgTitle = latestMsgTitle
+        if changed {
+            UserProfileStore.shared.notifyChanged()
         }
+        return changed
     }
 
     /// 用社区统计覆盖「我的」页四项统计（IOS-APP-DSN-CR-023 §5）

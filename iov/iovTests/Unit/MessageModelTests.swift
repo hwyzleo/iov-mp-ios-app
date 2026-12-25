@@ -393,7 +393,7 @@ AppRouter.shared.popToRoot()
     func testStaleResponseAfterCategorySwitchIsDiscarded() {
         let service = DeferredMessageService()
         let model = MyMessageModel()
-        let intent = MyMessageIntent(model: model, service: service, loginGate: FakeMessageLoginGate(isLoggedIn: true))
+        let intent = MyMessageIntent(model: model, service: service, loginGate: FakeMessageLoginGate(isLoggedIn: true), refreshMessageSummary: {})
 
         intent.viewOnAppear()
         XCTAssertEqual(service.pendingPages.count, 1)
@@ -415,7 +415,7 @@ AppRouter.shared.popToRoot()
     func testMarkReadGuardsDuplicateSubmitWhileBusy() {
         let service = DeferredMessageService()
         let model = MyMessageModel()
-        let intent = MyMessageIntent(model: model, service: service, loginGate: FakeMessageLoginGate(isLoggedIn: true))
+        let intent = MyMessageIntent(model: model, service: service, loginGate: FakeMessageLoginGate(isLoggedIn: true), refreshMessageSummary: {})
 
         intent.onMarkRead(messageId: 5)
         intent.onMarkRead(messageId: 5)
@@ -430,7 +430,7 @@ AppRouter.shared.popToRoot()
     func testMarkAllReadGuardsDuplicateSubmitWhileBusy() {
         let service = DeferredMessageService()
         let model = MyMessageModel()
-        let intent = MyMessageIntent(model: model, service: service, loginGate: FakeMessageLoginGate(isLoggedIn: true))
+        let intent = MyMessageIntent(model: model, service: service, loginGate: FakeMessageLoginGate(isLoggedIn: true), refreshMessageSummary: {})
 
         intent.onMarkAllRead()
         intent.onMarkAllRead()

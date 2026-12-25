@@ -11,6 +11,8 @@ import Foundation
 protocol MyMessageIntentProtocol: MviIntentProtocol {
     /// 首屏 / 重试
     func onRetry()
+    /// 离开页面（返回「我的」页时刷新摘要）
+    func viewOnDisappear()
     /// 未登录态下主动登录（登录门禁）
     func onRequireLogin()
     /// 下拉刷新（保留当前分类）

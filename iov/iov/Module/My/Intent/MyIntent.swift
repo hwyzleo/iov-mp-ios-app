@@ -12,12 +12,16 @@ class MyIntent: MviIntentProtocol {
     private weak var modelRouter: MyModelRouterProtocol?
     /// 社区统计覆盖器（IOS-APP-DSN-CR-023 §5）：已登录进页时拉取并静默覆盖四项统计
     private let communityProfileLoader: CommunityProfileLoader
+    /// 消息中心摘要加载器：已登录进页时从 UMR 拉取未读数与最新消息标题
+    private let messageSummaryLoader: MessageSummaryLoader
     
     init(model: MyModelActionProtocol & MyModelRouterProtocol,
-         communityProfileLoader: CommunityProfileLoader = CommunityProfileLoader()) {
+         communityProfileLoader: CommunityProfileLoader = CommunityProfileLoader(),
+         messageSummaryLoader: MessageSummaryLoader = .shared) {
         self.modelAction = model
         self.modelRouter = model
         self.communityProfileLoader = communityProfileLoader
+        self.messageSummaryLoader = messageSummaryLoader
     }
     
     func viewOnAppear() {
@@ -25,6 +29,7 @@ class MyIntent: MviIntentProtocol {
         if AppGlobalState.shared.isLogin {
             modelAction?.displayLogin()
             refreshCommunityProfile()
+            refreshMessageSummary()
         } else {
             modelAction?.displayNotLogin()
         }
@@ -35,6 +40,15 @@ class MyIntent: MviIntentProtocol {
         communityProfileLoader.refresh { result in
             if case let .failure(error) = result {
                 SafeLog.log("「我的」页社区统计静默降级:", String(describing: error))
+            }
+        }
+    }
+
+    /// 消息摘要后台刷新：失败保留上一次成功值，仅留日志，不弹错、不阻塞页面
+    private func refreshMessageSummary() {
+        messageSummaryLoader.refresh { result in
+            if case let .failure(error) = result {
+                SafeLog.log("「我的」页消息摘要静默降级:", String(describing: error))
             }
         }
     }

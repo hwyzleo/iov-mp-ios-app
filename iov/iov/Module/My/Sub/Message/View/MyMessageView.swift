@@ -33,6 +33,7 @@ struct MyMessageView: View {
         .background(AppTheme.colors.background)
         .navigationBarHidden(true)
         .onAppear { intent.viewOnAppear() }
+        .onDisappear { intent.viewOnDisappear() }
         .onChange(of: state.toast) { toast in
             guard toast != nil else { return }
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.8) {

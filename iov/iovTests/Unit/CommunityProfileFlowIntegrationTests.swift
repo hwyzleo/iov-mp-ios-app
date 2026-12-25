@@ -134,7 +134,9 @@ final class CommunityProfileFlowIntegrationTests: XCTestCase {
         }
         AppGlobalState.shared.isLogin = true
         let model = MyModel()
-        let intent = MyIntent(model: model, communityProfileLoader: makeLoader())
+        let intent = MyIntent(model: model,
+                              communityProfileLoader: makeLoader(),
+                              messageSummaryLoader: makeIsolatedMessageSummaryLoader())
 
         intent.viewOnAppear()
 
@@ -164,7 +166,9 @@ final class CommunityProfileFlowIntegrationTests: XCTestCase {
         }
         AppGlobalState.shared.isLogin = true
         let model = MyModel()
-        let intent = MyIntent(model: model, communityProfileLoader: makeLoader())
+        let intent = MyIntent(model: model,
+                              communityProfileLoader: makeLoader(),
+                              messageSummaryLoader: makeIsolatedMessageSummaryLoader())
 
         intent.viewOnAppear()
         let expectation = expectation(description: "request finished")
@@ -181,6 +185,15 @@ final class CommunityProfileFlowIntegrationTests: XCTestCase {
 
     private func makeLoader() -> CommunityProfileLoader {
         return CommunityProfileLoader(service: RealCommunityProfileService(api: makeStubbedDependencies().communityAPI))
+    }
+
+    /// 隔离消息摘要刷新：本用例只验证社区统计，不访问真实网络也不覆盖摘要字段
+    private func makeIsolatedMessageSummaryLoader() -> MessageSummaryLoader {
+        let service = MessageStubService()
+        service.unreadHandler = { .failure(.network) }
+        return MessageSummaryLoader(service: service,
+                                    userIdProvider: { "user-1" },
+                                    log: { _ in })
     }
 
     private var revisionBeforeStart: Int = 0

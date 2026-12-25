@@ -65,6 +65,7 @@
 "posts" = "发布";
 "favorites" = "收藏";
 "message_center" = "消息中心";
+"message_center_open" = "打开消息中心";
 "no_new_messages" = "暂无新消息";
 "common_features" = "常用功能";
 "my_points" = "我的积分";

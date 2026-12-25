@@ -94,7 +94,8 @@ final class UserProfileMergeTests: XCTestCase {
         XCTAssertEqual(user.nickname, "新昵称")
         XCTAssertEqual(user.avatar, "https://example.com/new.png")
         XCTAssertEqual(user.followingCount, 1)
-        XCTAssertEqual(user.latestMsgTitle, "新消息")
+        XCTAssertEqual(user.unreadMsgCount, 2, "消息摘要以 UMR 拉取为准，登录响应不得覆盖未读数")
+        XCTAssertEqual(user.latestMsgTitle, "旧消息", "消息摘要以 UMR 拉取为准，登录响应不得覆盖最新标题")
     }
 
     func testEmptyProfileStringsDoNotClearCache() {
@@ -116,6 +117,19 @@ final class UserProfileMergeTests: XCTestCase {
         XCTAssertEqual(user.nickname, "")
         XCTAssertEqual(user.avatar, "")
         XCTAssertEqual(user.userId, "user-1")
+        XCTAssertEqual(user.unreadMsgCount, 0)
+        XCTAssertEqual(user.latestMsgTitle, "")
+    }
+
+    func testAccountSwitchClearsPreviousMessageSummary() {
+        let user = makeCachedUser()
+        let response = makeLoginResponse(["userId": "user-2"])
+
+        UserManager.mergeProfile(response: response, into: user)
+
+        XCTAssertEqual(user.userId, "user-2")
+        XCTAssertEqual(user.unreadMsgCount, 0, "切换账号后不得保留上一账号的未读数")
+        XCTAssertEqual(user.latestMsgTitle, "", "切换账号后不得保留上一账号的消息标题")
     }
 
     // MARK: - 视图可感知（UserProfileStore）

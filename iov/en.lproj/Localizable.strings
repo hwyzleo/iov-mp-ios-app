@@ -65,6 +65,7 @@
 "posts" = "Posts";
 "favorites" = "Favorites";
 "message_center" = "Messages";
+"message_center_open" = "Open messages";
 "no_new_messages" = "No new messages";
 "common_features" = "Features";
 "my_points" = "Points";

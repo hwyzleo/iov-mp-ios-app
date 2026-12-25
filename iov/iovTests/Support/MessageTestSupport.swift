@@ -191,13 +191,18 @@ final class MessageStubService: MessageServiceProtocol {
 
 func makeMessageSUT(service: MessageStubService = MessageStubService(),
                     loggedIn: Bool = true,
-                    openURL: @escaping (URL) -> Void = { _ in }) -> (model: MyMessageModel,
+                    openURL: @escaping (URL) -> Void = { _ in },
+                    refreshMessageSummary: @escaping () -> Void = {}) -> (model: MyMessageModel,
                                                                     intent: MyMessageIntent,
                                                                     service: MessageStubService,
                                                                     gate: FakeMessageLoginGate) {
     let model = MyMessageModel()
     let gate = FakeMessageLoginGate(isLoggedIn: loggedIn)
-    let intent = MyMessageIntent(model: model, service: service, loginGate: gate, openURL: openURL)
+    let intent = MyMessageIntent(model: model,
+                                 service: service,
+                                 loginGate: gate,
+                                 openURL: openURL,
+                                 refreshMessageSummary: refreshMessageSummary)
     return (model, intent, service, gate)
 }
 
