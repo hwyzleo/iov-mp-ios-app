@@ -22,21 +22,25 @@ final class ServiceIntent: MviIntentProtocol {
     private weak var modelState: ServiceModelStateProtocol?
 
     private let service: ServiceServiceProtocol
+    private let energyService: ServiceEnergyServiceProtocol
     private let resolver: ServiceTargetResolver
 
     private var generation = 0
     private var requestInFlight = false
     private var isManualRefreshing = false
     private var loadedContext: ServicePageContext?
+    private var energyGenerations: [String: Int] = [:]
 
     init(model: ServiceModelActionProtocol & ServiceModelRouterProtocol & ServiceModelStateProtocol,
          service: ServiceServiceProtocol = AppDependencies.shared.serviceService,
-         resolver: ServiceTargetResolver = ServiceTargetResolver()) {
+         resolver: ServiceTargetResolver = ServiceTargetResolver(),
+         energyService: ServiceEnergyServiceProtocol = AppDependencies.shared.serviceEnergyService) {
         self.modelAction = model
         self.modelRouter = model
         self.modelState = model
         self.service = service
         self.resolver = resolver
+        self.energyService = energyService
     }
 
     /// 页面出现：已有同上下文内容或请求在途时不重复请求
@@ -44,6 +48,8 @@ final class ServiceIntent: MviIntentProtocol {
         guard !requestInFlight else { return }
         let context = service.currentContext
         if let page = modelState?.page, page.hasRenderableComponent, loadedContext == context {
+            // 已有同上下文内容：仅补充尚未加载的能源组件（不重复请求页面）
+            loadEnergyComponents(in: page, force: false)
             return
         }
         startLoad(isRefresh: modelState?.page != nil)
@@ -89,8 +95,10 @@ final class ServiceIntent: MviIntentProtocol {
 
         switch result {
         case let .failure(failure):
-            if modelState?.page != nil {
+            if let existing = modelState?.page {
                 modelAction?.applyRefreshFailure(failure)
+                // 刷新失败保留内容时仍重新拉取能源动态数据（配置未变）
+                loadEnergyComponents(in: existing, force: true)
             } else {
                 modelAction?.displayBlockingError(failure)
             }
@@ -103,9 +111,11 @@ final class ServiceIntent: MviIntentProtocol {
                 loadedContext = currentContext
                 if let existing = modelState?.page, existing.releaseId == outcome.page.releaseId {
                     modelAction?.applyNotModified()
+                    loadEnergyComponents(in: existing, force: false)
                 } else {
                     // 304 命中同上下文缓存但页面尚无内容 / releaseId 不一致：应用缓存页，避免空态或旧页残留
                     modelAction?.applyPage(outcome.page, failure: nil)
+                    loadEnergyComponents(in: outcome.page, force: true)
                 }
                 return
             }
@@ -119,10 +129,57 @@ final class ServiceIntent: MviIntentProtocol {
             if (isRefresh || modelState?.page != nil), let failure = outcome.failure {
                 // 已有内容刷新失败：保留已有内容 + 非阻塞提示
                 modelAction?.applyRefreshFailure(failure)
+                if let existing = modelState?.page {
+                    loadEnergyComponents(in: existing, force: true)
+                }
             } else {
                 modelAction?.applyPage(page, failure: outcome.failure)
+                loadEnergyComponents(in: page, force: true)
             }
         }
+    }
+
+    // MARK: - 能源组件编排
+
+    /// 为页面内每个 `SERVICE_ENERGY` 组件加载动态数据；页面无能源组件时清理旧状态。
+    private func loadEnergyComponents(in page: ServicePageViewState, force: Bool) {
+        var ids = Set<String>()
+        let components = page.components
+        for component in components {
+            guard case let .energy(config) = component.content else { continue }
+            ids.insert(component.id)
+            if force || modelState?.energyState(for: component.id) == nil {
+                loadEnergy(componentId: component.id, config: config, force: force)
+            }
+        }
+        modelAction?.retainEnergyStates(keeping: ids)
+    }
+
+    private func loadEnergy(componentId: String, config: ServiceEnergyConfig, force: Bool) {
+        let nextGeneration = (energyGenerations[componentId] ?? 0) + 1
+        energyGenerations[componentId] = nextGeneration
+        let requestContext = energyService.currentContext
+        let hasExisting = modelState?.energyState(for: componentId) != nil
+        if !force || !hasExisting {
+            modelAction?.setEnergyState(.loading, for: componentId)
+        }
+        energyService.loadEnergy(config: config) { [weak self] state in
+            guard let self = self else { return }
+            guard self.energyGenerations[componentId] == nextGeneration else { return }
+            // 账号 / 车辆 / 登录态变化：丢弃迟到响应
+            guard self.energyService.currentContext == requestContext else { return }
+            self.modelAction?.setEnergyState(state, for: componentId)
+        }
+    }
+
+    private func energyConfig(for componentId: String) -> ServiceEnergyConfig? {
+        guard let components = modelState?.page?.components else { return nil }
+        for component in components where component.id == componentId {
+            if case let .energy(config) = component.content {
+                return config
+            }
+        }
+        return nil
     }
 }
 
@@ -183,7 +240,26 @@ extension ServiceIntent: ServiceIntentProtocol {
         requestInFlight = false
         isManualRefreshing = false
         loadedContext = nil
+        energyGenerations.removeAll()
         modelAction?.clearContentForContextChange()
         startLoad(isRefresh: false)
+    }
+
+    func onEnergyRefresh(componentId: String) {
+        guard let config = energyConfig(for: componentId) else { return }
+        // 手动刷新仅重读 TSP 状态快照与 nearby；STALE 分支由服务层保证不调用 nearby / 不唤醒
+        loadEnergy(componentId: componentId, config: config, force: true)
+    }
+
+    func onEnergyBindVehicle() {
+        modelRouter?.routeToVehicleBinding()
+    }
+
+    func onEnergyContextChanged() {
+        // 车辆关系 / 定位授权 / 车辆切换：清空展示并重新判定（代次作废旧响应）
+        energyGenerations.removeAll()
+        modelAction?.clearEnergyStates()
+        guard let page = modelState?.page else { return }
+        loadEnergyComponents(in: page, force: true)
     }
 }

@@ -16,6 +16,9 @@ protocol ServiceModelStateProtocol: AnyObject {
     var presentationError: ServiceFailure? { get }
     var toastMessageKey: String? { get }
     var lastUpdatedAt: Date? { get }
+    /// 能源组件状态（按 componentId 隔离；字典本身 @Published 触发刷新）
+    var energyStates: [String: ServiceEnergyState] { get }
+    func energyState(for componentId: String) -> ServiceEnergyState?
 }
 
 // MARK: - Intent Action
@@ -37,6 +40,11 @@ protocol ServiceModelActionProtocol: MviModelActionProtocol {
     func clearPresentationError()
     func showToast(messageKey: String)
     func dismissToast()
+    /// 写入 / 移除单个能源组件状态（传 nil 移除）
+    func setEnergyState(_ state: ServiceEnergyState?, for componentId: String)
+    func clearEnergyStates()
+    /// 保留当前页面仍存在的能源组件状态，移除已下线组件
+    func retainEnergyStates(keeping ids: Set<String>)
 }
 
 // MARK: - Route
@@ -44,4 +52,6 @@ protocol ServiceModelActionProtocol: MviModelActionProtocol {
 protocol ServiceModelRouterProtocol: MviModelRouterProtocol {
     func routeToWeb(_ url: URL)
     func routeToNative(_ destination: ServiceNativeDestination)
+    /// 401202 / 未绑定：引导至车辆页 / 绑车入口
+    func routeToVehicleBinding()
 }

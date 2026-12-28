@@ -48,6 +48,8 @@ enum ServiceComponentContentViewState: Equatable {
     case banner(intervalSeconds: Int, items: [ServiceItemViewState])
     /// `SERVICE_NOTICE`：纯展示 titleKey + bodyKey，无 items
     case notice(bodyKey: String?)
+    /// `SERVICE_ENERGY`：组件层零条目，能源配置平铺字段；动态数据由能源组件自身加载
+    case energy(ServiceEnergyConfig)
 }
 
 struct ServiceComponentViewState: Identifiable, Equatable {
@@ -69,6 +71,8 @@ struct ServiceComponentViewState: Identifiable, Equatable {
             return !items.isEmpty
         case let .notice(bodyKey):
             return titleKey != nil || bodyKey != nil
+        case .energy:
+            return true
         }
     }
 }

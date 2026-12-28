@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import Combine
 import Kingfisher
 
 struct ServicePage: View {
@@ -30,7 +31,17 @@ struct ServicePage: View {
                 if let page = state.page {
                     Content(intent: intent,
                             state: state,
-                            onTapItem: handleTapItem)
+                            onTapItem: handleTapItem,
+                            onEnergyLogin: { componentId in
+                                _ = login.requireLogin {
+                                    intent.onEnergyRefresh(componentId: componentId)
+                                }
+                            },
+                            onEnergyBind: {
+                                _ = login.requireLogin {
+                                    intent.onEnergyBindVehicle()
+                                }
+                            })
                 } else {
                     ServiceEmptyStateView(onRetry: { intent.onRetry() })
                 }
@@ -70,6 +81,10 @@ struct ServicePage: View {
             // 登录态 / 账号切换：丢弃迟到响应并按新上下文重新加载
             intent.onContextChanged()
         }
+        .onReceive(VehicleManager.shared.$revision.dropFirst()) { _ in
+            // 车辆关系 / 授权上下文变更：清空能源展示并重新判定
+            intent.onEnergyContextChanged()
+        }
         .fullScreenCover(isPresented: $login.showLogin, onDismiss: {
             login.handleLoginDismissed()
         }) {
@@ -97,19 +112,40 @@ extension ServicePage {
         let intent: ServiceIntentProtocol
         var state: ServiceModelStateProtocol
         var onTapItem: ((ServiceItemViewState) -> Void)? = nil
+        var onEnergyLogin: ((String) -> Void)? = nil
+        var onEnergyBind: (() -> Void)? = nil
 
         var body: some View {
             ScrollView {
                 LazyVStack(spacing: AppTheme.layout.spacing) {
                     if let page = state.page {
                         ForEach(page.components.filter { $0.hasRenderableContent }) { component in
-                            ServiceComponentView(component: component) { item in
-                                if let onTapItem = onTapItem {
-                                    onTapItem(item)
-                                } else {
-                                    intent.onTapItem(item)
+                            ServiceComponentView(
+                                component: component,
+                                energyState: state.energyState(for: component.id),
+                                onTapItem: { item in
+                                    if let onTapItem = onTapItem {
+                                        onTapItem(item)
+                                    } else {
+                                        intent.onTapItem(item)
+                                    }
+                                },
+                                onEnergyRefresh: { intent.onEnergyRefresh(componentId: component.id) },
+                                onEnergyLogin: {
+                                    if let onEnergyLogin = onEnergyLogin {
+                                        onEnergyLogin(component.id)
+                                    } else {
+                                        intent.onEnergyRefresh(componentId: component.id)
+                                    }
+                                },
+                                onEnergyBind: {
+                                    if let onEnergyBind = onEnergyBind {
+                                        onEnergyBind()
+                                    } else {
+                                        intent.onEnergyBindVehicle()
+                                    }
                                 }
-                            }
+                            )
                         }
                     }
                     Spacer().frame(height: 100)
@@ -130,7 +166,11 @@ extension ServicePage {
 
 private struct ServiceComponentView: View {
     let component: ServiceComponentViewState
+    let energyState: ServiceEnergyState?
     let onTapItem: (ServiceItemViewState) -> Void
+    let onEnergyRefresh: () -> Void
+    let onEnergyLogin: () -> Void
+    let onEnergyBind: () -> Void
 
     var body: some View {
         switch component.content {
@@ -146,6 +186,13 @@ private struct ServiceComponentView: View {
                                    onTapItem: onTapItem)
         case let .notice(bodyKey):
             ServiceNoticeComponent(titleKey: component.titleKey, bodyKey: bodyKey)
+        case let .energy(config):
+            ServiceEnergyComponentView(titleKey: component.titleKey,
+                                       config: config,
+                                       state: energyState,
+                                       onRefresh: onEnergyRefresh,
+                                       onLogin: onEnergyLogin,
+                                       onBindVehicle: onEnergyBind)
         }
     }
 }

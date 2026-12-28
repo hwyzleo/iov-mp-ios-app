@@ -65,6 +65,16 @@ enum RemoteControlEndpoint: APIEndpoint {
             return nil
         }
     }
+
+    /// 状态快照可能包含位置坐标（IOS-APP-DSN-CR-045 §53.5 日志不得记录坐标），不输出响应体
+    var logResponseBody: Bool {
+        switch self {
+        case .vehicleStatus:
+            return false
+        default:
+            return true
+        }
+    }
 }
 
 /// 远程车辆操作域 API 客户端（4 个接口）

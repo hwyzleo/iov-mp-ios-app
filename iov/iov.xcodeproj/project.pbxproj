@@ -829,6 +829,15 @@
 		C0450000000000000000B016 /* ServiceCacheFailureTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0450000000000000000A016 /* ServiceCacheFailureTests.swift */; };
 		C0450000000000000000B017 /* ServiceModelIntentTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0450000000000000000A017 /* ServiceModelIntentTests.swift */; };
 		C0450000000000000000B018 /* ServiceSourceScanTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0450000000000000000A018 /* ServiceSourceScanTests.swift */; };
+		C0460000000000000000B001 /* ServiceEnergyBean.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0460000000000000000A001 /* ServiceEnergyBean.swift */; };
+		C0460000000000000000B002 /* ServiceEnergyModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0460000000000000000A002 /* ServiceEnergyModels.swift */; };
+		C0460000000000000000B003 /* ServiceEnergyService.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0460000000000000000A003 /* ServiceEnergyService.swift */; };
+		C0460000000000000000B004 /* ServiceEnergyViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0460000000000000000A004 /* ServiceEnergyViews.swift */; };
+		C0460000000000000000B101 /* ServiceEnergyTestSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0460000000000000000A101 /* ServiceEnergyTestSupport.swift */; };
+		C0460000000000000000B102 /* ServiceEnergyDecodingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0460000000000000000A102 /* ServiceEnergyDecodingTests.swift */; };
+		C0460000000000000000B103 /* ServiceEnergyLocationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0460000000000000000A103 /* ServiceEnergyLocationTests.swift */; };
+		C0460000000000000000B104 /* ServiceEnergyContractTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0460000000000000000A104 /* ServiceEnergyContractTests.swift */; };
+		C0460000000000000000B105 /* ServiceEnergyModelIntentTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0460000000000000000A105 /* ServiceEnergyModelIntentTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -1675,6 +1684,15 @@
 		C0450000000000000000A016 /* ServiceCacheFailureTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ServiceCacheFailureTests.swift"; sourceTree = "<group>"; };
 		C0450000000000000000A017 /* ServiceModelIntentTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ServiceModelIntentTests.swift"; sourceTree = "<group>"; };
 		C0450000000000000000A018 /* ServiceSourceScanTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ServiceSourceScanTests.swift"; sourceTree = "<group>"; };
+		C0460000000000000000A001 /* ServiceEnergyBean.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ServiceEnergyBean.swift"; sourceTree = "<group>"; };
+		C0460000000000000000A002 /* ServiceEnergyModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ServiceEnergyModels.swift"; sourceTree = "<group>"; };
+		C0460000000000000000A003 /* ServiceEnergyService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ServiceEnergyService.swift"; sourceTree = "<group>"; };
+		C0460000000000000000A004 /* ServiceEnergyViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ServiceEnergyViews.swift"; sourceTree = "<group>"; };
+		C0460000000000000000A101 /* ServiceEnergyTestSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ServiceEnergyTestSupport.swift"; sourceTree = "<group>"; };
+		C0460000000000000000A102 /* ServiceEnergyDecodingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ServiceEnergyDecodingTests.swift"; sourceTree = "<group>"; };
+		C0460000000000000000A103 /* ServiceEnergyLocationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ServiceEnergyLocationTests.swift"; sourceTree = "<group>"; };
+		C0460000000000000000A104 /* ServiceEnergyContractTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ServiceEnergyContractTests.swift"; sourceTree = "<group>"; };
+		C0460000000000000000A105 /* ServiceEnergyModelIntentTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ServiceEnergyModelIntentTests.swift"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -2579,6 +2597,7 @@
 		BFA188522C8419D1004D625D /* Bean */ = {
 			isa = PBXGroup;
 			children = (
+				C0460000000000000000A001 /* ServiceEnergyBean.swift */,
 				C0430000000000000000A001 /* CrmBean.swift */,
 				C0450000000000000000A001 /* ServiceBean.swift */,
 				C0260000000000000000A001 /* CommunityPostBean.swift */,
@@ -3343,6 +3362,7 @@
 		BFA18A0E2C843567004D625D /* Page */ = {
 			isa = PBXGroup;
 			children = (
+				C0460000000000000000A004 /* ServiceEnergyViews.swift */,
 				BFA18A0F2C843573004D625D /* ServicePage.swift */,
 				BFA18A1E2C84361B004D625D /* ServicePage+Build.swift */,
 			);
@@ -4400,6 +4420,7 @@
 		CDD7838A5B3FD7A2E497C197 /* Support */ = {
 			isa = PBXGroup;
 			children = (
+				C0460000000000000000A101 /* ServiceEnergyTestSupport.swift */,
 				C0430000000000000000D001 /* CrmTestSupport.swift */,
 				C0450000000000000000A014 /* ServiceTestSupport.swift */,
 				C0260000000000000000D001 /* CommunityTestSupport.swift */,
@@ -4442,6 +4463,10 @@
 		F61F434E8B472A403A5BBA59 /* Unit */ = {
 			isa = PBXGroup;
 			children = (
+				C0460000000000000000A102 /* ServiceEnergyDecodingTests.swift */,
+				C0460000000000000000A103 /* ServiceEnergyLocationTests.swift */,
+				C0460000000000000000A104 /* ServiceEnergyContractTests.swift */,
+				C0460000000000000000A105 /* ServiceEnergyModelIntentTests.swift */,
 				C0430000000000000000D007 /* TestDriveSourceScanTests.swift */,
 				C0450000000000000000A015 /* ServiceDecodingTests.swift */,
 				C0450000000000000000A016 /* ServiceCacheFailureTests.swift */,
@@ -4623,6 +4648,8 @@
 		C0450000000000000000C001 /* Service */ = {
 			isa = PBXGroup;
 			children = (
+				C0460000000000000000A002 /* ServiceEnergyModels.swift */,
+				C0460000000000000000A003 /* ServiceEnergyService.swift */,
 				C0450000000000000000A003 /* ServiceFailure.swift */,
 				C0450000000000000000A004 /* ServiceViewState.swift */,
 				C0450000000000000000A005 /* ServiceViewStateMapper.swift */,
@@ -4836,6 +4863,10 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				C0460000000000000000B001 /* ServiceEnergyBean.swift in Sources */,
+				C0460000000000000000B002 /* ServiceEnergyModels.swift in Sources */,
+				C0460000000000000000B003 /* ServiceEnergyService.swift in Sources */,
+				C0460000000000000000B004 /* ServiceEnergyViews.swift in Sources */,
 				C0430000000000000000B001 /* CrmBean.swift in Sources */,
 				C0430000000000000000B002 /* CrmAPI.swift in Sources */,
 				C0430000000000000000B003 /* CrmFailure.swift in Sources */,
@@ -5457,6 +5488,11 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				C0460000000000000000B101 /* ServiceEnergyTestSupport.swift in Sources */,
+				C0460000000000000000B102 /* ServiceEnergyDecodingTests.swift in Sources */,
+				C0460000000000000000B103 /* ServiceEnergyLocationTests.swift in Sources */,
+				C0460000000000000000B104 /* ServiceEnergyContractTests.swift in Sources */,
+				C0460000000000000000B105 /* ServiceEnergyModelIntentTests.swift in Sources */,
 				C0430000000000000000E001 /* CrmTestSupport.swift in Sources */,
 				C0430000000000000000E002 /* CrmDecodingTests.swift in Sources */,
 				C0430000000000000000E003 /* CrmContractTests.swift in Sources */,

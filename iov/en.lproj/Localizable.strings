@@ -890,3 +890,36 @@
 "service_notice_title" = "Service Notice";
 "service_notice_body" = "Please check the latest service updates.";
 "service_error_unknown" = "Something went wrong, please retry later";
+
+// Service page energy component (IOS-APP-DSN-CR-045)
+"service_energy_title" = "Energy Service";
+"service_energy_empty" = "No charging stations nearby";
+"service_energy_no_available" = "No stations confirmed available";
+"service_energy_error" = "Energy service temporarily unavailable";
+"service_energy_simulated" = "Simulated";
+"service_energy_more" = "More stations";
+"service_energy_unbound" = "No vehicle bound";
+"service_energy_location_unauthorized" = "Location access not authorized";
+"service_energy_location_unavailable" = "Location unavailable";
+"service_energy_location_stale" = "Location is stale";
+"service_energy_invalid_radius" = "Invalid location parameters";
+"service_energy_invalid_param" = "Invalid parameters";
+"service_energy_config_error" = "Invalid component configuration";
+"service_energy_go_login" = "Log in";
+"service_energy_go_bind" = "Bind vehicle";
+"service_energy_refresh" = "Refresh";
+"service_energy_loading" = "Loading nearby charging stations…";
+"service_energy_no_available_count" = "%ld stations within radius, but no stations confirmed available";
+"service_energy_total_count" = "%ld charging stations nearby";
+"service_energy_distance" = "Distance";
+"service_energy_idle_guns" = "Available";
+"service_energy_occupied_guns" = "In use";
+"service_energy_unknown_guns" = "Unknown";
+"service_energy_price" = "Price";
+"service_energy_electricity_fee" = "Electricity";
+"service_energy_fee_service" = "Service fee";
+"service_energy_parking_fee" = "Parking";
+"service_energy_source_time" = "Status time %@";
+"service_energy_vehicle_location" = "Vehicle location";
+"service_energy_source_name" = "Source %@";
+"service_energy_address" = "Address";

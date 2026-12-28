@@ -39,6 +39,7 @@ final class AppDependencies {
     let vehicleBodyModel3dService: VehicleBodyModel3dServiceProtocol
     let crmService: CrmServiceProtocol
     let serviceService: ServiceServiceProtocol
+    let serviceEnergyService: ServiceEnergyServiceProtocol
 
     init(apiClient: any APIClientProtocol) {
         self.apiClient = apiClient
@@ -64,6 +65,8 @@ final class AppDependencies {
         self.vehicleBodyModel3dService = RealVehicleBodyModel3dService(api: vehicleBodyAPI)
         self.crmService = RealCrmService(api: crmAPI)
         self.serviceService = RealServiceService(api: serviceAPI)
+        self.serviceEnergyService = RealServiceEnergyService(serviceAPI: serviceAPI,
+                                                             remoteControlAPI: remoteControlAPI)
     }
 
     private convenience init() {

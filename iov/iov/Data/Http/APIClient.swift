@@ -124,11 +124,15 @@ final class APIClient: APIClientProtocol {
             case let .failure(error):
                 return .failure(error)
             case let .success(metadata):
-                let parsed: Result<TspResponse<T>, Error> = TspManager.parseData(metadata.data)
+                let parsed: Result<TspResponse<T>, Error> = TspManager.parseData(metadata.data, logResponseBody: endpoint.logResponseBody)
                 switch parsed {
                 case let .success(response):
                     return .success(TspManager.MetadataEnvelope(response: response, metadata: metadata))
                 case let .failure(error):
+                    // HTTP 401 无包络 / 非 JSON：保留认证语义（不把缺鉴权当响应异常）
+                    if metadata.statusCode == 401 {
+                        return .failure(AuthError.sessionExpired)
+                    }
                     return .failure(error)
                 }
             }

@@ -104,7 +104,7 @@ struct ServicePageDTO: Codable, Equatable {
     }
 }
 
-/// 页面组件（`SERVICE_GRID` / `SERVICE_BANNER` / `SERVICE_NOTICE`）。
+/// 页面组件（`SERVICE_GRID` / `SERVICE_BANNER` / `SERVICE_NOTICE` / `SERVICE_ENERGY`）。
 struct ServiceComponentDTO: Codable, Equatable {
     var componentId: String?
     var type: String?
@@ -115,11 +115,18 @@ struct ServiceComponentDTO: Codable, Equatable {
     var intervalSeconds: Int?
     var bodyKey: String?
     var visible: Bool?
+    /// `SERVICE_ENERGY` 平铺配置（IOS-APP-DSN-CR-045 / MKT-CMS-DSN-CR-014）：
+    /// 组件层零条目，配置平铺而非嵌套 `config`。
+    var radiusMeters: Int?
+    var onlyAvailable: Bool?
+    var sourceScope: String?
     var items: [ServiceItemDTO]
 
     enum CodingKeys: String, CodingKey {
         case componentId, type, sortNo, titleKey, style, columns
-        case intervalSeconds, bodyKey, visible, items
+        case intervalSeconds, bodyKey, visible
+        case radiusMeters, onlyAvailable, sourceScope
+        case items
         // 注意：条件字段为服务端求值字段，契约不下发；若意外出现也必须被忽略，不参与客户端判定。
     }
 
@@ -132,6 +139,9 @@ struct ServiceComponentDTO: Codable, Equatable {
          intervalSeconds: Int? = nil,
          bodyKey: String? = nil,
          visible: Bool? = nil,
+         radiusMeters: Int? = nil,
+         onlyAvailable: Bool? = nil,
+         sourceScope: String? = nil,
          items: [ServiceItemDTO] = []) {
         self.componentId = componentId
         self.type = type
@@ -142,6 +152,9 @@ struct ServiceComponentDTO: Codable, Equatable {
         self.intervalSeconds = intervalSeconds
         self.bodyKey = bodyKey
         self.visible = visible
+        self.radiusMeters = radiusMeters
+        self.onlyAvailable = onlyAvailable
+        self.sourceScope = sourceScope
         self.items = items
     }
 
@@ -156,6 +169,9 @@ struct ServiceComponentDTO: Codable, Equatable {
         intervalSeconds = ServiceFieldDecoding.int(container, forKey: .intervalSeconds)
         bodyKey = ServiceFieldDecoding.string(container, forKey: .bodyKey)
         visible = ServiceFieldDecoding.bool(container, forKey: .visible)
+        radiusMeters = ServiceFieldDecoding.int(container, forKey: .radiusMeters)
+        onlyAvailable = ServiceFieldDecoding.bool(container, forKey: .onlyAvailable)
+        sourceScope = ServiceFieldDecoding.string(container, forKey: .sourceScope)
         items = TolerantArrayDecoding.decode(container, forKey: .items)
     }
 }

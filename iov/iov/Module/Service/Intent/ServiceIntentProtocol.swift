@@ -20,4 +20,10 @@ protocol ServiceIntentProtocol: MviIntentProtocol {
     func onDismissToast()
     /// 登录态 / 账号等受控上下文变化：丢弃迟到响应并重新加载
     func onContextChanged()
+    /// 能源组件手动刷新 / 重试（仅重读 TSP 状态快照与 nearby；STALE 分支仅重读快照）
+    func onEnergyRefresh(componentId: String)
+    /// 能源组件「去绑车」动作（401202 / 未绑定引导）
+    func onEnergyBindVehicle()
+    /// 车辆关系 / 定位授权上下文变化：清空能源展示并重新判定
+    func onEnergyContextChanged()
 }

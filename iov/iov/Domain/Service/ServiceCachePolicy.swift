@@ -77,7 +77,7 @@ final class ServicePageCache {
         guard !page.releaseId.isEmpty else { return }
         let entry = Entry(context: context,
                           page: page,
-                          etag: ServiceCachePolicy.deriveETag(from: page.releaseId))
+                          etag: ServiceCachePolicy.etag(for: page))
         lock.lock()
         entries[context] = entry
         lock.unlock()
@@ -100,13 +100,16 @@ final class ServicePageCache {
 
 enum ServiceCachePolicy {
 
-    /// 预留动态数据组件类型判定（本期无动态组件；type 以 `SERVICE_DYNAMIC` 开头或含 `DYNAMIC_DATA`）。
+    /// 动态数据组件类型判定：
+    /// - `SERVICE_ENERGY`（MKT-CMS-DSN-CR-014：含能源组件页面为动态页，无 ETag / 忽略 If-None-Match、始终 200）；
+    /// - 预留：type 以 `SERVICE_DYNAMIC` / `SERVICE_LIVE` 开头或含 `DYNAMIC_DATA`。
     static func isDynamicDataComponent(type: String?) -> Bool {
         guard let raw = type?.trimmingCharacters(in: .whitespacesAndNewlines), !raw.isEmpty else {
             return false
         }
         let upper = raw.uppercased()
-        return upper.hasPrefix("SERVICE_DYNAMIC")
+        return upper == "SERVICE_ENERGY"
+            || upper.hasPrefix("SERVICE_DYNAMIC")
             || upper.hasPrefix("SERVICE_LIVE")
             || upper.contains("DYNAMIC_DATA")
     }

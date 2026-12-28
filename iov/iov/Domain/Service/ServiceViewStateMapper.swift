@@ -70,6 +70,19 @@ enum ServiceViewStateMapper {
                                                       content: .notice(bodyKey: normalized(raw.bodyKey)),
                                                       rawType: raw.type,
                                                       isDynamicData: false)
+            case "SERVICE_ENERGY":
+                // MKT-CMS-DSN-CR-014：组件层平铺配置；零条目（items 忽略），
+                // 缺省补齐 radiusMeters=5000 / onlyAvailable=false / sourceScope=ALL，非法值回退；
+                // titleKey 白名单仅 `service_energy_title`（可空=不显示标题行）。
+                let config = ServiceEnergyConfig(radiusMeters: raw.radiusMeters,
+                                                 onlyAvailable: raw.onlyAvailable,
+                                                 sourceScope: raw.sourceScope)
+                component = ServiceComponentViewState(id: componentId,
+                                                      sortNo: sortNo,
+                                                      titleKey: resolveEnergyTitleKey(raw.titleKey),
+                                                      content: .energy(config),
+                                                      rawType: raw.type,
+                                                      isDynamicData: true)
             default:
                 // 未知组件类型忽略并继续渲染其余已知组件
                 component = nil
@@ -96,6 +109,13 @@ enum ServiceViewStateMapper {
     }
 
     // MARK: - 组件配置回退
+
+    /// 能源组件标题白名单：仅 `service_energy_title` 可配置（可空=不显示标题行）；
+    /// 其余 fixed 文案 key 不可作为标题，非法值忽略。
+    static func resolveEnergyTitleKey(_ raw: String?) -> String? {
+        guard let key = normalized(raw), key == "service_energy_title" else { return nil }
+        return key
+    }
 
     static func resolveColumns(_ raw: Int?) -> Int {
         guard let raw = raw, supportedColumns.contains(raw) else {

@@ -1,0 +1,440 @@
+//
+//  ServiceEnergyContractTests.swift
+//  iovTests
+//
+//  Created by CR IOS-APP-DSN-CR-045 on 2026/12/28.
+//
+
+import XCTest
+import Alamofire
+@testable import iov
+
+/// CR-045：能源服务请求契约（TSP status + IOV-ES nearby）、请求次数断言、位置五分支与错误映射。
+final class ServiceEnergyContractTests: XCTestCase {
+
+    private let fixedNow = Date(timeIntervalSince1970: 1_800_000_000) // 2027-01-15 左右
+
+    override func setUp() {
+        super.setUp()
+        AuthEnvironment.shared.sessionRepository.clearSession()
+        StubURLProtocol.reset()
+    }
+
+    override func tearDown() {
+        AuthEnvironment.shared.sessionRepository.clearSession()
+        StubURLProtocol.reset()
+        super.tearDown()
+    }
+
+    // MARK: - 工具
+
+    private func makeService(context: @escaping () -> ServiceEnergyContext) -> RealServiceEnergyService {
+        let client = makeStubbedAPIClient()
+        return RealServiceEnergyService(
+            serviceAPI: ServiceAPI(client: client),
+            remoteControlAPI: RemoteControlAPI(client: client),
+            contextProvider: context,
+            now: { [fixedNow] in fixedNow }
+        )
+    }
+
+    private func defaultContext(vin: String? = "LSVAA123456789012",
+                                loggedIn: Bool = true) -> ServiceEnergyContext {
+        ServiceEnergyContext(isLoggedIn: loggedIn, userId: loggedIn ? "user-1" : nil, vin: vin)
+    }
+
+    private func statusRequest(_ request: URLRequest) -> Bool {
+        request.url?.path.hasPrefix("/api/mobile/remote-operation/v1/vehicles/") == true
+            && request.url?.path.hasSuffix("/status") == true
+    }
+
+    private func nearbyRequest(_ request: URLRequest) -> Bool {
+        request.url?.path == "/api/mobile/energy/stations/nearby"
+    }
+
+    private func count(_ requests: [URLRequest], where predicate: (URLRequest) -> Bool) -> Int {
+        requests.filter(predicate).count
+    }
+
+    private func queryItems(_ request: URLRequest) -> [String: String] {
+        let items = URLComponents(url: request.url!, resolvingAgainstBaseURL: false)?.queryItems ?? []
+        return Dictionary(uniqueKeysWithValues: items.map { ($0.name, $0.value ?? "") })
+    }
+
+    private func load(_ service: RealServiceEnergyService,
+                      config: ServiceEnergyConfig = ServiceEnergyConfig()) -> ServiceEnergyState? {
+        waitForEnergyState { completion in
+            service.loadEnergy(config: config, completion: completion)
+        }
+    }
+
+    private func stubStatusAndNearby(status: [String: Any],
+                                     statusCode: Int = 200,
+                                     statusEnvelopeCode: String = "000000",
+                                     nearby: [String: Any]? = nil,
+                                     nearbyHTTPStatus: Int = 200,
+                                     nearbyEnvelopeCode: String = "000000",
+                                     nearbyRawBody: Data? = nil) {
+        StubURLProtocol.handler = { request in
+            let path = request.url?.path ?? ""
+            if path.hasPrefix("/api/mobile/remote-operation/v1/vehicles/") == true,
+               path.hasSuffix("/status") {
+                if statusCode != 200 {
+                    return StubURLProtocol.StubResponse(status: statusCode,
+                                                        body: serviceEnvelope(data: nil, code: statusEnvelopeCode),
+                                                        headers: ["Content-Type": "application/json"])
+                }
+                return .json(serviceEnvelope(data: status, code: statusEnvelopeCode))
+            }
+            if request.url?.path == "/api/mobile/energy/stations/nearby" {
+                if let raw = nearbyRawBody {
+                    return StubURLProtocol.StubResponse(status: nearbyHTTPStatus,
+                                                        body: raw,
+                                                        headers: ["Content-Type": "application/json"])
+                }
+                return StubURLProtocol.StubResponse(status: nearbyHTTPStatus,
+                                                    body: serviceEnvelope(data: nearby, code: nearbyEnvelopeCode),
+                                                    headers: ["Content-Type": "application/json"])
+            }
+            return .empty(status: 404)
+        }
+    }
+
+    private func nearbyCodeStub(code: String, httpStatus: Int = 200) {
+        stubStatusAndNearby(status: energyStatusSnapshotJSON(),
+                            nearby: nil,
+                            nearbyHTTPStatus: httpStatus,
+                            nearbyEnvelopeCode: code)
+    }
+
+    // MARK: - 请求契约 / 计数
+
+    func testFreshBranchCallsStatusThenNearbyWithExactQueryAndSingleStation() {
+        let context = defaultContext()
+        let service = makeService(context: { context })
+        stubStatusAndNearby(status: energyStatusSnapshotJSON(),
+                            nearby: energyNearbyPayload(items: [energyStationJSON()],
+                                                        total: 1,
+                                                        radiusStationTotal: 3))
+
+        let config = ServiceEnergyConfig(radiusMeters: 5000, onlyAvailable: false, sourceScope: .all)
+        guard case let .content(content)? = load(service, config: config) else {
+            return XCTFail("FRESH 分支应返回 content")
+        }
+        XCTAssertEqual(content.config.radiusMeters, 5000)
+        XCTAssertEqual(content.total, 1)
+        XCTAssertEqual(content.radiusStationTotal, 3)
+        XCTAssertEqual(content.station?.name, "示例充电站")
+        XCTAssertEqual(content.station?.distanceMeters, 1234)
+        XCTAssertEqual(content.station?.idleGunCount, 2)
+        XCTAssertEqual(content.station?.occupiedGunCount, 1)
+        XCTAssertEqual(content.station?.unknownGunCount, 3)
+        XCTAssertFalse(content.station?.simulated ?? true)
+        XCTAssertEqual(content.location.latitude, 31.2304, accuracy: 0.000001)
+        XCTAssertEqual(content.location.longitude, 121.4737, accuracy: 0.000001)
+        XCTAssertEqual(content.location.quality, .valid)
+
+        let requests = StubURLProtocol.requests
+        XCTAssertEqual(requests.count, 2, "FRESH 分支：1 次 TSP status + 1 次 nearby")
+        XCTAssertEqual(count(requests, where: statusRequest), 1)
+        XCTAssertEqual(count(requests, where: nearbyRequest), 1)
+        XCTAssertEqual(requests[0].httpMethod, "GET")
+        XCTAssertTrue(requests[0].url?.path.contains("/api/mobile/remote-operation/v1/vehicles/LSVAA123456789012/status") == true)
+        XCTAssertEqual(requests[1].httpMethod, "GET")
+
+        let query = queryItems(requests[1])
+        XCTAssertEqual(query["lng"], "121.4737")
+        XCTAssertEqual(query["lat"], "31.2304")
+        XCTAssertEqual(query["radius"], "5")
+        XCTAssertEqual(query["onlyAvailable"], "false")
+        XCTAssertEqual(query["sourceScope"], "ALL")
+        XCTAssertEqual(query["pageNum"], "1")
+        XCTAssertEqual(query["pageSize"], "1")
+        XCTAssertNil(query["cursor"])
+    }
+
+    func testConfigRadiusOnlyAvailableSourceScopePropagateToQuery() {
+        let contexts: [(ServiceEnergyConfig, String, String, String)] = [
+            (ServiceEnergyConfig(radiusMeters: 100, onlyAvailable: true, sourceScope: .real), "0.1", "true", "REAL"),
+            (ServiceEnergyConfig(radiusMeters: 50000, onlyAvailable: false, sourceScope: .simulated), "50", "false", "SIMULATED")
+        ]
+        for (config, expectedRadius, expectedOnlyAvailable, expectedScope) in contexts {
+            StubURLProtocol.reset()
+            let context = defaultContext()
+            let service = makeService(context: { context })
+            stubStatusAndNearby(status: energyStatusSnapshotJSON(),
+                                nearby: energyNearbyPayload())
+            guard case .content = load(service, config: config) else {
+                XCTFail("应返回 content")
+                continue
+            }
+            let requests = StubURLProtocol.requests
+            XCTAssertEqual(requests.count, 2)
+            guard let nearby = requests.first(where: nearbyRequest) else { continue }
+            let query = queryItems(nearby)
+            XCTAssertEqual(query["radius"], expectedRadius)
+            XCTAssertEqual(query["onlyAvailable"], expectedOnlyAvailable)
+            XCTAssertEqual(query["sourceScope"], expectedScope)
+            XCTAssertEqual(query["pageSize"], "1")
+        }
+    }
+
+    // MARK: - 位置矩阵 + 请求次数
+
+    func testUnboundWithoutVinMakesZeroRequests() {
+        let context = defaultContext(vin: nil)
+        let service = makeService(context: { context })
+        stubStatusAndNearby(status: energyStatusSnapshotJSON(), nearby: energyNearbyPayload())
+        XCTAssertEqual(load(service), .unbound)
+        XCTAssertTrue(StubURLProtocol.requests.isEmpty, "未绑定（无 VIN）不得请求 TSP / nearby")
+    }
+
+    func testBlankVinMakesZeroRequests() {
+        let context = defaultContext(vin: "   ")
+        let service = makeService(context: { context })
+        stubStatusAndNearby(status: energyStatusSnapshotJSON(), nearby: energyNearbyPayload())
+        XCTAssertEqual(load(service), .unbound)
+        XCTAssertTrue(StubURLProtocol.requests.isEmpty)
+    }
+
+    func testNotLoggedInLocallyMakesZeroRequests() {
+        let context = defaultContext(loggedIn: false)
+        let service = makeService(context: { context })
+        stubStatusAndNearby(status: energyStatusSnapshotJSON(), nearby: energyNearbyPayload())
+        XCTAssertEqual(load(service), .loginRequired)
+        XCTAssertTrue(StubURLProtocol.requests.isEmpty)
+    }
+
+    func testLocationUnauthorizedCallsStatusOnlyAndNeverNearby() {
+        let context = defaultContext()
+        let service = makeService(context: { context })
+        stubStatusAndNearby(status: energyStatusSnapshotJSON(latitude: nil,
+                                                             longitude: nil,
+                                                             quality: "UNKNOWN",
+                                                             collectedAt: nil,
+                                                             expiresAt: nil,
+                                                             reasonCode: "PRIVACY_NOT_GRANTED"),
+                            nearby: energyNearbyPayload())
+        XCTAssertEqual(load(service), .locationUnauthorized)
+        let requests = StubURLProtocol.requests
+        XCTAssertEqual(requests.count, 1, "未授权位置：只调 TSP status，不调 nearby")
+        XCTAssertTrue(statusRequest(requests[0]))
+        XCTAssertEqual(count(requests, where: nearbyRequest), 0)
+    }
+
+    func testLocationUnavailableCallsStatusOnlyAndNeverNearby() {
+        for snapshot in [
+            energyStatusSnapshotJSON(latitude: nil, longitude: nil, quality: "UNKNOWN",
+                                     collectedAt: nil, expiresAt: nil, reasonCode: nil),
+            energyStatusSnapshotJSON(latitude: 31.23, longitude: 121.47, quality: "INVALID"),
+            energyStatusSnapshotJSON(includeLocationFields: false)
+        ] {
+            StubURLProtocol.reset()
+            let context = defaultContext()
+            let service = makeService(context: { context })
+            stubStatusAndNearby(status: snapshot, nearby: energyNearbyPayload())
+            XCTAssertEqual(load(service), .locationUnavailable)
+            let requests = StubURLProtocol.requests
+            XCTAssertEqual(requests.count, 1, "位置不可用：只调 TSP status，不调 nearby")
+            XCTAssertTrue(statusRequest(requests[0]))
+            XCTAssertEqual(count(requests, where: nearbyRequest), 0)
+        }
+    }
+
+    func testLocationStaleCallsStatusOnlyManualRefreshReadsSnapshotOnly() {
+        let context = defaultContext()
+        let service = makeService(context: { context })
+        stubStatusAndNearby(status: energyStatusSnapshotJSON(quality: "STALE",
+                                                             collectedAt: "2026-12-28T09:00:00Z",
+                                                             expiresAt: "2026-12-28T10:00:00Z"),
+                            nearby: energyNearbyPayload())
+        guard case let .locationStale(location)? = load(service) else {
+            return XCTFail("STALE 分支应返回 locationStale")
+        }
+        XCTAssertEqual(location.quality, .stale)
+        XCTAssertEqual(location.collectedAt, TspManager.parseTimestamp(from: "2026-12-28T09:00:00Z"))
+
+        var requests = StubURLProtocol.requests
+        XCTAssertEqual(requests.count, 1, "STALE 不调用 nearby")
+        XCTAssertTrue(statusRequest(requests[0]))
+        XCTAssertEqual(requests[0].httpMethod, "GET")
+        XCTAssertFalse(requests.contains { $0.httpMethod == "POST" }, "STALE 刷新不得创建操作/下发/唤醒")
+
+        // 手动刷新：仅重新读取状态快照（GET status），不调用 nearby / 不 POST refresh
+        guard case .locationStale = load(service) else { return XCTFail("重复刷新仍为 STALE") }
+        requests = StubURLProtocol.requests
+        XCTAssertEqual(requests.count, 2)
+        XCTAssertTrue(requests.allSatisfy { statusRequest($0) && $0.httpMethod == "GET" })
+        XCTAssertFalse(requests.contains { ($0.url?.path ?? "").contains("/status/refresh") })
+        XCTAssertEqual(count(requests, where: nearbyRequest), 0)
+    }
+
+    func testReadSideExpiredValidLocationIsTreatedAsStaleWithoutNearby() {
+        let context = defaultContext()
+        let service = makeService(context: { context })
+        // expiresAt 早于 fixedNow → 读侧派生 STALE
+        stubStatusAndNearby(status: energyStatusSnapshotJSON(latitude: 31.2304,
+                                                             longitude: 121.4737,
+                                                             quality: "VALID",
+                                                             collectedAt: "2026-12-28T09:00:00Z",
+                                                             expiresAt: "2026-12-28T10:00:00Z"),
+                            nearby: energyNearbyPayload())
+        guard case let .locationStale(location)? = load(service) else {
+            return XCTFail("VALID 但已过期应按 STALE 处理")
+        }
+        XCTAssertTrue(location.isStale)
+        XCTAssertEqual(StubURLProtocol.requests.count, 1)
+        XCTAssertEqual(count(StubURLProtocol.requests, where: nearbyRequest), 0)
+    }
+
+    // MARK: - 总数双字段 / 模拟
+
+    func testNearbyTotalAndRadiusStationTotalDualFieldStates() {
+        let context = defaultContext()
+        let service = makeService(context: { context })
+
+        stubStatusAndNearby(status: energyStatusSnapshotJSON(),
+                            nearby: energyNearbyPayload(items: [], total: 0, radiusStationTotal: 0))
+        XCTAssertEqual(load(service), .empty)
+        XCTAssertEqual(StubURLProtocol.requests.count, 2)
+
+        StubURLProtocol.reset()
+        stubStatusAndNearby(status: energyStatusSnapshotJSON(),
+                            nearby: energyNearbyPayload(items: [], total: 0, radiusStationTotal: 6))
+        XCTAssertEqual(load(service), .noAvailable(radiusStationTotal: 6))
+
+        StubURLProtocol.reset()
+        stubStatusAndNearby(status: energyStatusSnapshotJSON(),
+                            nearby: energyNearbyPayload(items: [energyStationJSON(stationName: "主推",
+                                                                                  distanceMeters: 88,
+                                                                                  simulated: true)],
+                                                        total: 2,
+                                                        radiusStationTotal: 6))
+        guard case let .content(content) = load(service) else { return XCTFail("total>0 → content") }
+        XCTAssertEqual(content.total, 2)
+        XCTAssertEqual(content.radiusStationTotal, 6)
+        XCTAssertEqual(content.station?.name, "主推")
+        XCTAssertEqual(content.station?.simulated, true)
+    }
+
+    // MARK: - 错误映射
+
+    func testTSP401202MapsToUnboundWithoutNearby() {
+        let context = defaultContext()
+        let service = makeService(context: { context })
+        stubStatusAndNearby(status: energyStatusSnapshotJSON(),
+                            statusCode: 200,
+                            statusEnvelopeCode: "401202")
+        XCTAssertEqual(load(service), .unbound)
+        XCTAssertEqual(StubURLProtocol.requests.count, 1)
+        XCTAssertTrue(statusRequest(StubURLProtocol.requests[0]))
+        XCTAssertEqual(count(StubURLProtocol.requests, where: nearbyRequest), 0)
+    }
+
+    func testTSP401EmptyBodyMapsToLoginRequired() {
+        let context = defaultContext()
+        let service = makeService(context: { context })
+        StubURLProtocol.handler = { _ in
+            StubURLProtocol.StubResponse(status: 401, body: Data(), headers: ["Content-Type": "application/json"])
+        }
+        XCTAssertEqual(load(service), .loginRequired)
+        XCTAssertEqual(StubURLProtocol.requests.count, 1)
+        XCTAssertEqual(count(StubURLProtocol.requests, where: nearbyRequest), 0)
+    }
+
+    func testTSP401206MapsToDependencyUnavailableRetryable() {
+        let context = defaultContext()
+        let service = makeService(context: { context })
+        stubStatusAndNearby(status: energyStatusSnapshotJSON(),
+                            statusCode: 200,
+                            statusEnvelopeCode: "401206")
+        guard case let .error(failure)? = load(service) else {
+            return XCTFail("401206 应为错误状态")
+        }
+        XCTAssertEqual(failure, .dependencyUnavailable)
+        XCTAssertTrue(failure.isRetryable)
+        XCTAssertEqual(failure.messageKey, "service_energy_error")
+        XCTAssertEqual(count(StubURLProtocol.requests, where: nearbyRequest), 0)
+    }
+
+    func testNearbyBusinessCodeMappingAndNoRawCodes() {
+        let cases: [(String, ServiceEnergyFailure)] = [
+            ("407011", .invalidLocationParam),
+            ("407018", .invalidParameter),
+            ("100001", .invalidParameter),
+            ("401202", .notBound),
+            ("401206", .dependencyUnavailable),
+            ("105024", .configError),
+            ("999999", .unknown)
+        ]
+        for (code, expected) in cases {
+            StubURLProtocol.reset()
+            let context = defaultContext()
+            let service = makeService(context: { context })
+            nearbyCodeStub(code: code)
+            let state = load(service)
+            XCTAssertEqual(StubURLProtocol.requests.count, 2, "code \(code): TSP + nearby 各一次")
+            if expected == .notBound {
+                XCTAssertEqual(state, .unbound, "401202 应映射为未绑定（引导绑车）")
+            } else if expected == .notLoggedIn {
+                XCTAssertEqual(state, .loginRequired)
+            } else if let state = state, case let .error(actual) = state {
+                XCTAssertEqual(actual, expected, "code \(code) 分类错误")
+                XCTAssertFalse(actual.messageKey.contains(code), "文案 key 不得含原始错误码")
+            } else {
+                XCTFail("code \(code) 状态异常: \(String(describing: state))")
+            }
+        }
+    }
+
+    func testNearby802002MapsToLoginRequired() {
+        let context = defaultContext()
+        let service = makeService(context: { context })
+        nearbyCodeStub(code: "802002")
+        XCTAssertEqual(load(service), .loginRequired)
+        XCTAssertEqual(StubURLProtocol.requests.count, 2)
+    }
+
+    func testNearby5xxTimeoutNetworkAndOther4xxMapToDataSourceRetryable() {
+        // HTTP 500 + 成功包络 → 数据源异常
+        var context = defaultContext()
+        var service = makeService(context: { context })
+        stubStatusAndNearby(status: energyStatusSnapshotJSON(),
+                            nearby: energyNearbyPayload(),
+                            nearbyHTTPStatus: 500,
+                            nearbyEnvelopeCode: "000000")
+        guard case let .error(f500)? = load(service) else { return XCTFail("500 → error") }
+        XCTAssertEqual(f500, .dataSource)
+        XCTAssertTrue(f500.isRetryable)
+
+        // HTTP 500 非法响应体（解码失败）→ 数据源异常
+        StubURLProtocol.reset()
+        context = defaultContext()
+        service = makeService(context: { context })
+        stubStatusAndNearby(status: energyStatusSnapshotJSON(),
+                            nearbyHTTPStatus: 500,
+                            nearbyRawBody: Data("not-json".utf8))
+        guard case let .error(f500Decode)? = load(service) else { return XCTFail("500 body → error") }
+        XCTAssertEqual(f500Decode, .dataSource)
+
+        // 其他 4xx（未知业务码）→ 数据源异常
+        StubURLProtocol.reset()
+        context = defaultContext()
+        service = makeService(context: { context })
+        stubStatusAndNearby(status: energyStatusSnapshotJSON(),
+                            nearby: nil,
+                            nearbyHTTPStatus: 400,
+                            nearbyEnvelopeCode: "999999")
+        guard case let .error(f400)? = load(service) else { return XCTFail("400 → error") }
+        XCTAssertEqual(f400, .dataSource)
+
+        // 网络超时（TSP 请求 500 优先 → 数据源异常）；同时断言 nearby 未调用
+        StubURLProtocol.reset()
+        context = defaultContext()
+        service = makeService(context: { context })
+        stubStatusAndNearby(status: energyStatusSnapshotJSON(), statusCode: 500)
+        guard case let .error(fStatus500)? = load(service) else { return XCTFail("TSP 500 → error") }
+        XCTAssertEqual(fStatus500, .dataSource)
+        XCTAssertEqual(StubURLProtocol.requests.count, 1)
+    }
+}

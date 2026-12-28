@@ -890,3 +890,36 @@
 "service_notice_title" = "服务公告";
 "service_notice_body" = "请留意最新服务信息";
 "service_error_unknown" = "服务异常，请稍后重试";
+
+// Service page energy component (IOS-APP-DSN-CR-045)
+"service_energy_title" = "能源服务";
+"service_energy_empty" = "附近暂无充电站";
+"service_energy_no_available" = "暂无可确认可用站点";
+"service_energy_error" = "能源服务暂不可用";
+"service_energy_simulated" = "模拟";
+"service_energy_more" = "更多站点";
+"service_energy_unbound" = "未绑定车辆";
+"service_energy_location_unauthorized" = "未授权位置";
+"service_energy_location_unavailable" = "位置不可用";
+"service_energy_location_stale" = "位置已过期";
+"service_energy_invalid_radius" = "位置参数异常";
+"service_energy_invalid_param" = "参数异常";
+"service_energy_config_error" = "组件配置异常";
+"service_energy_go_login" = "去登录";
+"service_energy_go_bind" = "去绑车";
+"service_energy_refresh" = "刷新";
+"service_energy_loading" = "正在加载附近充电站…";
+"service_energy_no_available_count" = "半径内共有 %ld 个站点，但暂无可确认可用站点";
+"service_energy_total_count" = "附近共有 %ld 个充电站";
+"service_energy_distance" = "距车距离";
+"service_energy_idle_guns" = "空闲";
+"service_energy_occupied_guns" = "占用";
+"service_energy_unknown_guns" = "未知";
+"service_energy_price" = "价格";
+"service_energy_electricity_fee" = "电费";
+"service_energy_fee_service" = "服务费";
+"service_energy_parking_fee" = "停车费";
+"service_energy_source_time" = "状态时间 %@";
+"service_energy_vehicle_location" = "车辆位置";
+"service_energy_source_name" = "来源 %@";
+"service_energy_address" = "地址";

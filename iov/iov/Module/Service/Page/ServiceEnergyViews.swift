@@ -1,0 +1,433 @@
+//
+//  ServiceEnergyViews.swift
+//  iov
+//
+//  Created by CR IOS-APP-DSN-CR-045 on 2026/12/28.
+//
+//  服务页能源组件视图：
+//  - 顶部真实 MapKit 地图 + 车辆位置（仅 FRESH/VALID 时标注）
+//  - 中间主推最近站点卡片（站名 / 地址 / 距车距离 / 空闲占用 / 价格；模拟站点标注「模拟」）
+//  - 底部附近总数（双字段判定）与「更多站点」占位（不可点 / 无路由）
+//  - 五类异常与 STALE 明确提示，不伪造位置或空闲
+//
+
+import SwiftUI
+import MapKit
+
+struct ServiceEnergyComponentView: View {
+    let titleKey: String?
+    let config: ServiceEnergyConfig
+    let state: ServiceEnergyState?
+    let onRefresh: () -> Void
+    let onLogin: () -> Void
+    let onBindVehicle: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            if let title = ServiceL10n.optionalText(for: titleKey) {
+                Text(verbatim: title)
+                    .font(AppTheme.fonts.title1)
+                    .foregroundColor(AppTheme.colors.textPrimary)
+            }
+            content
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .appCardStyle()
+    }
+
+    @ViewBuilder
+    private var content: some View {
+        switch state ?? .loading {
+        case .loading:
+            HStack(spacing: 10) {
+                ProgressView()
+                    .progressViewStyle(.circular)
+                    .tint(AppTheme.colors.brand)
+                Text(verbatim: ServiceL10n.text(for: "service_energy_loading",
+                                                fallbackKey: "service_energy_error"))
+                    .font(AppTheme.fonts.body)
+                    .foregroundColor(AppTheme.colors.textSecondary)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+
+        case let .content(content):
+            ServiceEnergyFreshContent(content: content, onRefresh: onRefresh)
+
+        case let .locationStale(location):
+            ServiceEnergyLocationStatusView(location: location,
+                                            isStale: true,
+                                            onRefresh: onRefresh)
+
+        case .empty:
+            ServiceEnergyFooterView(footer: .empty)
+
+        case let .noAvailable(radiusStationTotal):
+            ServiceEnergyFooterView(footer: .noAvailable(radiusStationTotal: radiusStationTotal))
+
+        case let .error(failure):
+            ServiceEnergyMessageView(
+                message: ServiceL10n.text(for: failure.messageKey, fallbackKey: "service_energy_error"),
+                actionTitle: failure.isRetryable
+                    ? ServiceL10n.text(for: "service_energy_refresh", fallbackKey: "service_retry")
+                    : nil,
+                action: onRefresh
+            )
+
+        case .unbound:
+            ServiceEnergyMessageView(
+                message: ServiceL10n.text(for: "service_energy_unbound",
+                                          fallbackKey: "service_energy_unbound"),
+                actionTitle: ServiceL10n.text(for: "service_energy_go_bind",
+                                              fallbackKey: "service_energy_go_bind"),
+                action: onBindVehicle
+            )
+
+        case .loginRequired:
+            ServiceEnergyMessageView(
+                message: ServiceL10n.text(for: "service_error_unauthorized",
+                                          fallbackKey: "service_error_unauthorized"),
+                actionTitle: ServiceL10n.text(for: "service_energy_go_login",
+                                              fallbackKey: "service_energy_go_login"),
+                action: onLogin
+            )
+
+        case .locationUnauthorized:
+            ServiceEnergyMessageView(
+                message: ServiceL10n.text(for: "service_energy_location_unauthorized",
+                                          fallbackKey: "service_energy_location_unauthorized"),
+                actionTitle: ServiceL10n.text(for: "service_energy_refresh",
+                                              fallbackKey: "service_retry"),
+                action: onRefresh
+            )
+
+        case .locationUnavailable:
+            ServiceEnergyMessageView(
+                message: ServiceL10n.text(for: "service_energy_location_unavailable",
+                                          fallbackKey: "service_energy_location_unavailable"),
+                actionTitle: ServiceL10n.text(for: "service_energy_refresh",
+                                              fallbackKey: "service_retry"),
+                action: onRefresh
+            )
+        }
+    }
+}
+
+// MARK: - FRESH / VALID 内容
+
+private struct ServiceEnergyFreshContent: View {
+    let content: ServiceEnergyContentState
+    let onRefresh: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            ServiceEnergyMapView(latitude: content.location.latitude,
+                                 longitude: content.location.longitude,
+                                 annotationTitle: ServiceL10n.text(for: "service_energy_vehicle_location",
+                                                                   fallbackKey: "service_energy_vehicle_location"))
+                .frame(height: 180)
+                .clipShape(RoundedRectangle(cornerRadius: AppTheme.layout.radiusMedia,
+                                            style: .continuous))
+                .overlay(
+                    RoundedRectangle(cornerRadius: AppTheme.layout.radiusMedia, style: .continuous)
+                        .strokeBorder(AppTheme.colors.border, lineWidth: AppTheme.layout.borderWidth)
+                )
+
+            HStack(alignment: .center, spacing: 8) {
+                ServiceEnergyLocationInfoRow(location: content.location, isStale: false)
+                Spacer(minLength: 8)
+                Button(action: onRefresh) {
+                    Text(verbatim: ServiceL10n.text(for: "service_energy_refresh",
+                                                    fallbackKey: "service_retry"))
+                        .font(AppTheme.fonts.subtext.weight(.semibold))
+                }
+                .buttonStyle(.plain)
+                .foregroundColor(AppTheme.colors.brand)
+            }
+
+            if let station = content.station {
+                ServiceEnergyStationCard(station: station)
+            }
+
+            ServiceEnergyFooterView(footer: ServiceEnergyFooter.resolve(total: content.total,
+                                                                       radiusStationTotal: content.radiusStationTotal))
+        }
+    }
+}
+
+// MARK: - 地图（真实 MapKit）
+
+private struct ServiceEnergyMapView: UIViewRepresentable {
+    let latitude: Double
+    let longitude: Double
+    let annotationTitle: String
+
+    func makeCoordinator() -> Coordinator {
+        Coordinator()
+    }
+
+    func makeUIView(context: Context) -> MKMapView {
+        let mapView = MKMapView()
+        mapView.isRotateEnabled = false
+        mapView.isPitchEnabled = false
+        mapView.showsCompass = false
+        mapView.delegate = context.coordinator
+        return mapView
+    }
+
+    func updateUIView(_ mapView: MKMapView, context: Context) {
+        let coordinate = CLLocationCoordinate2D(latitude: latitude, longitude: longitude)
+        let key = "\(latitude),\(longitude)"
+        if context.coordinator.lastCoordinateKey != key {
+            context.coordinator.lastCoordinateKey = key
+            let annotation = MKPointAnnotation()
+            annotation.coordinate = coordinate
+            annotation.title = annotationTitle
+            mapView.removeAnnotations(mapView.annotations)
+            mapView.addAnnotation(annotation)
+            let region = MKCoordinateRegion(center: coordinate,
+                                            latitudinalMeters: 1500,
+                                            longitudinalMeters: 1500)
+            mapView.setRegion(region, animated: false)
+        }
+    }
+
+    final class Coordinator: NSObject, MKMapViewDelegate {
+        var lastCoordinateKey: String?
+    }
+}
+
+// MARK: - 位置信息 / STALE
+
+private struct ServiceEnergyLocationInfoRow: View {
+    let location: ServiceEnergyLocation
+    let isStale: Bool
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 8) {
+                AppIcon(systemName: isStale ? "clock.badge.exclamationmark" : "location.fill",
+                        size: 16,
+                        tint: isStale ? AppTheme.colors.warning : AppTheme.colors.brand)
+                Text(verbatim: ServiceL10n.text(for: location.qualityKey,
+                                                fallbackKey: "remote_field_quality_unknown"))
+                    .font(AppTheme.fonts.subtext.weight(.semibold))
+                    .foregroundColor(isStale ? AppTheme.colors.warning : AppTheme.colors.textPrimary)
+                if let time = ServiceEnergyPresenter.timeText(location.collectedAt) {
+                    Text(verbatim: "\(ServiceL10n.text(for: "remote_field_collected_at", fallbackKey: "remote_field_collected_at")) \(time)")
+                        .font(AppTheme.fonts.subtext)
+                        .foregroundColor(AppTheme.colors.textSecondary)
+                }
+            }
+        }
+    }
+}
+
+private struct ServiceEnergyLocationStatusView: View {
+    let location: ServiceEnergyLocation
+    let isStale: Bool
+    let onRefresh: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(verbatim: ServiceL10n.text(for: "service_energy_location_stale",
+                                            fallbackKey: "service_energy_location_stale"))
+                .font(AppTheme.fonts.body.weight(.semibold))
+                .foregroundColor(AppTheme.colors.warning)
+            ServiceEnergyLocationInfoRow(location: location, isStale: isStale)
+            Button(action: onRefresh) {
+                Text(verbatim: ServiceL10n.text(for: "service_energy_refresh",
+                                                fallbackKey: "service_retry"))
+            }
+            .buttonStyle(AppSecondaryButtonStyle())
+            .frame(maxWidth: 200)
+        }
+    }
+}
+
+// MARK: - 主推站点卡片
+
+private struct ServiceEnergyStationCard: View {
+    let station: ServiceEnergyStationViewState
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .top, spacing: 8) {
+                Text(verbatim: station.name ?? unknownText)
+                    .font(AppTheme.fonts.body.weight(.semibold))
+                    .foregroundColor(AppTheme.colors.textPrimary)
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
+                if station.simulated {
+                    Text(verbatim: ServiceL10n.text(for: "service_energy_simulated",
+                                                    fallbackKey: "service_energy_simulated"))
+                        .font(.system(size: 11, weight: .semibold))
+                        .foregroundColor(AppTheme.colors.warning)
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 3)
+                        .background(AppTheme.colors.warning.opacity(0.16))
+                        .clipShape(RoundedRectangle(cornerRadius: AppTheme.layout.radiusBadge,
+                                                    style: .continuous))
+                        .accessibilityLabel(Text(verbatim: ServiceL10n.text(for: "service_energy_simulated",
+                                                                            fallbackKey: "service_energy_simulated")))
+                }
+            }
+
+            infoRow(title: ServiceL10n.text(for: "service_energy_address", fallbackKey: "service_energy_address"),
+                    value: (station.address?.isEmpty == false ? station.address! : unknownText))
+
+            infoRow(title: ServiceL10n.text(for: "service_energy_distance", fallbackKey: "service_energy_distance"),
+                    value: ServiceEnergyPresenter.distanceText(meters: station.distanceMeters) ?? unknownText)
+
+            gunCountsRow
+
+            infoRow(title: ServiceL10n.text(for: "service_energy_price", fallbackKey: "service_energy_price"),
+                    value: ServiceEnergyPresenter.priceText(station.price) ?? unknownText)
+
+            let sourceParts = sourceMetaParts(for: station)
+            if !sourceParts.isEmpty {
+                Text(verbatim: sourceParts.joined(separator: " · "))
+                    .font(.system(size: 11))
+                    .foregroundColor(AppTheme.colors.textTertiary)
+            }
+        }
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(AppTheme.colors.surface2)
+        .clipShape(RoundedRectangle(cornerRadius: AppTheme.layout.radiusCard, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: AppTheme.layout.radiusCard, style: .continuous)
+                .strokeBorder(AppTheme.colors.border, lineWidth: AppTheme.layout.borderWidth)
+        )
+    }
+
+    private var unknownText: String {
+        ServiceL10n.text(for: ServiceEnergyPresenter.unknownValueKey,
+                         fallbackKey: ServiceEnergyPresenter.unknownValueKey)
+    }
+
+    private func sourceMetaParts(for station: ServiceEnergyStationViewState) -> [String] {
+        var parts: [String] = []
+        if let sourceName = station.sourceName, !sourceName.isEmpty {
+            let format = ServiceL10n.text(for: "service_energy_source_name",
+                                          fallbackKey: "service_energy_source_name")
+            parts.append(String(format: format, sourceName))
+        }
+        if let sourceTime = ServiceEnergyPresenter.timeText(station.sourceUpdateTime) {
+            let format = ServiceL10n.text(for: "service_energy_source_time",
+                                          fallbackKey: "service_energy_source_time")
+            parts.append(String(format: format, sourceTime))
+        }
+        return parts
+    }
+
+    private var gunCountsRow: some View {
+        HStack(spacing: 18) {
+            gunCount(title: ServiceL10n.text(for: "service_energy_idle_guns", fallbackKey: "service_energy_idle_guns"),
+                     count: station.idleGunCount,
+                     color: AppTheme.colors.electric)
+            gunCount(title: ServiceL10n.text(for: "service_energy_occupied_guns", fallbackKey: "service_energy_occupied_guns"),
+                     count: station.occupiedGunCount,
+                     color: AppTheme.colors.warning)
+            gunCount(title: ServiceL10n.text(for: "service_energy_unknown_guns", fallbackKey: "service_energy_unknown_guns"),
+                     count: station.unknownGunCount,
+                     color: AppTheme.colors.textTertiary)
+        }
+    }
+
+    private func gunCount(title: String, count: Int?, color: Color) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(verbatim: title)
+                .font(.system(size: 11))
+                .foregroundColor(AppTheme.colors.textTertiary)
+            Text(verbatim: ServiceEnergyPresenter.gunCountText(count) ?? unknownText)
+                .font(.system(size: 15, weight: .semibold))
+                .foregroundColor(color)
+        }
+    }
+
+    private func infoRow(title: String, value: String) -> some View {
+        HStack(alignment: .top, spacing: 8) {
+            Text(verbatim: title)
+                .font(AppTheme.fonts.subtext)
+                .foregroundColor(AppTheme.colors.textTertiary)
+            Spacer(minLength: 8)
+            Text(verbatim: value)
+                .font(AppTheme.fonts.subtext)
+                .foregroundColor(AppTheme.colors.textPrimary)
+                .multilineTextAlignment(.trailing)
+        }
+    }
+}
+
+// MARK: - 底部总数 + 更多占位
+
+private struct ServiceEnergyFooterView: View {
+    let footer: ServiceEnergyFooter
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(verbatim: footerText)
+                .font(AppTheme.fonts.subtext)
+                .foregroundColor(AppTheme.colors.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+
+            // 本期占位：不可点、无手势、无路由（避免死入口）
+            HStack(spacing: 6) {
+                Text(verbatim: ServiceL10n.text(for: "service_energy_more",
+                                                fallbackKey: "service_energy_more"))
+                    .font(AppTheme.fonts.subtext.weight(.semibold))
+                    .foregroundColor(AppTheme.colors.textTertiary)
+                AppIcon(systemName: "chevron.right",
+                        size: 12,
+                        tint: AppTheme.colors.textTertiary)
+            }
+            .padding(.horizontal, 12)
+            .padding(.vertical, 8)
+            .background(AppTheme.colors.fillSubtle)
+            .clipShape(RoundedRectangle(cornerRadius: AppTheme.layout.radiusBadge, style: .continuous))
+            .accessibilityAddTraits(.isStaticText)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var footerText: String {
+        switch footer {
+        case .empty:
+            return ServiceL10n.text(for: "service_energy_empty",
+                                    fallbackKey: "service_energy_empty")
+        case let .noAvailable(radiusStationTotal):
+            let format = ServiceL10n.text(for: "service_energy_no_available_count",
+                                          fallbackKey: "service_energy_no_available")
+            return String(format: format, radiusStationTotal)
+        case let .total(total):
+            let format = ServiceL10n.text(for: "service_energy_total_count",
+                                          fallbackKey: "service_energy_total_count")
+            return String(format: format, total)
+        }
+    }
+}
+
+// MARK: - 通用提示
+
+private struct ServiceEnergyMessageView: View {
+    let message: String
+    let actionTitle: String?
+    let action: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(verbatim: message)
+                .font(AppTheme.fonts.body)
+                .foregroundColor(AppTheme.colors.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+            if let actionTitle = actionTitle {
+                Button(action: action) {
+                    Text(verbatim: actionTitle)
+                }
+                .buttonStyle(AppSecondaryButtonStyle())
+                .frame(maxWidth: 200)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}

@@ -14,6 +14,11 @@ final class ServiceModel: ObservableObject, ServiceModelStateProtocol {
     @Published private(set) var presentationError: ServiceFailure?
     @Published private(set) var toastMessageKey: String?
     @Published private(set) var lastUpdatedAt: Date?
+    @Published private(set) var energyStates: [String: ServiceEnergyState] = [:]
+
+    func energyState(for componentId: String) -> ServiceEnergyState? {
+        energyStates[componentId]
+    }
 }
 
 // MARK: - Action Protocol
@@ -75,6 +80,7 @@ extension ServiceModel: ServiceModelActionProtocol {
         presentationError = nil
         toastMessageKey = nil
         lastUpdatedAt = nil
+        energyStates = [:]
     }
 
     func setRefreshing(_ refreshing: Bool) {
@@ -92,6 +98,24 @@ extension ServiceModel: ServiceModelActionProtocol {
     func dismissToast() {
         toastMessageKey = nil
     }
+
+    func setEnergyState(_ state: ServiceEnergyState?, for componentId: String) {
+        if let state = state {
+            energyStates[componentId] = state
+        } else {
+            energyStates.removeValue(forKey: componentId)
+        }
+    }
+
+    func clearEnergyStates() {
+        guard !energyStates.isEmpty else { return }
+        energyStates = [:]
+    }
+
+    func retainEnergyStates(keeping ids: Set<String>) {
+        guard energyStates.keys.contains(where: { !ids.contains($0) }) else { return }
+        energyStates = energyStates.filter { ids.contains($0.key) }
+    }
 }
 
 // MARK: - Route
@@ -107,5 +131,10 @@ extension ServiceModel: ServiceModelRouterProtocol {
     func routeToNative(_ destination: ServiceNativeDestination) {
         // 本期服务域 NATIVE 注册表为空；未来登记落地页时在此接入类型化路由
         SafeLog.log("service native destination ignored:", destination.routeCode)
+    }
+
+    func routeToVehicleBinding() {
+        // 未绑定车辆（401202）：引导到车辆 Tab（车辆页含扫码绑定入口）
+        AppGlobalState.shared.selectedTab = 2
     }
 }
