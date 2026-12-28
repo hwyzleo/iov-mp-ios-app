@@ -189,6 +189,14 @@ final class ServiceEnergyContractTests: XCTestCase {
         XCTAssertTrue(StubURLProtocol.requests.isEmpty, "未绑定（无 VIN）不得请求 TSP / nearby")
     }
 
+    func testNotLoggedInWithoutVinMapsToLoginRequiredFirst() {
+        let context = defaultContext(vin: nil, loggedIn: false)
+        let service = makeService(context: { context })
+        stubStatusAndNearby(status: energyStatusSnapshotJSON(), nearby: energyNearbyPayload())
+        XCTAssertEqual(load(service), .loginRequired, "无 VIN 未登录时登录门禁优先于未绑定")
+        XCTAssertTrue(StubURLProtocol.requests.isEmpty, "无 VIN 未登录不得请求 TSP / nearby")
+    }
+
     func testBlankVinMakesZeroRequests() {
         let context = defaultContext(vin: "   ")
         let service = makeService(context: { context })
@@ -427,6 +435,45 @@ final class ServiceEnergyContractTests: XCTestCase {
                             nearbyEnvelopeCode: "999999")
         guard case let .error(f400)? = load(service) else { return XCTFail("400 → error") }
         XCTAssertEqual(f400, .dataSource)
+
+        // 4xx 透传业务码 105024 → 配置异常（不可重试，不显示重试按钮）
+        StubURLProtocol.reset()
+        context = defaultContext()
+        service = makeService(context: { context })
+        stubStatusAndNearby(status: energyStatusSnapshotJSON(),
+                            nearby: nil,
+                            nearbyHTTPStatus: 400,
+                            nearbyEnvelopeCode: "105024")
+        guard case let .error(f400Config)? = load(service) else { return XCTFail("400 105024 → error") }
+        XCTAssertEqual(f400Config, .configError)
+        XCTAssertFalse(f400Config.isRetryable)
+        XCTAssertNil(f400Config.action)
+        XCTAssertEqual(f400Config.messageKey, "service_energy_config_error")
+
+        // 4xx 透传其他已知业务码：既有映射语义不变
+        for (code, expected) in [("407011", ServiceEnergyFailure.invalidLocationParam),
+                                 ("407018", .invalidParameter),
+                                 ("100001", .invalidParameter),
+                                 ("802002", .notLoggedIn),
+                                 ("401202", .notBound)] {
+            StubURLProtocol.reset()
+            context = defaultContext()
+            service = makeService(context: { context })
+            stubStatusAndNearby(status: energyStatusSnapshotJSON(),
+                                nearby: nil,
+                                nearbyHTTPStatus: 400,
+                                nearbyEnvelopeCode: code)
+            switch load(service) {
+            case let .error(actual)?:
+                XCTAssertEqual(actual, expected, "4xx code \(code) 映射应保持不变")
+            case .loginRequired? where expected == .notLoggedIn:
+                break
+            case .unbound? where expected == .notBound:
+                break
+            default:
+                XCTFail("4xx code \(code) 状态异常")
+            }
+        }
 
         // 网络超时（TSP 请求 500 优先 → 数据源异常）；同时断言 nearby 未调用
         StubURLProtocol.reset()

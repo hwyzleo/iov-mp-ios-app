@@ -5,8 +5,8 @@
 //  Created by CR IOS-APP-DSN-CR-045 on 2026/12/28.
 //
 //  能源组件数据编排（唯一网络出口：TSP status + IOV-ES nearby）：
-//  1. 未绑定（本地无 VIN）→ 零请求，`.unbound`
-//  2. 未登录 → 零请求，`.loginRequired`
+//  1. 未登录 → 零请求，`.loginRequired`（优先于未绑定判断）
+//  2. 未绑定（本地无 VIN）→ 零请求，`.unbound`
 //  3. TSP status 位置矩阵：未授权 / 不可用 / STALE / FRESH
 //     - 未授权 / 不可用 / STALE 不调用 nearby；STALE 只返回只读快照位置，不创建操作/不唤醒
 //  4. FRESH/VALID → nearby(pageSize=1) → total/radiusStationTotal 双字段判定
@@ -69,14 +69,14 @@ final class RealServiceEnergyService: ServiceEnergyServiceProtocol {
                     completion: @escaping (ServiceEnergyState) -> Void) {
         let context = contextProvider()
 
-        // 1) 未绑定车辆：不调 TSP 位置、不调 nearby，零请求
-        guard let vin = context.vin, !vin.isEmpty else {
-            completion(.unbound)
-            return
-        }
-        // 2) 未登录：不发起请求，走登录门禁
+        // 1) 未登录：不发起请求，走登录门禁（优先于未绑定判定）
         guard context.isLoggedIn else {
             completion(.loginRequired)
+            return
+        }
+        // 2) 未绑定车辆：不调 TSP 位置、不调 nearby，零请求
+        guard let vin = context.vin, !vin.isEmpty else {
+            completion(.unbound)
             return
         }
 

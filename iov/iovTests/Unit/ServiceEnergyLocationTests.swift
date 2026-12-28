@@ -157,11 +157,20 @@ final class ServiceEnergyLocationTests: XCTestCase {
         XCTAssertEqual(ServiceEnergyFailure.from(code: "SGW-401001"), .notLoggedIn)
         XCTAssertEqual(ServiceEnergyFailure.from(code: "999999"), .unknown)
 
-        // 5xx / 超时 / 网络 / 其他 4xx → 数据源异常可重试
+        // 5xx / 超时 / 网络 / 其他 4xx → 数据源异常可重试；4xx 透传已知业务码保留语义
         XCTAssertEqual(ServiceEnergyFailure.from(statusCode: 401, code: ""), .notLoggedIn)
         XCTAssertEqual(ServiceEnergyFailure.from(statusCode: 500, code: "000000"), .dataSource)
         XCTAssertEqual(ServiceEnergyFailure.from(statusCode: 502, code: "802002"), .dataSource)
         XCTAssertEqual(ServiceEnergyFailure.from(statusCode: 400, code: "999999"), .dataSource)
+        XCTAssertEqual(ServiceEnergyFailure.from(statusCode: 400, code: "105024"), .configError)
+        XCTAssertEqual(ServiceEnergyFailure.from(statusCode: 403, code: "105024"), .configError)
+        XCTAssertFalse(ServiceEnergyFailure.configError.isRetryable)
+        XCTAssertNil(ServiceEnergyFailure.configError.action)
+        XCTAssertEqual(ServiceEnergyFailure.from(statusCode: 400, code: "407011"), .invalidLocationParam)
+        XCTAssertEqual(ServiceEnergyFailure.from(statusCode: 400, code: "407018"), .invalidParameter)
+        XCTAssertEqual(ServiceEnergyFailure.from(statusCode: 400, code: "100001"), .invalidParameter)
+        XCTAssertEqual(ServiceEnergyFailure.from(statusCode: 400, code: "802002"), .notLoggedIn)
+        XCTAssertEqual(ServiceEnergyFailure.from(statusCode: 400, code: "401202"), .notBound)
         XCTAssertTrue(ServiceEnergyFailure.dataSource.isRetryable)
         XCTAssertTrue(ServiceEnergyFailure.dependencyUnavailable.isRetryable)
         XCTAssertTrue(ServiceEnergyFailure.unknown.isRetryable)

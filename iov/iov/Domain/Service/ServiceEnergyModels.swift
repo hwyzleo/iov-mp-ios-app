@@ -171,7 +171,8 @@ enum ServiceEnergyFailure: Error, Equatable {
 
     /// HTTP 状态 + 业务码联合分类：
     /// - 401 → 登录；
-    /// - 5xx / 其他 4xx → 数据源异常（已知业务码优先）；
+    /// - 5xx → 数据源异常；
+    /// - 4xx → 已识别业务码（含 105024 配置异常）优先，其余数据源异常；
     /// - 200 时按业务码分类，未识别码 → `.unknown`（状态未知）。
     static func from(statusCode: Int?, code: String?) -> ServiceEnergyFailure {
         let mapped = from(code: code)
@@ -180,7 +181,7 @@ enum ServiceEnergyFailure: Error, Equatable {
             if (500...599).contains(statusCode) { return .dataSource }
             if (400...499).contains(statusCode) {
                 switch mapped {
-                case .notLoggedIn, .invalidLocationParam, .invalidParameter, .dependencyUnavailable, .notBound:
+                case .notLoggedIn, .invalidLocationParam, .invalidParameter, .dependencyUnavailable, .notBound, .configError:
                     return mapped
                 default:
                     return .dataSource
