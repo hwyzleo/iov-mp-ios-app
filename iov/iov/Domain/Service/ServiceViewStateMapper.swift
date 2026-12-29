@@ -74,9 +74,14 @@ enum ServiceViewStateMapper {
                 // MKT-CMS-DSN-CR-014：组件层平铺配置；零条目（items 忽略），
                 // 缺省补齐 radiusMeters=5000 / onlyAvailable=false / sourceScope=ALL，非法值回退；
                 // titleKey 白名单仅 `service_energy_title`（可空=不显示标题行）。
-                let config = ServiceEnergyConfig(radiusMeters: raw.radiusMeters,
-                                                 onlyAvailable: raw.onlyAvailable,
-                                                 sourceScope: raw.sourceScope)
+                let config = ServiceEnergyConfig(
+                    radiusMeters: raw.radiusMeters,
+                    onlyAvailable: raw.onlyAvailable,
+                    sourceScope: raw.sourceScope,
+                    mapTarget: ServiceEnergyTargetParser.clickableTarget(from: raw.mapTarget),
+                    stationTarget: ServiceEnergyTargetParser.clickableTarget(from: raw.stationTarget),
+                    moreTarget: ServiceEnergyTargetParser.clickableTarget(from: raw.moreTarget)
+                )
                 component = ServiceComponentViewState(id: componentId,
                                                       sortNo: sortNo,
                                                       titleKey: resolveEnergyTitleKey(raw.titleKey),

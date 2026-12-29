@@ -30,7 +30,9 @@ final class ServiceEnergyModelIntentTests: XCTestCase {
 
     private func makeContentState(name: String = "站点 A",
                                   total: Int = 1,
-                                  radiusStationTotal: Int = 3) -> ServiceEnergyState {
+                                  radiusStationTotal: Int = 3,
+                                  config: ServiceEnergyConfig = ServiceEnergyConfig(),
+                                  stationId: String? = nil) -> ServiceEnergyState {
         let location = ServiceEnergyLocation(latitude: 31.2304,
                                              longitude: 121.4737,
                                              quality: .valid,
@@ -48,12 +50,37 @@ final class ServiceEnergyModelIntentTests: XCTestCase {
                                                     sourceName: nil,
                                                     sourceUpdateTime: nil,
                                                     latitude: 31.24,
-                                                    longitude: 121.48)
-        return .content(ServiceEnergyContentState(config: ServiceEnergyConfig(),
+                                                    longitude: 121.48,
+                                                    stationId: stationId)
+        return .content(ServiceEnergyContentState(config: config,
                                                   location: location,
                                                   station: station,
                                                   total: total,
                                                   radiusStationTotal: radiusStationTotal))
+    }
+
+    private func makeRoutingIntent(config: ServiceEnergyConfig,
+                                   content: ServiceEnergyState? = nil,
+                                   resolver: ServiceTargetResolver = ServiceTargetResolver())
+        -> (ServiceEnergyRoutingSpyModel, ServiceIntent) {
+        let spy = ServiceEnergyRoutingSpyModel()
+        spy.page = makeEnergyPageState(energyComponent: makeServiceEnergyComponent(config: config))
+        if let content = content {
+            spy.energyStates["sc_energy"] = content
+        }
+        let intent = ServiceIntent(model: spy,
+                                   service: ServiceStubService(context: pageContext),
+                                   resolver: resolver,
+                                   energyService: ServiceEnergyStubService(context: energyContext))
+        return (spy, intent)
+    }
+
+    private func makeNativeResolver() -> ServiceTargetResolver {
+        let registration = ServiceNativeRouteRegistration(routeCode: "station.detail",
+                                                          allowedParamKeys: ["stationId", "source"]) { params in
+            ServiceNativeDestination(routeCode: "station.detail", params: params)
+        }
+        return ServiceTargetResolver(nativeRegistry: ServiceNativeRouteRegistry(registrations: [registration]))
     }
 
     private func makeIntent(pageStub: ServiceStubService,
@@ -269,5 +296,214 @@ final class ServiceEnergyModelIntentTests: XCTestCase {
         intent.onRefresh()
         XCTAssertNil(model.energyState(for: "sc_energy"), "页面移除能源组件后清理旧状态")
         XCTAssertTrue(model.energyStates.isEmpty)
+    }
+    // MARK: - 可配置跳转位（IOS-APP-DSN-CR-045）
+
+    func testMapTargetClickDispatchesH5AndNativeRoutes() {
+        let mapURL = URL(string: "https://example.com/map?from=energy")!
+        let h5Config = ServiceEnergyConfig(mapTarget: .h5(mapURL))
+        let (h5Spy, h5Intent) = makeRoutingIntent(config: h5Config)
+        h5Intent.onEnergyMapTap(componentId: "sc_energy")
+        XCTAssertEqual(h5Spy.routedWebURLs, [mapURL])
+        XCTAssertNil(h5Spy.toastMessageKey)
+
+        let (nativeSpy, nativeIntent) = makeRoutingIntent(
+            config: ServiceEnergyConfig(mapTarget: .native(routeCode: "station.detail",
+                                                           params: ["source": "map"])),
+            resolver: makeNativeResolver()
+        )
+        nativeIntent.onEnergyMapTap(componentId: "sc_energy")
+        XCTAssertEqual(nativeSpy.routedNativeDestinations,
+                       [ServiceNativeDestination(routeCode: "station.detail", params: ["source": "map"])],
+                       "地图入口仅执行自身配置，不注入 stationId")
+        XCTAssertNil(nativeSpy.toastMessageKey)
+    }
+
+    func testMoreTargetClickDispatchesConfiguredRoute() {
+        let moreURL = URL(string: "https://example.com/stations?radius=5")!
+        let (spy, intent) = makeRoutingIntent(config: ServiceEnergyConfig(moreTarget: .h5(moreURL)))
+
+        intent.onEnergyMoreTap(componentId: "sc_energy")
+
+        XCTAssertEqual(spy.routedWebURLs, [moreURL])
+        XCTAssertNil(spy.toastMessageKey)
+    }
+
+    func testStationTargetH5InjectsStationIdAndOverridesExistingValue() {
+        let configured = URL(string: "https://example.com/station?stationId=configured&foo=bar#detail")!
+        let config = ServiceEnergyConfig(stationTarget: .h5(configured))
+        let content = makeContentState(config: config, stationId: "42")
+        let (spy, intent) = makeRoutingIntent(config: config, content: content)
+
+        intent.onEnergyStationTap(componentId: "sc_energy")
+
+        guard let routed = spy.routedWebURLs.first else {
+            return XCTFail("应路由到注入 stationId 后的 H5 URL")
+        }
+        let components = URLComponents(url: routed, resolvingAgainstBaseURL: false)
+        let items = components?.queryItems ?? []
+        XCTAssertEqual(items.filter { $0.name == "stationId" }.map(\.value), ["42"],
+                       "stationId 取站点 id 字符串并覆盖同名配置值")
+        XCTAssertEqual(items.first { $0.name == "foo" }?.value, "bar", "保留其它查询参数")
+        XCTAssertEqual(components?.fragment, "detail")
+        XCTAssertNil(spy.toastMessageKey)
+    }
+
+    func testStationTargetNativeInjectsStationIdAndOverridesConfiguredParam() {
+        let config = ServiceEnergyConfig(stationTarget: .native(routeCode: "station.detail",
+                                                                params: ["stationId": "configured",
+                                                                         "source": "energy"]))
+        let content = makeContentState(config: config, stationId: "42")
+        let (spy, intent) = makeRoutingIntent(config: config,
+                                              content: content,
+                                              resolver: makeNativeResolver())
+
+        intent.onEnergyStationTap(componentId: "sc_energy")
+
+        XCTAssertEqual(spy.routedNativeDestinations,
+                       [ServiceNativeDestination(routeCode: "station.detail",
+                                                 params: ["stationId": "42", "source": "energy"])],
+                       "NATIVE params.stationId 必须覆盖同名配置值并保留其它参数")
+        XCTAssertNil(spy.toastMessageKey)
+    }
+
+    func testStationTargetFallsBackToViewIdentityWhenDTOIdMissing() {
+        let config = ServiceEnergyConfig(stationTarget: .native(routeCode: "station.detail", params: [:]))
+        let content = makeContentState(config: config, stationId: nil)
+        let (spy, intent) = makeRoutingIntent(config: config,
+                                              content: content,
+                                              resolver: makeNativeResolver())
+
+        intent.onEnergyStationTap(componentId: "sc_energy")
+
+        XCTAssertEqual(spy.routedNativeDestinations.first?.params["stationId"], "ST001")
+    }
+
+    func testUnconfiguredOrNoneTargetsAreNotClickableAndNeverToast() {
+        // 旧 CRM / CMS 无字段：缺省全部不可点
+        let legacyConfig = ServiceEnergyConfig()
+        let legacyContent = makeContentState(config: legacyConfig, stationId: "42")
+        let (legacySpy, legacyIntent) = makeRoutingIntent(config: legacyConfig,
+                                                          content: legacyContent,
+                                                          resolver: makeNativeResolver())
+        legacyIntent.onEnergyMapTap(componentId: "sc_energy")
+        legacyIntent.onEnergyStationTap(componentId: "sc_energy")
+        legacyIntent.onEnergyMoreTap(componentId: "sc_energy")
+        XCTAssertTrue(legacySpy.routedWebURLs.isEmpty)
+        XCTAssertTrue(legacySpy.routedNativeDestinations.isEmpty)
+        XCTAssertNil(legacySpy.toastMessageKey, "未配置不可点：不跳转、不报错、不提示占位")
+
+        // 显式 NONE：同样不可点、不提示（能源组件与普通入口 NONE 语义不同）
+        let noneConfig = ServiceEnergyConfig(mapTarget: .none,
+                                             stationTarget: .none,
+                                             moreTarget: .none)
+        let noneContent = makeContentState(config: noneConfig, stationId: "42")
+        let (noneSpy, noneIntent) = makeRoutingIntent(config: noneConfig,
+                                                      content: noneContent,
+                                                      resolver: makeNativeResolver())
+        noneIntent.onEnergyMapTap(componentId: "sc_energy")
+        noneIntent.onEnergyStationTap(componentId: "sc_energy")
+        noneIntent.onEnergyMoreTap(componentId: "sc_energy")
+        XCTAssertTrue(noneSpy.routedWebURLs.isEmpty)
+        XCTAssertTrue(noneSpy.routedNativeDestinations.isEmpty)
+        XCTAssertNil(noneSpy.toastMessageKey)
+    }
+
+}
+
+/// 记录 Intent 路由 / 提示的测试替身（仅测试使用）。
+private final class ServiceEnergyRoutingSpyModel: ServiceModelActionProtocol,
+                                                   ServiceModelRouterProtocol,
+                                                   ServiceModelStateProtocol {
+    var contentState: ServiceTypes.Model.ContentState = .loading
+    var page: ServicePageViewState?
+    var isRefreshing = false
+    var presentationError: ServiceFailure?
+    var toastMessageKey: String?
+    var lastUpdatedAt: Date?
+    var energyStates: [String: ServiceEnergyState] = [:]
+
+    var routedWebURLs: [URL] = []
+    var routedNativeDestinations: [ServiceNativeDestination] = []
+    var didRouteToVehicleBinding = false
+
+    func energyState(for componentId: String) -> ServiceEnergyState? {
+        energyStates[componentId]
+    }
+
+    func displayLoading() {
+        contentState = .loading
+    }
+
+    func displayError(text: String) {
+        contentState = .error(.unknown)
+    }
+
+    func displayBlockingError(_ failure: ServiceFailure) {
+        contentState = .error(failure)
+    }
+
+    func applyPage(_ page: ServicePageViewState, failure: ServiceFailure?) {
+        self.page = page
+        contentState = .content
+        presentationError = failure
+    }
+
+    func applyNotModified() {
+        isRefreshing = false
+    }
+
+    func applyRefreshFailure(_ failure: ServiceFailure) {
+        presentationError = failure
+    }
+
+    func clearContentForContextChange() {
+        page = nil
+        energyStates = [:]
+        contentState = .loading
+    }
+
+    func setRefreshing(_ refreshing: Bool) {
+        isRefreshing = refreshing
+    }
+
+    func clearPresentationError() {
+        presentationError = nil
+    }
+
+    func showToast(messageKey: String) {
+        toastMessageKey = messageKey
+    }
+
+    func dismissToast() {
+        toastMessageKey = nil
+    }
+
+    func setEnergyState(_ state: ServiceEnergyState?, for componentId: String) {
+        if let state = state {
+            energyStates[componentId] = state
+        } else {
+            energyStates.removeValue(forKey: componentId)
+        }
+    }
+
+    func clearEnergyStates() {
+        energyStates = [:]
+    }
+
+    func retainEnergyStates(keeping ids: Set<String>) {}
+
+    func closeScreen() {}
+
+    func routeToWeb(_ url: URL) {
+        routedWebURLs.append(url)
+    }
+
+    func routeToNative(_ destination: ServiceNativeDestination) {
+        routedNativeDestinations.append(destination)
+    }
+
+    func routeToVehicleBinding() {
+        didRouteToVehicleBinding = true
     }
 }

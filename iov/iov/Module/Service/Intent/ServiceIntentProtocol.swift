@@ -24,6 +24,12 @@ protocol ServiceIntentProtocol: MviIntentProtocol {
     func onEnergyRefresh(componentId: String)
     /// 能源组件「去绑车」动作（401202 / 未绑定引导）
     func onEnergyBindVehicle()
+    /// 能源组件地图点击（执行插件配置的 mapTarget）
+    func onEnergyMapTap(componentId: String)
+    /// 能源组件最近站点卡片点击（执行 stationTarget 并注入 stationId）
+    func onEnergyStationTap(componentId: String)
+    /// 能源组件「更多站点」点击（执行 moreTarget）
+    func onEnergyMoreTap(componentId: String)
     /// 车辆关系 / 定位授权上下文变化：清空能源展示并重新判定
     func onEnergyContextChanged()
 }

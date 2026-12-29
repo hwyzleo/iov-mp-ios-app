@@ -18,6 +18,9 @@ func serviceEnergyComponentJSON(_ componentId: String = "sc_energy",
                                 radiusMeters: Any? = 5000,
                                 onlyAvailable: Any? = false,
                                 sourceScope: Any? = "ALL",
+                                mapTarget: Any? = nil,
+                                stationTarget: Any? = nil,
+                                moreTarget: Any? = nil,
                                 items: Any? = nil) -> [String: Any] {
     var payload = serviceComponentJSON(componentId,
                                        type: "SERVICE_ENERGY",
@@ -28,6 +31,20 @@ func serviceEnergyComponentJSON(_ componentId: String = "sc_energy",
     if let radiusMeters = radiusMeters { payload["radiusMeters"] = radiusMeters }
     if let onlyAvailable = onlyAvailable { payload["onlyAvailable"] = onlyAvailable }
     if let sourceScope = sourceScope { payload["sourceScope"] = sourceScope }
+    if let mapTarget = mapTarget { payload["mapTarget"] = mapTarget }
+    if let stationTarget = stationTarget { payload["stationTarget"] = stationTarget }
+    if let moreTarget = moreTarget { payload["moreTarget"] = moreTarget }
+    return payload
+}
+
+func energyTargetJSON(_ type: String = "H5",
+                      routeCode: String? = nil,
+                      params: [String: Any]? = nil,
+                      url: String? = nil) -> [String: Any] {
+    var payload: [String: Any] = ["type": type]
+    if let routeCode = routeCode { payload["routeCode"] = routeCode }
+    if let params = params { payload["params"] = params }
+    if let url = url { payload["url"] = url }
     return payload
 }
 

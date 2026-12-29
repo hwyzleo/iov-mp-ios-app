@@ -207,7 +207,12 @@ extension ServiceIntent: ServiceIntentProtocol {
     }
 
     func onTapItem(_ item: ServiceItemViewState) {
-        switch resolver.resolve(item.target) {
+        performTarget(item.target)
+    }
+
+    /// 复用统一 target 解析 / 路由执行逻辑（NATIVE routeCode+params / H5 url / NONE 占位）
+    private func performTarget(_ target: ServiceTargetViewState) {
+        switch resolver.resolve(target) {
         case let .success(.web(url)):
             modelRouter?.routeToWeb(url)
         case let .success(.native(destination)):
@@ -253,6 +258,36 @@ extension ServiceIntent: ServiceIntentProtocol {
 
     func onEnergyBindVehicle() {
         modelRouter?.routeToVehicleBinding()
+    }
+
+    func onEnergyMapTap(componentId: String) {
+        performConfiguredTarget(energyConfig(for: componentId)?.mapTarget)
+    }
+
+    func onEnergyStationTap(componentId: String) {
+        guard let stationTarget = energyConfig(for: componentId)?.stationTarget,
+              case let .content(content)? = modelState?.energyState(for: componentId),
+              let station = content.station else {
+            return
+        }
+        let stationId = station.stationId ?? station.id
+        performConfiguredTarget(ServiceEnergyTargetInjector.stationTarget(stationTarget,
+                                                                          stationId: stationId))
+    }
+
+    func onEnergyMoreTap(componentId: String) {
+        performConfiguredTarget(energyConfig(for: componentId)?.moreTarget)
+    }
+
+    /// 能源组件可配置跳转位：缺省 / NONE / 未知 / 非法 → 不可点（不跳转、不提示、不报错）
+    private func performConfiguredTarget(_ target: ServiceTargetViewState?) {
+        guard let target = target else { return }
+        switch target {
+        case .native, .h5:
+            performTarget(target)
+        case .none, .unknown, .invalid:
+            break
+        }
     }
 
     func onEnergyContextChanged() {

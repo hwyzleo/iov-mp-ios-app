@@ -37,12 +37,19 @@ struct ServiceEnergyConfig: Equatable {
     let radiusMeters: Int
     let onlyAvailable: Bool
     let sourceScope: ServiceEnergySourceScope
+    /// 可配置跳转位：仅保留有效 target（NATIVE / H5）；缺省 / NONE / 非法一律为 nil（不可点）
+    let mapTarget: ServiceTargetViewState?
+    let stationTarget: ServiceTargetViewState?
+    let moreTarget: ServiceTargetViewState?
 
     /// 原始字段 → 规范化配置：缺省补齐 `radiusMeters=5000 / onlyAvailable=false / sourceScope=ALL`，
     /// 非法半径（不在 100...50000）/ 非法枚举回退缺省值。
     init(radiusMeters: Int? = nil,
          onlyAvailable: Bool? = nil,
-         sourceScope: String? = nil) {
+         sourceScope: String? = nil,
+         mapTarget: ServiceTargetViewState? = nil,
+         stationTarget: ServiceTargetViewState? = nil,
+         moreTarget: ServiceTargetViewState? = nil) {
         if let radius = radiusMeters, Self.radiusMetersRange.contains(radius) {
             self.radiusMeters = radius
         } else {
@@ -50,11 +57,17 @@ struct ServiceEnergyConfig: Equatable {
         }
         self.onlyAvailable = onlyAvailable ?? false
         self.sourceScope = ServiceEnergySourceScope.parse(sourceScope)
+        self.mapTarget = Self.effectiveTarget(mapTarget)
+        self.stationTarget = Self.effectiveTarget(stationTarget)
+        self.moreTarget = Self.effectiveTarget(moreTarget)
     }
 
     init(radiusMeters: Int,
          onlyAvailable: Bool,
-         sourceScope: ServiceEnergySourceScope) {
+         sourceScope: ServiceEnergySourceScope,
+         mapTarget: ServiceTargetViewState? = nil,
+         stationTarget: ServiceTargetViewState? = nil,
+         moreTarget: ServiceTargetViewState? = nil) {
         if Self.radiusMetersRange.contains(radiusMeters) {
             self.radiusMeters = radiusMeters
         } else {
@@ -62,6 +75,24 @@ struct ServiceEnergyConfig: Equatable {
         }
         self.onlyAvailable = onlyAvailable
         self.sourceScope = sourceScope
+        self.mapTarget = Self.effectiveTarget(mapTarget)
+        self.stationTarget = Self.effectiveTarget(stationTarget)
+        self.moreTarget = Self.effectiveTarget(moreTarget)
+    }
+
+    /// 仅 NATIVE / H5 为可执行 target；缺省 / NONE / 未知 / 非法一律归一为 nil（不可点）
+    private static func effectiveTarget(_ target: ServiceTargetViewState?) -> ServiceTargetViewState? {
+        guard let target = target else { return nil }
+        switch target {
+        case let .native(routeCode, params):
+            return routeCode.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                ? nil
+                : .native(routeCode: routeCode, params: params)
+        case .h5:
+            return target
+        case .none, .unknown, .invalid:
+            return nil
+        }
     }
 
     /// `radius(km) = radiusMeters / 1000`（5000→5、100→0.1、50000→50）
@@ -72,6 +103,47 @@ struct ServiceEnergyConfig: Equatable {
     /// 查询参数规范化的半径字符串（避免 `5.0` / 科学计数法）
     var radiusQueryValue: String {
         ServiceEnergyNumberFormatting.canonicalDecimal(radiusKilometers, maximumFractionDigits: 3)
+    }
+}
+
+// MARK: - 可配置跳转位 stationId 注入（IOS-APP-DSN-CR-045）
+
+/// 最近站点卡片 target 的 `stationId` 注入：
+/// - NATIVE：写入 / 覆盖 `params["stationId"]`，保留其余参数；
+/// - H5：写入 / 覆盖 URL 查询参数 `stationId`，保留其余查询项；
+/// - 只处理已解析为有效的 NATIVE / H5，不改变其它目标语义。
+enum ServiceEnergyTargetInjector {
+    static let stationIdKey = "stationId"
+
+    static func injectStationId(_ stationId: String?,
+                                into target: ServiceTargetViewState) -> ServiceTargetViewState {
+        guard let stationId = stationId?.trimmingCharacters(in: .whitespacesAndNewlines),
+              !stationId.isEmpty else {
+            return target
+        }
+        switch target {
+        case let .native(routeCode, params):
+            var merged = params
+            merged[stationIdKey] = stationId
+            return .native(routeCode: routeCode, params: merged)
+        case let .h5(url):
+            guard var components = URLComponents(url: url, resolvingAgainstBaseURL: false) else {
+                return target
+            }
+            var items = (components.queryItems ?? []).filter { $0.name != stationIdKey }
+            items.append(URLQueryItem(name: stationIdKey, value: stationId))
+            components.queryItems = items
+            guard let updated = components.url else { return target }
+            return .h5(updated)
+        case .none, .unknown, .invalid:
+            return target
+        }
+    }
+
+    static func stationTarget(_ target: ServiceTargetViewState?,
+                              stationId: String?) -> ServiceTargetViewState? {
+        guard let target = target else { return nil }
+        return injectStationId(stationId, into: target)
     }
 }
 
@@ -342,6 +414,8 @@ struct ServiceEnergyStationViewState: Equatable, Identifiable {
     let sourceUpdateTime: Date?
     let latitude: Double?
     let longitude: Double?
+    /// 站点 `id` 字段的字符串形式（优先 DTO.id；NATIVE / H5 跳转时作为 stationId 注入）
+    var stationId: String? = nil
 }
 
 struct ServiceEnergyNearbyPage: Equatable {
@@ -367,6 +441,7 @@ enum ServiceEnergyMapper {
             ?? dto.id
             ?? name
             ?? "energy_station"
+        let stationId = dto.id ?? fallbackId
         let sourceType = dto.sourceType?.uppercased()
         let simulated = dto.simulated ?? (sourceType == "SELF_SIMULATED")
         return ServiceEnergyStationViewState(
@@ -382,7 +457,8 @@ enum ServiceEnergyMapper {
             sourceName: dto.sourceName,
             sourceUpdateTime: parseDate(dto.sourceUpdateTime),
             latitude: dto.latitude,
-            longitude: dto.longitude
+            longitude: dto.longitude,
+            stationId: stationId
         )
     }
 

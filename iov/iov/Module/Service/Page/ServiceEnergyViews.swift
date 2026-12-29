@@ -7,7 +7,8 @@
 //  服务页能源组件视图：
 //  - 顶部真实 MapKit 地图 + 车辆位置（FRESH 为当前位置，STALE 作为车辆最后位置正常标注）
 //  - 中间主推最近站点卡片（站名 / 地址 / 距车距离 / 空闲占用 / 价格；模拟站点标注「模拟」）
-//  - 底部附近总数（双字段判定）与「更多站点」占位（不可点 / 无路由）
+//  - 底部附近总数（双字段判定）与「更多站点」入口（仅配置有效 moreTarget 时可点，否则保持不可点占位）
+//  - 地图 / 最近站点卡片 / 更多站点三处可配置跳转位（仅 target 有效时可点，不自行路由）
 //  - 位置采集时间始终展示（不冒充实时）；未授权 / 不可用等异常明确提示，不伪造位置或空闲
 //
 
@@ -19,6 +20,9 @@ struct ServiceEnergyComponentView: View {
     let config: ServiceEnergyConfig
     let state: ServiceEnergyState?
     let onRefresh: () -> Void
+    let onMapTap: () -> Void
+    let onStationTap: () -> Void
+    let onMoreTap: () -> Void
     let onLogin: () -> Void
     let onBindVehicle: () -> Void
 
@@ -51,13 +55,22 @@ struct ServiceEnergyComponentView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
 
         case let .content(content):
-            ServiceEnergyFreshContent(content: content, onRefresh: onRefresh)
+            ServiceEnergyFreshContent(content: content,
+                                      config: config,
+                                      onRefresh: onRefresh,
+                                      onMapTap: onMapTap,
+                                      onStationTap: onStationTap,
+                                      onMoreTap: onMoreTap)
 
         case .empty:
-            ServiceEnergyFooterView(footer: .empty)
+            ServiceEnergyFooterView(footer: .empty,
+                                    moreTarget: config.moreTarget,
+                                    onMoreTap: onMoreTap)
 
         case let .noAvailable(radiusStationTotal):
-            ServiceEnergyFooterView(footer: .noAvailable(radiusStationTotal: radiusStationTotal))
+            ServiceEnergyFooterView(footer: .noAvailable(radiusStationTotal: radiusStationTotal),
+                                    moreTarget: config.moreTarget,
+                                    onMoreTap: onMoreTap)
 
         case let .error(failure):
             ServiceEnergyMessageView(
@@ -111,25 +124,23 @@ struct ServiceEnergyComponentView: View {
 
 private struct ServiceEnergyFreshContent: View {
     let content: ServiceEnergyContentState
+    let config: ServiceEnergyConfig
     let onRefresh: () -> Void
+    let onMapTap: () -> Void
+    let onStationTap: () -> Void
+    let onMoreTap: () -> Void
 
     private var locationTitleKey: String {
         content.location.isStale ? "service_energy_location_last_known" : "service_energy_vehicle_location"
     }
 
+    private var annotationTitle: String {
+        ServiceL10n.text(for: locationTitleKey, fallbackKey: locationTitleKey)
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            ServiceEnergyMapView(latitude: content.location.latitude,
-                                 longitude: content.location.longitude,
-                                 annotationTitle: ServiceL10n.text(for: locationTitleKey,
-                                                                   fallbackKey: locationTitleKey))
-                .frame(height: 180)
-                .clipShape(RoundedRectangle(cornerRadius: AppTheme.layout.radiusMedia,
-                                            style: .continuous))
-                .overlay(
-                    RoundedRectangle(cornerRadius: AppTheme.layout.radiusMedia, style: .continuous)
-                        .strokeBorder(AppTheme.colors.border, lineWidth: AppTheme.layout.borderWidth)
-                )
+            mapSection
 
             HStack(alignment: .center, spacing: 8) {
                 ServiceEnergyLocationInfoRow(location: content.location)
@@ -144,12 +155,41 @@ private struct ServiceEnergyFreshContent: View {
             }
 
             if let station = content.station {
-                ServiceEnergyStationCard(station: station)
+                ServiceEnergyStationCard(station: station,
+                                         isClickable: config.stationTarget != nil,
+                                         onTap: onStationTap)
             }
 
             ServiceEnergyFooterView(footer: ServiceEnergyFooter.resolve(total: content.total,
-                                                                       radiusStationTotal: content.radiusStationTotal))
+                                                                       radiusStationTotal: content.radiusStationTotal),
+                                    moreTarget: config.moreTarget,
+                                    onMoreTap: onMoreTap)
         }
+    }
+
+    private var mapSection: some View {
+        ZStack {
+            ServiceEnergyMapView(latitude: content.location.latitude,
+                                 longitude: content.location.longitude,
+                                 annotationTitle: annotationTitle)
+            if config.mapTarget != nil {
+                Button(action: onMapTap) {
+                    Color.clear
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(Text(verbatim: annotationTitle))
+                .accessibilityAddTraits(.isButton)
+            }
+        }
+        .frame(height: 180)
+        .frame(maxWidth: .infinity)
+        .clipShape(RoundedRectangle(cornerRadius: AppTheme.layout.radiusMedia, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: AppTheme.layout.radiusMedia, style: .continuous)
+                .strokeBorder(AppTheme.colors.border, lineWidth: AppTheme.layout.borderWidth)
+        )
     }
 }
 
@@ -232,8 +272,24 @@ private struct ServiceEnergyLocationInfoRow: View {
 
 private struct ServiceEnergyStationCard: View {
     let station: ServiceEnergyStationViewState
+    var isClickable: Bool = false
+    var onTap: () -> Void = {}
 
     var body: some View {
+        if isClickable {
+            Button(action: onTap) {
+                cardContent
+            }
+            .buttonStyle(.plain)
+            .contentShape(Rectangle())
+            .accessibilityLabel(Text(verbatim: station.name ?? unknownText))
+            .accessibilityAddTraits(.isButton)
+        } else {
+            cardContent
+        }
+    }
+
+    private var cardContent: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .top, spacing: 8) {
                 Text(verbatim: station.name ?? unknownText)
@@ -253,6 +309,11 @@ private struct ServiceEnergyStationCard: View {
                                                     style: .continuous))
                         .accessibilityLabel(Text(verbatim: ServiceL10n.text(for: "service_energy_simulated",
                                                                             fallbackKey: "service_energy_simulated")))
+                }
+                if isClickable {
+                    AppIcon(systemName: "chevron.right",
+                            size: 12,
+                            tint: AppTheme.colors.brand)
                 }
             }
 
@@ -347,6 +408,8 @@ private struct ServiceEnergyStationCard: View {
 
 private struct ServiceEnergyFooterView: View {
     let footer: ServiceEnergyFooter
+    var moreTarget: ServiceTargetViewState? = nil
+    var onMoreTap: () -> Void = {}
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -355,23 +418,40 @@ private struct ServiceEnergyFooterView: View {
                 .foregroundColor(AppTheme.colors.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
 
-            // 本期占位：不可点、无手势、无路由（避免死入口）
-            HStack(spacing: 6) {
-                Text(verbatim: ServiceL10n.text(for: "service_energy_more",
-                                                fallbackKey: "service_energy_more"))
-                    .font(AppTheme.fonts.subtext.weight(.semibold))
-                    .foregroundColor(AppTheme.colors.textTertiary)
-                AppIcon(systemName: "chevron.right",
-                        size: 12,
-                        tint: AppTheme.colors.textTertiary)
+            if moreTarget != nil {
+                Button(action: onMoreTap) {
+                    moreLabel(isClickable: true)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(Text(verbatim: moreTitle))
+                .accessibilityAddTraits(.isButton)
+            } else {
+                // 未配置 / NONE / 非法 target：保持不可点占位视觉与语义（避免死入口）
+                moreLabel(isClickable: false)
+                    .accessibilityAddTraits(.isStaticText)
             }
-            .padding(.horizontal, 12)
-            .padding(.vertical, 8)
-            .background(AppTheme.colors.fillSubtle)
-            .clipShape(RoundedRectangle(cornerRadius: AppTheme.layout.radiusBadge, style: .continuous))
-            .accessibilityAddTraits(.isStaticText)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var moreTitle: String {
+        ServiceL10n.text(for: "service_energy_more", fallbackKey: "service_energy_more")
+    }
+
+    private func moreLabel(isClickable: Bool) -> some View {
+        HStack(spacing: 6) {
+            Text(verbatim: moreTitle)
+                .font(AppTheme.fonts.subtext.weight(.semibold))
+                .foregroundColor(isClickable ? AppTheme.colors.brand : AppTheme.colors.textTertiary)
+            AppIcon(systemName: "chevron.right",
+                    size: 12,
+                    tint: isClickable ? AppTheme.colors.brand : AppTheme.colors.textTertiary)
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 8)
+        .background(isClickable ? AppTheme.colors.brand.opacity(0.12) : AppTheme.colors.fillSubtle)
+        .clipShape(RoundedRectangle(cornerRadius: AppTheme.layout.radiusBadge, style: .continuous))
+        .contentShape(Rectangle())
     }
 
     private var footerText: String {

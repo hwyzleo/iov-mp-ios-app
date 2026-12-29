@@ -11,6 +11,25 @@
 
 import Foundation
 
+// MARK: - SERVICE_ENERGY 可配置跳转位解析（IOS-APP-DSN-CR-045）
+
+/// `SERVICE_ENERGY` 组件层 `mapTarget / stationTarget / moreTarget` 解析：
+/// 复用 `ServiceTargetDTO` 契约与 `ServiceViewStateMapper.mapTarget` 校验；
+/// 缺省 / `NONE` / 未知类型 / 非法 H5 / 缺少 routeCode 等一律返回 nil（不可点，不跳转、不报错）。
+enum ServiceEnergyTargetParser {
+    static func clickableTarget(from dto: ServiceTargetDTO?) -> ServiceTargetViewState? {
+        guard let dto = dto else { return nil }
+        switch ServiceViewStateMapper.mapTarget(dto) {
+        case let .native(routeCode, params):
+            return .native(routeCode: routeCode, params: params)
+        case let .h5(url):
+            return .h5(url)
+        case .none, .unknown, .invalid:
+            return nil
+        }
+    }
+}
+
 // MARK: - 站点级价格摘要（IOV-ES-DSN-CR-003 §3.3）
 
 struct ServiceEnergyPriceDTO: Codable, Equatable {

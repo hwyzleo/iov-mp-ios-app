@@ -237,6 +237,112 @@ final class ServiceEnergyDecodingTests: XCTestCase {
         XCTAssertTrue(ServiceCachePolicy.isDynamicDataComponent(type: outcome.page.components.first?.rawType))
     }
 
+    // MARK: - 可配置跳转位（mapTarget / stationTarget / moreTarget）
+
+    func testEnergyTargetFieldsDecodeAndMapToConfig() throws {
+        let mapPayload = energyTargetJSON("NATIVE",
+                                          routeCode: "service.energy.map",
+                                          params: ["source": "energy", "zoom": "12"])
+        let stationURL = "https://example.com/station?stationId=configured&tab=detail"
+        let stationPayload = energyTargetJSON("H5", url: stationURL)
+        let payload = servicePageJSON(releaseId: "sr_targets", components: [
+            serviceEnergyComponentJSON("energy_targets",
+                                       mapTarget: mapPayload,
+                                       stationTarget: stationPayload,
+                                       moreTarget: energyTargetJSON("NONE"))
+        ])
+
+        let dto = try decodeService(ServicePageDTO.self, payload)
+        let raw = dto.components[0]
+        XCTAssertEqual(raw.mapTarget?.type, "NATIVE")
+        XCTAssertEqual(raw.mapTarget?.routeCode, "service.energy.map")
+        XCTAssertEqual(raw.mapTarget?.params["source"], "energy")
+        XCTAssertEqual(raw.stationTarget?.type, "H5")
+        XCTAssertEqual(raw.stationTarget?.url, stationURL)
+        XCTAssertEqual(raw.moreTarget?.type, "NONE")
+
+        let mapped = try ServiceViewStateMapper.mapPage(dto).get()
+        guard case let .energy(config) = mapped.components[0].content else {
+            return XCTFail("应为能源组件")
+        }
+        XCTAssertEqual(config.mapTarget,
+                       .native(routeCode: "service.energy.map",
+                               params: ["source": "energy", "zoom": "12"]))
+        XCTAssertEqual(config.stationTarget, .h5(URL(string: stationURL)!))
+        XCTAssertNil(config.moreTarget, "type=NONE 视为不可点")
+    }
+
+    func testEnergyTargetsMissingInvalidAndLegacyPayloadsFallBackToNotClickable() throws {
+        let payload = servicePageJSON(releaseId: "sr_target_fallback", components: [
+            // 旧 CRM / CMS 无字段：保持不可点
+            serviceEnergyComponentJSON("energy_legacy"),
+            // 显式 NONE / null
+            serviceEnergyComponentJSON("energy_none",
+                                       mapTarget: energyTargetJSON("NONE"),
+                                       stationTarget: energyTargetJSON("NONE"),
+                                       moreTarget: NSNull()),
+            // 类型 / 协议非法：不得令整页失败，逐项目回退不可点
+            serviceEnergyComponentJSON("energy_invalid",
+                                       mapTarget: "not-an-object",
+                                       stationTarget: energyTargetJSON("H5", url: "http://example.com/insecure"),
+                                       moreTarget: energyTargetJSON("NATIVE", routeCode: "   ")),
+            serviceEnergyComponentJSON("energy_invalid_credentials",
+                                       mapTarget: energyTargetJSON("H5", url: "https://user:pass@example.com/x"),
+                                       stationTarget: energyTargetJSON("DEEPLINK", url: "https://example.com/x")),
+            serviceEnergyComponentJSON("energy_missing_route",
+                                       moreTarget: energyTargetJSON("NATIVE", params: ["stationId": "1"]))
+        ])
+
+        let dto = try decodeService(ServicePageDTO.self, payload)
+        let mapped = try ServiceViewStateMapper.mapPage(dto).get()
+        XCTAssertEqual(mapped.components.count, 5, "非法 target 不影响组件与页面映射")
+
+        for component in mapped.components {
+            guard case let .energy(config) = component.content else {
+                return XCTFail("应为能源组件: \(component.id)")
+            }
+            XCTAssertNil(config.mapTarget, "\(component.id) mapTarget 应不可点")
+            XCTAssertNil(config.stationTarget, "\(component.id) stationTarget 应不可点")
+            XCTAssertNil(config.moreTarget, "\(component.id) moreTarget 应不可点")
+        }
+    }
+
+    func testEnergyTargetParserDirectlyDropsNoneUnknownAndInvalid() throws {
+        let noneDTO = try decodeService(ServiceTargetDTO.self, energyTargetJSON("NONE"))
+        XCTAssertNil(ServiceEnergyTargetParser.clickableTarget(from: noneDTO))
+        XCTAssertNil(ServiceEnergyTargetParser.clickableTarget(from: nil))
+
+        let unknownDTO = try decodeService(ServiceTargetDTO.self, energyTargetJSON("UNKNOWN"))
+        XCTAssertNil(ServiceEnergyTargetParser.clickableTarget(from: unknownDTO))
+
+        let httpDTO = try decodeService(ServiceTargetDTO.self,
+                                        energyTargetJSON("H5", url: "http://example.com/a"))
+        XCTAssertNil(ServiceEnergyTargetParser.clickableTarget(from: httpDTO))
+
+        let nativeDTO = try decodeService(ServiceTargetDTO.self,
+                                          energyTargetJSON("NATIVE",
+                                                           routeCode: "station.detail",
+                                                           params: ["stationId": "1"]))
+        XCTAssertEqual(ServiceEnergyTargetParser.clickableTarget(from: nativeDTO),
+                       .native(routeCode: "station.detail", params: ["stationId": "1"]))
+    }
+
+    func testStationMapperPreservesDTOIdAsStationIdString() {
+        let fromNumeric = ServiceEnergyMapper.mapStation(ServiceEnergyStationDTO(id: "42",
+                                                                                stationCode: "ST001",
+                                                                                stationName: "站点"))
+        XCTAssertEqual(fromNumeric.id, "ST001", "既有视图标识保持不变")
+        XCTAssertEqual(fromNumeric.stationId, "42", "stationId 取站点 id 字符串")
+
+        let decoded = try? decodeService(ServiceEnergyStationDTO.self, energyStationJSON())
+        XCTAssertEqual(decoded.flatMap { ServiceEnergyMapper.mapStation($0).stationId }, "1",
+                       "数字 id 经 identifier 容错解码为字符串")
+
+        let missingId = ServiceEnergyMapper.mapStation(ServiceEnergyStationDTO(stationCode: "ST002",
+                                                                               stationName: "无 id 站点"))
+        XCTAssertEqual(missingId.stationId, "ST002", "id 缺失时回退视图稳定标识")
+    }
+
     // MARK: - 下游契约夹具解码
 
     func testNearbyPageContractFixtureDecodingAndPageLevelFields() throws {

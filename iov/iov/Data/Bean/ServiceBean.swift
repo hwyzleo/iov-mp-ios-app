@@ -120,12 +120,17 @@ struct ServiceComponentDTO: Codable, Equatable {
     var radiusMeters: Int?
     var onlyAvailable: Bool?
     var sourceScope: String?
+    /// `SERVICE_ENERGY` 可配置跳转位（IOS-APP-DSN-CR-045）：缺省 / 类型非法容错为 nil（不可点）
+    var mapTarget: ServiceTargetDTO?
+    var stationTarget: ServiceTargetDTO?
+    var moreTarget: ServiceTargetDTO?
     var items: [ServiceItemDTO]
 
     enum CodingKeys: String, CodingKey {
         case componentId, type, sortNo, titleKey, style, columns
         case intervalSeconds, bodyKey, visible
         case radiusMeters, onlyAvailable, sourceScope
+        case mapTarget, stationTarget, moreTarget
         case items
         // 注意：条件字段为服务端求值字段，契约不下发；若意外出现也必须被忽略，不参与客户端判定。
     }
@@ -142,6 +147,9 @@ struct ServiceComponentDTO: Codable, Equatable {
          radiusMeters: Int? = nil,
          onlyAvailable: Bool? = nil,
          sourceScope: String? = nil,
+         mapTarget: ServiceTargetDTO? = nil,
+         stationTarget: ServiceTargetDTO? = nil,
+         moreTarget: ServiceTargetDTO? = nil,
          items: [ServiceItemDTO] = []) {
         self.componentId = componentId
         self.type = type
@@ -155,6 +163,9 @@ struct ServiceComponentDTO: Codable, Equatable {
         self.radiusMeters = radiusMeters
         self.onlyAvailable = onlyAvailable
         self.sourceScope = sourceScope
+        self.mapTarget = mapTarget
+        self.stationTarget = stationTarget
+        self.moreTarget = moreTarget
         self.items = items
     }
 
@@ -172,6 +183,9 @@ struct ServiceComponentDTO: Codable, Equatable {
         radiusMeters = ServiceFieldDecoding.int(container, forKey: .radiusMeters)
         onlyAvailable = ServiceFieldDecoding.bool(container, forKey: .onlyAvailable)
         sourceScope = ServiceFieldDecoding.string(container, forKey: .sourceScope)
+        mapTarget = try? container.decode(ServiceTargetDTO.self, forKey: .mapTarget)
+        stationTarget = try? container.decode(ServiceTargetDTO.self, forKey: .stationTarget)
+        moreTarget = try? container.decode(ServiceTargetDTO.self, forKey: .moreTarget)
         items = TolerantArrayDecoding.decode(container, forKey: .items)
     }
 }

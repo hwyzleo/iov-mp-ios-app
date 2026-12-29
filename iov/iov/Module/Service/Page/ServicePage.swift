@@ -131,6 +131,9 @@ extension ServicePage {
                                     }
                                 },
                                 onEnergyRefresh: { intent.onEnergyRefresh(componentId: component.id) },
+                                onEnergyMapTap: { intent.onEnergyMapTap(componentId: component.id) },
+                                onEnergyStationTap: { intent.onEnergyStationTap(componentId: component.id) },
+                                onEnergyMoreTap: { intent.onEnergyMoreTap(componentId: component.id) },
                                 onEnergyLogin: {
                                     if let onEnergyLogin = onEnergyLogin {
                                         onEnergyLogin(component.id)
@@ -169,6 +172,9 @@ private struct ServiceComponentView: View {
     let energyState: ServiceEnergyState?
     let onTapItem: (ServiceItemViewState) -> Void
     let onEnergyRefresh: () -> Void
+    let onEnergyMapTap: () -> Void
+    let onEnergyStationTap: () -> Void
+    let onEnergyMoreTap: () -> Void
     let onEnergyLogin: () -> Void
     let onEnergyBind: () -> Void
 
@@ -191,6 +197,9 @@ private struct ServiceComponentView: View {
                                        config: config,
                                        state: energyState,
                                        onRefresh: onEnergyRefresh,
+                                       onMapTap: onEnergyMapTap,
+                                       onStationTap: onEnergyStationTap,
+                                       onMoreTap: onEnergyMoreTap,
                                        onLogin: onEnergyLogin,
                                        onBindVehicle: onEnergyBind)
         }
