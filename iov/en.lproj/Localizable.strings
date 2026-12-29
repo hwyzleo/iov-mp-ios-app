@@ -988,6 +988,7 @@
 "feedback_detail_type" = "Type";
 "feedback_detail_feedback_no" = "Feedback No.";
 "feedback_detail_submitted_at" = "Submitted at";
+"feedback_detail_submitted_info" = "Submission info";
 "feedback_detail_content" = "Feedback content";
 "feedback_detail_contact" = "Contact";
 "feedback_detail_contact_empty" = "Not provided";

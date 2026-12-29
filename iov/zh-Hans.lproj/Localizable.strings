@@ -988,6 +988,7 @@
 "feedback_detail_type" = "类型";
 "feedback_detail_feedback_no" = "反馈编号";
 "feedback_detail_submitted_at" = "提交时间";
+"feedback_detail_submitted_info" = "提交信息";
 "feedback_detail_content" = "反馈内容";
 "feedback_detail_contact" = "联系方式";
 "feedback_detail_contact_empty" = "未填写";

@@ -12,8 +12,8 @@ import SwiftUI
 /// 展示反馈编号、类型、状态、提交时间、完整内容（普通文本，不解析 HTML）、
 /// 联系方式（空显示未填写）、用户可见处理结果（空态说明）、截图（签名 URL 仅内存加载，过期刷新）。
 /// 不展示内部备注 / 分类 / 处理人 / 操作记录。
-/// 视觉：顶部概览与正文直接置于页面背景，处理结果用品牌竖条强调，提交信息合并为单个信息卡，
-/// 截图区直接置于背景，避免每段内容各自套卡片的割裂感。
+/// 视觉：整页仅一张主卡（appCardStyle），头部信息、反馈内容（含截图）、处理结果与提交信息
+/// 均置于同一张卡内，以统一区块标签与统一细分隔线组织层级。
 struct FeedbackDetailView: View {
 
     @StateObject var container: MviContainer<FeedbackDetailIntentProtocol, FeedbackDetailModelStateProtocol>
@@ -72,15 +72,16 @@ struct FeedbackDetailView: View {
 
     private func detailContent(_ detail: FeedbackDetailDTO) -> some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: AppTheme.layout.sectionSpacing) {
-                overviewSection(detail)
+            VStack(alignment: .leading, spacing: 0) {
+                headerSection(detail)
+                Divider().background(AppTheme.colors.borderSubtle)
                 contentSection(detail)
+                Divider().background(AppTheme.colors.borderSubtle)
                 resultSection(detail)
-                infoCard(detail)
-                if !state.images.isEmpty {
-                    imagesSection
-                }
+                Divider().background(AppTheme.colors.borderSubtle)
+                submittedInfoSection(detail)
             }
+            .appCardStyle()
             .padding(.horizontal, AppTheme.layout.margin)
             .padding(.top, 12)
             .padding(.bottom, 24)
@@ -88,59 +89,73 @@ struct FeedbackDetailView: View {
         .refreshable { intent.onRefresh() }
     }
 
-    // MARK: - 顶部概览（无卡片）
+    // MARK: - 卡片头部
 
-    private func overviewSection(_ detail: FeedbackDetailDTO) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
+    private func headerSection(_ detail: FeedbackDetailDTO) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .center, spacing: 8) {
                 FeedbackStatusBadge(status: detail.status)
                 Spacer(minLength: 0)
                 Text(detail.feedbackNo)
-                    .font(.system(size: 12, weight: .medium))
+                    .font(AppTheme.fonts.subtext.weight(.medium))
                     .foregroundColor(AppTheme.colors.textTertiary)
                     .lineLimit(1)
+                    .truncationMode(.tail)
                     .textSelection(.enabled)
             }
-            Text(overviewMetaText(detail))
-                .font(AppTheme.fonts.subtext)
-                .foregroundColor(AppTheme.colors.textSecondary)
+            Text(FeedbackViewStateMapper.typeDisplayText(detail.type))
+                .font(AppTheme.fonts.title1)
+                .foregroundColor(AppTheme.colors.textPrimary)
                 .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 10)
+            if let time = FeedbackViewStateMapper.timeText(detail.createdAt) {
+                Text(time)
+                    .font(AppTheme.fonts.subtext)
+                    .foregroundColor(AppTheme.colors.textTertiary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 4)
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.vertical, 14)
     }
 
-    /// 类型与提交时间合并为简洁一行（如 `功能问题 · 2026-12-29 10:00`）。
-    private func overviewMetaText(_ detail: FeedbackDetailDTO) -> String {
-        let typeText = FeedbackViewStateMapper.typeDisplayText(detail.type)
-        guard let time = FeedbackViewStateMapper.timeText(detail.createdAt) else {
-            return typeText
-        }
-        return "\(typeText) · \(time)"
-    }
-
-    // MARK: - 反馈内容（无卡片）
+    // MARK: - 反馈内容（含截图）
 
     private func contentSection(_ detail: FeedbackDetailDTO) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: 8) {
             sectionTitle(L10n.feedback_detail_content)
             // 普通文本原样展示：保留换行、不解释 HTML、不注入脚本
             Text(detail.content)
                 .font(AppTheme.fonts.body)
-                .foregroundColor(AppTheme.colors.textSecondary)
+                .foregroundColor(AppTheme.colors.textPrimary)
                 .lineSpacing(4)
                 .fixedSize(horizontal: false, vertical: true)
                 .textSelection(.enabled)
+            if !state.images.isEmpty {
+                VStack(alignment: .leading, spacing: 6) {
+                    LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible()), GridItem(.flexible())], spacing: 8) {
+                        ForEach(state.images, id: \.imageId) { image in
+                            FeedbackRemoteImageView(image: image)
+                        }
+                    }
+                    Text(L10n.feedback_detail_image_expired_hint)
+                        .font(AppTheme.fonts.subtext)
+                        .foregroundColor(AppTheme.colors.textTertiary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .padding(.top, 4)
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.vertical, 14)
     }
 
-    // MARK: - 处理结果（品牌竖条强调块，非卡片）
+    // MARK: - 处理结果
 
     private func resultSection(_ detail: FeedbackDetailDTO) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(L10n.feedback_detail_handle_result)
-                .font(AppTheme.fonts.subtext.weight(.semibold))
-                .foregroundColor(AppTheme.colors.textPrimary)
+            sectionTitle(L10n.feedback_detail_handle_result)
             if let result = FeedbackViewStateMapper.handleResultText(detail) {
                 Text(result)
                     .font(AppTheme.fonts.body)
@@ -149,96 +164,57 @@ struct FeedbackDetailView: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .textSelection(.enabled)
             } else {
-                Text(L10n.feedback_detail_handle_result_empty)
-                    .font(AppTheme.fonts.body)
-                    .foregroundColor(AppTheme.colors.textSecondary)
-                Text(L10n.feedback_detail_handle_result_empty_hint)
-                    .font(AppTheme.fonts.subtext)
-                    .foregroundColor(AppTheme.colors.textTertiary)
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.leading, AppTheme.layout.cardPadding + 12)
-        .padding(.trailing, AppTheme.layout.cardPadding)
-        .padding(.vertical, AppTheme.layout.cardPadding)
-        .background(AppTheme.colors.surface2)
-        .overlay(alignment: .leading) {
-            Rectangle()
-                .fill(AppTheme.colors.brand)
-                .frame(width: 3)
-        }
-        .clipShape(RoundedRectangle(cornerRadius: AppTheme.layout.radiusCard, style: .continuous))
-        .fixedSize(horizontal: false, vertical: true)
-    }
-
-    // MARK: - 提交信息（统一单个信息卡）
-
-    private func infoCard(_ detail: FeedbackDetailDTO) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
-            FeedbackFieldRow(titleKey: "feedback_detail_type",
-                             value: FeedbackViewStateMapper.typeDisplayText(detail.type))
-            if let time = FeedbackViewStateMapper.timeText(detail.createdAt) {
-                Divider().background(AppTheme.colors.borderSubtle)
-                FeedbackFieldRow(titleKey: "feedback_detail_submitted_at", value: time)
-            }
-            Divider().background(AppTheme.colors.borderSubtle)
-            contactRow(detail)
-            Divider().background(AppTheme.colors.borderSubtle)
-            FeedbackFieldRow(titleKey: "feedback_detail_feedback_no", value: detail.feedbackNo)
-        }
-        .appCardStyle()
-    }
-
-    private func contactRow(_ detail: FeedbackDetailDTO) -> some View {
-        HStack(alignment: .top, spacing: 12) {
-            Text(L10n.feedback_detail_contact)
-                .font(AppTheme.fonts.subtext)
-                .foregroundColor(AppTheme.colors.textTertiary)
-            Spacer(minLength: 8)
-            if let contact = FeedbackViewStateMapper.contactText(detail) {
-                Text(contact)
-                    .font(AppTheme.fonts.subtext)
-                    .foregroundColor(AppTheme.colors.textPrimary)
-                    .multilineTextAlignment(.trailing)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .textSelection(.enabled)
-            } else {
-                Text(L10n.feedback_detail_contact_empty)
-                    .font(AppTheme.fonts.subtext)
-                    .foregroundColor(AppTheme.colors.textTertiary)
-            }
-        }
-    }
-
-    // MARK: - 截图（无卡片）
-
-    private var imagesSection: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            sectionTitle(L10n.feedback_detail_images)
-            LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible()), GridItem(.flexible())], spacing: 8) {
-                ForEach(state.images, id: \.imageId) { image in
-                    FeedbackRemoteImageView(image: image)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(L10n.feedback_detail_handle_result_empty)
+                        .font(AppTheme.fonts.body)
+                        .foregroundColor(AppTheme.colors.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Text(L10n.feedback_detail_handle_result_empty_hint)
+                        .font(AppTheme.fonts.subtext)
+                        .foregroundColor(AppTheme.colors.textTertiary)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
-            Text(L10n.feedback_detail_image_expired_hint)
-                .font(.system(size: 11))
-                .foregroundColor(AppTheme.colors.textTertiary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.vertical, 14)
     }
 
-    // MARK: - 区块小标题
+    // MARK: - 提交信息
+
+    private func submittedInfoSection(_ detail: FeedbackDetailDTO) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            sectionTitle(L10n.feedback_detail_submitted_info)
+            HStack(alignment: .top, spacing: 12) {
+                Text(L10n.feedback_detail_contact)
+                    .font(AppTheme.fonts.subtext)
+                    .foregroundColor(AppTheme.colors.textTertiary)
+                Spacer(minLength: 8)
+                if let contact = FeedbackViewStateMapper.contactText(detail) {
+                    Text(contact)
+                        .font(AppTheme.fonts.subtext)
+                        .foregroundColor(AppTheme.colors.textPrimary)
+                        .multilineTextAlignment(.trailing)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .textSelection(.enabled)
+                } else {
+                    Text(L10n.feedback_detail_contact_empty)
+                        .font(AppTheme.fonts.subtext)
+                        .foregroundColor(AppTheme.colors.textTertiary)
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.vertical, 14)
+    }
+
+    // MARK: - 统一区块标签
 
     private func sectionTitle(_ title: LocalizedStringKey) -> some View {
-        HStack(spacing: 8) {
-            RoundedRectangle(cornerRadius: AppTheme.layout.radiusHardSmall, style: .continuous)
-                .fill(AppTheme.colors.brand)
-                .frame(width: 3, height: 14)
-            Text(title)
-                .font(AppTheme.fonts.subtext.weight(.semibold))
-                .foregroundColor(AppTheme.colors.textPrimary)
-            Spacer(minLength: 0)
-        }
+        Text(title)
+            .font(AppTheme.fonts.subtext.weight(.semibold))
+            .foregroundColor(AppTheme.colors.textTertiary)
+            .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 

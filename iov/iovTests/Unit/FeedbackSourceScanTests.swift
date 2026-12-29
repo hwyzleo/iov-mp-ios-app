@@ -191,8 +191,14 @@ final class FeedbackSourceScanTests: XCTestCase {
         XCTAssertTrue(detail.contains(".refreshable"))
         XCTAssertEqual(detail.components(separatedBy: ".appCardStyle()").count - 1, 1,
                        "详情页仅保留一个统一信息卡，避免每段一个小卡片")
-        XCTAssertTrue(detail.contains("Divider().background(AppTheme.colors.borderSubtle)"),
-                      "信息卡行间使用细分隔线")
+        XCTAssertEqual(detail.components(separatedBy: "Divider().background(AppTheme.colors.borderSubtle)").count - 1, 3,
+                       "主卡内三个区块间使用统一细分隔线")
+        XCTAssertFalse(detail.contains("L10n.feedback_detail_images"),
+                       "截图作为反馈内容的一部分，不再使用独立区块标题")
+        XCTAssertFalse(detail.contains("Rectangle()"),
+                       "不再使用品牌竖条等特殊强调容器")
+        XCTAssertTrue(detail.contains("L10n.feedback_detail_submitted_info"),
+                      "提交信息区块使用统一区块标签")
         XCTAssertTrue(detail.contains(".lineSpacing("), "正文与结果保留换行并略增行距")
         let components = try source("iov/Module/My/Sub/Feedback/View/FeedbackComponents.swift")
         XCTAssertTrue(components.contains("KFImage(url)"))

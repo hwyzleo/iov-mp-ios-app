@@ -395,6 +395,7 @@ struct L10n {
     static let feedback_detail_type = LocalizedStringKey("feedback_detail_type")
     static let feedback_detail_feedback_no = LocalizedStringKey("feedback_detail_feedback_no")
     static let feedback_detail_submitted_at = LocalizedStringKey("feedback_detail_submitted_at")
+    static let feedback_detail_submitted_info = LocalizedStringKey("feedback_detail_submitted_info")
     static let feedback_detail_content = LocalizedStringKey("feedback_detail_content")
     static let feedback_detail_contact = LocalizedStringKey("feedback_detail_contact")
     static let feedback_detail_contact_empty = LocalizedStringKey("feedback_detail_contact_empty")
