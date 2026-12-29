@@ -49,7 +49,7 @@ final class ServiceEnergyContractTests: XCTestCase {
     }
 
     private func nearbyRequest(_ request: URLRequest) -> Bool {
-        request.url?.path == "/api/mobile/energy/stations/nearby"
+        request.url?.path == "/api/mobile/energy/v1/stations/nearby"
     }
 
     private func count(_ requests: [URLRequest], where predicate: (URLRequest) -> Bool) -> Int {
@@ -86,7 +86,7 @@ final class ServiceEnergyContractTests: XCTestCase {
                 }
                 return .json(serviceEnvelope(data: status, code: statusEnvelopeCode))
             }
-            if request.url?.path == "/api/mobile/energy/stations/nearby" {
+            if request.url?.path == "/api/mobile/energy/v1/stations/nearby" {
                 if let raw = nearbyRawBody {
                     return StubURLProtocol.StubResponse(status: nearbyHTTPStatus,
                                                         body: raw,

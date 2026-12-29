@@ -5,7 +5,7 @@
 //  Created by CR IOS-APP-DSN-CR-045 on 2026/12/28.
 //
 //  服务页能源组件消费的下游契约 DTO：
-//  - IOV-ES `GET /api/mobile/energy/stations/nearby`（IOV-ES-DSN-CR-003）
+//  - IOV-ES `GET /api/mobile/energy/v1/stations/nearby`（IOV-ES-DSN-CR-003）
 //  - 车辆位置复用 `VehicleStatusSnapshotDTO`（IOV-TSP-DSN-CR-030）
 //
 

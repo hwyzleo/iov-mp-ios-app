@@ -72,7 +72,7 @@ enum ServiceEnergyEndpoint: APIEndpoint {
 struct ServiceAPI {
 
     static let serviceBasePath = "/api/mobile/service/v1"
-    static let energyBasePath = "/api/mobile/energy"
+    static let energyBasePath = "/api/mobile/energy/v1"
 
     private let client: any APIClientProtocol
 
