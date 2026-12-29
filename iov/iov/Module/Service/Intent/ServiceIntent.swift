@@ -247,7 +247,7 @@ extension ServiceIntent: ServiceIntentProtocol {
 
     func onEnergyRefresh(componentId: String) {
         guard let config = energyConfig(for: componentId) else { return }
-        // 手动刷新仅重读 TSP 状态快照与 nearby；STALE 分支由服务层保证不调用 nearby / 不唤醒
+        // 手动刷新重读 TSP 状态快照与 nearby；STALE 按车辆最后位置正常查询附近站点
         loadEnergy(componentId: componentId, config: config, force: true)
     }
 

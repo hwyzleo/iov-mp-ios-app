@@ -902,6 +902,7 @@
 "service_energy_location_unauthorized" = "Location access not authorized";
 "service_energy_location_unavailable" = "Location unavailable";
 "service_energy_location_stale" = "Location is stale";
+"service_energy_location_last_known" = "Last known vehicle location";
 "service_energy_invalid_radius" = "Invalid location parameters";
 "service_energy_invalid_param" = "Invalid parameters";
 "service_energy_config_error" = "Invalid component configuration";

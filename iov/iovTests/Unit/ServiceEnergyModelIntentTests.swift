@@ -237,10 +237,6 @@ final class ServiceEnergyModelIntentTests: XCTestCase {
             .error(.unknown),
             .locationUnauthorized,
             .locationUnavailable,
-            .locationStale(ServiceEnergyLocation(latitude: 31.23, longitude: 121.47,
-                                                 quality: .stale,
-                                                 collectedAt: Date(timeIntervalSince1970: 1_800_000_000),
-                                                 expiresAt: Date(timeIntervalSince1970: 1_799_999_000))),
             .empty,
             .noAvailable(radiusStationTotal: 3)
         ]

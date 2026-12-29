@@ -249,50 +249,77 @@ final class ServiceEnergyContractTests: XCTestCase {
         }
     }
 
-    func testLocationStaleCallsStatusOnlyManualRefreshReadsSnapshotOnly() {
+    func testLocationStaleUsesLastLocationCallsNearbyAndReturnsContentWithCollectedAt() {
         let context = defaultContext()
         let service = makeService(context: { context })
         stubStatusAndNearby(status: energyStatusSnapshotJSON(quality: "STALE",
                                                              collectedAt: "2026-12-28T09:00:00Z",
                                                              expiresAt: "2026-12-28T10:00:00Z"),
-                            nearby: energyNearbyPayload())
-        guard case let .locationStale(location)? = load(service) else {
-            return XCTFail("STALE 分支应返回 locationStale")
+                            nearby: energyNearbyPayload(items: [energyStationJSON()],
+                                                        total: 1,
+                                                        radiusStationTotal: 3))
+
+        let config = ServiceEnergyConfig(radiusMeters: 5000, onlyAvailable: false, sourceScope: .all)
+        guard case let .content(content)? = load(service, config: config) else {
+            return XCTFail("STALE 分支应按车辆最后位置正常返回 content")
         }
-        XCTAssertEqual(location.quality, .stale)
-        XCTAssertEqual(location.collectedAt, TspManager.parseTimestamp(from: "2026-12-28T09:00:00Z"))
+        XCTAssertEqual(content.location.quality, .stale)
+        XCTAssertTrue(content.location.isStale)
+        XCTAssertEqual(content.location.latitude, 31.2304, accuracy: 0.000001)
+        XCTAssertEqual(content.location.longitude, 121.4737, accuracy: 0.000001)
+        XCTAssertEqual(content.location.collectedAt, TspManager.parseTimestamp(from: "2026-12-28T09:00:00Z"))
+        XCTAssertEqual(content.station?.name, "示例充电站")
+        XCTAssertEqual(content.total, 1)
+        XCTAssertEqual(content.radiusStationTotal, 3)
 
-        var requests = StubURLProtocol.requests
-        XCTAssertEqual(requests.count, 1, "STALE 不调用 nearby")
-        XCTAssertTrue(statusRequest(requests[0]))
-        XCTAssertEqual(requests[0].httpMethod, "GET")
-        XCTAssertFalse(requests.contains { $0.httpMethod == "POST" }, "STALE 刷新不得创建操作/下发/唤醒")
+        let requests = StubURLProtocol.requests
+        XCTAssertEqual(requests.count, 2, "STALE 分支：1 次 TSP status + 1 次 nearby")
+        XCTAssertEqual(count(requests, where: statusRequest), 1)
+        XCTAssertEqual(count(requests, where: nearbyRequest), 1)
+        XCTAssertTrue(requests.allSatisfy { $0.httpMethod == "GET" })
+        XCTAssertFalse(requests.contains { ($0.url?.path ?? "").contains("/status/refresh") },
+                       "STALE 刷新不得创建操作/下发/唤醒")
 
-        // 手动刷新：仅重新读取状态快照（GET status），不调用 nearby / 不 POST refresh
-        guard case .locationStale = load(service) else { return XCTFail("重复刷新仍为 STALE") }
-        requests = StubURLProtocol.requests
-        XCTAssertEqual(requests.count, 2)
-        XCTAssertTrue(requests.allSatisfy { statusRequest($0) && $0.httpMethod == "GET" })
-        XCTAssertFalse(requests.contains { ($0.url?.path ?? "").contains("/status/refresh") })
-        XCTAssertEqual(count(requests, where: nearbyRequest), 0)
+        let query = queryItems(requests[1])
+        XCTAssertEqual(query["lng"], "121.4737")
+        XCTAssertEqual(query["lat"], "31.2304")
+        XCTAssertEqual(query["radius"], "5")
+        XCTAssertEqual(query["onlyAvailable"], "false")
+        XCTAssertEqual(query["sourceScope"], "ALL")
+        XCTAssertEqual(query["pageNum"], "1")
+        XCTAssertEqual(query["pageSize"], "1")
+
+        // 手动刷新：再次读取快照并按最后位置查询 nearby，仍展示 content，不出现阻断态
+        guard case let .content(refreshed)? = load(service) else {
+            return XCTFail("STALE 刷新仍应正常展示 content")
+        }
+        XCTAssertEqual(refreshed.location.quality, .stale)
+        XCTAssertEqual(refreshed.location.collectedAt, TspManager.parseTimestamp(from: "2026-12-28T09:00:00Z"))
+        XCTAssertEqual(StubURLProtocol.requests.count, 4, "每次刷新：1 次 TSP status + 1 次 nearby")
+        XCTAssertEqual(count(StubURLProtocol.requests, where: nearbyRequest), 2)
     }
 
-    func testReadSideExpiredValidLocationIsTreatedAsStaleWithoutNearby() {
+    func testReadSideExpiredValidLocationUsesLastLocationForNearbyAndContent() {
         let context = defaultContext()
         let service = makeService(context: { context })
-        // expiresAt 早于 fixedNow → 读侧派生 STALE
+        // expiresAt 早于 fixedNow → 读侧派生 STALE，同样作为车辆最后位置正常展示
         stubStatusAndNearby(status: energyStatusSnapshotJSON(latitude: 31.2304,
                                                              longitude: 121.4737,
                                                              quality: "VALID",
                                                              collectedAt: "2026-12-28T09:00:00Z",
                                                              expiresAt: "2026-12-28T10:00:00Z"),
-                            nearby: energyNearbyPayload())
-        guard case let .locationStale(location)? = load(service) else {
-            return XCTFail("VALID 但已过期应按 STALE 处理")
+                            nearby: energyNearbyPayload(items: [energyStationJSON()],
+                                                        total: 1,
+                                                        radiusStationTotal: 3))
+        guard case let .content(content)? = load(service) else {
+            return XCTFail("VALID 但已过期应按最后位置正常返回 content")
         }
-        XCTAssertTrue(location.isStale)
-        XCTAssertEqual(StubURLProtocol.requests.count, 1)
-        XCTAssertEqual(count(StubURLProtocol.requests, where: nearbyRequest), 0)
+        XCTAssertTrue(content.location.isStale)
+        XCTAssertEqual(content.location.quality, .stale)
+        XCTAssertEqual(content.location.collectedAt, TspManager.parseTimestamp(from: "2026-12-28T09:00:00Z"))
+        XCTAssertEqual(content.total, 1)
+        XCTAssertEqual(StubURLProtocol.requests.count, 2, "STALE：1 次 TSP status + 1 次 nearby")
+        XCTAssertEqual(count(StubURLProtocol.requests, where: nearbyRequest), 1)
     }
 
     // MARK: - 总数双字段 / 模拟

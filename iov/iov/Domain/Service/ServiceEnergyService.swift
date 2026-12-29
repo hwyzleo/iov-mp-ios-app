@@ -7,9 +7,9 @@
 //  能源组件数据编排（唯一网络出口：TSP status + IOV-ES nearby）：
 //  1. 未登录 → 零请求，`.loginRequired`（优先于未绑定判断）
 //  2. 未绑定（本地无 VIN）→ 零请求，`.unbound`
-//  3. TSP status 位置矩阵：未授权 / 不可用 / STALE / FRESH
-//     - 未授权 / 不可用 / STALE 不调用 nearby；STALE 只返回只读快照位置，不创建操作/不唤醒
-//  4. FRESH/VALID → nearby(pageSize=1) → total/radiusStationTotal 双字段判定
+//  3. TSP status 位置矩阵：未授权 / 不可用 / STALE（车辆最后位置）/ FRESH
+//     - 未授权 / 不可用不调用 nearby；STALE 按车辆最后位置正常调用 nearby（保留采集时间，不冒充实时）
+//  4. FRESH/VALID 与 STALE（最后位置）→ nearby(pageSize=1) → total/radiusStationTotal 双字段判定
 //
 
 import Foundation
@@ -116,9 +116,9 @@ final class RealServiceEnergyService: ServiceEnergyServiceProtocol {
             return .locationUnauthorized
         case .unavailable:
             return .locationUnavailable
-        case let .stale(staleLocation):
-            // STALE：不用于 nearby / 地图主标注；只读快照 + 采集时间
-            return .locationStale(staleLocation)
+        case let .stale(lastLocation):
+            // STALE：作为车辆最后位置正常用于 nearby / 地图主标注（保留采集时间，不冒充实时）
+            location = lastLocation
         case let .fresh(freshLocation):
             location = freshLocation
         }

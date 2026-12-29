@@ -902,6 +902,7 @@
 "service_energy_location_unauthorized" = "未授权位置";
 "service_energy_location_unavailable" = "位置不可用";
 "service_energy_location_stale" = "位置已过期";
+"service_energy_location_last_known" = "车辆最后位置";
 "service_energy_invalid_radius" = "位置参数异常";
 "service_energy_invalid_param" = "参数异常";
 "service_energy_config_error" = "组件配置异常";

@@ -218,8 +218,23 @@ final class ServiceEnergyLocationTests: XCTestCase {
         XCTAssertEqual(ServiceEnergyPresenter.footer(for: .empty), .empty)
         XCTAssertEqual(ServiceEnergyPresenter.footer(for: .noAvailable(radiusStationTotal: 4)),
                        .noAvailable(radiusStationTotal: 4))
-        XCTAssertNil(ServiceEnergyPresenter.footer(for: .locationStale(location)))
         XCTAssertNil(ServiceEnergyPresenter.footer(for: .error(.dataSource)))
+
+        let staleLocation = ServiceEnergyLocation(latitude: 31.23, longitude: 121.47,
+                                                  quality: .stale,
+                                                  collectedAt: Date(timeIntervalSince1970: 1_800_000_000),
+                                                  expiresAt: Date(timeIntervalSince1970: 1_799_999_000))
+        let staleContent = ServiceEnergyContentState(config: ServiceEnergyConfig(),
+                                                     location: staleLocation,
+                                                     station: nil,
+                                                     total: 2,
+                                                     radiusStationTotal: 9)
+        XCTAssertEqual(ServiceEnergyPresenter.footer(for: .content(staleContent)), .total(2),
+                       "STALE 按车辆最后位置展示 content，底部总数与 FRESH 一致")
+        XCTAssertEqual(ServiceEnergyPresenter.timeText(staleLocation.collectedAt,
+                                                       timeZone: TimeZone(secondsFromGMT: 0)!),
+                       "2027-01-15 08:00",
+                       "STALE 采集时间必须保留展示")
     }
 
     // MARK: - 展示口径（距离唯一权威 / 价格未知 / 模拟标注 / 枪数分区）
@@ -313,6 +328,11 @@ final class ServiceEnergyLocationTests: XCTestCase {
         XCTAssertFalse(viewSource.contains("AppRouter"), "更多站点不得路由")
         XCTAssertTrue(viewSource.contains("MKMapView"), "必须使用真实 MapKit 地图")
         XCTAssertTrue(viewSource.contains("MKPointAnnotation"), "地图必须标注车辆位置")
+        XCTAssertTrue(viewSource.contains("ServiceEnergyPresenter.timeText"), "必须保留位置采集时间展示")
+        XCTAssertTrue(viewSource.contains("remote_field_collected_at"), "采集时间文案必须保留")
+        XCTAssertTrue(viewSource.contains("service_energy_location_last_known"), "STALE 以车辆最后位置正常展示")
+        XCTAssertFalse(viewSource.contains("service_energy_location_stale"), "不得展示位置已过期阻断提示")
+        XCTAssertFalse(viewSource.contains("locationStale"), "不得保留过期阻断分支")
         // 不展示原始错误码 / 不在客户端计算球面距离
         for rawCode in ["802002", "401202", "407011", "407018", "100001", "401206"] {
             XCTAssertFalse(viewSource.contains(rawCode), "视图不得展示/比较原始错误码 \(rawCode)")
@@ -349,9 +369,14 @@ final class ServiceEnergyLocationTests: XCTestCase {
             XCTAssertEqual(zh[key], zhValue, "zh 文案不匹配: \(key)")
             XCTAssertEqual(en[key], enValue, "en 文案不匹配: \(key)")
         }
+        XCTAssertEqual(zh["service_energy_location_last_known"], "车辆最后位置")
+        XCTAssertEqual(en["service_energy_location_last_known"], "Last known vehicle location")
+        XCTAssertEqual(zh["service_energy_location_stale"], "位置已过期")
+        XCTAssertEqual(en["service_energy_location_stale"], "Location is stale")
         let extra = [
             "service_energy_unbound", "service_energy_location_unauthorized",
             "service_energy_location_unavailable", "service_energy_location_stale",
+            "service_energy_location_last_known",
             "service_energy_invalid_radius", "service_energy_invalid_param",
             "service_energy_config_error", "service_energy_go_login", "service_energy_go_bind",
             "service_energy_refresh", "service_energy_loading",

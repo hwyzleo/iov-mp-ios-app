@@ -5,10 +5,10 @@
 //  Created by CR IOS-APP-DSN-CR-045 on 2026/12/28.
 //
 //  服务页能源组件视图：
-//  - 顶部真实 MapKit 地图 + 车辆位置（仅 FRESH/VALID 时标注）
+//  - 顶部真实 MapKit 地图 + 车辆位置（FRESH 为当前位置，STALE 作为车辆最后位置正常标注）
 //  - 中间主推最近站点卡片（站名 / 地址 / 距车距离 / 空闲占用 / 价格；模拟站点标注「模拟」）
 //  - 底部附近总数（双字段判定）与「更多站点」占位（不可点 / 无路由）
-//  - 五类异常与 STALE 明确提示，不伪造位置或空闲
+//  - 位置采集时间始终展示（不冒充实时）；未授权 / 不可用等异常明确提示，不伪造位置或空闲
 //
 
 import SwiftUI
@@ -52,11 +52,6 @@ struct ServiceEnergyComponentView: View {
 
         case let .content(content):
             ServiceEnergyFreshContent(content: content, onRefresh: onRefresh)
-
-        case let .locationStale(location):
-            ServiceEnergyLocationStatusView(location: location,
-                                            isStale: true,
-                                            onRefresh: onRefresh)
 
         case .empty:
             ServiceEnergyFooterView(footer: .empty)
@@ -112,18 +107,22 @@ struct ServiceEnergyComponentView: View {
     }
 }
 
-// MARK: - FRESH / VALID 内容
+// MARK: - FRESH / VALID / STALE（车辆最后位置）内容
 
 private struct ServiceEnergyFreshContent: View {
     let content: ServiceEnergyContentState
     let onRefresh: () -> Void
 
+    private var locationTitleKey: String {
+        content.location.isStale ? "service_energy_location_last_known" : "service_energy_vehicle_location"
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             ServiceEnergyMapView(latitude: content.location.latitude,
                                  longitude: content.location.longitude,
-                                 annotationTitle: ServiceL10n.text(for: "service_energy_vehicle_location",
-                                                                   fallbackKey: "service_energy_vehicle_location"))
+                                 annotationTitle: ServiceL10n.text(for: locationTitleKey,
+                                                                   fallbackKey: locationTitleKey))
                 .frame(height: 180)
                 .clipShape(RoundedRectangle(cornerRadius: AppTheme.layout.radiusMedia,
                                             style: .continuous))
@@ -133,7 +132,7 @@ private struct ServiceEnergyFreshContent: View {
                 )
 
             HStack(alignment: .center, spacing: 8) {
-                ServiceEnergyLocationInfoRow(location: content.location, isStale: false)
+                ServiceEnergyLocationInfoRow(location: content.location)
                 Spacer(minLength: 8)
                 Button(action: onRefresh) {
                     Text(verbatim: ServiceL10n.text(for: "service_energy_refresh",
@@ -196,50 +195,35 @@ private struct ServiceEnergyMapView: UIViewRepresentable {
     }
 }
 
-// MARK: - 位置信息 / STALE
+// MARK: - 位置信息（FRESH 质量 / STALE 最后位置）
 
 private struct ServiceEnergyLocationInfoRow: View {
     let location: ServiceEnergyLocation
-    let isStale: Bool
+
+    private var titleText: String {
+        if location.isStale {
+            return ServiceL10n.text(for: "service_energy_location_last_known",
+                                    fallbackKey: "service_energy_location_last_known")
+        }
+        return ServiceL10n.text(for: location.qualityKey,
+                                fallbackKey: "remote_field_quality_unknown")
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 8) {
-                AppIcon(systemName: isStale ? "clock.badge.exclamationmark" : "location.fill",
+                AppIcon(systemName: "location.fill",
                         size: 16,
-                        tint: isStale ? AppTheme.colors.warning : AppTheme.colors.brand)
-                Text(verbatim: ServiceL10n.text(for: location.qualityKey,
-                                                fallbackKey: "remote_field_quality_unknown"))
+                        tint: AppTheme.colors.brand)
+                Text(verbatim: titleText)
                     .font(AppTheme.fonts.subtext.weight(.semibold))
-                    .foregroundColor(isStale ? AppTheme.colors.warning : AppTheme.colors.textPrimary)
+                    .foregroundColor(AppTheme.colors.textPrimary)
                 if let time = ServiceEnergyPresenter.timeText(location.collectedAt) {
                     Text(verbatim: "\(ServiceL10n.text(for: "remote_field_collected_at", fallbackKey: "remote_field_collected_at")) \(time)")
                         .font(AppTheme.fonts.subtext)
                         .foregroundColor(AppTheme.colors.textSecondary)
                 }
             }
-        }
-    }
-}
-
-private struct ServiceEnergyLocationStatusView: View {
-    let location: ServiceEnergyLocation
-    let isStale: Bool
-    let onRefresh: () -> Void
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text(verbatim: ServiceL10n.text(for: "service_energy_location_stale",
-                                            fallbackKey: "service_energy_location_stale"))
-                .font(AppTheme.fonts.body.weight(.semibold))
-                .foregroundColor(AppTheme.colors.warning)
-            ServiceEnergyLocationInfoRow(location: location, isStale: isStale)
-            Button(action: onRefresh) {
-                Text(verbatim: ServiceL10n.text(for: "service_energy_refresh",
-                                                fallbackKey: "service_retry"))
-            }
-            .buttonStyle(AppSecondaryButtonStyle())
-            .frame(maxWidth: 200)
         }
     }
 }

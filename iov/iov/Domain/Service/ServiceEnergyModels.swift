@@ -241,7 +241,7 @@ enum ServiceEnergyLocationOutcome: Equatable {
     case unauthorized
     /// 无值 / UNKNOWN / INVALID / 坐标越界 / 字段缺失
     case unavailable
-    /// STALE（云端质量 STALE 或读侧 now > expiresAt）：不得用于 nearby / 地图主标注
+    /// STALE（云端质量 STALE 或读侧 now > expiresAt）：作为车辆最后位置用于 nearby / 地图主标注
     case stale(ServiceEnergyLocation)
     /// FRESH / VALID：可用于 nearby 与地图标注
     case fresh(ServiceEnergyLocation)
@@ -435,8 +435,6 @@ enum ServiceEnergyState: Equatable {
     case locationUnauthorized
     /// 无值 / UNKNOWN / INVALID / 坐标非法
     case locationUnavailable
-    /// STALE（不用于 nearby / 地图主标注；仅提示 + 采集时间 + 手动刷新只读快照）
-    case locationStale(ServiceEnergyLocation)
 
     var isLoginActionRequired: Bool {
         switch self {
