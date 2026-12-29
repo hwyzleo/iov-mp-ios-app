@@ -189,6 +189,11 @@ final class FeedbackSourceScanTests: XCTestCase {
         XCTAssertTrue(detail.contains("L10n.feedback_detail_contact_empty"))
         XCTAssertTrue(detail.contains("L10n.feedback_detail_image_expired_hint"))
         XCTAssertTrue(detail.contains(".refreshable"))
+        XCTAssertEqual(detail.components(separatedBy: ".appCardStyle()").count - 1, 1,
+                       "详情页仅保留一个统一信息卡，避免每段一个小卡片")
+        XCTAssertTrue(detail.contains("Divider().background(AppTheme.colors.borderSubtle)"),
+                      "信息卡行间使用细分隔线")
+        XCTAssertTrue(detail.contains(".lineSpacing("), "正文与结果保留换行并略增行距")
         let components = try source("iov/Module/My/Sub/Feedback/View/FeedbackComponents.swift")
         XCTAssertTrue(components.contains("KFImage(url)"))
         XCTAssertTrue(components.contains(".cacheMemoryOnly()"), "签名 URL 图片仅内存缓存")
