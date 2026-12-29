@@ -7,6 +7,42 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		C0480000000000000000B001 /* FeedbackBean.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0480000000000000000A001 /* FeedbackBean.swift */; };
+		C0480000000000000000B002 /* FeedbackAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0480000000000000000A002 /* FeedbackAPI.swift */; };
+		C0480000000000000000B003 /* FeedbackFailure.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0480000000000000000A003 /* FeedbackFailure.swift */; };
+		C0480000000000000000B004 /* FeedbackPolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0480000000000000000A004 /* FeedbackPolicy.swift */; };
+		C0480000000000000000B005 /* FeedbackViewStateMapper.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0480000000000000000A005 /* FeedbackViewStateMapper.swift */; };
+		C0480000000000000000B006 /* FeedbackImageProcessor.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0480000000000000000A006 /* FeedbackImageProcessor.swift */; };
+		C0480000000000000000B007 /* FeedbackServiceProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0480000000000000000A007 /* FeedbackServiceProtocol.swift */; };
+		C0480000000000000000B008 /* RealFeedbackService.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0480000000000000000A008 /* RealFeedbackService.swift */; };
+		C0480000000000000000B009 /* FeedbackLoginCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0480000000000000000A009 /* FeedbackLoginCoordinator.swift */; };
+		C0480000000000000000B010 /* FeedbackTypes.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0480000000000000000A010 /* FeedbackTypes.swift */; };
+		C0480000000000000000B011 /* FeedbackFormIntentProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0480000000000000000A011 /* FeedbackFormIntentProtocol.swift */; };
+		C0480000000000000000B012 /* FeedbackFormIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0480000000000000000A012 /* FeedbackFormIntent.swift */; };
+		C0480000000000000000B013 /* FeedbackListIntentProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0480000000000000000A013 /* FeedbackListIntentProtocol.swift */; };
+		C0480000000000000000B014 /* FeedbackListIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0480000000000000000A014 /* FeedbackListIntent.swift */; };
+		C0480000000000000000B015 /* FeedbackDetailIntentProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0480000000000000000A015 /* FeedbackDetailIntentProtocol.swift */; };
+		C0480000000000000000B016 /* FeedbackDetailIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0480000000000000000A016 /* FeedbackDetailIntent.swift */; };
+		C0480000000000000000B017 /* FeedbackFormModelProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0480000000000000000A017 /* FeedbackFormModelProtocol.swift */; };
+		C0480000000000000000B018 /* FeedbackFormModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0480000000000000000A018 /* FeedbackFormModel.swift */; };
+		C0480000000000000000B019 /* FeedbackListModelProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0480000000000000000A019 /* FeedbackListModelProtocol.swift */; };
+		C0480000000000000000B020 /* FeedbackListModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0480000000000000000A020 /* FeedbackListModel.swift */; };
+		C0480000000000000000B021 /* FeedbackDetailModelProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0480000000000000000A021 /* FeedbackDetailModelProtocol.swift */; };
+		C0480000000000000000B022 /* FeedbackDetailModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0480000000000000000A022 /* FeedbackDetailModel.swift */; };
+		C0480000000000000000B023 /* FeedbackComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0480000000000000000A023 /* FeedbackComponents.swift */; };
+		C0480000000000000000B024 /* FeedbackFormView+Build.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0480000000000000000A024 /* FeedbackFormView+Build.swift */; };
+		C0480000000000000000B025 /* FeedbackFormView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0480000000000000000A025 /* FeedbackFormView.swift */; };
+		C0480000000000000000B026 /* FeedbackListView+Build.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0480000000000000000A026 /* FeedbackListView+Build.swift */; };
+		C0480000000000000000B027 /* FeedbackListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0480000000000000000A027 /* FeedbackListView.swift */; };
+		C0480000000000000000B028 /* FeedbackDetailView+Build.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0480000000000000000A028 /* FeedbackDetailView+Build.swift */; };
+		C0480000000000000000B029 /* FeedbackDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0480000000000000000A029 /* FeedbackDetailView.swift */; };
+		C0480000000000000000E101 /* FeedbackTestSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0480000000000000000D001 /* FeedbackTestSupport.swift */; };
+		C0480000000000000000E102 /* FeedbackDecodingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0480000000000000000D002 /* FeedbackDecodingTests.swift */; };
+		C0480000000000000000E103 /* FeedbackPolicyTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0480000000000000000D003 /* FeedbackPolicyTests.swift */; };
+		C0480000000000000000E104 /* FeedbackContractTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0480000000000000000D004 /* FeedbackContractTests.swift */; };
+		C0480000000000000000E105 /* FeedbackModelIntentTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0480000000000000000D005 /* FeedbackModelIntentTests.swift */; };
+		C0480000000000000000E106 /* FeedbackSourceScanTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0480000000000000000D006 /* FeedbackSourceScanTests.swift */; };
+		C0480000000000000000E107 /* FeedbackFlowIntegrationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0480000000000000000D007 /* FeedbackFlowIntegrationTests.swift */; };
 		0496FBA112B4F30E8C82F71F /* PushEndpointReporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A4323E2D669D93B6B01BDF7 /* PushEndpointReporter.swift */; };
 		074CDB3E80322A56DCAA734F /* MallPage_Recommend.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2CBF7EF85C347640A6616B23 /* MallPage_Recommend.swift */; };
 		0C12DD0BCBDCA9C5656F3519 /* MallViewState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 99F701C2F99D0029FA0199D4 /* MallViewState.swift */; };
@@ -851,6 +887,42 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		C0480000000000000000A001 /* FeedbackBean.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "FeedbackBean.swift"; sourceTree = "<group>"; };
+		C0480000000000000000A002 /* FeedbackAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "FeedbackAPI.swift"; sourceTree = "<group>"; };
+		C0480000000000000000A003 /* FeedbackFailure.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "FeedbackFailure.swift"; sourceTree = "<group>"; };
+		C0480000000000000000A004 /* FeedbackPolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "FeedbackPolicy.swift"; sourceTree = "<group>"; };
+		C0480000000000000000A005 /* FeedbackViewStateMapper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "FeedbackViewStateMapper.swift"; sourceTree = "<group>"; };
+		C0480000000000000000A006 /* FeedbackImageProcessor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "FeedbackImageProcessor.swift"; sourceTree = "<group>"; };
+		C0480000000000000000A007 /* FeedbackServiceProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "FeedbackServiceProtocol.swift"; sourceTree = "<group>"; };
+		C0480000000000000000A008 /* RealFeedbackService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "RealFeedbackService.swift"; sourceTree = "<group>"; };
+		C0480000000000000000A009 /* FeedbackLoginCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "FeedbackLoginCoordinator.swift"; sourceTree = "<group>"; };
+		C0480000000000000000A010 /* FeedbackTypes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "FeedbackTypes.swift"; sourceTree = "<group>"; };
+		C0480000000000000000A011 /* FeedbackFormIntentProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "FeedbackFormIntentProtocol.swift"; sourceTree = "<group>"; };
+		C0480000000000000000A012 /* FeedbackFormIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "FeedbackFormIntent.swift"; sourceTree = "<group>"; };
+		C0480000000000000000A013 /* FeedbackListIntentProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "FeedbackListIntentProtocol.swift"; sourceTree = "<group>"; };
+		C0480000000000000000A014 /* FeedbackListIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "FeedbackListIntent.swift"; sourceTree = "<group>"; };
+		C0480000000000000000A015 /* FeedbackDetailIntentProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "FeedbackDetailIntentProtocol.swift"; sourceTree = "<group>"; };
+		C0480000000000000000A016 /* FeedbackDetailIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "FeedbackDetailIntent.swift"; sourceTree = "<group>"; };
+		C0480000000000000000A017 /* FeedbackFormModelProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "FeedbackFormModelProtocol.swift"; sourceTree = "<group>"; };
+		C0480000000000000000A018 /* FeedbackFormModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "FeedbackFormModel.swift"; sourceTree = "<group>"; };
+		C0480000000000000000A019 /* FeedbackListModelProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "FeedbackListModelProtocol.swift"; sourceTree = "<group>"; };
+		C0480000000000000000A020 /* FeedbackListModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "FeedbackListModel.swift"; sourceTree = "<group>"; };
+		C0480000000000000000A021 /* FeedbackDetailModelProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "FeedbackDetailModelProtocol.swift"; sourceTree = "<group>"; };
+		C0480000000000000000A022 /* FeedbackDetailModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "FeedbackDetailModel.swift"; sourceTree = "<group>"; };
+		C0480000000000000000A023 /* FeedbackComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "FeedbackComponents.swift"; sourceTree = "<group>"; };
+		C0480000000000000000A024 /* FeedbackFormView+Build.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "FeedbackFormView+Build.swift"; sourceTree = "<group>"; };
+		C0480000000000000000A025 /* FeedbackFormView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "FeedbackFormView.swift"; sourceTree = "<group>"; };
+		C0480000000000000000A026 /* FeedbackListView+Build.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "FeedbackListView+Build.swift"; sourceTree = "<group>"; };
+		C0480000000000000000A027 /* FeedbackListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "FeedbackListView.swift"; sourceTree = "<group>"; };
+		C0480000000000000000A028 /* FeedbackDetailView+Build.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "FeedbackDetailView+Build.swift"; sourceTree = "<group>"; };
+		C0480000000000000000A029 /* FeedbackDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "FeedbackDetailView.swift"; sourceTree = "<group>"; };
+		C0480000000000000000D001 /* FeedbackTestSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "FeedbackTestSupport.swift"; sourceTree = "<group>"; };
+		C0480000000000000000D002 /* FeedbackDecodingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "FeedbackDecodingTests.swift"; sourceTree = "<group>"; };
+		C0480000000000000000D003 /* FeedbackPolicyTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "FeedbackPolicyTests.swift"; sourceTree = "<group>"; };
+		C0480000000000000000D004 /* FeedbackContractTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "FeedbackContractTests.swift"; sourceTree = "<group>"; };
+		C0480000000000000000D005 /* FeedbackModelIntentTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "FeedbackModelIntentTests.swift"; sourceTree = "<group>"; };
+		C0480000000000000000D006 /* FeedbackSourceScanTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "FeedbackSourceScanTests.swift"; sourceTree = "<group>"; };
+		C0480000000000000000D007 /* FeedbackFlowIntegrationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "FeedbackFlowIntegrationTests.swift"; sourceTree = "<group>"; };
 		02404D25D14665EDD5DECFDD /* ExploreViewStateMapperTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ExploreViewStateMapperTests.swift; sourceTree = "<group>"; };
 		02996CBD5ADA9BE67560C142 /* MallLoginCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MallLoginCoordinator.swift; sourceTree = "<group>"; };
 		0838D69E00E43B87CB35C231 /* ExploreWebViews.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ExploreWebViews.swift; sourceTree = "<group>"; };
@@ -1715,6 +1787,71 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		C0480000000000000000C001 /* Feedback */ = {
+			isa = PBXGroup;
+			children = (
+				C0480000000000000000A003 /* FeedbackFailure.swift */,
+				C0480000000000000000A004 /* FeedbackPolicy.swift */,
+				C0480000000000000000A005 /* FeedbackViewStateMapper.swift */,
+				C0480000000000000000A006 /* FeedbackImageProcessor.swift */,
+				C0480000000000000000A007 /* FeedbackServiceProtocol.swift */,
+				C0480000000000000000A008 /* RealFeedbackService.swift */,
+				C0480000000000000000A009 /* FeedbackLoginCoordinator.swift */,
+			);
+			path = Feedback;
+			sourceTree = "<group>";
+		};
+		C0480000000000000000C002 /* Feedback */ = {
+			isa = PBXGroup;
+			children = (
+				C0480000000000000000A010 /* FeedbackTypes.swift */,
+				C0480000000000000000C003 /* Intent */,
+				C0480000000000000000C004 /* Model */,
+				C0480000000000000000C005 /* View */,
+			);
+			path = Feedback;
+			sourceTree = "<group>";
+		};
+		C0480000000000000000C003 /* Intent */ = {
+			isa = PBXGroup;
+			children = (
+				C0480000000000000000A011 /* FeedbackFormIntentProtocol.swift */,
+				C0480000000000000000A012 /* FeedbackFormIntent.swift */,
+				C0480000000000000000A013 /* FeedbackListIntentProtocol.swift */,
+				C0480000000000000000A014 /* FeedbackListIntent.swift */,
+				C0480000000000000000A015 /* FeedbackDetailIntentProtocol.swift */,
+				C0480000000000000000A016 /* FeedbackDetailIntent.swift */,
+			);
+			path = Intent;
+			sourceTree = "<group>";
+		};
+		C0480000000000000000C004 /* Model */ = {
+			isa = PBXGroup;
+			children = (
+				C0480000000000000000A017 /* FeedbackFormModelProtocol.swift */,
+				C0480000000000000000A018 /* FeedbackFormModel.swift */,
+				C0480000000000000000A019 /* FeedbackListModelProtocol.swift */,
+				C0480000000000000000A020 /* FeedbackListModel.swift */,
+				C0480000000000000000A021 /* FeedbackDetailModelProtocol.swift */,
+				C0480000000000000000A022 /* FeedbackDetailModel.swift */,
+			);
+			path = Model;
+			sourceTree = "<group>";
+		};
+		C0480000000000000000C005 /* View */ = {
+			isa = PBXGroup;
+			children = (
+				C0480000000000000000A023 /* FeedbackComponents.swift */,
+				C0480000000000000000A024 /* FeedbackFormView+Build.swift */,
+				C0480000000000000000A025 /* FeedbackFormView.swift */,
+				C0480000000000000000A026 /* FeedbackListView+Build.swift */,
+				C0480000000000000000A027 /* FeedbackListView.swift */,
+				C0480000000000000000A028 /* FeedbackDetailView+Build.swift */,
+				C0480000000000000000A029 /* FeedbackDetailView.swift */,
+			);
+			path = View;
+			sourceTree = "<group>";
+		};
 		317E46C74D716ED83B52BEEE /* Auth */ = {
 			isa = PBXGroup;
 			children = (
@@ -1759,6 +1896,7 @@
 				C0DEC01700000000000000D2 /* SaleModelMediaFlowIntegrationTests.swift */,
 				C02100000000000000001FC /* VehicleBodyFlowIntegrationTests.swift */,
 				C03700000000000000000007 /* VehicleBodyModel3dFlowIntegrationTests.swift */,
+				C0480000000000000000D007 /* FeedbackFlowIntegrationTests.swift */,
 			);
 			path = Integration;
 			sourceTree = "<group>";
@@ -1802,6 +1940,7 @@
 		77774BDDEBE30160BE11502D /* Domain */ = {
 			isa = PBXGroup;
 			children = (
+				C0480000000000000000C001 /* Feedback */,
 				C0430000000000000000C001 /* Crm */,
 				C0450000000000000000C001 /* Service */,
 				7ECD0092D79A7AFF94009A97 /* Mall */,
@@ -2393,6 +2532,7 @@
 		BFA188012C8412AA004D625D /* Sub */ = {
 			isa = PBXGroup;
 			children = (
+				C0480000000000000000C002 /* Feedback */,
 				C0430000000000000000C002 /* TestDrive */,
 				BFA188022C8412B9004D625D /* Message */,
 				BFA188CB2C842427004D625D /* Setting */,
@@ -2598,6 +2738,7 @@
 			isa = PBXGroup;
 			children = (
 				C0460000000000000000A001 /* ServiceEnergyBean.swift */,
+				C0480000000000000000A001 /* FeedbackBean.swift */,
 				C0430000000000000000A001 /* CrmBean.swift */,
 				C0450000000000000000A001 /* ServiceBean.swift */,
 				C0260000000000000000A001 /* CommunityPostBean.swift */,
@@ -4262,6 +4403,7 @@
 			isa = PBXGroup;
 			children = (
 				C0430000000000000000A002 /* CrmAPI.swift */,
+				C0480000000000000000A002 /* FeedbackAPI.swift */,
 				C0450000000000000000A002 /* ServiceAPI.swift */,
 				C03600000000000000000206 /* AuthAPI.swift */,
 				C03600000000000000000208 /* AccountProfileAPI.swift */,
@@ -4421,6 +4563,7 @@
 			isa = PBXGroup;
 			children = (
 				C0460000000000000000A101 /* ServiceEnergyTestSupport.swift */,
+				C0480000000000000000D001 /* FeedbackTestSupport.swift */,
 				C0430000000000000000D001 /* CrmTestSupport.swift */,
 				C0450000000000000000A014 /* ServiceTestSupport.swift */,
 				C0260000000000000000D001 /* CommunityTestSupport.swift */,
@@ -4463,6 +4606,11 @@
 		F61F434E8B472A403A5BBA59 /* Unit */ = {
 			isa = PBXGroup;
 			children = (
+				C0480000000000000000D002 /* FeedbackDecodingTests.swift */,
+				C0480000000000000000D003 /* FeedbackPolicyTests.swift */,
+				C0480000000000000000D004 /* FeedbackContractTests.swift */,
+				C0480000000000000000D005 /* FeedbackModelIntentTests.swift */,
+				C0480000000000000000D006 /* FeedbackSourceScanTests.swift */,
 				C0460000000000000000A102 /* ServiceEnergyDecodingTests.swift */,
 				C0460000000000000000A103 /* ServiceEnergyLocationTests.swift */,
 				C0460000000000000000A104 /* ServiceEnergyContractTests.swift */,
@@ -4867,6 +5015,35 @@
 				C0460000000000000000B002 /* ServiceEnergyModels.swift in Sources */,
 				C0460000000000000000B003 /* ServiceEnergyService.swift in Sources */,
 				C0460000000000000000B004 /* ServiceEnergyViews.swift in Sources */,
+				C0480000000000000000B001 /* FeedbackBean.swift in Sources */,
+				C0480000000000000000B002 /* FeedbackAPI.swift in Sources */,
+				C0480000000000000000B003 /* FeedbackFailure.swift in Sources */,
+				C0480000000000000000B004 /* FeedbackPolicy.swift in Sources */,
+				C0480000000000000000B005 /* FeedbackViewStateMapper.swift in Sources */,
+				C0480000000000000000B006 /* FeedbackImageProcessor.swift in Sources */,
+				C0480000000000000000B007 /* FeedbackServiceProtocol.swift in Sources */,
+				C0480000000000000000B008 /* RealFeedbackService.swift in Sources */,
+				C0480000000000000000B009 /* FeedbackLoginCoordinator.swift in Sources */,
+				C0480000000000000000B010 /* FeedbackTypes.swift in Sources */,
+				C0480000000000000000B011 /* FeedbackFormIntentProtocol.swift in Sources */,
+				C0480000000000000000B012 /* FeedbackFormIntent.swift in Sources */,
+				C0480000000000000000B013 /* FeedbackListIntentProtocol.swift in Sources */,
+				C0480000000000000000B014 /* FeedbackListIntent.swift in Sources */,
+				C0480000000000000000B015 /* FeedbackDetailIntentProtocol.swift in Sources */,
+				C0480000000000000000B016 /* FeedbackDetailIntent.swift in Sources */,
+				C0480000000000000000B017 /* FeedbackFormModelProtocol.swift in Sources */,
+				C0480000000000000000B018 /* FeedbackFormModel.swift in Sources */,
+				C0480000000000000000B019 /* FeedbackListModelProtocol.swift in Sources */,
+				C0480000000000000000B020 /* FeedbackListModel.swift in Sources */,
+				C0480000000000000000B021 /* FeedbackDetailModelProtocol.swift in Sources */,
+				C0480000000000000000B022 /* FeedbackDetailModel.swift in Sources */,
+				C0480000000000000000B023 /* FeedbackComponents.swift in Sources */,
+				C0480000000000000000B024 /* FeedbackFormView+Build.swift in Sources */,
+				C0480000000000000000B025 /* FeedbackFormView.swift in Sources */,
+				C0480000000000000000B026 /* FeedbackListView+Build.swift in Sources */,
+				C0480000000000000000B027 /* FeedbackListView.swift in Sources */,
+				C0480000000000000000B028 /* FeedbackDetailView+Build.swift in Sources */,
+				C0480000000000000000B029 /* FeedbackDetailView.swift in Sources */,
 				C0430000000000000000B001 /* CrmBean.swift in Sources */,
 				C0430000000000000000B002 /* CrmAPI.swift in Sources */,
 				C0430000000000000000B003 /* CrmFailure.swift in Sources */,
@@ -5488,6 +5665,13 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				C0480000000000000000E101 /* FeedbackTestSupport.swift in Sources */,
+				C0480000000000000000E102 /* FeedbackDecodingTests.swift in Sources */,
+				C0480000000000000000E103 /* FeedbackPolicyTests.swift in Sources */,
+				C0480000000000000000E104 /* FeedbackContractTests.swift in Sources */,
+				C0480000000000000000E105 /* FeedbackModelIntentTests.swift in Sources */,
+				C0480000000000000000E106 /* FeedbackSourceScanTests.swift in Sources */,
+				C0480000000000000000E107 /* FeedbackFlowIntegrationTests.swift in Sources */,
 				C0460000000000000000B101 /* ServiceEnergyTestSupport.swift in Sources */,
 				C0460000000000000000B102 /* ServiceEnergyDecodingTests.swift in Sources */,
 				C0460000000000000000B103 /* ServiceEnergyLocationTests.swift in Sources */,

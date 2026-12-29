@@ -30,6 +30,7 @@ final class AppDependencies {
     let pointsAPI: PointsAPI
     let crmAPI: CrmAPI
     let serviceAPI: ServiceAPI
+    let feedbackAPI: FeedbackAPI
 
     // 业务服务（组合根统一装配，取代旧 `ServiceContainer` 的按需新建）
     let loginService: LoginServiceProtocol
@@ -40,6 +41,7 @@ final class AppDependencies {
     let crmService: CrmServiceProtocol
     let serviceService: ServiceServiceProtocol
     let serviceEnergyService: ServiceEnergyServiceProtocol
+    let feedbackService: FeedbackServiceProtocol
 
     init(apiClient: any APIClientProtocol) {
         self.apiClient = apiClient
@@ -57,6 +59,7 @@ final class AppDependencies {
         self.pointsAPI = PointsAPI(client: apiClient)
         self.crmAPI = CrmAPI(client: apiClient)
         self.serviceAPI = ServiceAPI(client: apiClient)
+        self.feedbackAPI = FeedbackAPI(client: apiClient)
 
         self.loginService = RealLoginService(api: authAPI)
         self.marketingService = RealMarketingService(api: orderAPI)
@@ -67,6 +70,7 @@ final class AppDependencies {
         self.serviceService = RealServiceService(api: serviceAPI)
         self.serviceEnergyService = RealServiceEnergyService(serviceAPI: serviceAPI,
                                                              remoteControlAPI: remoteControlAPI)
+        self.feedbackService = RealFeedbackService(api: feedbackAPI)
     }
 
     private convenience init() {

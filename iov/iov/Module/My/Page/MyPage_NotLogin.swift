@@ -16,6 +16,8 @@ extension MyPage {
         var tapLoginAction: (() -> Void)?
         var tapMessageAction: (() -> Void)?
         var tapSettingAction: (() -> Void)?
+        /// 服务支持「意见反馈」入口（未登录可点击，走登录门禁）
+        var tapFeedbackAction: (() -> Void)? = nil
         
         var body: some View {
             VStack(spacing: 0) {
@@ -53,6 +55,32 @@ extension MyPage {
                             ) {
                                 tapLoginAction?()
                             }
+                        }
+                        .appCardStyle()
+
+                        // 服务支持：未登录也可点击意见反馈，先走既有登录门禁
+                        VStack(spacing: 0) {
+                            Button(action: { tapFeedbackAction?() }) {
+                                HStack(spacing: 16) {
+                                    Image("icon_modify")
+                                        .resizable()
+                                        .renderingMode(.template)
+                                        .foregroundColor(AppTheme.colors.textSecondary)
+                                        .frame(width: 20, height: 20)
+                                    Text(LocalizedStringKey("feedback"))
+                                        .font(AppTheme.fonts.body)
+                                        .foregroundColor(AppTheme.colors.textPrimary)
+                                    Spacer()
+                                    AppIcon(systemName: "chevron.right")
+                                        .font(.system(size: 12))
+                                        .foregroundColor(AppTheme.colors.textTertiary)
+                                }
+                                .padding(.vertical, 16)
+                                .padding(.horizontal, 4)
+                                .contentShape(Rectangle())
+                            }
+                            .buttonStyle(AppCardButtonStyle())
+                            .accessibilityElement(children: .combine)
                         }
                         .appCardStyle()
                     }

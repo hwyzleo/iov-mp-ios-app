@@ -28,6 +28,8 @@ extension MyPage {
         var tapTestDriveReportAction: (() -> Void)?
         /// 宫格「我的预约」→ 我的预约列表（CR-043）
         var tapTestDriveAppointmentsAction: (() -> Void)?
+        /// 服务支持「意见反馈」→ 反馈表单（IOS-APP-DSN-CR-046）
+        var tapFeedbackAction: (() -> Void)?
         
         private let gridItems = [
             GridItem(.flexible()), GridItem(.flexible()), GridItem(.flexible()), GridItem(.flexible())
@@ -156,7 +158,8 @@ extension MyPage {
                         
                         // 第5块：服务支持
                         VStack(spacing: 0) {
-                            ListRowItem(icon: "icon_modify", labelKey: "feedback")
+                            // 意见反馈可点击整行（不再静态），联系客服保持既有静态行为
+                            ListRowItem(icon: "icon_modify", labelKey: "feedback", action: tapFeedbackAction)
                             Divider().background(AppTheme.colors.fillSubtle).padding(.leading, 50)
                             ListRowItem(icon: "phone", labelKey: "contact_customer_service")
                         }
@@ -243,7 +246,22 @@ private struct FeatureItem: View {
 private struct ListRowItem: View {
     let icon: String
     let labelKey: String
+    /// 有落地页的入口才可点击；nil 保持既有静态展示
+    var action: (() -> Void)? = nil
+
     var body: some View {
+        if let action = action {
+            Button(action: action) {
+                rowContent
+            }
+            .buttonStyle(AppCardButtonStyle())
+            .accessibilityElement(children: .combine)
+        } else {
+            rowContent
+        }
+    }
+
+    private var rowContent: some View {
         HStack(spacing: 16) {
             Image(icon)
                 .resizable()
@@ -260,6 +278,7 @@ private struct ListRowItem: View {
         }
         .padding(.vertical, 16)
         .padding(.horizontal, 4)
+        .contentShape(Rectangle())
     }
 }
 

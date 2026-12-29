@@ -33,4 +33,7 @@ enum MyRoute: Hashable {
     case permissionManagement
     case aboutUs
     case languageSetting
+    case feedback
+    case feedbackList
+    case feedbackDetail(feedbackNo: String)
 }

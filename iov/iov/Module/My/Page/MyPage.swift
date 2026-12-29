@@ -13,6 +13,9 @@ struct MyPage: View {
     /// 订阅用户资料变更：登录后资料是异步回填的（CIAM 登录响应不含昵称/头像），
     /// Realm 对象不会发布变化，必须由这里感知才能自动重绘
     @ObservedObject private var profileStore = UserProfileStore.shared
+    /// 意见反馈登录门禁协调器（已登录直进；未登录登录后续跑一次）
+    @StateObject private var feedbackLogin = FeedbackLoginCoordinator()
+    @State private var feedbackLoginHint: String?
     private var intent: MyIntentProtocol { container.intent }
     private var state: MyModelStateProtocol { container.model }
     
@@ -44,6 +47,24 @@ struct MyPage: View {
                 ErrorTip(text: text)
             }
         }
+        .overlay(alignment: .top) {
+            if let hint = feedbackLoginHint {
+                FeedbackToastView(message: hint)
+                    .padding(.horizontal, AppTheme.layout.margin)
+                    .padding(.top, 56)
+            }
+        }
+        .onChange(of: feedbackLoginHint) { hint in
+            guard let hint = hint else { return }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 2.2) {
+                if feedbackLoginHint == hint { feedbackLoginHint = nil }
+            }
+        }
+        .fullScreenCover(isPresented: $feedbackLogin.showLogin, onDismiss: {
+            feedbackLogin.handleLoginDismissed()
+        }) {
+            LoginPage.buildMobileLogin()
+        }
         .onAppear {
             intent.viewOnAppear()
         }
@@ -56,7 +77,8 @@ struct MyPage: View {
             tapScanAction: { intent.onTapScan() },
             tapQrCodeAction: { intent.onTapMyQrCode() },
             tapLoginAction: { intent.onTapLogin() },
-            tapSettingAction: { intent.onTapSetting() }
+            tapSettingAction: { intent.onTapSetting() },
+            tapFeedbackAction: { handleTapFeedback() }
         )
     }
     
@@ -76,7 +98,18 @@ struct MyPage: View {
             tapPointsAction: { intent.onTapMyPoints() },
             tapRightsAction: { intent.onTapMyRights() },
             tapTestDriveReportAction: { intent.onTapTestDriveReport() },
-            tapTestDriveAppointmentsAction: { intent.onTapMyTestDriveAppointments() }
+            tapTestDriveAppointmentsAction: { intent.onTapMyTestDriveAppointments() },
+            tapFeedbackAction: { handleTapFeedback() }
         )
+    }
+
+    /// 意见反馈入口：已登录直进；未登录走既有登录门禁并续跑一次，取消给予提示
+    private func handleTapFeedback() {
+        feedbackLogin.onLoginCancelled = {
+            feedbackLoginHint = NSLocalizedString("feedback_login_cancelled_hint", comment: "")
+        }
+        feedbackLogin.requireLogin {
+            intent.onTapFeedback()
+        }
     }
 }

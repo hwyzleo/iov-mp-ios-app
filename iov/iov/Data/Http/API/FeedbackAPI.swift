@@ -81,6 +81,11 @@ enum FeedbackEndpoint: APIEndpoint {
         false
     }
 
+    var logRequestDetails: Bool {
+        // 创建反馈含正文 / 联系方式，请求头含 Idempotency-Key，不打印请求参数与请求头
+        false
+    }
+
     var authMode: APIAuthMode { .standard }
 }
 

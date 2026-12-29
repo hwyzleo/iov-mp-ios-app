@@ -303,6 +303,15 @@ struct ContentView: View {
         case .languageSetting:
             LanguageSettingView.build()
                 .navigationBarHidden(true)
+        case .feedback:
+            FeedbackFormView.build()
+                .navigationBarHidden(true)
+        case .feedbackList:
+            FeedbackListView.build()
+                .navigationBarHidden(true)
+        case let .feedbackDetail(feedbackNo):
+            FeedbackDetailView.build(feedbackNo: feedbackNo)
+                .navigationBarHidden(true)
         }
     }
 }

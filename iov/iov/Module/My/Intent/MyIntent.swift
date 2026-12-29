@@ -117,4 +117,13 @@ extension MyIntent: MyIntentProtocol {
     func onTapChargingPile() {
         modelRouter?.routeToChargingPile()
     }
+    func onTapFeedback() {
+        modelRouter?.routeToFeedback()
+    }
+    func onTapFeedbackList() {
+        modelRouter?.routeToFeedbackList()
+    }
+    func onTapFeedbackDetail(feedbackNo: String) {
+        modelRouter?.routeToFeedbackDetail(feedbackNo: feedbackNo)
+    }
 }

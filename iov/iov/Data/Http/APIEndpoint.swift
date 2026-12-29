@@ -38,6 +38,8 @@ protocol APIEndpoint {
     var extraHeaders: HTTPHeaders? { get }
     /// 是否在响应解码日志中输出响应体（列表 / 阅读类接口关闭）
     var logResponseBody: Bool { get }
+    /// 是否在请求日志中输出参数与请求头（携带正文 / 联系方式 / 幂等键等敏感信息的端点关闭）
+    var logRequestDetails: Bool { get }
     /// 认证处理策略
     var authMode: APIAuthMode { get }
 }
@@ -47,6 +49,7 @@ extension APIEndpoint {
     var parameters: Parameters { [:] }
     var extraHeaders: HTTPHeaders? { nil }
     var logResponseBody: Bool { true }
+    var logRequestDetails: Bool { true }
     var authMode: APIAuthMode { .standard }
 }
 

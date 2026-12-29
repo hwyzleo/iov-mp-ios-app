@@ -42,4 +42,10 @@ protocol MyIntentProtocol : MviIntentProtocol {
     func onTapMyTestDriveAppointments()
     /// 点击充电桩
     func onTapChargingPile()
+    /// 点击意见反馈（登录门禁由页内协调器处理）
+    func onTapFeedback()
+    /// 点击我的反馈列表
+    func onTapFeedbackList()
+    /// 点击反馈详情
+    func onTapFeedbackDetail(feedbackNo: String)
 }

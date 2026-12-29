@@ -88,6 +88,17 @@ extension MyModel: MyModelRouterProtocol {
     func routeToChargingPile() {
         AppRouter.shared.push(.my(.chargingPile))
     }
+    func routeToFeedback() {
+        AppRouter.shared.push(.my(.feedback))
+    }
+    func routeToFeedbackList() {
+        AppRouter.shared.push(.my(.feedbackList))
+    }
+    func routeToFeedbackDetail(feedbackNo: String) {
+        let no = feedbackNo.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !no.isEmpty else { return }
+        AppRouter.shared.push(.my(.feedbackDetail(feedbackNo: no)))
+    }
 }
 
 extension MyTypes.Model {

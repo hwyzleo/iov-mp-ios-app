@@ -84,7 +84,7 @@ final class APIClient: APIClientProtocol {
             let url = baseURL() + endpoint.path
             switch endpoint.method {
             case .get:
-                SafeLog.log("request get tsp:", endpoint.path, SafeLog.redacted(parameters: endpoint.parameters), SafeLog.redacted(headers: headers))
+                logEndpointRequest("get", endpoint: endpoint, headers: headers)
                 requestResult = await withCheckedContinuation { continuation in
                     networkManager.requestGetWithMetadata(path: url,
                                                           parameters: endpoint.parameters,
@@ -93,7 +93,7 @@ final class APIClient: APIClientProtocol {
                     }
                 }
             case .post:
-                SafeLog.log("request post tsp:", endpoint.path, SafeLog.redacted(parameters: endpoint.parameters), SafeLog.redacted(headers: headers))
+                logEndpointRequest("post", endpoint: endpoint, headers: headers)
                 requestResult = await withCheckedContinuation { continuation in
                     networkManager.requestPostWithMetadata(path: url,
                                                            parameters: endpoint.parameters,
@@ -102,7 +102,7 @@ final class APIClient: APIClientProtocol {
                     }
                 }
             case .put:
-                SafeLog.log("request put tsp:", endpoint.path, SafeLog.redacted(parameters: endpoint.parameters), SafeLog.redacted(headers: headers))
+                logEndpointRequest("put", endpoint: endpoint, headers: headers)
                 requestResult = await withCheckedContinuation { continuation in
                     networkManager.requestPutWithMetadata(path: url,
                                                           parameters: endpoint.parameters,
@@ -111,7 +111,7 @@ final class APIClient: APIClientProtocol {
                     }
                 }
             case .delete:
-                SafeLog.log("request delete tsp:", endpoint.path, SafeLog.redacted(parameters: endpoint.parameters), SafeLog.redacted(headers: headers))
+                logEndpointRequest("delete", endpoint: endpoint, headers: headers)
                 requestResult = await withCheckedContinuation { continuation in
                     networkManager.requestDeleteWithMetadata(path: url,
                                                              parameters: endpoint.parameters,
@@ -220,6 +220,16 @@ final class APIClient: APIClientProtocol {
 
     // MARK: - Private
 
+    /// 当前会话请求头（凭证来自注入的 sessionRepository，保证与 ensureTokenValid 同源）
+    private var currentHeaders: HTTPHeaders {
+        var headers = tspBaseHeaders
+        let token = sessionRepository.currentAccessToken()
+        if !token.isEmpty {
+            headers["Authorization"] = "Bearer \(token)"
+        }
+        return headers
+    }
+
     private func prepareHeaders(for endpoint: APIEndpoint) async -> Result<HTTPHeaders, Error> {
         switch endpoint.authMode {
         case .standard:
@@ -227,12 +237,23 @@ final class APIClient: APIClientProtocol {
             case let .failure(error):
                 return .failure(error)
             case .success:
-                return .success(applying(extraHeaders: endpoint.extraHeaders, to: tspHeaders))
+                return .success(applying(extraHeaders: endpoint.extraHeaders, to: currentHeaders))
             }
         case .currentToken:
-            return .success(applying(extraHeaders: endpoint.extraHeaders, to: tspHeaders))
+            return .success(applying(extraHeaders: endpoint.extraHeaders, to: currentHeaders))
         case .refreshToken:
             return .success(applying(extraHeaders: endpoint.extraHeaders, to: tspBaseHeaders))
+        }
+    }
+
+    /// 统一请求日志：敏感端点仅输出路径，不输出请求体 / 请求头（避免反馈正文、联系方式、幂等键入日志）
+    private func logEndpointRequest(_ method: String, endpoint: APIEndpoint, headers: HTTPHeaders) {
+        if endpoint.logRequestDetails {
+            SafeLog.log("request \(method) tsp:", endpoint.path,
+                        SafeLog.redacted(parameters: endpoint.parameters),
+                        SafeLog.redacted(headers: headers))
+        } else {
+            SafeLog.log("request \(method) tsp:", endpoint.path, "[redacted]")
         }
     }
 
@@ -247,7 +268,7 @@ final class APIClient: APIClientProtocol {
         let url = baseURL() + endpoint.path
         switch endpoint.method {
         case .get:
-            SafeLog.log("request get tsp:", endpoint.path, SafeLog.redacted(parameters: endpoint.parameters), SafeLog.redacted(headers: headers))
+            logEndpointRequest("get", endpoint: endpoint, headers: headers)
             return await withCheckedContinuation { continuation in
                 networkManager.requestGet(path: url,
                                           parameters: endpoint.parameters,
@@ -259,7 +280,7 @@ final class APIClient: APIClientProtocol {
             if endpoint.authMode == .refreshToken {
                 SafeLog.log("request refresh token:", SafeLog.redacted(parameters: endpoint.parameters), SafeLog.redacted(headers: headers))
             } else {
-                SafeLog.log("request post tsp:", endpoint.path, SafeLog.redacted(parameters: endpoint.parameters), SafeLog.redacted(headers: headers))
+                logEndpointRequest("post", endpoint: endpoint, headers: headers)
             }
             return await withCheckedContinuation { continuation in
                 networkManager.requestPost(path: url,
@@ -269,7 +290,7 @@ final class APIClient: APIClientProtocol {
                 }
             }
         case .put:
-            SafeLog.log("request put tsp:", endpoint.path, SafeLog.redacted(parameters: endpoint.parameters), SafeLog.redacted(headers: headers))
+            logEndpointRequest("put", endpoint: endpoint, headers: headers)
             return await withCheckedContinuation { continuation in
                 networkManager.requestPut(path: url,
                                           parameters: endpoint.parameters,
@@ -278,7 +299,7 @@ final class APIClient: APIClientProtocol {
                 }
             }
         case .delete:
-            SafeLog.log("request delete tsp:", endpoint.path, SafeLog.redacted(parameters: endpoint.parameters), SafeLog.redacted(headers: headers))
+            logEndpointRequest("delete", endpoint: endpoint, headers: headers)
             return await withCheckedContinuation { continuation in
                 networkManager.requestDelete(path: url,
                                              parameters: endpoint.parameters,
