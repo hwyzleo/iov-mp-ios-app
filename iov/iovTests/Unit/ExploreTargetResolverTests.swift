@@ -50,9 +50,34 @@ final class ExploreTargetResolverTests: XCTestCase {
 
     func testNativeTargetsAreRejectedByProductionRegistry() {
         XCTAssertFalse(ExploreNativeRouteRegistry.production.isEmpty)
-        // 仅 marketing.index 已登记（CR-029）；其余 routeCode 仍默认拒绝
+        // 仅 marketing.index / marketing.testdrive.appointment.create 已登记；其余 routeCode 仍默认拒绝
         XCTAssertEqual(resolver.resolve(.native(routeCode: "order.detail", params: ["orderNo": "O1"])),
                        .failure(.unsupportedNativeRoute))
+    }
+
+    func testProductionRegistryResolvesTestDriveAppointmentCreateWithoutParameters() {
+        XCTAssertEqual(resolver.resolve(.native(routeCode: "marketing.testdrive.appointment.create", params: [:])),
+                       .success(.native(.testDriveAppointmentCreate)))
+        // routeCode 大小写 / 首尾空白兼容
+        XCTAssertEqual(resolver.resolve(.native(routeCode: "MARKETING.TESTDRIVE.APPOINTMENT.CREATE", params: [:])),
+                       .success(.native(.testDriveAppointmentCreate)))
+        XCTAssertEqual(resolver.resolve(.native(routeCode: "  Marketing.TestDrive.Appointment.Create  ", params: [:])),
+                       .success(.native(.testDriveAppointmentCreate)))
+        // allowedParamKeys 为空集合：任何参数键都拒绝
+        for params in [["tab": "order"], ["": "x"], ["appointmentNo": "cta_1"], ["orderNo": "O1"]] {
+            XCTAssertEqual(resolver.resolve(.native(routeCode: "marketing.testdrive.appointment.create", params: params)),
+                           .failure(.invalidNativeParameters), params.description)
+        }
+        // 未登记 routeCode 拒绝
+        XCTAssertEqual(resolver.resolve(.native(routeCode: "marketing.testdrive.appointment", params: [:])),
+                       .failure(.unsupportedNativeRoute))
+        XCTAssertEqual(resolver.resolve(.native(routeCode: "marketing.testdrive.appointment.create.v2", params: [:])),
+                       .failure(.unsupportedNativeRoute))
+        XCTAssertEqual(resolver.resolve(.native(routeCode: "  ", params: [:])),
+                       .failure(.unsupportedNativeRoute))
+        // 既有 marketing.index 行为不变
+        XCTAssertEqual(resolver.resolve(.native(routeCode: "marketing.index", params: [:])),
+                       .success(.native(.marketingIndex)))
     }
 
     func testProductionRegistryResolvesMarketingIndexWithoutParameters() {

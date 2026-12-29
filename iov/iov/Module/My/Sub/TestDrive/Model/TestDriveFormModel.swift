@@ -129,4 +129,10 @@ extension TestDriveFormModel: TestDriveFormModelRouterProtocol {
         AppRouter.shared.pop()
         AppRouter.shared.push(.my(.testDriveAppointmentDetail(appointmentNo: appointmentNo)))
     }
+
+    /// 目标页登录门禁：复用既有登录路由（ContentView 映射到 `LoginPage.buildMobileLogin()`）。
+    /// 登录页压栈在表单之上，登录成功仅弹出登录路由，表单实例与已填内容得以保留。
+    func routeToLogin() {
+        AppRouter.shared.push(.login)
+    }
 }

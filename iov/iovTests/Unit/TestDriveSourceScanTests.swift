@@ -83,6 +83,33 @@ final class TestDriveSourceScanTests: XCTestCase {
         XCTAssertTrue(reportView.contains("intent.onTapMyAppointments()"))
     }
 
+    func testTargetPageLoginGateReusesExistingLoginFlow() throws {
+        let intent = try source("iov/Module/My/Sub/TestDrive/Intent/TestDriveFormIntent.swift")
+        XCTAssertTrue(intent.contains("loginGate: LoginGateProviding = AppLoginGate.shared"),
+                      "目标页门禁复用 LoginGateProviding / AppLoginGate")
+        XCTAssertTrue(intent.contains("sessionExpiryHandler"), "会话失效复用既有回调")
+        XCTAssertTrue(intent.contains("handleUnauthorized"), "401 走统一登录门禁")
+        XCTAssertTrue(intent.contains("loadInitial()"), "登录成功 / 重登后按场景加载初始数据")
+
+        let model = try source("iov/Module/My/Sub/TestDrive/Model/TestDriveFormModel.swift")
+        XCTAssertTrue(model.contains("AppRouter.shared.push(.login)"),
+                      "登录页复用既有 AppRoute.login")
+
+        let contentView = try source("iov/ContentView.swift")
+        XCTAssertTrue(contentView.contains("case .login:"))
+        XCTAssertTrue(contentView.contains("LoginPage.buildMobileLogin()"))
+    }
+
+    func testExploreEntryViewsDoNotInterceptTestDriveCreateLogin() throws {
+        for path in ["iov/Module/Community/Page/CommunityPage.swift",
+                     "iov/Module/Community/Sub/Card/View/CommunityCardView.swift",
+                     "iov/Module/Community/Sub/Article/View/CommunityArticleView.swift"] {
+            let text = try source(path)
+            XCTAssertFalse(text.contains("testDriveAppointmentCreate"),
+                           "入口层不做预约试驾登录拦截: \(path)")
+        }
+    }
+
     func testLocalizationKeysExistInBothLanguages() throws {
         func keys(_ path: String) throws -> Set<String> {
             let content = try source(path)

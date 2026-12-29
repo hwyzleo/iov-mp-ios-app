@@ -13,6 +13,8 @@ enum ExploreNativeDestination: Equatable {
     case orderDetail(orderNo: String)
     /// 购车首页（推荐页 NATIVE 目标，CR-029 §37.3）
     case marketingIndex
+    /// 预约试驾创建表单（探索域 NATIVE 目标，CR-047 §55.1）
+    case testDriveAppointmentCreate
 }
 
 enum ExploreTargetResolutionError: Error, Equatable {
@@ -42,11 +44,16 @@ struct ExploreNativeRouteRegistry {
 
     /// 生产注册表：只登记已实现并经评审的路由编码，其余 NATIVE 目标默认拒绝。
     /// - `marketing.index`：购车首页（CR-029 §37.3，无参数）。
+    /// - `marketing.testdrive.appointment.create`：预约试驾创建表单（CR-047 §55.1，无参数）。
     /// - `order.detail`：订单详情，待 CMS 确认后启用（见 IOS-APP-路由编码）。
     static let production = ExploreNativeRouteRegistry(registrations: [
         ExploreNativeRouteRegistration(routeCode: "marketing.index",
                                        allowedParamKeys: []) { _ in
             return .marketingIndex
+        },
+        ExploreNativeRouteRegistration(routeCode: "marketing.testdrive.appointment.create",
+                                       allowedParamKeys: []) { _ in
+            return .testDriveAppointmentCreate
         }
     ])
 

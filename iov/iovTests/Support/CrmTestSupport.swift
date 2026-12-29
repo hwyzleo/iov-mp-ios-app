@@ -294,6 +294,31 @@ final class CrmStubService: CrmServiceProtocol {
 
 // MARK: - 通用等待
 
+/// 预约试驾登录门禁替身（可控登录态与登录完成事件）
+final class TestDriveFakeLoginGate: LoginGateProviding {
+    var isLoggedIn: Bool
+    private let subject = CurrentValueSubject<Bool, Never>(false)
+
+    init(isLoggedIn: Bool) {
+        self.isLoggedIn = isLoggedIn
+        subject.send(isLoggedIn)
+    }
+
+    var loginState: AnyPublisher<Bool, Never> {
+        subject.eraseToAnyPublisher()
+    }
+
+    func completeLogin() {
+        isLoggedIn = true
+        subject.send(true)
+    }
+
+    func logout() {
+        isLoggedIn = false
+        subject.send(false)
+    }
+}
+
 func waitCrmResult<T>(_ action: (@escaping (Result<T, CrmFailure>) -> Void) -> Void) -> Result<T, CrmFailure> {
     let exp = XCTestExpectation(description: "crm")
     var output: Result<T, CrmFailure>?

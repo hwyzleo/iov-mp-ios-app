@@ -14,6 +14,7 @@ final class TestDriveFlowIntegrationTests: XCTestCase {
 
     private var dependencies: AppDependencies!
     private var service: RealCrmService!
+    private var loginGate: TestDriveFakeLoginGate!
 
     override func setUp() {
         super.setUp()
@@ -21,12 +22,14 @@ final class TestDriveFlowIntegrationTests: XCTestCase {
         StubURLProtocol.reset()
         dependencies = makeStubbedDependencies()
         service = RealCrmService(api: dependencies.crmAPI)
+        loginGate = TestDriveFakeLoginGate(isLoggedIn: true)
         AppRouter.shared.popToRoot()
     }
 
     override func tearDown() {
         AppRouter.shared.popToRoot()
         StubURLProtocol.reset()
+        loginGate = nil
         service = nil
         dependencies = nil
         super.tearDown()
@@ -54,7 +57,7 @@ final class TestDriveFlowIntegrationTests: XCTestCase {
         }
 
         let model = TestDriveFormModel(mode: .create)
-        let intent = TestDriveFormIntent(model: model, mode: .create, service: service)
+        let intent = TestDriveFormIntent(model: model, mode: .create, service: service, loginGate: loginGate)
         intent.viewOnAppear()
 
         XCTAssertTrue(waitUntil { model.contentState == .content }, "门店/车系加载")
@@ -143,7 +146,10 @@ final class TestDriveFlowIntegrationTests: XCTestCase {
         }
 
         let model = TestDriveFormModel(mode: .reschedule(appointmentNo: "cta_old"))
-        let intent = TestDriveFormIntent(model: model, mode: .reschedule(appointmentNo: "cta_old"), service: service)
+        let intent = TestDriveFormIntent(model: model,
+                                         mode: .reschedule(appointmentNo: "cta_old"),
+                                         service: service,
+                                         loginGate: loginGate)
         intent.viewOnAppear()
 
         XCTAssertTrue(waitUntil { model.contentState == .content && model.slotState == .content }, "改期预填与时段")
@@ -158,6 +164,97 @@ final class TestDriveFlowIntegrationTests: XCTestCase {
         XCTAssertTrue(waitUntil { !AppRouter.shared.routeStack.isEmpty }, "改期成功跳新单详情")
         XCTAssertEqual(AppRouter.shared.routeStack.last, .my(.testDriveAppointmentDetail(appointmentNo: "cta_new")))
         XCTAssertTrue(StubURLProtocol.requests.contains { $0.url?.path.hasSuffix("/action/reschedule") == true })
+    }
+
+    // MARK: - 登录门禁（CR-047 §55.3）
+
+    func testInitialUnauthorizedThenReloginReloadsForm() {
+        var shouldUnauthorized = true
+        StubURLProtocol.handler = { request in
+            if shouldUnauthorized {
+                return .json(crmEnvelope(code: "103003", message: "未登录"), status: 401)
+            }
+            return self.appendQueryResponse(request)
+        }
+        let model = TestDriveFormModel(mode: .create)
+        let intent = TestDriveFormIntent(model: model,
+                                         mode: .create,
+                                         service: service,
+                                         loginGate: loginGate,
+                                         sessionExpiryHandler: { self.loginGate.logout() })
+        AppRouter.shared.push(.my(.testDriveAppointmentCreate))
+
+        intent.viewOnAppear()
+        XCTAssertTrue(waitUntil { AppRouter.shared.routeStack.last == .login }, "初始加载 401 应触发登录")
+        XCTAssertEqual(model.contentState, .loading)
+
+        shouldUnauthorized = false
+        loginGate.completeLogin()
+        XCTAssertTrue(waitUntil { model.contentState == .content }, "重登后应重新加载初始数据")
+        XCTAssertEqual(model.dealerships.count, 1)
+        XCTAssertEqual(model.series.count, 1)
+    }
+
+    func testSubmitUnauthorizedKeepsFilledFormThenRetrySucceeds() {
+        var submitAttempts = 0
+        StubURLProtocol.handler = { request in
+            if request.url?.path == "/api/mobile/crm/v1/test-drive/appointments" && request.httpMethod == "POST" {
+                submitAttempts += 1
+                if submitAttempts == 1 {
+                    return .json(crmEnvelope(code: "103003", message: "未登录"), status: 401)
+                }
+                return .json(crmEnvelope(data: crmAppointmentJSON(appointmentNo: "cta_new")))
+            }
+            return self.appendQueryResponse(request)
+        }
+
+        AppRouter.shared.push(.my(.testDriveAppointmentCreate))
+        let model = TestDriveFormModel(mode: .create)
+        let intent = TestDriveFormIntent(model: model,
+                                         mode: .create,
+                                         service: service,
+                                         loginGate: loginGate,
+                                         sessionExpiryHandler: { self.loginGate.logout() })
+        intent.viewOnAppear()
+        XCTAssertTrue(waitUntil { model.contentState == .content }, "门店/车系加载")
+        intent.onSelectDealership("D_1")
+        intent.onSelectSeries("S_1")
+        intent.onSelectDate("2026-12-26")
+        XCTAssertTrue(waitUntil { model.slots.count == 1 && model.slotState == .content }, "时段加载")
+        intent.onSelectSlot("S1")
+        intent.onUserNameChange("张三")
+        intent.onPhoneChange("13800000000")
+        intent.onSelectHasLicense(true)
+        intent.onRemarkChange("请提前联系")
+        let dealershipRequestsBefore = StubURLProtocol.requests.filter {
+            $0.url?.path == "/api/mobile/crm/v1/test-drive/meta/dealerships"
+        }.count
+
+        intent.onSubmit()
+        XCTAssertTrue(waitUntil { submitAttempts == 1 && AppRouter.shared.routeStack.last == .login },
+                      "提交 401 应触发登录")
+        XCTAssertFalse(model.isSubmitting)
+        XCTAssertEqual(model.bannerError, .unauthorized)
+        XCTAssertEqual(model.userName, "张三")
+        XCTAssertEqual(model.phone, "13800000000")
+        XCTAssertEqual(model.selectedDealershipCode, "D_1")
+        XCTAssertEqual(model.selectedSlotCode, "S1")
+
+        loginGate.completeLogin()
+        XCTAssertEqual(model.userName, "张三", "提交 401 重登不得清空表单")
+        XCTAssertEqual(model.phone, "13800000000")
+        XCTAssertEqual(model.contentState, .content)
+        let dealershipRequestsAfterLogin = StubURLProtocol.requests.filter {
+            $0.url?.path == "/api/mobile/crm/v1/test-drive/meta/dealerships"
+        }.count
+        XCTAssertEqual(dealershipRequestsAfterLogin, dealershipRequestsBefore, "重登不得调用 loadInitial")
+
+        // 登录路由由 LoginIntent 在成功时弹出，回到表单后重试提交
+        AppRouter.shared.pop()
+        intent.onSubmit()
+        XCTAssertTrue(waitUntil { AppRouter.shared.routeStack.last == .my(.testDriveAppointmentDetail(appointmentNo: "cta_new")) },
+                      "重试提交成功后按既有成功流程跳详情")
+        XCTAssertEqual(submitAttempts, 2)
     }
 
     // MARK: - 等待工具

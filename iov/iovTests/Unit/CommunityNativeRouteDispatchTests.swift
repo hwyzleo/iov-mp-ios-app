@@ -84,6 +84,47 @@ final class CommunityNativeRouteDispatchTests: XCTestCase {
         XCTAssertEqual(AppRouter.shared.routeStack, [.marketing(.orderDetail(orderNo: "VSO-1"))])
     }
 
+    // MARK: - 探索域 NATIVE `marketing.testdrive.appointment.create`（CR-047）
+
+    func testProductionRegistryResolvesTestDriveCreateTarget() {
+        let resolver = ExploreTargetResolver()
+        XCTAssertEqual(resolver.resolve(.native(routeCode: "marketing.testdrive.appointment.create", params: [:])),
+                       .success(.native(.testDriveAppointmentCreate)))
+        XCTAssertEqual(resolver.resolve(.native(routeCode: "  MARKETING.TESTDRIVE.APPOINTMENT.CREATE ", params: [:])),
+                       .success(.native(.testDriveAppointmentCreate)))
+        XCTAssertEqual(resolver.resolve(.native(routeCode: "marketing.testdrive.appointment.create", params: ["k": "v"])),
+                       .failure(.invalidNativeParameters))
+        XCTAssertEqual(resolver.resolve(.native(routeCode: "marketing.testdrive.appointment", params: [:])),
+                       .failure(.unsupportedNativeRoute))
+    }
+
+    func testCommunityModelsRouteTestDriveCreateWithoutEntryLoginGate() {
+        AppRouter.shared.popToRoot()
+        CommunityModel().routeToNative(.testDriveAppointmentCreate)
+        XCTAssertEqual(AppRouter.shared.routeStack, [.my(.testDriveAppointmentCreate)],
+                       "探索页入口层直接 push 表单路由，不做登录拦截")
+
+        AppRouter.shared.popToRoot()
+        CommunityCardModel().routeToNative(.testDriveAppointmentCreate)
+        XCTAssertEqual(AppRouter.shared.routeStack, [.my(.testDriveAppointmentCreate)],
+                       "卡片入口层直接 push 表单路由，不做登录拦截")
+
+        AppRouter.shared.popToRoot()
+        CommunityArticleModel().routeToNative(.testDriveAppointmentCreate)
+        XCTAssertEqual(AppRouter.shared.routeStack, [.my(.testDriveAppointmentCreate)],
+                       "文章入口层直接 push 表单路由，不做登录拦截")
+    }
+
+    func testIntentRoutesProductionTestDriveCreateTargetToFormRoute() {
+        let model = CommunityModel()
+        let intent = CommunityIntent(model: model, service: FakeExploreService())
+
+        intent.onTapItem(target: .native(routeCode: "marketing.testdrive.appointment.create", params: [:]))
+
+        XCTAssertEqual(AppRouter.shared.routeStack, [.my(.testDriveAppointmentCreate)])
+        XCTAssertNil(model.presentationError)
+    }
+
     // MARK: - 端到端：目标视图态 → production 解析 → 意图 → 路由
 
     func testIntentRoutesProductionMarketingIndexTargetToRouterScreen() {
@@ -136,5 +177,26 @@ final class CommunityNativeRouteDispatchTests: XCTestCase {
                      "iov/Module/Community/Sub/Article/Model/CommunityArticleModel.swift"] {
             XCTAssertFalse(try source(path).contains("selectedTab"), "\(path) 不得改写全局 Tab")
         }
+    }
+
+    func testCommunityModelsPushTestDriveCreateRoute() throws {
+        for path in ["iov/Module/Community/Model/CommunityModel.swift",
+                     "iov/Module/Community/Sub/Card/Model/CommunityCardModel.swift",
+                     "iov/Module/Community/Sub/Article/Model/CommunityArticleModel.swift"] {
+            let text = compact(try source(path))
+            XCTAssertTrue(text.contains("case.testDriveAppointmentCreate:AppRouter.shared.push(.my(.testDriveAppointmentCreate))"),
+                          "\(path) 的 routeToNative(.testDriveAppointmentCreate) 必须直接 push 表单路由")
+        }
+        let registry = compact(try source("iov/Domain/Explore/ExploreNativeRouteRegistry.swift"))
+        XCTAssertTrue(registry.contains("routeCode:\"marketing.testdrive.appointment.create\""))
+        XCTAssertTrue(registry.contains("allowedParamKeys:[]") &&
+                      registry.contains("return.testDriveAppointmentCreate"),
+                      "新路由必须登记且不接受参数")
+    }
+
+    func testCommunitySearchIntentDoesNotHandleNativeTargets() throws {
+        let searchIntent = try source("iov/Module/Community/Sub/Search/Intent/CommunitySearchIntent.swift")
+        XCTAssertFalse(searchIntent.contains("testDriveAppointmentCreate"),
+                       "CommunitySearchIntent 不在本次范围")
     }
 }

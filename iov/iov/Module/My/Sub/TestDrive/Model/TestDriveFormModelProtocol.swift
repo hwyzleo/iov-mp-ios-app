@@ -59,4 +59,6 @@ protocol TestDriveFormModelActionProtocol: MviModelActionProtocol {
 
 protocol TestDriveFormModelRouterProtocol: MviModelRouterProtocol {
     func routeToDetailAfterSubmit(appointmentNo: String)
+    /// 未登录 / 会话失效：走既有登录流程（AppRoute.login）
+    func routeToLogin()
 }

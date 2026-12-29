@@ -153,10 +153,15 @@ final class TestDriveModelIntentTests: XCTestCase {
 
     private func makeCreateIntent(service: CrmStubService,
                                   model: TestDriveFormModel = TestDriveFormModel(mode: .create),
+                                  gate: TestDriveFakeLoginGate = TestDriveFakeLoginGate(isLoggedIn: true),
                                   expiry: @escaping () -> Void = {}) -> (TestDriveFormModel, TestDriveFormIntent) {
         service.dealershipsResult = .success([CrmDealershipDTO(code: "D_1", name: "体验中心")])
         service.seriesResult = .success([CrmVehicleSeriesDTO(code: "S_1", name: "XREHC")])
-        let intent = TestDriveFormIntent(model: model, mode: .create, service: service, sessionExpiryHandler: expiry)
+        let intent = TestDriveFormIntent(model: model,
+                                         mode: .create,
+                                         service: service,
+                                         loginGate: gate,
+                                         sessionExpiryHandler: expiry)
         intent.viewOnAppear()
         return (model, intent)
     }
@@ -324,7 +329,10 @@ final class TestDriveModelIntentTests: XCTestCase {
         service.dealershipsResult = .failure(.temporarilyUnavailable)
         service.seriesResult = .success([CrmVehicleSeriesDTO(code: "S_1", name: "XREHC")])
         let model = TestDriveFormModel(mode: .create)
-        let intent = TestDriveFormIntent(model: model, mode: .create, service: service)
+        let intent = TestDriveFormIntent(model: model,
+                                         mode: .create,
+                                         service: service,
+                                         loginGate: TestDriveFakeLoginGate(isLoggedIn: true))
 
         intent.viewOnAppear()
         XCTAssertEqual(model.contentState, .error(.temporarilyUnavailable))
@@ -351,7 +359,10 @@ final class TestDriveModelIntentTests: XCTestCase {
         service.dealershipsResult = .success([CrmDealershipDTO(code: "D_1", name: "体验中心")])
         service.seriesResult = .success([CrmVehicleSeriesDTO(code: "S_1", name: "XREHC")])
         let model = TestDriveFormModel(mode: .reschedule(appointmentNo: "cta_old"))
-        let intent = TestDriveFormIntent(model: model, mode: .reschedule(appointmentNo: "cta_old"), service: service)
+        let intent = TestDriveFormIntent(model: model,
+                                         mode: .reschedule(appointmentNo: "cta_old"),
+                                         service: service,
+                                         loginGate: TestDriveFakeLoginGate(isLoggedIn: true))
 
         intent.viewOnAppear()
         XCTAssertEqual(model.contentState, .content)
@@ -384,9 +395,172 @@ final class TestDriveModelIntentTests: XCTestCase {
         let service = CrmStubService()
         service.detailResult = .failure(.notFound)
         let model = TestDriveFormModel(mode: .reschedule(appointmentNo: "cta_x"))
-        let intent = TestDriveFormIntent(model: model, mode: .reschedule(appointmentNo: "cta_x"), service: service)
+        let intent = TestDriveFormIntent(model: model,
+                                         mode: .reschedule(appointmentNo: "cta_x"),
+                                         service: service,
+                                         loginGate: TestDriveFakeLoginGate(isLoggedIn: true))
         intent.viewOnAppear()
         XCTAssertEqual(model.contentState, .error(.notFound))
+    }
+
+    // MARK: - 表单登录门禁（CR-047 §55.3）
+
+    func testLoggedOutEntryRoutesLoginWithoutLoadingOrUnauthorizedError() {
+        let service = CrmStubService()
+        service.dealershipsResult = .success([CrmDealershipDTO(code: "D_1", name: "体验中心")])
+        service.seriesResult = .success([CrmVehicleSeriesDTO(code: "S_1", name: "XREHC")])
+        let gate = TestDriveFakeLoginGate(isLoggedIn: false)
+        let model = TestDriveFormModel(mode: .create)
+        let intent = TestDriveFormIntent(model: model, mode: .create, service: service, loginGate: gate)
+        AppRouter.shared.push(.my(.testDriveAppointmentCreate))
+
+        intent.viewOnAppear()
+
+        XCTAssertEqual(service.dealershipsCallCount, 0, "登录成功前不得加载初始数据")
+        XCTAssertEqual(service.seriesCallCount, 0)
+        XCTAssertEqual(model.contentState, .loading, "未登录不得出现未授权错误态")
+        XCTAssertNil(model.bannerError)
+        XCTAssertEqual(AppRouter.shared.routeStack, [.my(.testDriveAppointmentCreate), .login])
+
+        gate.completeLogin()
+        XCTAssertEqual(service.dealershipsCallCount, 1, "登录成功后自动加载一次初始数据")
+        XCTAssertEqual(service.seriesCallCount, 1)
+        XCTAssertEqual(model.contentState, .content)
+        XCTAssertEqual(AppRouter.shared.routeStack.filter { $0 == .login }.count, 1)
+
+        // 登录成功返回表单页：不重复弹登录、不重复加载
+        AppRouter.shared.pop()
+        intent.viewOnAppear()
+        gate.completeLogin()
+        XCTAssertEqual(AppRouter.shared.routeStack, [.my(.testDriveAppointmentCreate)])
+        XCTAssertEqual(service.dealershipsCallCount, 1)
+        XCTAssertEqual(service.seriesCallCount, 1)
+    }
+
+    func testLoggedInEntryLoadsNormallyWithoutLogin() {
+        let service = CrmStubService()
+        let gate = TestDriveFakeLoginGate(isLoggedIn: true)
+        let model = TestDriveFormModel(mode: .create)
+        let intent = TestDriveFormIntent(model: model, mode: .create, service: service, loginGate: gate)
+        AppRouter.shared.push(.my(.testDriveAppointmentCreate))
+
+        intent.viewOnAppear()
+
+        XCTAssertEqual(service.dealershipsCallCount, 1)
+        XCTAssertEqual(service.seriesCallCount, 1)
+        XCTAssertEqual(model.contentState, .content)
+        XCTAssertEqual(AppRouter.shared.routeStack, [.my(.testDriveAppointmentCreate)], "已登录不弹登录")
+    }
+
+    func testCancelLoginWithoutSessionClosesFormBackToPreviousPage() {
+        let service = CrmStubService()
+        let gate = TestDriveFakeLoginGate(isLoggedIn: false)
+        let model = TestDriveFormModel(mode: .create)
+        let intent = TestDriveFormIntent(model: model, mode: .create, service: service, loginGate: gate)
+        AppRouter.shared.push(.my(.testDriveAppointmentCreate))
+
+        intent.viewOnAppear()
+        XCTAssertEqual(AppRouter.shared.routeStack.last, .login)
+
+        // 用户在登录页返回（取消）：仅弹出登录路由，表单重新出现
+        AppRouter.shared.pop()
+        XCTAssertEqual(AppRouter.shared.routeStack, [.my(.testDriveAppointmentCreate)])
+        intent.viewOnAppear()
+
+        XCTAssertTrue(AppRouter.shared.routeStack.isEmpty, "取消登录且无会话必须关闭表单返回上一页")
+        XCTAssertEqual(service.dealershipsCallCount, 0)
+        XCTAssertEqual(service.seriesCallCount, 0)
+        XCTAssertEqual(model.contentState, .loading, "不得展示未授权空白错误态")
+    }
+
+    func testInitialLoadUnauthorizedReauthenticatesThenReloadsOnce() {
+        let service = CrmStubService()
+        service.dealershipsResult = .failure(.unauthorized)
+        service.seriesResult = .failure(.unauthorized)
+        let gate = TestDriveFakeLoginGate(isLoggedIn: true)
+        var expiryCount = 0
+        let model = TestDriveFormModel(mode: .create)
+        let intent = TestDriveFormIntent(model: model,
+                                         mode: .create,
+                                         service: service,
+                                         loginGate: gate,
+                                         sessionExpiryHandler: {
+            expiryCount += 1
+            gate.logout()
+        })
+        AppRouter.shared.push(.my(.testDriveAppointmentCreate))
+
+        intent.viewOnAppear()
+
+        XCTAssertEqual(expiryCount, 1)
+        XCTAssertEqual(model.contentState, .loading)
+        XCTAssertEqual(AppRouter.shared.routeStack, [.my(.testDriveAppointmentCreate), .login])
+        XCTAssertEqual(AppRouter.shared.routeStack.filter { $0 == .login }.count, 1, "并发 401 只弹一次登录")
+
+        service.dealershipsResult = .success([CrmDealershipDTO(code: "D_1", name: "体验中心")])
+        service.seriesResult = .success([CrmVehicleSeriesDTO(code: "S_1", name: "XREHC")])
+        gate.completeLogin()
+
+        XCTAssertEqual(service.dealershipsCallCount, 2, "初始加载未完成：重登后重新 loadInitial")
+        XCTAssertEqual(service.seriesCallCount, 2)
+        XCTAssertEqual(model.contentState, .content)
+        XCTAssertEqual(model.dealerships.count, 1)
+        gate.completeLogin()
+        XCTAssertEqual(service.dealershipsCallCount, 2, "重登只重载一次")
+    }
+
+    func testSubmitUnauthorizedKeepsFormThenRetrySucceeds() {
+        let service = CrmStubService()
+        service.slotsResult = .success([CrmTestDriveSlotDTO(slotCode: "S1", remainingCount: 2)])
+        service.createResult = .failure(.unauthorized)
+        let gate = TestDriveFakeLoginGate(isLoggedIn: true)
+        let model = TestDriveFormModel(mode: .create)
+        AppRouter.shared.push(.my(.testDriveAppointmentCreate))
+        let intent = TestDriveFormIntent(model: model,
+                                         mode: .create,
+                                         service: service,
+                                         loginGate: gate,
+                                         sessionExpiryHandler: { gate.logout() })
+        service.dealershipsResult = .success([CrmDealershipDTO(code: "D_1", name: "体验中心")])
+        service.seriesResult = .success([CrmVehicleSeriesDTO(code: "S_1", name: "XREHC")])
+        intent.viewOnAppear()
+        intent.onSelectDealership("D_1")
+        intent.onSelectSeries("S_1")
+        intent.onSelectSlot("S1")
+        intent.onUserNameChange("张三")
+        intent.onPhoneChange("13800000000")
+        intent.onSelectHasLicense(true)
+        intent.onRemarkChange("请提前联系")
+        let dealershipCallsBeforeSubmit = service.dealershipsCallCount
+        let seriesCallsBeforeSubmit = service.seriesCallCount
+
+        intent.onSubmit()
+
+        XCTAssertEqual(service.createCalls.count, 1)
+        XCTAssertFalse(model.isSubmitting)
+        XCTAssertEqual(model.bannerError, .unauthorized)
+        XCTAssertEqual(AppRouter.shared.routeStack.last, .login)
+
+        gate.completeLogin()
+
+        XCTAssertEqual(service.dealershipsCallCount, dealershipCallsBeforeSubmit, "提交 401 重登不得调用 loadInitial")
+        XCTAssertEqual(service.seriesCallCount, seriesCallsBeforeSubmit)
+        XCTAssertEqual(model.contentState, .content)
+        XCTAssertEqual(model.userName, "张三")
+        XCTAssertEqual(model.phone, "13800000000")
+        XCTAssertEqual(model.selectedDealershipCode, "D_1")
+        XCTAssertEqual(model.selectedSeriesCode, "S_1")
+        XCTAssertEqual(model.selectedSlotCode, "S1")
+        XCTAssertEqual(model.hasLicense, true)
+        XCTAssertEqual(model.remark, "请提前联系")
+
+        // 登录成功弹出登录路由，表单留在栈中；重试提交成功走既有成功流程
+        AppRouter.shared.pop()
+        service.createResult = .success(makeCrmAppointment(appointmentNo: "cta_new"))
+        intent.onSubmit()
+
+        XCTAssertEqual(service.createCalls.count, 2)
+        XCTAssertEqual(AppRouter.shared.routeStack, [.my(.testDriveAppointmentDetail(appointmentNo: "cta_new"))])
     }
 
     // MARK: - 详情

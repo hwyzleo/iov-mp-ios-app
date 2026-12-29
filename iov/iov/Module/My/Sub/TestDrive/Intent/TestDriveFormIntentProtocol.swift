@@ -29,6 +29,8 @@ protocol TestDriveFormIntentProtocol: MviIntentProtocol {
     func onSelectHasLicense(_ value: Bool)
     /// 提交预约 / 改期（本地校验 + 防重复）
     func onSubmit()
+    /// 登录页关闭且从未登录（取消 / 返回）：关闭表单返回上一页
+    func onLoginDismissed()
     /// 关闭非阻塞错误条
     func onDismissBanner()
 }

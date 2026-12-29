@@ -107,6 +107,8 @@ extension CommunityCardModel: CommunityCardModelRouterProtocol {
             AppRouter.shared.push(.marketing(.orderDetail(orderNo: orderNo)))
         case .marketingIndex:
             AppRouter.shared.push(.marketing(.index))
+        case .testDriveAppointmentCreate:
+            AppRouter.shared.push(.my(.testDriveAppointmentCreate))
         }
     }
 

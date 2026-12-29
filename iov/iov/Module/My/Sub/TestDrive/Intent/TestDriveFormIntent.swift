@@ -5,16 +5,25 @@
 //  Created by CR IOS-APP-DSN-CR-043 on 2026/12/24.
 //
 
+import Combine
 import Foundation
 
-/// 预约试驾表单 Intent（IOS-APP-DSN-CR-043 §51.4）。
+/// 预约试驾表单 Intent（IOS-APP-DSN-CR-043 §51.4 / IOS-APP-DSN-CR-047 §55.3）。
 ///
 /// 创建 / 改期复用同一表单：
+/// - 目标页登录门禁主路径：未登录进入先走既有登录路由，登录成功后加载一次初始数据；
+/// - 取消登录且无会话：关闭表单返回上一页，不展示未授权空白表单；
+/// - 加载中 401 重登后重新加载初始数据；提交中 401 重登后保留已填内容并允许重试；
 /// - 门店 / 车系 / 日期 / 时段级联（选门店 + 日期 → 拉时段，约满时段本地拦截）；
 /// - 姓名 / 手机号（11 位大陆手机号）/ 是否有驾照（必填）/ 备注；
 /// - 改期预填原单，可换门店 / 车系 / 日期 / 时段，原单姓名手机只读（不在改期请求体内）；
 /// - 提交防重复；103004 提示并刷新时段；103008 提示已存在预约单号。
 final class TestDriveFormIntent: MviIntentProtocol, TestDriveFormIntentProtocol {
+
+    private enum LoginResume {
+        case initialLoad
+        case keepForm
+    }
 
     private weak var modelAction: TestDriveFormModelActionProtocol?
     private weak var modelRouter: TestDriveFormModelRouterProtocol?
@@ -22,9 +31,17 @@ final class TestDriveFormIntent: MviIntentProtocol, TestDriveFormIntentProtocol 
 
     private let service: CrmServiceProtocol
     private let mode: TestDriveTypes.Model.FormMode
+    private let loginGate: LoginGateProviding
     private let sessionExpiryHandler: () -> Void
 
     private var didLoad = false
+    /// 首屏加载是否已成功完成（401 重登后仅未完成时重载）
+    private var hasCompletedInitialLoad = false
+    /// 是否已发起登录门禁（避免并发 401 重复压栈；取消返回后据此关闭表单）
+    private var didRouteToLogin = false
+    /// 登录成功后的恢复动作：重载初始数据 / 保留表单内容
+    private var pendingLoginResume: LoginResume?
+    private var loginStateSubscription: AnyCancellable?
     /// 首屏加载代次：重试会作废在途响应
     private var generation = 0
     /// 首屏未完成的任务计数（创建：门店+车系；改期：门店+车系+原单详情）
@@ -36,28 +53,64 @@ final class TestDriveFormIntent: MviIntentProtocol, TestDriveFormIntentProtocol 
     init(model: TestDriveFormModel,
          mode: TestDriveTypes.Model.FormMode,
          service: CrmServiceProtocol = AppDependencies.shared.crmService,
-         sessionExpiryHandler: @escaping () -> Void = { AuthEnvironment.shared.handleSessionExpired() }) {
+         loginGate: LoginGateProviding = AppLoginGate.shared,
+         sessionExpiryHandler: @escaping () -> Void = {
+             // 目标页本地登录门禁：清理会话并发布未登录，由当前表单上的登录路由恢复，
+             // 避免切到根强制登录页销毁表单实例与用户已填内容（CR-047 §55.3）。
+             AuthEnvironment.shared.sessionRepository.clearSession()
+             AppGlobalState.shared.refreshLoginStatus()
+         }) {
         self.modelAction = model
         self.modelRouter = model
         self.state = model
         self.mode = mode
         self.service = service
+        self.loginGate = loginGate
         self.sessionExpiryHandler = sessionExpiryHandler
+        bindLoginState()
+    }
+
+    private func bindLoginState() {
+        loginStateSubscription = loginGate.loginState
+            .dropFirst()
+            .sink { [weak self] isLoggedIn in
+                guard let self = self, isLoggedIn else { return }
+                self.handleLoginSuccess()
+            }
     }
 
     // MARK: - 生命周期
 
     func viewOnAppear() {
+        guard loginGate.isLoggedIn else {
+            if didRouteToLogin {
+                // 从登录页返回仍未登录（取消 / 返回）：关闭表单回上一页
+                onLoginDismissed()
+                return
+            }
+            requestLogin(resume: .initialLoad)
+            return
+        }
+        didRouteToLogin = false
         guard !didLoad else { return }
-        didLoad = true
         loadInitial()
     }
 
+    /// 登录页关闭（取消 / 返回）且仍无会话：关闭表单返回上一页
+    func onLoginDismissed() {
+        guard !loginGate.isLoggedIn else { return }
+        didRouteToLogin = false
+        pendingLoginResume = nil
+        modelRouter?.closeScreen()
+    }
+
     func onRetry() {
+        guard ensureLoggedInForLoad() else { return }
         loadInitial()
     }
 
     func onRetryMeta() {
+        guard ensureLoggedInForLoad() else { return }
         loadInitial()
     }
 
@@ -134,6 +187,11 @@ final class TestDriveFormIntent: MviIntentProtocol, TestDriveFormIntentProtocol 
 
     func onSubmit() {
         guard !state.isSubmitting else { return }
+        guard loginGate.isLoggedIn else {
+            // 已填内容保留；登录后由用户重试提交
+            requestLogin(resume: .keepForm)
+            return
+        }
         modelAction?.clearBannerError()
         if let error = validate() {
             modelAction?.setValidationError(error)
@@ -182,7 +240,7 @@ final class TestDriveFormIntent: MviIntentProtocol, TestDriveFormIntentProtocol 
             modelRouter?.routeToDetailAfterSubmit(appointmentNo: appointment.appointmentNo)
         case let .failure(failure):
             if failure.requiresLogin {
-                sessionExpiryHandler()
+                handleUnauthorized(resume: .keepForm)
             }
             modelAction?.setBannerError(failure)
             if failure == .slotFull {
@@ -190,6 +248,70 @@ final class TestDriveFormIntent: MviIntentProtocol, TestDriveFormIntentProtocol 
                 modelAction?.setSelectedSlot(nil)
                 reloadSlots()
             }
+        }
+    }
+
+    // MARK: - 目标页登录门禁
+
+    private func ensureLoggedInForLoad() -> Bool {
+        guard loginGate.isLoggedIn else {
+            if !didRouteToLogin {
+                requestLogin(resume: .initialLoad)
+            }
+            return false
+        }
+        return true
+    }
+
+    /// 未登录 / 登录取消后未获得会话：展示既有登录页（AppRoute.login）
+    private func requestLogin(resume: LoginResume) {
+        if resume == .initialLoad {
+            modelAction?.setContentState(.loading)
+            modelAction?.clearBannerError()
+            modelAction?.setValidationError(nil)
+        }
+        if didRouteToLogin {
+            if resume == .initialLoad { pendingLoginResume = .initialLoad }
+            return
+        }
+        pendingLoginResume = resume
+        didRouteToLogin = true
+        modelRouter?.routeToLogin()
+    }
+
+    /// 401 / 会话失效：触发既有会话失效与登录流程；登录成功后按场景恢复
+    private func handleUnauthorized(resume: LoginResume) {
+        if resume == .initialLoad {
+            generation += 1
+            initialRemaining = 0
+            hasCompletedInitialLoad = false
+            modelAction?.setContentState(.loading)
+            modelAction?.clearBannerError()
+            modelAction?.setValidationError(nil)
+        }
+        if didRouteToLogin {
+            if resume == .initialLoad { pendingLoginResume = .initialLoad }
+            return
+        }
+        pendingLoginResume = resume
+        didRouteToLogin = true
+        sessionExpiryHandler()
+        modelRouter?.routeToLogin()
+    }
+
+    /// 登录成功：初始加载未完成则重载一次；提交场景保留已填内容不重载
+    private func handleLoginSuccess() {
+        guard didRouteToLogin || pendingLoginResume != nil else { return }
+        didRouteToLogin = false
+        let resume = pendingLoginResume
+        pendingLoginResume = nil
+        switch resume {
+        case .initialLoad:
+            if !hasCompletedInitialLoad {
+                loadInitial()
+            }
+        case .keepForm, .none:
+            break
         }
     }
 
@@ -244,6 +366,7 @@ final class TestDriveFormIntent: MviIntentProtocol, TestDriveFormIntentProtocol 
 
     private func loadInitial() {
         didLoad = true
+        hasCompletedInitialLoad = false
         generation += 1
         let gen = generation
         initialRemaining = mode.isReschedule ? 3 : 2
@@ -263,7 +386,10 @@ final class TestDriveFormIntent: MviIntentProtocol, TestDriveFormIntentProtocol 
                 self.modelAction?.setDealerships(items)
                 self.finishInitialPart(gen: gen, failure: nil)
             case let .failure(failure):
-                if failure.requiresLogin { self.sessionExpiryHandler() }
+                if failure.requiresLogin {
+                    self.handleUnauthorized(resume: .initialLoad)
+                    return
+                }
                 self.finishInitialPart(gen: gen, failure: failure)
             }
         }
@@ -274,7 +400,10 @@ final class TestDriveFormIntent: MviIntentProtocol, TestDriveFormIntentProtocol 
                 self.modelAction?.setSeries(items)
                 self.finishInitialPart(gen: gen, failure: nil)
             case let .failure(failure):
-                if failure.requiresLogin { self.sessionExpiryHandler() }
+                if failure.requiresLogin {
+                    self.handleUnauthorized(resume: .initialLoad)
+                    return
+                }
                 self.finishInitialPart(gen: gen, failure: failure)
             }
         }
@@ -286,7 +415,10 @@ final class TestDriveFormIntent: MviIntentProtocol, TestDriveFormIntentProtocol 
                     self.applyOriginalAppointment(appointment)
                     self.finishInitialPart(gen: gen, failure: nil)
                 case let .failure(failure):
-                    if failure.requiresLogin { self.sessionExpiryHandler() }
+                    if failure.requiresLogin {
+                        self.handleUnauthorized(resume: .initialLoad)
+                        return
+                    }
                     self.finishInitialPart(gen: gen, failure: failure)
                 }
             }
@@ -313,9 +445,11 @@ final class TestDriveFormIntent: MviIntentProtocol, TestDriveFormIntentProtocol 
         initialRemaining -= 1
         guard initialRemaining <= 0 else { return }
         if let failure = initialFailure {
+            hasCompletedInitialLoad = false
             modelAction?.setContentState(.error(failure))
             return
         }
+        hasCompletedInitialLoad = true
         modelAction?.setContentState(.content)
         if mode.isReschedule,
            let dealership = state.selectedDealershipCode,
@@ -355,7 +489,12 @@ final class TestDriveFormIntent: MviIntentProtocol, TestDriveFormIntentProtocol 
                     }
                 }
             case let .failure(failure):
-                if failure.requiresLogin { self.sessionExpiryHandler() }
+                if failure.requiresLogin {
+                    self.handleUnauthorized(resume: self.hasCompletedInitialLoad ? .keepForm : .initialLoad)
+                    self.modelAction?.setSlots([])
+                    self.modelAction?.setSlotState(.idle)
+                    return
+                }
                 self.modelAction?.setSlots([])
                 self.modelAction?.setSlotState(.error(failure))
             }
