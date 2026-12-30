@@ -32,4 +32,18 @@ protocol ServiceIntentProtocol: MviIntentProtocol {
     func onEnergyMoreTap(componentId: String)
     /// 车辆关系 / 定位授权上下文变化：清空能源展示并重新判定
     func onEnergyContextChanged()
+    /// 售后服务组件手动刷新 / 重试（重读 TSP 状态快照与附近门店；STALE 按最后位置查询）
+    func onAfterSalesRefresh(componentId: String)
+    /// 售后服务组件登录门禁成功后自动续跑一次
+    func onAfterSalesLogin(componentId: String)
+    /// 售后服务组件图片区域点击（执行 imageTarget；有门店时 NATIVE 注入 dealershipCode）
+    func onAfterSalesImageTap(componentId: String)
+    /// 售后服务组件门店信息区域点击（执行 storeTarget；无门店禁用）
+    func onAfterSalesStoreTap(componentId: String)
+    /// 售后服务组件预约按钮点击（仅 canInitiateBooking=true 且 bookingTarget 有效时执行）
+    func onAfterSalesBookingTap(componentId: String)
+    /// 售后服务组件「更多附近售后门店」点击（执行 moreTarget）
+    func onAfterSalesMoreTap(componentId: String)
+    /// 车辆关系 / 定位授权上下文变化：清空售后展示并重新判定
+    func onAfterSalesContextChanged()
 }

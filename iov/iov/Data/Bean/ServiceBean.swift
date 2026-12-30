@@ -104,7 +104,7 @@ struct ServicePageDTO: Codable, Equatable {
     }
 }
 
-/// 页面组件（`SERVICE_GRID` / `SERVICE_BANNER` / `SERVICE_NOTICE` / `SERVICE_ENERGY`）。
+/// 页面组件（`SERVICE_GRID` / `SERVICE_BANNER` / `SERVICE_NOTICE` / `SERVICE_ENERGY` / `SERVICE_AFTER_SALES`）。
 struct ServiceComponentDTO: Codable, Equatable {
     var componentId: String?
     var type: String?
@@ -124,6 +124,11 @@ struct ServiceComponentDTO: Codable, Equatable {
     var mapTarget: ServiceTargetDTO?
     var stationTarget: ServiceTargetDTO?
     var moreTarget: ServiceTargetDTO?
+    /// `SERVICE_AFTER_SALES` 平铺配置（IOS-APP-DSN-CR-048）：运营图片 + 四个独立跳转位
+    var imageUrl: String?
+    var imageTarget: ServiceTargetDTO?
+    var storeTarget: ServiceTargetDTO?
+    var bookingTarget: ServiceTargetDTO?
     var items: [ServiceItemDTO]
 
     enum CodingKeys: String, CodingKey {
@@ -131,6 +136,7 @@ struct ServiceComponentDTO: Codable, Equatable {
         case intervalSeconds, bodyKey, visible
         case radiusMeters, onlyAvailable, sourceScope
         case mapTarget, stationTarget, moreTarget
+        case imageUrl, imageTarget, storeTarget, bookingTarget
         case items
         // 注意：条件字段为服务端求值字段，契约不下发；若意外出现也必须被忽略，不参与客户端判定。
     }
@@ -150,6 +156,10 @@ struct ServiceComponentDTO: Codable, Equatable {
          mapTarget: ServiceTargetDTO? = nil,
          stationTarget: ServiceTargetDTO? = nil,
          moreTarget: ServiceTargetDTO? = nil,
+         imageUrl: String? = nil,
+         imageTarget: ServiceTargetDTO? = nil,
+         storeTarget: ServiceTargetDTO? = nil,
+         bookingTarget: ServiceTargetDTO? = nil,
          items: [ServiceItemDTO] = []) {
         self.componentId = componentId
         self.type = type
@@ -166,6 +176,10 @@ struct ServiceComponentDTO: Codable, Equatable {
         self.mapTarget = mapTarget
         self.stationTarget = stationTarget
         self.moreTarget = moreTarget
+        self.imageUrl = imageUrl
+        self.imageTarget = imageTarget
+        self.storeTarget = storeTarget
+        self.bookingTarget = bookingTarget
         self.items = items
     }
 
@@ -186,6 +200,10 @@ struct ServiceComponentDTO: Codable, Equatable {
         mapTarget = try? container.decode(ServiceTargetDTO.self, forKey: .mapTarget)
         stationTarget = try? container.decode(ServiceTargetDTO.self, forKey: .stationTarget)
         moreTarget = try? container.decode(ServiceTargetDTO.self, forKey: .moreTarget)
+        imageUrl = ServiceFieldDecoding.string(container, forKey: .imageUrl)
+        imageTarget = try? container.decode(ServiceTargetDTO.self, forKey: .imageTarget)
+        storeTarget = try? container.decode(ServiceTargetDTO.self, forKey: .storeTarget)
+        bookingTarget = try? container.decode(ServiceTargetDTO.self, forKey: .bookingTarget)
         items = TolerantArrayDecoding.decode(container, forKey: .items)
     }
 }

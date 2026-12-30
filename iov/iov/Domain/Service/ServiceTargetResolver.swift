@@ -72,13 +72,44 @@ struct ServiceNativeRouteRegistration {
     }
 }
 
-/// 服务域 NATIVE 白名单注册表（IOS-APP-DSN-CR-044 §4）。
+/// 服务域 NATIVE 白名单注册表（IOS-APP-DSN-CR-044 §4 / IOS-APP-DSN-CR-048 §6）。
 ///
-/// 本期没有服务域原生落地页 / routeCode，生产注册表为空：
-/// 任何 NATIVE 目标（无论 routeCode 与参数）均未登记并一律拒绝，不跳空页。
+/// 只登记已实现并经评审的原生落地页，未登记 routeCode / 未允许的参数键一律拒绝，不跳空页。
 struct ServiceNativeRouteRegistry {
 
-    static let production = ServiceNativeRouteRegistry(registrations: [])
+    static let afterSalesStoreRouteCode = "service.aftersales.store"
+    static let afterSalesStoreListRouteCode = "service.aftersales.storeList"
+    static let afterSalesBookingRouteCode = "service.aftersales.booking"
+
+    static let production = ServiceNativeRouteRegistry(registrations: [
+        ServiceNativeRouteRegistration(routeCode: afterSalesStoreRouteCode,
+                                       allowedParamKeys: ["dealershipCode"]) { params in
+            guard let code = serviceNativeParamValue(named: "dealershipCode", in: params) else {
+                return nil
+            }
+            return ServiceNativeDestination(routeCode: afterSalesStoreRouteCode,
+                                            params: ["dealershipCode": code])
+        },
+        ServiceNativeRouteRegistration(routeCode: afterSalesStoreListRouteCode,
+                                       allowedParamKeys: ["dealershipCode"]) { params in
+            // storeList 的 dealershipCode 可选高亮；缺失 / 空白归一 nil
+            let highlight = serviceNativeParamValue(named: "dealershipCode", in: params)
+            var normalized: [String: String] = [:]
+            if let highlight = highlight {
+                normalized["dealershipCode"] = highlight
+            }
+            return ServiceNativeDestination(routeCode: afterSalesStoreListRouteCode,
+                                            params: normalized)
+        },
+        ServiceNativeRouteRegistration(routeCode: afterSalesBookingRouteCode,
+                                       allowedParamKeys: ["dealershipCode"]) { params in
+            guard let code = serviceNativeParamValue(named: "dealershipCode", in: params) else {
+                return nil
+            }
+            return ServiceNativeDestination(routeCode: afterSalesBookingRouteCode,
+                                            params: ["dealershipCode": code])
+        }
+    ])
 
     private let registrations: [String: ServiceNativeRouteRegistration]
 
@@ -109,6 +140,17 @@ struct ServiceNativeRouteRegistry {
         }
         return .success(destination)
     }
+}
+
+/// 参数键按 lowercased 匹配；值 trim 后非空才返回（空白归一 nil）。
+func serviceNativeParamValue(named name: String, in params: [String: String]) -> String? {
+    let target = name.lowercased()
+    for key in params.keys.sorted() where key.lowercased() == target {
+        if let value = params[key]?.trimmingCharacters(in: .whitespacesAndNewlines), !value.isEmpty {
+            return value
+        }
+    }
+    return nil
 }
 
 // MARK: - 目标解析

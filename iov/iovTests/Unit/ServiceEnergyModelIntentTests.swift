@@ -422,6 +422,7 @@ private final class ServiceEnergyRoutingSpyModel: ServiceModelActionProtocol,
     var toastMessageKey: String?
     var lastUpdatedAt: Date?
     var energyStates: [String: ServiceEnergyState] = [:]
+    var afterSalesStates: [String: ServiceAfterSalesState] = [:]
 
     var routedWebURLs: [URL] = []
     var routedNativeDestinations: [ServiceNativeDestination] = []
@@ -429,6 +430,10 @@ private final class ServiceEnergyRoutingSpyModel: ServiceModelActionProtocol,
 
     func energyState(for componentId: String) -> ServiceEnergyState? {
         energyStates[componentId]
+    }
+
+    func afterSalesState(for componentId: String) -> ServiceAfterSalesState? {
+        afterSalesStates[componentId]
     }
 
     func displayLoading() {
@@ -460,6 +465,7 @@ private final class ServiceEnergyRoutingSpyModel: ServiceModelActionProtocol,
     func clearContentForContextChange() {
         page = nil
         energyStates = [:]
+        afterSalesStates = [:]
         contentState = .loading
     }
 
@@ -492,6 +498,17 @@ private final class ServiceEnergyRoutingSpyModel: ServiceModelActionProtocol,
     }
 
     func retainEnergyStates(keeping ids: Set<String>) {}
+    func setAfterSalesState(_ state: ServiceAfterSalesState?, for componentId: String) {
+        if let state = state {
+            afterSalesStates[componentId] = state
+        } else {
+            afterSalesStates.removeValue(forKey: componentId)
+        }
+    }
+    func clearAfterSalesStates() {
+        afterSalesStates = [:]
+    }
+    func retainAfterSalesStates(keeping ids: Set<String>) {}
 
     func closeScreen() {}
 

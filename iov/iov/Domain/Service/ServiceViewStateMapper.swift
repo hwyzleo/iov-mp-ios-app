@@ -70,6 +70,22 @@ enum ServiceViewStateMapper {
                                                       content: .notice(bodyKey: normalized(raw.bodyKey)),
                                                       rawType: raw.type,
                                                       isDynamicData: false)
+            case "SERVICE_AFTER_SALES":
+                // MKT-CMS-DSN-CR-016 / IOS-APP-DSN-CR-048：组件层零条目、平铺配置、无 titleKey。
+                let config = ServiceAfterSalesConfig(
+                    radiusMeters: raw.radiusMeters,
+                    imageUrl: raw.imageUrl,
+                    imageTarget: ServiceAfterSalesTargetParser.clickableTarget(from: raw.imageTarget),
+                    storeTarget: ServiceAfterSalesTargetParser.clickableTarget(from: raw.storeTarget),
+                    bookingTarget: ServiceAfterSalesTargetParser.clickableTarget(from: raw.bookingTarget),
+                    moreTarget: ServiceAfterSalesTargetParser.clickableTarget(from: raw.moreTarget)
+                )
+                component = ServiceComponentViewState(id: componentId,
+                                                      sortNo: sortNo,
+                                                      titleKey: nil,
+                                                      content: .afterSales(config),
+                                                      rawType: raw.type,
+                                                      isDynamicData: true)
             case "SERVICE_ENERGY":
                 // MKT-CMS-DSN-CR-014：组件层平铺配置；零条目（items 忽略），
                 // 缺省补齐 radiusMeters=5000 / onlyAvailable=false / sourceScope=ALL，非法值回退；

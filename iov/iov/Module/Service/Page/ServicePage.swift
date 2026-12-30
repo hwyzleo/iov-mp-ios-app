@@ -41,6 +41,26 @@ struct ServicePage: View {
                                 _ = login.requireLogin {
                                     intent.onEnergyBindVehicle()
                                 }
+                            },
+                            onAfterSalesLogin: { componentId in
+                                _ = login.requireLogin {
+                                    intent.onAfterSalesLogin(componentId: componentId)
+                                }
+                            },
+                            onAfterSalesRefresh: { componentId in
+                                intent.onAfterSalesRefresh(componentId: componentId)
+                            },
+                            onAfterSalesImageTap: { componentId in
+                                intent.onAfterSalesImageTap(componentId: componentId)
+                            },
+                            onAfterSalesStoreTap: { componentId in
+                                intent.onAfterSalesStoreTap(componentId: componentId)
+                            },
+                            onAfterSalesBookingTap: { componentId in
+                                intent.onAfterSalesBookingTap(componentId: componentId)
+                            },
+                            onAfterSalesMoreTap: { componentId in
+                                intent.onAfterSalesMoreTap(componentId: componentId)
                             })
                 } else {
                     ServiceEmptyStateView(onRetry: { intent.onRetry() })
@@ -82,8 +102,9 @@ struct ServicePage: View {
             intent.onContextChanged()
         }
         .onReceive(VehicleManager.shared.$revision.dropFirst()) { _ in
-            // 车辆关系 / 授权上下文变更：清空能源展示并重新判定
+            // 车辆关系 / 授权上下文变更：清空能源与售后展示并重新判定
             intent.onEnergyContextChanged()
+            intent.onAfterSalesContextChanged()
         }
         .fullScreenCover(isPresented: $login.showLogin, onDismiss: {
             login.handleLoginDismissed()
@@ -114,6 +135,12 @@ extension ServicePage {
         var onTapItem: ((ServiceItemViewState) -> Void)? = nil
         var onEnergyLogin: ((String) -> Void)? = nil
         var onEnergyBind: (() -> Void)? = nil
+        var onAfterSalesLogin: ((String) -> Void)? = nil
+        var onAfterSalesRefresh: ((String) -> Void)? = nil
+        var onAfterSalesImageTap: ((String) -> Void)? = nil
+        var onAfterSalesStoreTap: ((String) -> Void)? = nil
+        var onAfterSalesBookingTap: ((String) -> Void)? = nil
+        var onAfterSalesMoreTap: ((String) -> Void)? = nil
 
         var body: some View {
             ScrollView {
@@ -123,6 +150,7 @@ extension ServicePage {
                             ServiceComponentView(
                                 component: component,
                                 energyState: state.energyState(for: component.id),
+                                afterSalesState: state.afterSalesState(for: component.id),
                                 onTapItem: { item in
                                     if let onTapItem = onTapItem {
                                         onTapItem(item)
@@ -147,6 +175,48 @@ extension ServicePage {
                                     } else {
                                         intent.onEnergyBindVehicle()
                                     }
+                                },
+                                onAfterSalesRefresh: {
+                                    if let onAfterSalesRefresh = onAfterSalesRefresh {
+                                        onAfterSalesRefresh(component.id)
+                                    } else {
+                                        intent.onAfterSalesRefresh(componentId: component.id)
+                                    }
+                                },
+                                onAfterSalesLogin: {
+                                    if let onAfterSalesLogin = onAfterSalesLogin {
+                                        onAfterSalesLogin(component.id)
+                                    } else {
+                                        intent.onAfterSalesLogin(componentId: component.id)
+                                    }
+                                },
+                                onAfterSalesImageTap: {
+                                    if let onAfterSalesImageTap = onAfterSalesImageTap {
+                                        onAfterSalesImageTap(component.id)
+                                    } else {
+                                        intent.onAfterSalesImageTap(componentId: component.id)
+                                    }
+                                },
+                                onAfterSalesStoreTap: {
+                                    if let onAfterSalesStoreTap = onAfterSalesStoreTap {
+                                        onAfterSalesStoreTap(component.id)
+                                    } else {
+                                        intent.onAfterSalesStoreTap(componentId: component.id)
+                                    }
+                                },
+                                onAfterSalesBookingTap: {
+                                    if let onAfterSalesBookingTap = onAfterSalesBookingTap {
+                                        onAfterSalesBookingTap(component.id)
+                                    } else {
+                                        intent.onAfterSalesBookingTap(componentId: component.id)
+                                    }
+                                },
+                                onAfterSalesMoreTap: {
+                                    if let onAfterSalesMoreTap = onAfterSalesMoreTap {
+                                        onAfterSalesMoreTap(component.id)
+                                    } else {
+                                        intent.onAfterSalesMoreTap(componentId: component.id)
+                                    }
                                 }
                             )
                         }
@@ -170,6 +240,7 @@ extension ServicePage {
 private struct ServiceComponentView: View {
     let component: ServiceComponentViewState
     let energyState: ServiceEnergyState?
+    let afterSalesState: ServiceAfterSalesState?
     let onTapItem: (ServiceItemViewState) -> Void
     let onEnergyRefresh: () -> Void
     let onEnergyMapTap: () -> Void
@@ -177,6 +248,12 @@ private struct ServiceComponentView: View {
     let onEnergyMoreTap: () -> Void
     let onEnergyLogin: () -> Void
     let onEnergyBind: () -> Void
+    let onAfterSalesRefresh: () -> Void
+    let onAfterSalesLogin: () -> Void
+    let onAfterSalesImageTap: () -> Void
+    let onAfterSalesStoreTap: () -> Void
+    let onAfterSalesBookingTap: () -> Void
+    let onAfterSalesMoreTap: () -> Void
 
     var body: some View {
         switch component.content {
@@ -202,6 +279,15 @@ private struct ServiceComponentView: View {
                                        onMoreTap: onEnergyMoreTap,
                                        onLogin: onEnergyLogin,
                                        onBindVehicle: onEnergyBind)
+        case let .afterSales(config):
+            ServiceAfterSalesComponentView(config: config,
+                                           state: afterSalesState,
+                                           onRefresh: onAfterSalesRefresh,
+                                           onLogin: onAfterSalesLogin,
+                                           onImageTap: onAfterSalesImageTap,
+                                           onStoreTap: onAfterSalesStoreTap,
+                                           onBookingTap: onAfterSalesBookingTap,
+                                           onMoreTap: onAfterSalesMoreTap)
         }
     }
 }

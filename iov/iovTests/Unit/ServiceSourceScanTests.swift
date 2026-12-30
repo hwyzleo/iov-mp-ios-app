@@ -151,7 +151,17 @@ final class ServiceSourceScanTests: XCTestCase {
             "service_error_conflict", "service_error_unavailable",
             "service_error_unauthorized", "service_error_invalid_response",
             "service_error_network", "service_error_unknown",
-            "service_notice_title", "service_notice_body"
+            "service_notice_title", "service_notice_body",
+            "service_after_sales_booking", "service_after_sales_paused",
+            "service_after_sales_more", "service_after_sales_empty",
+            "service_after_sales_error", "service_after_sales_login_required",
+            "service_after_sales_unbound", "service_after_sales_location_unauthorized",
+            "service_after_sales_location_unavailable", "service_after_sales_location_last_known",
+            "service_after_sales_target_unavailable", "service_after_sales_store_title",
+            "service_after_sales_store_list_title", "service_after_sales_booking_title",
+            "service_after_sales_booking_placeholder", "service_after_sales_business_hours",
+            "service_after_sales_capabilities", "service_after_sales_not_found",
+            "service_after_sales_retry", "service_after_sales_distance_unknown"
         ]
         for key in required {
             XCTAssertTrue(zh.contains(key), "zh 缺少 key: \(key)")
@@ -168,4 +178,42 @@ final class ServiceSourceScanTests: XCTestCase {
             XCTAssertFalse(en.contains(key), "en 仍残留假数据 key: \(key)")
         }
     }
+    // MARK: - 售后服务组件源码纪律（IOS-APP-DSN-CR-048）
+
+    func testAfterSalesSourceHasNoFakeDataOrMockSuccessAndUsesRealAPI() throws {
+        let api = try read(Self.appSourceRoot.appendingPathComponent("Data/Http/API/AfterSalesAPI.swift"))
+        XCTAssertTrue(api.contains("/api/mobile/service-network/v1"))
+        XCTAssertTrue(api.contains("radiusMeters"))
+        XCTAssertFalse(api.contains("radiusKm"), "AFS list 不得做能源 km 换算")
+        XCTAssertTrue(api.contains("APIPath.encodePathSegment"))
+
+        let service = try read(Self.appSourceRoot.appendingPathComponent("Domain/Service/ServiceAfterSalesService.swift"))
+        XCTAssertTrue(service.contains("protocol ServiceAfterSalesServiceProtocol"))
+        XCTAssertTrue(service.contains("final class RealServiceAfterSalesService"))
+        XCTAssertTrue(service.contains("RemoteControlAPI"))
+        XCTAssertTrue(service.contains("AfterSalesAPI"))
+        XCTAssertTrue(service.contains("ServiceEnergyLocationPolicy.resolve"), "位置策略必须复用现有实现")
+        XCTAssertFalse(service.contains("CLLocationManager"), "不得另起定位权限请求")
+        XCTAssertFalse(service.contains("MockService"), "不得提供 mock 成功实现")
+        XCTAssertFalse(service.contains("isMock"))
+
+        let bookingPage = try read(Self.appSourceRoot.appendingPathComponent("Module/Service/Sub/AfterSales/View/ServiceAfterSalesBookingPage.swift"))
+        XCTAssertTrue(bookingPage.contains("service_after_sales_booking_placeholder"))
+        XCTAssertFalse(bookingPage.contains("立即预约"))
+        XCTAssertFalse(bookingPage.contains("预约逻辑"))
+        XCTAssertFalse(bookingPage.contains("submitBooking"))
+        XCTAssertFalse(bookingPage.contains("createBooking"))
+
+        let componentView = try read(Self.appSourceRoot.appendingPathComponent("Module/Service/Page/ServiceAfterSalesViews.swift"))
+        XCTAssertTrue(componentView.contains("KFImage"))
+        XCTAssertTrue(componentView.contains("service_after_sales_paused"))
+        XCTAssertTrue(componentView.contains("service_after_sales_more"))
+        XCTAssertTrue(componentView.contains("service_after_sales_location_last_known"))
+        XCTAssertFalse(componentView.contains("CLLocationManager"))
+        XCTAssertFalse(componentView.contains("distance(from:"), "不得二次计算距离")
+        for rawCode in ["501005", "501001", "501011", "401202"] {
+            XCTAssertFalse(componentView.contains(rawCode), "组件视图不得比较/展示原始错误码 \(rawCode)")
+        }
+    }
+
 }

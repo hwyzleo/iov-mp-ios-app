@@ -114,7 +114,7 @@ final class MockRemovalSourceScanTests: XCTestCase {
                        "组合根装配 APIClient 时统一读 AppConfig.baseURL")
         let apiDirectory = Self.appSourceRoot.appendingPathComponent("Data/Http/API")
         let apiFiles = (try? FileManager.default.contentsOfDirectory(at: apiDirectory, includingPropertiesForKeys: nil)) ?? []
-        XCTAssertEqual(apiFiles.filter { $0.pathExtension == "swift" }.count, 15, "分域 API 客户端必须为 15 个（CR-036 12 个 + CR-043 CRM + CR-044 Service + CR-046 Feedback）")
+        XCTAssertEqual(apiFiles.filter { $0.pathExtension == "swift" }.count, 16, "分域 API 客户端必须为 16 个（CR-036 12 个 + CR-043 CRM + CR-044 Service + CR-046 Feedback + CR-048 AfterSales）")
         for url in apiFiles where url.pathExtension == "swift" {
             let content = try String(contentsOf: url, encoding: .utf8)
             XCTAssertFalse(content.contains("AppConfig.baseURL"), "\(url.lastPathComponent) 不得自行拼接 baseURL")

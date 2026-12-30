@@ -212,6 +212,15 @@ struct ContentView: View {
         case let .web(url):
             ServiceWebPage(url: url)
                 .navigationBarHidden(true)
+        case let .afterSalesStore(dealershipCode):
+            ServiceAfterSalesStorePage.build(dealershipCode: dealershipCode)
+                .navigationBarHidden(true)
+        case let .afterSalesStoreList(highlightDealershipCode):
+            ServiceAfterSalesStoreListPage.build(highlightDealershipCode: highlightDealershipCode)
+                .navigationBarHidden(true)
+        case let .afterSalesBooking(dealershipCode):
+            ServiceAfterSalesBookingPage.build(dealershipCode: dealershipCode)
+                .navigationBarHidden(true)
         }
     }
     

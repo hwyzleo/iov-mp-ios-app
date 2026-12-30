@@ -33,5 +33,11 @@ enum ServiceRoute: Hashable {
     case index
     /// 受控 H5 外链页（仅经服务域白名单校验后进入）
     case web(URL)
+    /// 售后门店详情（IOS-APP-DSN-CR-048 §6）
+    case afterSalesStore(dealershipCode: String)
+    /// 附近售后门店列表（可选高亮当前门店）
+    case afterSalesStoreList(highlightDealershipCode: String?)
+    /// 售后预约占位页（仅门店信息 + 预约功能建设中）
+    case afterSalesBooking(dealershipCode: String)
 }
 

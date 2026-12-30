@@ -19,6 +19,9 @@ protocol ServiceModelStateProtocol: AnyObject {
     /// 能源组件状态（按 componentId 隔离；字典本身 @Published 触发刷新）
     var energyStates: [String: ServiceEnergyState] { get }
     func energyState(for componentId: String) -> ServiceEnergyState?
+    /// 售后服务组件状态（按 componentId 隔离）
+    var afterSalesStates: [String: ServiceAfterSalesState] { get }
+    func afterSalesState(for componentId: String) -> ServiceAfterSalesState?
 }
 
 // MARK: - Intent Action
@@ -45,6 +48,11 @@ protocol ServiceModelActionProtocol: MviModelActionProtocol {
     func clearEnergyStates()
     /// 保留当前页面仍存在的能源组件状态，移除已下线组件
     func retainEnergyStates(keeping ids: Set<String>)
+    /// 写入 / 移除单个售后服务组件状态（传 nil 移除）
+    func setAfterSalesState(_ state: ServiceAfterSalesState?, for componentId: String)
+    func clearAfterSalesStates()
+    /// 保留当前页面仍存在的售后服务组件状态，移除已下线组件
+    func retainAfterSalesStates(keeping ids: Set<String>)
 }
 
 // MARK: - Route

@@ -50,6 +50,8 @@ enum ServiceComponentContentViewState: Equatable {
     case notice(bodyKey: String?)
     /// `SERVICE_ENERGY`：组件层零条目，能源配置平铺字段；动态数据由能源组件自身加载
     case energy(ServiceEnergyConfig)
+    /// `SERVICE_AFTER_SALES`：组件层零条目，售后配置平铺字段（图片 / 四目标 / 半径）；动态数据由售后组件自身加载
+    case afterSales(ServiceAfterSalesConfig)
 }
 
 struct ServiceComponentViewState: Identifiable, Equatable {
@@ -71,7 +73,7 @@ struct ServiceComponentViewState: Identifiable, Equatable {
             return !items.isEmpty
         case let .notice(bodyKey):
             return titleKey != nil || bodyKey != nil
-        case .energy:
+        case .energy, .afterSales:
             return true
         }
     }

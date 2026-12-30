@@ -7,6 +7,23 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		C0490000000000000000B001 /* AfterSalesAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0490000000000000000A001 /* AfterSalesAPI.swift */; };
+		C0490000000000000000B002 /* ServiceAfterSalesBean.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0490000000000000000A002 /* ServiceAfterSalesBean.swift */; };
+		C0490000000000000000B003 /* ServiceAfterSalesModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0490000000000000000A003 /* ServiceAfterSalesModels.swift */; };
+		C0490000000000000000B004 /* ServiceAfterSalesService.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0490000000000000000A004 /* ServiceAfterSalesService.swift */; };
+		C0490000000000000000B005 /* ServiceAfterSalesViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0490000000000000000A005 /* ServiceAfterSalesViews.swift */; };
+		C0490000000000000000B006 /* AfterSalesPageTypes.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0490000000000000000A006 /* AfterSalesPageTypes.swift */; };
+		C0490000000000000000B007 /* AfterSalesPageModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0490000000000000000A007 /* AfterSalesPageModels.swift */; };
+		C0490000000000000000B008 /* AfterSalesPageIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0490000000000000000A008 /* AfterSalesPageIntents.swift */; };
+		C0490000000000000000B009 /* AfterSalesPageComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0490000000000000000A009 /* AfterSalesPageComponents.swift */; };
+		C0490000000000000000B010 /* ServiceAfterSalesStorePage.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0490000000000000000A010 /* ServiceAfterSalesStorePage.swift */; };
+		C0490000000000000000B011 /* ServiceAfterSalesStoreListPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0490000000000000000A011 /* ServiceAfterSalesStoreListPage.swift */; };
+		C0490000000000000000B012 /* ServiceAfterSalesBookingPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0490000000000000000A012 /* ServiceAfterSalesBookingPage.swift */; };
+		C0490000000000000000E101 /* ServiceAfterSalesTestSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0490000000000000000D001 /* ServiceAfterSalesTestSupport.swift */; };
+		C0490000000000000000E102 /* ServiceAfterSalesDecodingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0490000000000000000D002 /* ServiceAfterSalesDecodingTests.swift */; };
+		C0490000000000000000E103 /* ServiceAfterSalesServiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0490000000000000000D003 /* ServiceAfterSalesServiceTests.swift */; };
+		C0490000000000000000E104 /* ServiceAfterSalesModelIntentTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0490000000000000000D004 /* ServiceAfterSalesModelIntentTests.swift */; };
+		C0490000000000000000E105 /* ServiceAfterSalesRoutesPagesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0490000000000000000D005 /* ServiceAfterSalesRoutesPagesTests.swift */; };
 		C0480000000000000000B001 /* FeedbackBean.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0480000000000000000A001 /* FeedbackBean.swift */; };
 		C0480000000000000000B002 /* FeedbackAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0480000000000000000A002 /* FeedbackAPI.swift */; };
 		C0480000000000000000B003 /* FeedbackFailure.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0480000000000000000A003 /* FeedbackFailure.swift */; };
@@ -887,6 +904,23 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		C0490000000000000000A001 /* AfterSalesAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AfterSalesAPI.swift"; sourceTree = "<group>"; };
+		C0490000000000000000A002 /* ServiceAfterSalesBean.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ServiceAfterSalesBean.swift"; sourceTree = "<group>"; };
+		C0490000000000000000A003 /* ServiceAfterSalesModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ServiceAfterSalesModels.swift"; sourceTree = "<group>"; };
+		C0490000000000000000A004 /* ServiceAfterSalesService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ServiceAfterSalesService.swift"; sourceTree = "<group>"; };
+		C0490000000000000000A005 /* ServiceAfterSalesViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ServiceAfterSalesViews.swift"; sourceTree = "<group>"; };
+		C0490000000000000000A006 /* AfterSalesPageTypes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AfterSalesPageTypes.swift"; sourceTree = "<group>"; };
+		C0490000000000000000A007 /* AfterSalesPageModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AfterSalesPageModels.swift"; sourceTree = "<group>"; };
+		C0490000000000000000A008 /* AfterSalesPageIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AfterSalesPageIntents.swift"; sourceTree = "<group>"; };
+		C0490000000000000000A009 /* AfterSalesPageComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AfterSalesPageComponents.swift"; sourceTree = "<group>"; };
+		C0490000000000000000A010 /* ServiceAfterSalesStorePage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ServiceAfterSalesStorePage.swift"; sourceTree = "<group>"; };
+		C0490000000000000000A011 /* ServiceAfterSalesStoreListPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ServiceAfterSalesStoreListPage.swift"; sourceTree = "<group>"; };
+		C0490000000000000000A012 /* ServiceAfterSalesBookingPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ServiceAfterSalesBookingPage.swift"; sourceTree = "<group>"; };
+		C0490000000000000000D001 /* ServiceAfterSalesTestSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ServiceAfterSalesTestSupport.swift"; sourceTree = "<group>"; };
+		C0490000000000000000D002 /* ServiceAfterSalesDecodingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ServiceAfterSalesDecodingTests.swift"; sourceTree = "<group>"; };
+		C0490000000000000000D003 /* ServiceAfterSalesServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ServiceAfterSalesServiceTests.swift"; sourceTree = "<group>"; };
+		C0490000000000000000D004 /* ServiceAfterSalesModelIntentTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ServiceAfterSalesModelIntentTests.swift"; sourceTree = "<group>"; };
+		C0490000000000000000D005 /* ServiceAfterSalesRoutesPagesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ServiceAfterSalesRoutesPagesTests.swift"; sourceTree = "<group>"; };
 		C0480000000000000000A001 /* FeedbackBean.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "FeedbackBean.swift"; sourceTree = "<group>"; };
 		C0480000000000000000A002 /* FeedbackAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "FeedbackAPI.swift"; sourceTree = "<group>"; };
 		C0480000000000000000A003 /* FeedbackFailure.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "FeedbackFailure.swift"; sourceTree = "<group>"; };
@@ -2738,6 +2772,7 @@
 			isa = PBXGroup;
 			children = (
 				C0460000000000000000A001 /* ServiceEnergyBean.swift */,
+				C0490000000000000000A002 /* ServiceAfterSalesBean.swift */,
 				C0480000000000000000A001 /* FeedbackBean.swift */,
 				C0430000000000000000A001 /* CrmBean.swift */,
 				C0450000000000000000A001 /* ServiceBean.swift */,
@@ -3496,6 +3531,7 @@
 				BFA18A0E2C843567004D625D /* Page */,
 				BFA18A112C843587004D625D /* Intent */,
 				BFA18A1B2C8435E6004D625D /* Router */,
+				C0490000000000000000C001 /* Sub */,
 			);
 			path = Service;
 			sourceTree = "<group>";
@@ -3504,6 +3540,7 @@
 			isa = PBXGroup;
 			children = (
 				C0460000000000000000A004 /* ServiceEnergyViews.swift */,
+				C0490000000000000000A005 /* ServiceAfterSalesViews.swift */,
 				BFA18A0F2C843573004D625D /* ServicePage.swift */,
 				BFA18A1E2C84361B004D625D /* ServicePage+Build.swift */,
 			);
@@ -4404,6 +4441,7 @@
 			children = (
 				C0430000000000000000A002 /* CrmAPI.swift */,
 				C0480000000000000000A002 /* FeedbackAPI.swift */,
+				C0490000000000000000A001 /* AfterSalesAPI.swift */,
 				C0450000000000000000A002 /* ServiceAPI.swift */,
 				C03600000000000000000206 /* AuthAPI.swift */,
 				C03600000000000000000208 /* AccountProfileAPI.swift */,
@@ -4564,6 +4602,7 @@
 			children = (
 				C0460000000000000000A101 /* ServiceEnergyTestSupport.swift */,
 				C0480000000000000000D001 /* FeedbackTestSupport.swift */,
+				C0490000000000000000D001 /* ServiceAfterSalesTestSupport.swift */,
 				C0430000000000000000D001 /* CrmTestSupport.swift */,
 				C0450000000000000000A014 /* ServiceTestSupport.swift */,
 				C0260000000000000000D001 /* CommunityTestSupport.swift */,
@@ -4607,6 +4646,10 @@
 			isa = PBXGroup;
 			children = (
 				C0480000000000000000D002 /* FeedbackDecodingTests.swift */,
+				C0490000000000000000D005 /* ServiceAfterSalesRoutesPagesTests.swift */,
+				C0490000000000000000D004 /* ServiceAfterSalesModelIntentTests.swift */,
+				C0490000000000000000D003 /* ServiceAfterSalesServiceTests.swift */,
+				C0490000000000000000D002 /* ServiceAfterSalesDecodingTests.swift */,
 				C0480000000000000000D003 /* FeedbackPolicyTests.swift */,
 				C0480000000000000000D004 /* FeedbackContractTests.swift */,
 				C0480000000000000000D005 /* FeedbackModelIntentTests.swift */,
@@ -4809,8 +4852,56 @@
 				C0450000000000000000A011 /* ServiceTargetResolver.swift */,
 				C0450000000000000000A012 /* ServiceLoginCoordinator.swift */,
 				C0450000000000000000A013 /* ServiceL10n.swift */,
+				C0490000000000000000A004 /* ServiceAfterSalesService.swift */,
+				C0490000000000000000A003 /* ServiceAfterSalesModels.swift */,
 			);
 			path = Service;
+			sourceTree = "<group>";
+		};
+		C0490000000000000000C001 /* Sub */ = {
+			isa = PBXGroup;
+			children = (
+				C0490000000000000000C002 /* AfterSales */,
+			);
+			path = Sub;
+			sourceTree = "<group>";
+		};
+		C0490000000000000000C002 /* AfterSales */ = {
+			isa = PBXGroup;
+			children = (
+				C0490000000000000000A006 /* AfterSalesPageTypes.swift */,
+				C0490000000000000000C003 /* Model */,
+				C0490000000000000000C004 /* Intent */,
+				C0490000000000000000C005 /* View */,
+			);
+			path = AfterSales;
+			sourceTree = "<group>";
+		};
+		C0490000000000000000C003 /* Model */ = {
+			isa = PBXGroup;
+			children = (
+				C0490000000000000000A007 /* AfterSalesPageModels.swift */,
+			);
+			path = Model;
+			sourceTree = "<group>";
+		};
+		C0490000000000000000C004 /* Intent */ = {
+			isa = PBXGroup;
+			children = (
+				C0490000000000000000A008 /* AfterSalesPageIntents.swift */,
+			);
+			path = Intent;
+			sourceTree = "<group>";
+		};
+		C0490000000000000000C005 /* View */ = {
+			isa = PBXGroup;
+			children = (
+				C0490000000000000000A009 /* AfterSalesPageComponents.swift */,
+				C0490000000000000000A010 /* ServiceAfterSalesStorePage.swift */,
+				C0490000000000000000A011 /* ServiceAfterSalesStoreListPage.swift */,
+				C0490000000000000000A012 /* ServiceAfterSalesBookingPage.swift */,
+			);
+			path = View;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -5011,6 +5102,18 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				C0490000000000000000B001 /* AfterSalesAPI.swift in Sources */,
+				C0490000000000000000B002 /* ServiceAfterSalesBean.swift in Sources */,
+				C0490000000000000000B003 /* ServiceAfterSalesModels.swift in Sources */,
+				C0490000000000000000B004 /* ServiceAfterSalesService.swift in Sources */,
+				C0490000000000000000B005 /* ServiceAfterSalesViews.swift in Sources */,
+				C0490000000000000000B006 /* AfterSalesPageTypes.swift in Sources */,
+				C0490000000000000000B007 /* AfterSalesPageModels.swift in Sources */,
+				C0490000000000000000B008 /* AfterSalesPageIntents.swift in Sources */,
+				C0490000000000000000B009 /* AfterSalesPageComponents.swift in Sources */,
+				C0490000000000000000B010 /* ServiceAfterSalesStorePage.swift in Sources */,
+				C0490000000000000000B011 /* ServiceAfterSalesStoreListPage.swift in Sources */,
+				C0490000000000000000B012 /* ServiceAfterSalesBookingPage.swift in Sources */,
 				C0460000000000000000B001 /* ServiceEnergyBean.swift in Sources */,
 				C0460000000000000000B002 /* ServiceEnergyModels.swift in Sources */,
 				C0460000000000000000B003 /* ServiceEnergyService.swift in Sources */,
@@ -5665,6 +5768,11 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				C0490000000000000000E101 /* ServiceAfterSalesTestSupport.swift in Sources */,
+				C0490000000000000000E102 /* ServiceAfterSalesDecodingTests.swift in Sources */,
+				C0490000000000000000E103 /* ServiceAfterSalesServiceTests.swift in Sources */,
+				C0490000000000000000E104 /* ServiceAfterSalesModelIntentTests.swift in Sources */,
+				C0490000000000000000E105 /* ServiceAfterSalesRoutesPagesTests.swift in Sources */,
 				C0480000000000000000E101 /* FeedbackTestSupport.swift in Sources */,
 				C0480000000000000000E102 /* FeedbackDecodingTests.swift in Sources */,
 				C0480000000000000000E103 /* FeedbackPolicyTests.swift in Sources */,

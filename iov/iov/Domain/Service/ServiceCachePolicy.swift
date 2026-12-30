@@ -102,6 +102,7 @@ enum ServiceCachePolicy {
 
     /// 动态数据组件类型判定：
     /// - `SERVICE_ENERGY`（MKT-CMS-DSN-CR-014：含能源组件页面为动态页，无 ETag / 忽略 If-None-Match、始终 200）；
+    /// - `SERVICE_AFTER_SALES`（MKT-CMS-DSN-CR-016 / IOS-APP-DSN-CR-048：含售后组件页面同样为动态页）；
     /// - 预留：type 以 `SERVICE_DYNAMIC` / `SERVICE_LIVE` 开头或含 `DYNAMIC_DATA`。
     static func isDynamicDataComponent(type: String?) -> Bool {
         guard let raw = type?.trimmingCharacters(in: .whitespacesAndNewlines), !raw.isEmpty else {
@@ -109,6 +110,7 @@ enum ServiceCachePolicy {
         }
         let upper = raw.uppercased()
         return upper == "SERVICE_ENERGY"
+            || upper == "SERVICE_AFTER_SALES"
             || upper.hasPrefix("SERVICE_DYNAMIC")
             || upper.hasPrefix("SERVICE_LIVE")
             || upper.contains("DYNAMIC_DATA")

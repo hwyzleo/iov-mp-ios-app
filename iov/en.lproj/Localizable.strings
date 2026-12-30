@@ -998,3 +998,24 @@
 "feedback_detail_images" = "Screenshots";
 "feedback_detail_image_expired_hint" = "Image links expire; pull to refresh after expiration";
 "feedback_detail_image_load_failed" = "Failed to load image, tap to retry";
+// IOS-APP-DSN-CR-048 after-sales service component and native pages
+"service_after_sales_booking" = "Book";
+"service_after_sales_paused" = "Not accepting orders";
+"service_after_sales_more" = "More nearby service centers";
+"service_after_sales_empty" = "No service centers nearby";
+"service_after_sales_error" = "After-sales service is temporarily unavailable, please retry later";
+"service_after_sales_login_required" = "Please log in to view after-sales service";
+"service_after_sales_unbound" = "No vehicle bound";
+"service_after_sales_location_unauthorized" = "Location access not authorized";
+"service_after_sales_location_unavailable" = "Location unavailable";
+"service_after_sales_location_last_known" = "Last known vehicle location";
+"service_after_sales_target_unavailable" = "This entry is currently unavailable";
+"service_after_sales_store_title" = "Service Center";
+"service_after_sales_store_list_title" = "Nearby Service Centers";
+"service_after_sales_booking_title" = "Service Booking";
+"service_after_sales_booking_placeholder" = "Booking is coming soon";
+"service_after_sales_business_hours" = "Business hours";
+"service_after_sales_capabilities" = "Services";
+"service_after_sales_not_found" = "Service center unavailable";
+"service_after_sales_retry" = "Retry";
+"service_after_sales_distance_unknown" = "Distance unknown";

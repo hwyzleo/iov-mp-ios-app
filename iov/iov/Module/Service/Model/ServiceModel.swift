@@ -15,9 +15,14 @@ final class ServiceModel: ObservableObject, ServiceModelStateProtocol {
     @Published private(set) var toastMessageKey: String?
     @Published private(set) var lastUpdatedAt: Date?
     @Published private(set) var energyStates: [String: ServiceEnergyState] = [:]
+    @Published private(set) var afterSalesStates: [String: ServiceAfterSalesState] = [:]
 
     func energyState(for componentId: String) -> ServiceEnergyState? {
         energyStates[componentId]
+    }
+
+    func afterSalesState(for componentId: String) -> ServiceAfterSalesState? {
+        afterSalesStates[componentId]
     }
 }
 
@@ -81,6 +86,7 @@ extension ServiceModel: ServiceModelActionProtocol {
         toastMessageKey = nil
         lastUpdatedAt = nil
         energyStates = [:]
+        afterSalesStates = [:]
     }
 
     func setRefreshing(_ refreshing: Bool) {
@@ -116,6 +122,24 @@ extension ServiceModel: ServiceModelActionProtocol {
         guard energyStates.keys.contains(where: { !ids.contains($0) }) else { return }
         energyStates = energyStates.filter { ids.contains($0.key) }
     }
+
+    func setAfterSalesState(_ state: ServiceAfterSalesState?, for componentId: String) {
+        if let state = state {
+            afterSalesStates[componentId] = state
+        } else {
+            afterSalesStates.removeValue(forKey: componentId)
+        }
+    }
+
+    func clearAfterSalesStates() {
+        guard !afterSalesStates.isEmpty else { return }
+        afterSalesStates = [:]
+    }
+
+    func retainAfterSalesStates(keeping ids: Set<String>) {
+        guard afterSalesStates.keys.contains(where: { !ids.contains($0) }) else { return }
+        afterSalesStates = afterSalesStates.filter { ids.contains($0.key) }
+    }
 }
 
 // MARK: - Route
@@ -128,9 +152,36 @@ extension ServiceModel: ServiceModelRouterProtocol {
         AppRouter.shared.present(.service(.web(url)))
     }
 
+    private static let afterSalesTargetUnavailableKey = "service_after_sales_target_unavailable"
+    private static let afterSalesAllowedParamKeys: Set<String> = ["dealershipcode"]
+
     func routeToNative(_ destination: ServiceNativeDestination) {
-        // 本期服务域 NATIVE 注册表为空；未来登记落地页时在此接入类型化路由
-        SafeLog.log("service native destination ignored:", destination.routeCode)
+        let routeCode = destination.routeCode.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        let normalizedKeys = destination.params.keys.map { $0.lowercased() }
+        guard normalizedKeys.allSatisfy({ Self.afterSalesAllowedParamKeys.contains($0) }) else {
+            showToast(messageKey: Self.afterSalesTargetUnavailableKey)
+            return
+        }
+        let dealershipCode = serviceNativeParamValue(named: "dealershipCode", in: destination.params)
+
+        switch routeCode {
+        case ServiceNativeRouteRegistry.afterSalesStoreRouteCode.lowercased():
+            guard let code = dealershipCode else {
+                showToast(messageKey: Self.afterSalesTargetUnavailableKey)
+                return
+            }
+            AppRouter.shared.push(.service(.afterSalesStore(dealershipCode: code)))
+        case ServiceNativeRouteRegistry.afterSalesStoreListRouteCode.lowercased():
+            AppRouter.shared.push(.service(.afterSalesStoreList(highlightDealershipCode: dealershipCode)))
+        case ServiceNativeRouteRegistry.afterSalesBookingRouteCode.lowercased():
+            guard let code = dealershipCode else {
+                showToast(messageKey: Self.afterSalesTargetUnavailableKey)
+                return
+            }
+            AppRouter.shared.push(.service(.afterSalesBooking(dealershipCode: code)))
+        default:
+            showToast(messageKey: Self.afterSalesTargetUnavailableKey)
+        }
     }
 
     func routeToVehicleBinding() {

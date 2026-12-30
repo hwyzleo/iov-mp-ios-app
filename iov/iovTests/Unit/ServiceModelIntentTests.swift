@@ -261,12 +261,30 @@ final class ServiceModelIntentTests: XCTestCase {
 
     // MARK: - 目标解析 / 占位 / 白名单
 
-    func testTargetResolverPolicyAndNativeWhitelistRejectsAllThisPhase() {
-        XCTAssertTrue(ServiceNativeRouteRegistry.production.isEmpty, "本期服务域 NATIVE 注册表为空")
+    func testTargetResolverPolicyAndNativeWhitelistRegistersAfterSalesRoutes() {
+        XCTAssertFalse(ServiceNativeRouteRegistry.production.isEmpty, "CR-048 起服务域 NATIVE 注册表登记三个售后落地页")
         let resolver = ServiceTargetResolver()
 
-        let nativeResult = resolver.resolve(.native(routeCode: "service.any", params: ["id": "1"]))
-        XCTAssertEqual(nativeResult.serviceFailureValue, .unsupportedNativeRoute)
+        let unknownNative = resolver.resolve(.native(routeCode: "service.any", params: ["id": "1"]))
+        XCTAssertEqual(unknownNative.serviceFailureValue, .unsupportedNativeRoute)
+
+        let store = resolver.resolve(.native(routeCode: "service.aftersales.store",
+                                             params: ["dealershipCode": "DC001"]))
+        XCTAssertEqual(store, .success(.native(ServiceNativeDestination(
+            routeCode: "service.aftersales.store",
+            params: ["dealershipCode": "DC001"]
+        ))))
+        let storeList = resolver.resolve(.native(routeCode: "service.aftersales.storeList", params: [:]))
+        XCTAssertEqual(storeList, .success(.native(ServiceNativeDestination(
+            routeCode: "service.aftersales.storeList",
+            params: [:]
+        ))))
+        let booking = resolver.resolve(.native(routeCode: "service.aftersales.booking",
+                                               params: ["dealershipCode": "DC001"]))
+        XCTAssertEqual(booking, .success(.native(ServiceNativeDestination(
+            routeCode: "service.aftersales.booking",
+            params: ["dealershipCode": "DC001"]
+        ))))
 
         let h5 = URL(string: "https://example.com/page")!
         XCTAssertEqual(resolver.resolve(.h5(h5)), .success(.web(h5)))
@@ -276,6 +294,51 @@ final class ServiceModelIntentTests: XCTestCase {
                        .failure(.insecureURL))
         XCTAssertEqual(resolver.resolve(.none), .success(.comingSoon))
         XCTAssertEqual(resolver.resolve(.invalid), .failure(.invalidTarget))
+    }
+
+    func testAfterSalesNativeRoutesDispatchValidateParametersAndRejectInvalid() {
+        XCTAssertFalse(ServiceNativeRouteRegistry.production.isEmpty)
+        let model = ServiceModel()
+        let resolver = ServiceTargetResolver()
+
+        // 参数缺失 / 空白 / 多余参数均拒绝，不跳空页
+        XCTAssertEqual(resolver.resolve(.native(routeCode: "service.aftersales.store", params: [:])),
+                       .failure(.invalidNativeParameters))
+        XCTAssertEqual(resolver.resolve(.native(routeCode: "service.aftersales.store",
+                                                params: ["dealershipCode": " "])),
+                       .failure(.invalidNativeParameters))
+        XCTAssertEqual(resolver.resolve(.native(routeCode: "service.aftersales.booking", params: [:])),
+                       .failure(.invalidNativeParameters))
+        XCTAssertEqual(resolver.resolve(.native(routeCode: "service.aftersales.storeList",
+                                                params: ["dealershipCode": "DC001", "extra": "x"])),
+                       .failure(.invalidNativeParameters))
+
+        // Model.routeToNative 类型化分派
+        model.routeToNative(ServiceNativeDestination(routeCode: "service.aftersales.store",
+                                                     params: ["dealershipCode": " DC001 "]))
+        XCTAssertEqual(AppRouter.shared.routeStack.last,
+                       .service(.afterSalesStore(dealershipCode: "DC001")))
+        model.routeToNative(ServiceNativeDestination(routeCode: "service.aftersales.storeList",
+                                                     params: ["dealershipCode": "DC001"]))
+        XCTAssertEqual(AppRouter.shared.routeStack.last,
+                       .service(.afterSalesStoreList(highlightDealershipCode: "DC001")))
+        model.routeToNative(ServiceNativeDestination(routeCode: "service.aftersales.storeList", params: [:]))
+        XCTAssertEqual(AppRouter.shared.routeStack.last,
+                       .service(.afterSalesStoreList(highlightDealershipCode: nil)))
+        model.routeToNative(ServiceNativeDestination(routeCode: "service.aftersales.booking",
+                                                     params: ["dealershipCode": "DC002"]))
+        XCTAssertEqual(AppRouter.shared.routeStack.last,
+                       .service(.afterSalesBooking(dealershipCode: "DC002")))
+
+        // 缺参 / 未知路由不跳并提示新文案
+        let count = AppRouter.shared.routeStack.count
+        model.routeToNative(ServiceNativeDestination(routeCode: "service.aftersales.store", params: [:]))
+        XCTAssertEqual(model.toastMessageKey, "service_after_sales_target_unavailable")
+        XCTAssertEqual(AppRouter.shared.routeStack.count, count)
+        model.dismissToast()
+        model.routeToNative(ServiceNativeDestination(routeCode: "service.future", params: [:]))
+        XCTAssertEqual(model.toastMessageKey, "service_after_sales_target_unavailable")
+        XCTAssertEqual(AppRouter.shared.routeStack.count, count)
     }
 
     func testTapTargetActionsPlaceholderAndRejections() {

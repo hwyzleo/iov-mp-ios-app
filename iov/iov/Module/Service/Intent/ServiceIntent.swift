@@ -23,6 +23,7 @@ final class ServiceIntent: MviIntentProtocol {
 
     private let service: ServiceServiceProtocol
     private let energyService: ServiceEnergyServiceProtocol
+    private let afterSalesService: ServiceAfterSalesServiceProtocol
     private let resolver: ServiceTargetResolver
 
     private var generation = 0
@@ -30,17 +31,20 @@ final class ServiceIntent: MviIntentProtocol {
     private var isManualRefreshing = false
     private var loadedContext: ServicePageContext?
     private var energyGenerations: [String: Int] = [:]
+    private var afterSalesGenerations: [String: Int] = [:]
 
     init(model: ServiceModelActionProtocol & ServiceModelRouterProtocol & ServiceModelStateProtocol,
          service: ServiceServiceProtocol = AppDependencies.shared.serviceService,
          resolver: ServiceTargetResolver = ServiceTargetResolver(),
-         energyService: ServiceEnergyServiceProtocol = AppDependencies.shared.serviceEnergyService) {
+         energyService: ServiceEnergyServiceProtocol = AppDependencies.shared.serviceEnergyService,
+         afterSalesService: ServiceAfterSalesServiceProtocol = AppDependencies.shared.afterSalesService) {
         self.modelAction = model
         self.modelRouter = model
         self.modelState = model
         self.service = service
         self.resolver = resolver
         self.energyService = energyService
+        self.afterSalesService = afterSalesService
     }
 
     /// 页面出现：已有同上下文内容或请求在途时不重复请求
@@ -48,8 +52,9 @@ final class ServiceIntent: MviIntentProtocol {
         guard !requestInFlight else { return }
         let context = service.currentContext
         if let page = modelState?.page, page.hasRenderableComponent, loadedContext == context {
-            // 已有同上下文内容：仅补充尚未加载的能源组件（不重复请求页面）
+            // 已有同上下文内容：仅补充尚未加载的动态组件（不重复请求页面）
             loadEnergyComponents(in: page, force: false)
+            loadAfterSalesComponents(in: page, force: false)
             return
         }
         startLoad(isRefresh: modelState?.page != nil)
@@ -97,8 +102,9 @@ final class ServiceIntent: MviIntentProtocol {
         case let .failure(failure):
             if let existing = modelState?.page {
                 modelAction?.applyRefreshFailure(failure)
-                // 刷新失败保留内容时仍重新拉取能源动态数据（配置未变）
+                // 刷新失败保留内容时仍重新拉取动态组件数据（配置未变）
                 loadEnergyComponents(in: existing, force: true)
+                loadAfterSalesComponents(in: existing, force: true)
             } else {
                 modelAction?.displayBlockingError(failure)
             }
@@ -112,10 +118,12 @@ final class ServiceIntent: MviIntentProtocol {
                 if let existing = modelState?.page, existing.releaseId == outcome.page.releaseId {
                     modelAction?.applyNotModified()
                     loadEnergyComponents(in: existing, force: false)
+                    loadAfterSalesComponents(in: existing, force: false)
                 } else {
                     // 304 命中同上下文缓存但页面尚无内容 / releaseId 不一致：应用缓存页，避免空态或旧页残留
                     modelAction?.applyPage(outcome.page, failure: nil)
                     loadEnergyComponents(in: outcome.page, force: true)
+                    loadAfterSalesComponents(in: outcome.page, force: true)
                 }
                 return
             }
@@ -131,10 +139,12 @@ final class ServiceIntent: MviIntentProtocol {
                 modelAction?.applyRefreshFailure(failure)
                 if let existing = modelState?.page {
                     loadEnergyComponents(in: existing, force: true)
+                    loadAfterSalesComponents(in: existing, force: true)
                 }
             } else {
                 modelAction?.applyPage(page, failure: outcome.failure)
                 loadEnergyComponents(in: page, force: true)
+                loadAfterSalesComponents(in: page, force: true)
             }
         }
     }
@@ -180,6 +190,55 @@ final class ServiceIntent: MviIntentProtocol {
             }
         }
         return nil
+    }
+
+    // MARK: - 售后服务组件编排
+
+    /// 为页面内每个 `SERVICE_AFTER_SALES` 组件加载动态数据；页面无该组件时清理旧状态。
+    private func loadAfterSalesComponents(in page: ServicePageViewState, force: Bool) {
+        var ids = Set<String>()
+        for component in page.components {
+            guard case let .afterSales(config) = component.content else { continue }
+            ids.insert(component.id)
+            if force || modelState?.afterSalesState(for: component.id) == nil {
+                loadAfterSales(componentId: component.id, config: config, force: force)
+            }
+        }
+        modelAction?.retainAfterSalesStates(keeping: ids)
+    }
+
+    private func loadAfterSales(componentId: String, config: ServiceAfterSalesConfig, force: Bool) {
+        let nextGeneration = (afterSalesGenerations[componentId] ?? 0) + 1
+        afterSalesGenerations[componentId] = nextGeneration
+        let requestContext = afterSalesService.currentContext
+        let hasExisting = modelState?.afterSalesState(for: componentId) != nil
+        if !force || !hasExisting {
+            modelAction?.setAfterSalesState(.loading, for: componentId)
+        }
+        afterSalesService.loadNearby(config: config) { [weak self] state in
+            guard let self = self else { return }
+            guard self.afterSalesGenerations[componentId] == nextGeneration else { return }
+            // 账号 / 车辆 / 登录态变化：丢弃迟到响应
+            guard self.afterSalesService.currentContext == requestContext else { return }
+            self.modelAction?.setAfterSalesState(state, for: componentId)
+        }
+    }
+
+    private func afterSalesConfig(for componentId: String) -> ServiceAfterSalesConfig? {
+        guard let components = modelState?.page?.components else { return nil }
+        for component in components where component.id == componentId {
+            if case let .afterSales(config) = component.content {
+                return config
+            }
+        }
+        return nil
+    }
+
+    private func nearestAfterSalesStore(for componentId: String) -> ServiceAfterSalesStore? {
+        guard case let .content(content)? = modelState?.afterSalesState(for: componentId) else {
+            return nil
+        }
+        return content.nearestStore
     }
 }
 
@@ -246,6 +305,7 @@ extension ServiceIntent: ServiceIntentProtocol {
         isManualRefreshing = false
         loadedContext = nil
         energyGenerations.removeAll()
+        afterSalesGenerations.removeAll()
         modelAction?.clearContentForContextChange()
         startLoad(isRefresh: false)
     }
@@ -296,5 +356,76 @@ extension ServiceIntent: ServiceIntentProtocol {
         modelAction?.clearEnergyStates()
         guard let page = modelState?.page else { return }
         loadEnergyComponents(in: page, force: true)
+    }
+
+    // MARK: - 售后服务组件动作
+
+    func onAfterSalesRefresh(componentId: String) {
+        guard let config = afterSalesConfig(for: componentId) else { return }
+        // 进入加载 + 手动刷新：重读 TSP 状态快照与附近门店；STALE 按车辆最后位置正常查询；不做定时轮询
+        loadAfterSales(componentId: componentId, config: config, force: true)
+    }
+
+    func onAfterSalesLogin(componentId: String) {
+        guard let config = afterSalesConfig(for: componentId) else { return }
+        // 登录门禁成功后自动续跑一次
+        loadAfterSales(componentId: componentId, config: config, force: true)
+    }
+
+    func onAfterSalesImageTap(componentId: String) {
+        guard let config = afterSalesConfig(for: componentId),
+              let target = config.imageTarget else { return }
+        performAfterSalesTarget(target, store: nearestAfterSalesStore(for: componentId))
+    }
+
+    func onAfterSalesStoreTap(componentId: String) {
+        guard let config = afterSalesConfig(for: componentId),
+              let target = config.storeTarget,
+              let store = nearestAfterSalesStore(for: componentId) else { return }
+        performAfterSalesTarget(target, store: store)
+    }
+
+    func onAfterSalesBookingTap(componentId: String) {
+        guard let config = afterSalesConfig(for: componentId),
+              let target = config.bookingTarget,
+              let store = nearestAfterSalesStore(for: componentId),
+              store.isBookingAvailable else { return }
+        performAfterSalesTarget(target, store: store)
+    }
+
+    func onAfterSalesMoreTap(componentId: String) {
+        guard let config = afterSalesConfig(for: componentId),
+              let target = config.moreTarget else { return }
+        performAfterSalesTarget(target, store: nearestAfterSalesStore(for: componentId))
+    }
+
+    func onAfterSalesContextChanged() {
+        // 车辆关系 / 定位授权 / 车辆切换：清空展示并重新判定（代次作废旧响应）
+        afterSalesGenerations.removeAll()
+        modelAction?.clearAfterSalesStates()
+        guard let page = modelState?.page else { return }
+        loadAfterSalesComponents(in: page, force: true)
+    }
+
+    /// 售后组件目标执行：有门店的 NATIVE 注入 / 覆盖 dealershipCode；H5 不追加；
+    /// 无门店的 NATIVE 缺必填参数 / 未登记 / 非法时不跳并提示 `service_after_sales_target_unavailable`。
+    private func performAfterSalesTarget(_ target: ServiceTargetViewState,
+                                         store: ServiceAfterSalesStore?) {
+        let effective = ServiceAfterSalesTargetInjector.target(target, store: store) ?? target
+        switch resolver.resolve(effective) {
+        case let .success(.web(url)):
+            modelRouter?.routeToWeb(url)
+        case let .success(.native(destination)):
+            modelRouter?.routeToNative(destination)
+        case .success(.comingSoon):
+            modelAction?.showToast(messageKey: "service_coming_soon")
+        case let .failure(error):
+            switch error {
+            case .insecureURL, .unsupportedNativeRoute, .invalidNativeParameters:
+                modelAction?.showToast(messageKey: "service_after_sales_target_unavailable")
+            case .invalidTarget:
+                break
+            }
+        }
     }
 }
