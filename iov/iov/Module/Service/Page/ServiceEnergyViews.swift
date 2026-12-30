@@ -317,16 +317,9 @@ private struct ServiceEnergyStationCard: View {
                 }
             }
 
-            infoRow(title: ServiceL10n.text(for: "service_energy_address", fallbackKey: "service_energy_address"),
-                    value: (station.address?.isEmpty == false ? station.address! : unknownText))
+            addressDistanceRow
 
-            infoRow(title: ServiceL10n.text(for: "service_energy_distance", fallbackKey: "service_energy_distance"),
-                    value: ServiceEnergyPresenter.distanceText(meters: station.distanceMeters) ?? unknownText)
-
-            gunCountsRow
-
-            infoRow(title: ServiceL10n.text(for: "service_energy_price", fallbackKey: "service_energy_price"),
-                    value: ServiceEnergyPresenter.priceText(station.price) ?? unknownText)
+            gunStatusPriceRow
 
             let sourceParts = sourceMetaParts(for: station)
             if !sourceParts.isEmpty {
@@ -365,42 +358,61 @@ private struct ServiceEnergyStationCard: View {
         return parts
     }
 
-    private var gunCountsRow: some View {
-        HStack(spacing: 18) {
-            gunCount(title: ServiceL10n.text(for: "service_energy_idle_guns", fallbackKey: "service_energy_idle_guns"),
-                     count: station.idleGunCount,
-                     color: AppTheme.colors.electric)
-            gunCount(title: ServiceL10n.text(for: "service_energy_occupied_guns", fallbackKey: "service_energy_occupied_guns"),
-                     count: station.occupiedGunCount,
-                     color: AppTheme.colors.warning)
-            gunCount(title: ServiceL10n.text(for: "service_energy_unknown_guns", fallbackKey: "service_energy_unknown_guns"),
-                     count: station.unknownGunCount,
-                     color: AppTheme.colors.textTertiary)
-        }
-    }
-
-    private func gunCount(title: String, count: Int?, color: Color) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(verbatim: title)
-                .font(.system(size: 11))
-                .foregroundColor(AppTheme.colors.textTertiary)
-            Text(verbatim: ServiceEnergyPresenter.gunCountText(count) ?? unknownText)
-                .font(.system(size: 15, weight: .semibold))
-                .foregroundColor(color)
-        }
-    }
-
-    private func infoRow(title: String, value: String) -> some View {
+    private var addressDistanceRow: some View {
         HStack(alignment: .top, spacing: 8) {
-            Text(verbatim: title)
+            Text(verbatim: station.address?.isEmpty == false ? station.address! : unknownText)
                 .font(AppTheme.fonts.subtext)
-                .foregroundColor(AppTheme.colors.textTertiary)
-            Spacer(minLength: 8)
-            Text(verbatim: value)
+                .foregroundColor(AppTheme.colors.textPrimary)
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+
+            Text(verbatim: ServiceEnergyPresenter.distanceText(meters: station.distanceMeters) ?? unknownText)
                 .font(AppTheme.fonts.subtext)
                 .foregroundColor(AppTheme.colors.textPrimary)
                 .multilineTextAlignment(.trailing)
+                .lineLimit(1)
+                .fixedSize(horizontal: true, vertical: false)
+                .layoutPriority(1)
         }
+    }
+
+    private var gunStatusPriceRow: some View {
+        HStack(alignment: .top, spacing: 10) {
+            HStack(spacing: 8) {
+                inlineGunCount(titleKey: "service_energy_idle_guns",
+                               count: station.idleGunCount,
+                               color: AppTheme.colors.electric)
+                inlineGunCount(titleKey: "service_energy_occupied_guns",
+                               count: station.occupiedGunCount,
+                               color: AppTheme.colors.warning)
+                inlineGunCount(titleKey: "service_energy_unknown_guns",
+                               count: station.unknownGunCount,
+                               color: AppTheme.colors.textTertiary)
+            }
+            .lineLimit(1)
+            .minimumScaleFactor(0.75)
+            .fixedSize(horizontal: true, vertical: false)
+            .layoutPriority(1)
+
+            Text(verbatim: ServiceEnergyPresenter.priceText(station.price) ?? unknownText)
+                .font(AppTheme.fonts.subtext)
+                .foregroundColor(AppTheme.colors.textPrimary)
+                .multilineTextAlignment(.trailing)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .trailing)
+        }
+    }
+
+    private func inlineGunCount(titleKey: String, count: Int?, color: Color) -> Text {
+        let title = ServiceL10n.text(for: titleKey, fallbackKey: titleKey)
+        let value = ServiceEnergyPresenter.gunCountText(count) ?? unknownText
+        return Text(verbatim: "\(title):")
+            .font(.system(size: 11))
+            .foregroundColor(AppTheme.colors.textTertiary)
+            + Text(verbatim: value)
+            .font(.system(size: 12, weight: .semibold))
+            .foregroundColor(color)
     }
 }
 

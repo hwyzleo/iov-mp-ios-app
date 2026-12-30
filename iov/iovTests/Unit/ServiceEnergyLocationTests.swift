@@ -344,6 +344,99 @@ final class ServiceEnergyLocationTests: XCTestCase {
         XCTAssertFalse(viewSource.contains("distance(from:"), "不得二次计算距离")
     }
 
+    // MARK: - 主推站点卡片排版（IOS-APP-DSN-CR-045 修订）
+
+    func testStationCardMergesAddressDistanceAndGunStatusPriceRows() throws {
+        let viewSource = try read(Self.appSourceRoot.appendingPathComponent("Module/Service/Page/ServiceEnergyViews.swift"))
+        guard let cardStart = viewSource.range(of: "private struct ServiceEnergyStationCard: View")?.lowerBound,
+              let cardEnd = viewSource.range(of: "// MARK: - 底部总数 + 更多占位")?.lowerBound else {
+            return XCTFail("缺少主推站点卡片源码区")
+        }
+        let card = String(viewSource[cardStart..<cardEnd])
+
+        // 站名行保持：站名 + 模拟徽标 + 可点 chevron（由既有字段驱动）
+        XCTAssertTrue(card.contains("station.name ?? unknownText"))
+        XCTAssertTrue(card.contains("station.simulated"))
+        XCTAssertTrue(card.contains("systemName: \"chevron.right\""))
+
+        guard let contentStart = card.range(of: "private var cardContent: some View")?.lowerBound,
+              let contentEnd = card.range(of: "private var unknownText")?.lowerBound else {
+            return XCTFail("缺少卡片内容区")
+        }
+        let content = String(card[contentStart..<contentEnd])
+        XCTAssertTrue(content.contains("addressDistanceRow"), "站名下方直接展示地址 + 距车距离行")
+        XCTAssertTrue(content.contains("gunStatusPriceRow"), "桩状态与费用同行展示")
+        XCTAssertFalse(content.contains("infoRow("), "不再使用带标题的旧 infoRow")
+        XCTAssertFalse(content.contains("gunCountsRow"), "不再使用三列竖排桩数行")
+        XCTAssertFalse(content.contains("service_energy_address"), "地址行不再显示「地址」标签")
+        XCTAssertFalse(content.contains("service_energy_price"), "费用行不再显示「价格」标签")
+
+        // 相对顺序：站名行 -> 地址+距离 -> 桩状态+费用 -> 来源信息
+        if let nameRange = content.range(of: "station.name ?? unknownText"),
+           let addressRange = content.range(of: "addressDistanceRow"),
+           let gunRange = content.range(of: "gunStatusPriceRow"),
+           let sourceRange = content.range(of: "let sourceParts") {
+            XCTAssertLessThan(nameRange.lowerBound, addressRange.lowerBound)
+            XCTAssertLessThan(addressRange.lowerBound, gunRange.lowerBound)
+            XCTAssertLessThan(gunRange.lowerBound, sourceRange.lowerBound)
+        } else {
+            XCTFail("卡片行顺序不完整")
+        }
+
+        // 地址行：左侧直接展示地址内容，右侧展示距车距离并右对齐
+        guard let addressStart = card.range(of: "private var addressDistanceRow: some View")?.lowerBound,
+              let addressEnd = card.range(of: "private var gunStatusPriceRow: some View")?.lowerBound else {
+            return XCTFail("缺少地址+距离行")
+        }
+        let addressRow = String(card[addressStart..<addressEnd])
+        XCTAssertTrue(addressRow.contains("station.address?.isEmpty == false ? station.address! : unknownText"),
+                      "地址缺失时按 unknownText 兜底")
+        XCTAssertTrue(addressRow.contains("ServiceEnergyPresenter.distanceText(meters: station.distanceMeters) ?? unknownText"),
+                      "距离复用 Presenter 且不二次计算")
+        XCTAssertTrue(addressRow.contains(".frame(maxWidth: .infinity, alignment: .leading)"),
+                      "长地址占据左侧并允许换行")
+        XCTAssertTrue(addressRow.contains(".multilineTextAlignment(.trailing)"), "距离右对齐")
+        XCTAssertTrue(addressRow.contains(".fixedSize(horizontal: true, vertical: false)"), "距离不被长地址挤掉")
+        XCTAssertTrue(addressRow.contains(".layoutPriority(1)"), "距离优先布局")
+        XCTAssertFalse(addressRow.contains("distance(from:"), "不得二次计算距离")
+        XCTAssertFalse(addressRow.contains("service_energy_address"))
+
+        // 桩状态+费用行
+        guard let gunStart = card.range(of: "private var gunStatusPriceRow: some View")?.lowerBound,
+              let gunEnd = card.range(of: "private func inlineGunCount")?.lowerBound else {
+            return XCTFail("缺少桩状态+费用行")
+        }
+        let gunRow = String(card[gunStart..<gunEnd])
+        XCTAssertTrue(gunRow.contains("\"service_energy_idle_guns\""))
+        XCTAssertTrue(gunRow.contains("\"service_energy_occupied_guns\""))
+        XCTAssertTrue(gunRow.contains("\"service_energy_unknown_guns\""))
+        XCTAssertTrue(gunRow.contains("AppTheme.colors.electric"), "空闲保留现有颜色语义")
+        XCTAssertTrue(gunRow.contains("AppTheme.colors.warning"), "占用保留现有颜色语义")
+        XCTAssertTrue(gunRow.contains("AppTheme.colors.textTertiary"), "未知/标题保留现有颜色语义")
+        XCTAssertTrue(gunRow.contains(".lineLimit(1)"), "桩状态整体单行不换行")
+        XCTAssertTrue(gunRow.contains(".minimumScaleFactor(0.75)"))
+        XCTAssertTrue(gunRow.contains(".fixedSize(horizontal: true, vertical: false)"), "桩状态保持单行完整宽度")
+        XCTAssertTrue(gunRow.contains("ServiceEnergyPresenter.priceText(station.price) ?? unknownText"),
+                      "费用复用 Presenter 且保留未知兜底")
+        XCTAssertTrue(gunRow.contains(".multilineTextAlignment(.trailing)"), "费用右对齐可换行")
+        XCTAssertTrue(gunRow.contains(".frame(maxWidth: .infinity, alignment: .trailing)"), "费用位于右侧区域")
+        XCTAssertTrue(gunRow.contains(".fixedSize(horizontal: false, vertical: true)"), "长费用允许换行")
+        XCTAssertFalse(gunRow.contains("service_energy_price"), "不再显示「价格」标题")
+
+        // 桩数格式：本地化 key + 冒号 + 数量，缺失/非法沿用 unknownText，保持颜色语义
+        guard let inlineStart = card.range(of: "private func inlineGunCount")?.lowerBound else {
+            return XCTFail("缺少桩数行内样式函数")
+        }
+        let inline = String(card[inlineStart...])
+        XCTAssertTrue(inline.contains("ServiceL10n.text(for: titleKey, fallbackKey: titleKey)"))
+        XCTAssertTrue(inline.contains("\"\\(title):\""), "桩状态使用冒号拼接本地化标题")
+        XCTAssertTrue(inline.contains("ServiceEnergyPresenter.gunCountText(count) ?? unknownText"),
+                      "数量缺失/非法按 unknownText 兜底")
+        XCTAssertTrue(inline.contains("AppTheme.colors.textTertiary"))
+        XCTAssertFalse(inline.contains("gunCount(title:"), "旧竖排桩数视图已移除")
+        XCTAssertFalse(inline.contains("infoRow"), "旧 infoRow 已移除")
+    }
+
     func testNoPollingTimerInEnergyCode() throws {
         for relative in ["Domain/Service/ServiceEnergyService.swift",
                          "Module/Service/Intent/ServiceIntent.swift",
