@@ -1038,3 +1038,31 @@
 "app_version_check_failed_local_version" = "Unable to determine the current version. Please try again later.";
 "app_version_startup_check_failed_notice" = "Unable to check for updates right now";
 "app_version_retry" = "Retry";
+
+// Test drive report / home charger pages (unified style)
+"test_drive_report_title" = "Test Drive Report";
+"test_drive_report_empty" = "No test drive records yet. Book a test drive now.";
+"charging_pile_detail_title" = "Home Charger Details";
+"charging_pile_protection_title" = "All-round Protection";
+"charging_pile_protection_over_under_voltage" = "Over/under-voltage protection";
+"charging_pile_protection_leakage_short" = "Leakage/short-circuit protection";
+"charging_pile_protection_over_current_temp" = "Overcurrent/overtemperature protection";
+"charging_pile_protection_relay" = "Relay adhesion protection";
+"charging_pile_protection_grounding" = "Grounding continuity protection";
+"charging_pile_protection_ip55" = "IP55 dust and water resistance";
+"charging_pile_protection_ul94" = "UL94V-0 flame retardant";
+"charging_pile_light_title" = "Aesthetic Breathing Light Design";
+"charging_pile_color_white" = "White";
+"charging_pile_color_blue" = "Blue";
+"charging_pile_color_green" = "Green";
+"charging_pile_color_red" = "Red";
+"charging_pile_mode_steady" = "Steady";
+"charging_pile_mode_breathing" = "Breathing";
+"charging_pile_mode_flash3" = "Flash 3 times";
+"charging_pile_state_ready" = "Ready / Standby";
+"charging_pile_state_connected" = "Vehicle connected";
+"charging_pile_state_charged" = "Charging complete";
+"charging_pile_state_charging" = "Charging in progress";
+"charging_pile_state_fault" = "Device fault";
+"charging_pile_state_ota" = "OTA remote update";
+"charging_pile_state_estop" = "Emergency stop";

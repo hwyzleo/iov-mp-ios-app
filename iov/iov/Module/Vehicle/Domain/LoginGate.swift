@@ -31,7 +31,10 @@ final class AppLoginGate: LoginGateProviding {
     private init() {}
 
     var isLoggedIn: Bool {
-        AuthEnvironment.shared.sessionRepository.hasSession()
+        // 与页面层（AppGlobalState.isLogin）保持同一登录事实：
+        // 任一来源判定已登录即视为已登录，避免 UI 已登录却被门禁再次要求登录。
+        if AppGlobalState.shared.isLogin { return true }
+        return AuthEnvironment.shared.sessionRepository.hasSession()
     }
 
     var loginState: AnyPublisher<Bool, Never> {

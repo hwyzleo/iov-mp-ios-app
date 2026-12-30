@@ -95,7 +95,7 @@ final class CommunityNativeRouteDispatchTests: XCTestCase {
         XCTAssertEqual(resolver.resolve(.native(routeCode: "marketing.testdrive.appointment.create", params: ["k": "v"])),
                        .failure(.invalidNativeParameters))
         XCTAssertEqual(resolver.resolve(.native(routeCode: "marketing.testdrive.appointment", params: [:])),
-                       .failure(.unsupportedNativeRoute))
+                       .failure(.invalidNativeParameters))
     }
 
     func testCommunityModelsRouteTestDriveCreateWithoutEntryLoginGate() {
@@ -161,16 +161,19 @@ final class CommunityNativeRouteDispatchTests: XCTestCase {
         for path in ["iov/Module/Community/Model/CommunityModel.swift",
                      "iov/Module/Community/Sub/Card/Model/CommunityCardModel.swift",
                      "iov/Module/Community/Sub/Article/Model/CommunityArticleModel.swift"] {
-            let text = try source(path)
-            XCTAssertTrue(compact(text).contains("case.marketingIndex:AppRouter.shared.push(.marketing(.index))"),
-                          "\(path) 的 routeToNative(.marketingIndex) 必须 push 购车首页路由")
+            let text = compact(try source(path))
+            XCTAssertTrue(text.contains("AppNativeRouteRegistry.production.appRoute(for:destination)"),
+                          "\(path) 的 routeToNative 必须走全局 NATIVE 路由表")
+            XCTAssertTrue(text.contains("AppRouter.shared.push(route)"),
+                          "\(path) 必须按统一解析结果 push 路由")
         }
     }
 
     func testMarketingIndexRouteStaysParameterlessAndTabbess() throws {
-        let registry = try source("iov/Domain/Explore/ExploreNativeRouteRegistry.swift")
-        XCTAssertTrue(registry.contains("routeCode: \"marketing.index\""))
-        XCTAssertTrue(compact(registry).contains("allowedParamKeys:[]"), "marketing.index 不得接受任何参数")
+        let registry = try source("iov/Base/Router/AppNativeRouteRegistry.swift")
+        XCTAssertTrue(registry.contains("marketingIndexRouteCode = \"marketing.index\""))
+        XCTAssertTrue(compact(registry).contains("routeCode:marketingIndexRouteCode,allowedParamKeys:[]"),
+                      "marketing.index 不得接受任何参数")
         // 跳转只 push 一层，不改变全局 Tab 选中
         for path in ["iov/Module/Community/Model/CommunityModel.swift",
                      "iov/Module/Community/Sub/Card/Model/CommunityCardModel.swift",
@@ -184,13 +187,13 @@ final class CommunityNativeRouteDispatchTests: XCTestCase {
                      "iov/Module/Community/Sub/Card/Model/CommunityCardModel.swift",
                      "iov/Module/Community/Sub/Article/Model/CommunityArticleModel.swift"] {
             let text = compact(try source(path))
-            XCTAssertTrue(text.contains("case.testDriveAppointmentCreate:AppRouter.shared.push(.my(.testDriveAppointmentCreate))"),
-                          "\(path) 的 routeToNative(.testDriveAppointmentCreate) 必须直接 push 表单路由")
+            XCTAssertTrue(text.contains("AppNativeRouteRegistry.production.appRoute(for:destination)"),
+                          "\(path) 的 routeToNative 必须走全局 NATIVE 路由表")
         }
-        let registry = compact(try source("iov/Domain/Explore/ExploreNativeRouteRegistry.swift"))
-        XCTAssertTrue(registry.contains("routeCode:\"marketing.testdrive.appointment.create\""))
-        XCTAssertTrue(registry.contains("allowedParamKeys:[]") &&
-                      registry.contains("return.testDriveAppointmentCreate"),
+        let registry = compact(try source("iov/Base/Router/AppNativeRouteRegistry.swift"))
+        XCTAssertTrue(registry.contains("testDriveAppointmentCreateRouteCode=\"marketing.testdrive.appointment.create\""))
+        XCTAssertTrue(registry.contains("routeCode:testDriveAppointmentCreateRouteCode,allowedParamKeys:[])") &&
+                      registry.contains(".testDriveAppointmentCreate"),
                       "新路由必须登记且不接受参数")
     }
 

@@ -153,35 +153,13 @@ extension ServiceModel: ServiceModelRouterProtocol {
     }
 
     private static let afterSalesTargetUnavailableKey = "service_after_sales_target_unavailable"
-    private static let afterSalesAllowedParamKeys: Set<String> = ["dealershipcode"]
 
     func routeToNative(_ destination: ServiceNativeDestination) {
-        let routeCode = destination.routeCode.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
-        let normalizedKeys = destination.params.keys.map { $0.lowercased() }
-        guard normalizedKeys.allSatisfy({ Self.afterSalesAllowedParamKeys.contains($0) }) else {
+        guard let route = AppNativeRouteRegistry.production.appRoute(for: destination) else {
             showToast(messageKey: Self.afterSalesTargetUnavailableKey)
             return
         }
-        let dealershipCode = serviceNativeParamValue(named: "dealershipCode", in: destination.params)
-
-        switch routeCode {
-        case ServiceNativeRouteRegistry.afterSalesStoreRouteCode.lowercased():
-            guard let code = dealershipCode else {
-                showToast(messageKey: Self.afterSalesTargetUnavailableKey)
-                return
-            }
-            AppRouter.shared.push(.service(.afterSalesStore(dealershipCode: code)))
-        case ServiceNativeRouteRegistry.afterSalesStoreListRouteCode.lowercased():
-            AppRouter.shared.push(.service(.afterSalesStoreList(highlightDealershipCode: dealershipCode)))
-        case ServiceNativeRouteRegistry.afterSalesBookingRouteCode.lowercased():
-            guard let code = dealershipCode else {
-                showToast(messageKey: Self.afterSalesTargetUnavailableKey)
-                return
-            }
-            AppRouter.shared.push(.service(.afterSalesBooking(dealershipCode: code)))
-        default:
-            showToast(messageKey: Self.afterSalesTargetUnavailableKey)
-        }
+        AppRouter.shared.push(route)
     }
 
     func routeToVehicleBinding() {

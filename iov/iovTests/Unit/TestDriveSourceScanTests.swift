@@ -54,10 +54,10 @@ final class TestDriveSourceScanTests: XCTestCase {
     }
 
     func testDeepLinkRegisteredInProductionTable() throws {
-        let text = try source("iov/Application/AppDeepLinkRouter.swift")
-        XCTAssertTrue(text.contains("marketing.testdrive.appointment"))
-        XCTAssertTrue(text.contains("appointmentno"))
-        XCTAssertTrue(text.contains(".testDriveAppointmentDetail"))
+        let registry = try source("iov/Base/Router/AppNativeRouteRegistry.swift")
+        XCTAssertTrue(registry.contains("marketing.testdrive.appointment"))
+        XCTAssertTrue(registry.contains("appointmentNo"))
+        XCTAssertTrue(registry.contains(".testDriveAppointmentDetail"))
     }
 
     func testRoutesWiredIntoMyRouteAndContentView() throws {

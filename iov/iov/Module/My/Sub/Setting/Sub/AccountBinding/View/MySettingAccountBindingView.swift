@@ -67,8 +67,11 @@ private extension MySettingAccountBindingView {
                         HStack {
                             Toggle(isOn: $isToggleOn) {
                                 HStack {
-                                    Image("weixin")
+                                    // 微信/Apple 使用品牌图标（Login 目录既有资产），与文字语义一致
+                                    Image("black_weixin")
                                         .resizable()
+                                        .renderingMode(.template)
+                                        .foregroundColor(AppTheme.colors.textPrimary)
                                         .frame(width: 20, height: 20)
                                     Text("微信")
                                         .font(.system(size: 14))
@@ -84,8 +87,10 @@ private extension MySettingAccountBindingView {
                         HStack {
                             Toggle(isOn: $isToggleOn) {
                                 HStack {
-                                    Image("apple")
+                                    Image("black_apple")
                                         .resizable()
+                                        .renderingMode(.template)
+                                        .foregroundColor(AppTheme.colors.textPrimary)
                                         .frame(width: 20, height: 20)
                                     Text("Apple")
                                         .font(.system(size: 14))

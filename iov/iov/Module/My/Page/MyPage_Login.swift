@@ -141,15 +141,11 @@ extension MyPage {
                             
                             LazyVGrid(columns: gridItems, spacing: 24) {
                                 FeatureItem(icon: "diamond", labelKey: "my_points", action: tapPointsAction)
-                                FeatureItem(icon: "medal", labelKey: "my_rights", action: tapRightsAction)
-                                FeatureItem(icon: "file", labelKey: "my_card_pack")
                                 FeatureItem(icon: "order", labelKey: "my_order", action: tapOrderAction)
-                                FeatureItem(icon: "icon_lock", labelKey: "my_finance")
-                                FeatureItem(icon: "invite", labelKey: "my_card_pack")
-                                FeatureItem(icon: "icon_vehicle", labelKey: "my_booking", action: tapTestDriveAppointmentsAction)
-                                FeatureItem(icon: "testDriveReport", labelKey: "my_test_drive", action: tapTestDriveReportAction)
-                                FeatureItem(icon: "icon_circle_check", labelKey: "my_insurance")
-                                FeatureItem(icon: "article", labelKey: "my_activities")
+                                // 我的预约：使用卡券/预约单图标，语义匹配
+                                FeatureItem(icon: "file", labelKey: "my_booking", action: tapTestDriveAppointmentsAction)
+                                // 我的试驾：使用车辆图标，语义匹配（原 testDriveReport 资源缺失会显示空白）
+                                FeatureItem(icon: "icon_vehicle", labelKey: "my_test_drive", action: tapTestDriveReportAction)
                                 FeatureItem(icon: "chargingPile", labelKey: "my_charging_pile", action: tapChargingPileAction)
                                 Spacer()
                             }

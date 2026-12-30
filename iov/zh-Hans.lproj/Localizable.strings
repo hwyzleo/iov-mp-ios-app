@@ -1038,3 +1038,31 @@
 "app_version_check_failed_local_version" = "当前版本信息异常，请稍后重试";
 "app_version_startup_check_failed_notice" = "暂时无法检查更新";
 "app_version_retry" = "重试";
+
+// 试驾报告 / 家充桩页面（样式统一）
+"test_drive_report_title" = "试驾报告";
+"test_drive_report_empty" = "暂无试驾记录，快去预约试驾吧";
+"charging_pile_detail_title" = "家充桩详情";
+"charging_pile_protection_title" = "全面防护";
+"charging_pile_protection_over_under_voltage" = "过压/过欠保护";
+"charging_pile_protection_leakage_short" = "漏电/短路保护";
+"charging_pile_protection_over_current_temp" = "过流/过温保护";
+"charging_pile_protection_relay" = "继电器黏连保护";
+"charging_pile_protection_grounding" = "接地连续性保护";
+"charging_pile_protection_ip55" = "IP55防尘防水";
+"charging_pile_protection_ul94" = "UL94V-0阻燃保护";
+"charging_pile_light_title" = "美学灯语设计，心动“呼吸”灯效";
+"charging_pile_color_white" = "白色";
+"charging_pile_color_blue" = "蓝色";
+"charging_pile_color_green" = "绿色";
+"charging_pile_color_red" = "红色";
+"charging_pile_mode_steady" = "常亮";
+"charging_pile_mode_breathing" = "呼吸";
+"charging_pile_mode_flash3" = "闪烁3次";
+"charging_pile_state_ready" = "准备就绪，待机状态";
+"charging_pile_state_connected" = "车桩连接状态";
+"charging_pile_state_charged" = "充电已完成";
+"charging_pile_state_charging" = "努力充电中";
+"charging_pile_state_fault" = "设备故障";
+"charging_pile_state_ota" = "OTA远程升级中";
+"charging_pile_state_estop" = "急停动作";

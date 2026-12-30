@@ -159,9 +159,8 @@ extension MallIntent: MallIntentProtocol {
                 modelRouter?.routeToTopic(topicId: topicId)
             case let .web(url):
                 modelRouter?.routeToWeb(url)
-            case .native:
-                // 生产注册表为空：未登记的原生路由一律不可用
-                modelAction?.displayError(.contentUnavailable)
+            case let .native(destination):
+                modelRouter?.routeToNative(destination)
             }
         case .failure:
             modelAction?.displayError(.contentUnavailable)

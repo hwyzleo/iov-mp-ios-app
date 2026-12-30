@@ -18,6 +18,8 @@ struct MyOrderView: View {
     @State private var mallOrderCount = 0
     /// 购车订单只读汇总；未登录 / 失败保持 0，不伪造
     @State private var vehicleOrderCount = 0
+    /// 服务订单轻提示（入口暂未开放）
+    @State private var toastMessage: String?
 
     var body: some View {
         VStack(spacing: 0) {
@@ -34,6 +36,13 @@ struct MyOrderView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .background(AppTheme.colors.background)
         .navigationBarHidden(true)
+        .overlay(alignment: .top) {
+            if let toastMessage {
+                FeedbackToastView(message: toastMessage)
+                    .padding(.horizontal, AppTheme.layout.margin)
+                    .padding(.top, 8)
+            }
+        }
         .onAppear {
             loadMallOrderCount()
             loadVehicleOrderCount()
@@ -52,9 +61,20 @@ struct MyOrderView: View {
                 AppRouter.shared.push(.mall(.orders))
             }
             divider
-            MyOrderView.OrderRow(title: L10n.my_order_service, count: 0)
+            // 与其它订单行保持一致的右箭头；服务订单列表尚未开放，点击给出明确轻提示
+            MyOrderView.OrderRow(title: L10n.my_order_service, count: 0) {
+                showServiceOrderComingSoon()
+            }
         }
         .appCardStyle()
+    }
+
+    private func showServiceOrderComingSoon() {
+        let message = NSLocalizedString("service_coming_soon", comment: "")
+        toastMessage = message
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
+            if toastMessage == message { toastMessage = nil }
+        }
     }
 
     private var divider: some View {

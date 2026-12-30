@@ -102,14 +102,8 @@ extension CommunityCardModel: CommunityCardModelRouterProtocol {
     }
 
     func routeToNative(_ destination: ExploreNativeDestination) {
-        switch destination {
-        case let .orderDetail(orderNo):
-            AppRouter.shared.push(.marketing(.orderDetail(orderNo: orderNo)))
-        case .marketingIndex:
-            AppRouter.shared.push(.marketing(.index))
-        case .testDriveAppointmentCreate:
-            AppRouter.shared.push(.my(.testDriveAppointmentCreate))
-        }
+        guard let route = AppNativeRouteRegistry.production.appRoute(for: destination) else { return }
+        AppRouter.shared.push(route)
     }
 
     func routeToActivity(activityId: String) {

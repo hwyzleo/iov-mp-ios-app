@@ -68,8 +68,10 @@ struct ExploreTargetResolver {
             switch nativeRegistry.resolve(routeCode: routeCode, params: params) {
             case let .success(destination):
                 return .success(.native(destination))
-            case let .failure(error):
-                return .failure(error)
+            case .failure(.unsupportedRoute):
+                return .failure(.unsupportedNativeRoute)
+            case .failure(.invalidParameters):
+                return .failure(.invalidNativeParameters)
             }
         case .invalid:
             return .failure(.unavailable)

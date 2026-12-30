@@ -159,6 +159,7 @@
 		A6385D1C9EC241B0A592D46C /* RemoteOperationCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = B8CA85D68AD3B62D0CDC7F3C /* RemoteOperationCoordinator.swift */; };
 		A7F3815125EF8CD55E73A5E4 /* PushEndpointContractTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 641A96ED911A24CFCE9EA6C6 /* PushEndpointContractTests.swift */; };
 		AABB00020000000000000001 /* AppRoute.swift in Sources */ = {isa = PBXBuildFile; fileRef = AABB00010000000000000001 /* AppRoute.swift */; };
+		AA0000020000000000000001 /* AppNativeRouteRegistry.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000010000000000000001 /* AppNativeRouteRegistry.swift */; };
 		AABB00040000000000000001 /* AppRouter.swift in Sources */ = {isa = PBXBuildFile; fileRef = AABB00030000000000000001 /* AppRouter.swift */; };
 		AABB00110000000000000001 /* MarketingRoute.swift in Sources */ = {isa = PBXBuildFile; fileRef = AABB00100000000000000001 /* MarketingRoute.swift */; };
 		AE4DB0908DAF8622532E7D97 /* RemoteControlLegacyRemovalTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F91DCCF983BC811081DBCC41 /* RemoteControlLegacyRemovalTests.swift */; };
@@ -1048,6 +1049,7 @@
 		A66E109A647CD7C21BB9F230 /* MobileNumberTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MobileNumberTests.swift; sourceTree = "<group>"; };
 		A931AD02E74955B658D0CA0B /* ExploreModelIntentTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ExploreModelIntentTests.swift; sourceTree = "<group>"; };
 		AABB00010000000000000001 /* AppRoute.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppRoute.swift; sourceTree = "<group>"; };
+		AA0000010000000000000001 /* AppNativeRouteRegistry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppNativeRouteRegistry.swift; sourceTree = "<group>"; };
 		AABB00030000000000000001 /* AppRouter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppRouter.swift; sourceTree = "<group>"; };
 		AABB00100000000000000001 /* MarketingRoute.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = MarketingRoute.swift; sourceTree = "<group>"; };
 		AD00A1F7D377BA7BC09626E4 /* ExploreBean.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ExploreBean.swift; sourceTree = "<group>"; };
@@ -2329,6 +2331,7 @@
 			children = (
 				BFA1879E2C8408F0004D625D /* Modifier */,
 				AABB00010000000000000001 /* AppRoute.swift */,
+				AA0000010000000000000001 /* AppNativeRouteRegistry.swift */,
 				AABB00030000000000000001 /* AppRouter.swift */,
 			);
 			path = Router;
@@ -5775,6 +5778,7 @@
 				BFA189E72C843313004D625D /* TestDriveReportIntentProtocol.swift in Sources */,
 				BFA18A642C843A12004D625D /* MallIntent.swift in Sources */,
 				AABB00020000000000000001 /* AppRoute.swift in Sources */,
+				AA0000020000000000000001 /* AppNativeRouteRegistry.swift in Sources */,
 				AABB00040000000000000001 /* AppRouter.swift in Sources */,
 				75EC93F1905036F1A5594600 /* ExploreViewState.swift in Sources */,
 				7748484B14BBBBC1FBF3F07C /* ExploreViewStateMapper.swift in Sources */,

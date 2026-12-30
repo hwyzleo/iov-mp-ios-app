@@ -50,9 +50,18 @@ final class ExploreTargetResolverTests: XCTestCase {
 
     func testNativeTargetsAreRejectedByProductionRegistry() {
         XCTAssertFalse(ExploreNativeRouteRegistry.production.isEmpty)
-        // 仅 marketing.index / marketing.testdrive.appointment.create 已登记；其余 routeCode 仍默认拒绝
-        XCTAssertEqual(resolver.resolve(.native(routeCode: "order.detail", params: ["orderNo": "O1"])),
+        // 未登记的 routeCode 仍默认拒绝
+        XCTAssertEqual(resolver.resolve(.native(routeCode: "order.unknown", params: ["orderNo": "O1"])),
                        .failure(.unsupportedNativeRoute))
+    }
+
+    func testGlobalNativeRegistryAllowsExploreToJumpToServiceAfterSalesRoute() {
+        let route = resolver.resolve(.native(routeCode: "service.aftersales.storeList",
+                                             params: ["dealershipCode": "DC001"]))
+        XCTAssertEqual(route, .success(.native(AppNativeDestination(
+            routeCode: "service.aftersales.storeList",
+            params: ["dealershipCode": "DC001"]
+        ))))
     }
 
     func testProductionRegistryResolvesTestDriveAppointmentCreateWithoutParameters() {
@@ -68,9 +77,10 @@ final class ExploreTargetResolverTests: XCTestCase {
             XCTAssertEqual(resolver.resolve(.native(routeCode: "marketing.testdrive.appointment.create", params: params)),
                            .failure(.invalidNativeParameters), params.description)
         }
-        // 未登记 routeCode 拒绝
+        // 已登记但缺参的 routeCode 按参数非法拒绝
         XCTAssertEqual(resolver.resolve(.native(routeCode: "marketing.testdrive.appointment", params: [:])),
-                       .failure(.unsupportedNativeRoute))
+                       .failure(.invalidNativeParameters))
+        // 未登记 routeCode 拒绝
         XCTAssertEqual(resolver.resolve(.native(routeCode: "marketing.testdrive.appointment.create.v2", params: [:])),
                        .failure(.unsupportedNativeRoute))
         XCTAssertEqual(resolver.resolve(.native(routeCode: "  ", params: [:])),

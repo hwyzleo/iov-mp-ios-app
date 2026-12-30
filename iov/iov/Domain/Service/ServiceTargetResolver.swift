@@ -43,13 +43,7 @@ enum ServiceWebPolicy {
     }
 }
 
-// MARK: - NATIVE 路由注册表
-
-/// 服务域原生目标（本期无已登记落地页，预留结构）
-struct ServiceNativeDestination: Equatable {
-    let routeCode: String
-    let params: [String: String]
-}
+// MARK: - NATIVE 路由兼容别名
 
 enum ServiceTargetResolutionError: Error, Equatable {
     case unsupportedNativeRoute
@@ -58,99 +52,13 @@ enum ServiceTargetResolutionError: Error, Equatable {
     case invalidTarget
 }
 
-struct ServiceNativeRouteRegistration {
-    let routeCode: String
-    let allowedParamKeys: Set<String>
-    let makeDestination: ([String: String]) -> ServiceNativeDestination?
+// NATIVE 路由白名单已统一收敛到 `AppNativeRouteRegistry`（APP 全局唯一来源）。
+typealias ServiceNativeDestination = AppNativeDestination
+typealias ServiceNativeRouteRegistry = AppNativeRouteRegistry
+typealias ServiceNativeRouteRegistration = AppNativeRouteRegistration
 
-    init(routeCode: String,
-         allowedParamKeys: Set<String>,
-         makeDestination: @escaping ([String: String]) -> ServiceNativeDestination?) {
-        self.routeCode = routeCode
-        self.allowedParamKeys = Set(allowedParamKeys.map { $0.lowercased() })
-        self.makeDestination = makeDestination
-    }
-}
-
-/// 服务域 NATIVE 白名单注册表（IOS-APP-DSN-CR-044 §4 / IOS-APP-DSN-CR-048 §6）。
-///
-/// 只登记已实现并经评审的原生落地页，未登记 routeCode / 未允许的参数键一律拒绝，不跳空页。
-struct ServiceNativeRouteRegistry {
-
-    static let afterSalesStoreRouteCode = "service.aftersales.store"
-    static let afterSalesStoreListRouteCode = "service.aftersales.storeList"
-    static let afterSalesBookingRouteCode = "service.aftersales.booking"
-
-    static let production = ServiceNativeRouteRegistry(registrations: [
-        ServiceNativeRouteRegistration(routeCode: afterSalesStoreRouteCode,
-                                       allowedParamKeys: ["dealershipCode"]) { params in
-            guard let code = serviceNativeParamValue(named: "dealershipCode", in: params) else {
-                return nil
-            }
-            return ServiceNativeDestination(routeCode: afterSalesStoreRouteCode,
-                                            params: ["dealershipCode": code])
-        },
-        ServiceNativeRouteRegistration(routeCode: afterSalesStoreListRouteCode,
-                                       allowedParamKeys: ["dealershipCode"]) { params in
-            // storeList 的 dealershipCode 可选高亮；缺失 / 空白归一 nil
-            let highlight = serviceNativeParamValue(named: "dealershipCode", in: params)
-            var normalized: [String: String] = [:]
-            if let highlight = highlight {
-                normalized["dealershipCode"] = highlight
-            }
-            return ServiceNativeDestination(routeCode: afterSalesStoreListRouteCode,
-                                            params: normalized)
-        },
-        ServiceNativeRouteRegistration(routeCode: afterSalesBookingRouteCode,
-                                       allowedParamKeys: ["dealershipCode"]) { params in
-            guard let code = serviceNativeParamValue(named: "dealershipCode", in: params) else {
-                return nil
-            }
-            return ServiceNativeDestination(routeCode: afterSalesBookingRouteCode,
-                                            params: ["dealershipCode": code])
-        }
-    ])
-
-    private let registrations: [String: ServiceNativeRouteRegistration]
-
-    init(registrations: [ServiceNativeRouteRegistration]) {
-        var map: [String: ServiceNativeRouteRegistration] = [:]
-        for registration in registrations {
-            let code = registration.routeCode.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
-            guard !code.isEmpty else { continue }
-            map[code] = registration
-        }
-        self.registrations = map
-    }
-
-    var isEmpty: Bool { registrations.isEmpty }
-
-    func resolve(routeCode: String, params: [String: String]) -> Result<ServiceNativeDestination, ServiceTargetResolutionError> {
-        let code = routeCode.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
-        guard !code.isEmpty, let registration = registrations[code] else {
-            return .failure(.unsupportedNativeRoute)
-        }
-        for key in params.keys {
-            guard registration.allowedParamKeys.contains(key.lowercased()) else {
-                return .failure(.invalidNativeParameters)
-            }
-        }
-        guard let destination = registration.makeDestination(params) else {
-            return .failure(.invalidNativeParameters)
-        }
-        return .success(destination)
-    }
-}
-
-/// 参数键按 lowercased 匹配；值 trim 后非空才返回（空白归一 nil）。
 func serviceNativeParamValue(named name: String, in params: [String: String]) -> String? {
-    let target = name.lowercased()
-    for key in params.keys.sorted() where key.lowercased() == target {
-        if let value = params[key]?.trimmingCharacters(in: .whitespacesAndNewlines), !value.isEmpty {
-            return value
-        }
-    }
-    return nil
+    nativeParamValue(named: name, in: params)
 }
 
 // MARK: - 目标解析
@@ -185,8 +93,10 @@ struct ServiceTargetResolver {
             switch nativeRegistry.resolve(routeCode: routeCode, params: params) {
             case let .success(destination):
                 return .success(.native(destination))
-            case let .failure(error):
-                return .failure(error)
+            case .failure(.unsupportedRoute):
+                return .failure(.unsupportedNativeRoute)
+            case .failure(.invalidParameters):
+                return .failure(.invalidNativeParameters)
             }
         case .none:
             return .success(.comingSoon)

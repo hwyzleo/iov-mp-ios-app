@@ -159,4 +159,9 @@ extension MallModel: MallModelRouterProtocol {
     func routeToWeb(_ url: URL) {
         AppRouter.shared.present(.mall(.web(url: url)))
     }
+
+    func routeToNative(_ destination: AppNativeDestination) {
+        guard let route = AppNativeRouteRegistry.production.appRoute(for: destination) else { return }
+        AppRouter.shared.push(route)
+    }
 }

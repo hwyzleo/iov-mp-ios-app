@@ -12,7 +12,7 @@ enum MallRouteCommand: Equatable {
     case product(String)
     case topic(String)
     case web(URL)
-    case native(routeCode: String, params: String?)
+    case native(AppNativeDestination)
 }
 
 enum MallTargetResolutionError: Error, Equatable {
@@ -24,67 +24,12 @@ enum MallTargetResolutionError: Error, Equatable {
     case unknownRoute
 }
 
-/// NATIVE 路由注册表（IOS-APP-DSN-CR-018 §26.2）。
-///
-/// 纪律：只把明确登记的路由编码映射到既有原生页面；未登记一律拒绝。
-/// 当前线上运营配置为空 → 生产注册表为空，任何 NATIVE 目标默认不可用。
-struct MallNativeRouteRegistry: Equatable {
-
-    struct Route: Equatable {
-        let routeCode: String
-        /// 允许的参数键（空集合表示必须无参数）
-        let allowedParamKeys: Set<String>
-    }
-
-    private let routesByCode: [String: Route]
-
-    init(routes: [Route]) {
-        var map: [String: Route] = [:]
-        for route in routes {
-            map[route.routeCode] = route
-        }
-        routesByCode = map
-    }
-
-    static let production = MallNativeRouteRegistry(routes: [])
-
-    /// 解析 NATIVE 目标；未登记或参数键越界一律失败
-    func resolve(routeCode: String, params: String?) -> Result<MallRouteCommand, MallTargetResolutionError> {
-        guard let route = routesByCode[routeCode] else {
-            return .failure(.unknownRoute)
-        }
-        let keys = Self.paramKeys(in: params)
-        if !keys.isSubset(of: route.allowedParamKeys) {
-            return .failure(.unknownRoute)
-        }
-        return .success(.native(routeCode: route.routeCode, params: params))
-    }
-
-    /// 解析 `a=1&b=2` 或 JSON 形态的参数键（只做键校验，不解释值语义）
-    static func paramKeys(in params: String?) -> Set<String> {
-        guard let params = params?.trimmingCharacters(in: .whitespacesAndNewlines), !params.isEmpty else {
-            return []
-        }
-        if params.hasPrefix("{"), let data = params.data(using: .utf8),
-           let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any] {
-            return Set(object.keys)
-        }
-        var keys: Set<String> = []
-        for pair in params.split(separator: "&") {
-            let key = pair.split(separator: "=").first.map(String.init) ?? String(pair)
-            let trimmed = key.trimmingCharacters(in: .whitespacesAndNewlines)
-            if !trimmed.isEmpty { keys.insert(trimmed) }
-        }
-        return keys
-    }
-}
-
 /// 纯逻辑目标解析器。
 struct MallTargetResolver {
 
-    private let nativeRegistry: MallNativeRouteRegistry
+    private let nativeRegistry: AppNativeRouteRegistry
 
-    init(nativeRegistry: MallNativeRouteRegistry = .production) {
+    init(nativeRegistry: AppNativeRouteRegistry = .production) {
         self.nativeRegistry = nativeRegistry
     }
 
@@ -102,11 +47,52 @@ struct MallTargetResolver {
             }
             return .success(.web(url))
         case let .native(routeCode, params):
-            guard !Self.trimmed(routeCode).isEmpty else { return .failure(.unknownRoute) }
-            return nativeRegistry.resolve(routeCode: Self.trimmed(routeCode), params: params)
+            guard !Self.trimmed(routeCode).isEmpty else {
+                return .failure(.unknownRoute)
+            }
+            switch nativeRegistry.resolve(routeCode: Self.trimmed(routeCode),
+                                          params: Self.parseParams(params)) {
+            case let .success(destination):
+                return .success(.native(destination))
+            case .failure(.unsupportedRoute), .failure(.invalidParameters):
+                return .failure(.unknownRoute)
+            }
         case .invalid:
             return .failure(.unavailable)
         }
+    }
+
+    /// 解析 `a=1&b=2` 或 JSON 形态的参数。
+    static func parseParams(_ params: String?) -> [String: String] {
+        guard let params = params?.trimmingCharacters(in: .whitespacesAndNewlines), !params.isEmpty else {
+            return [:]
+        }
+        if params.hasPrefix("{"), let data = params.data(using: .utf8),
+           let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any] {
+            var result: [String: String] = [:]
+            for (key, value) in object {
+                let trimmedKey = key.trimmingCharacters(in: .whitespacesAndNewlines)
+                guard !trimmedKey.isEmpty else { continue }
+                if let string = value as? String {
+                    result[trimmedKey] = string
+                } else if let number = value as? NSNumber {
+                    result[trimmedKey] = number.stringValue
+                }
+            }
+            return result
+        }
+        var result: [String: String] = [:]
+        for pair in params.split(separator: "&") {
+            let parts = pair.split(separator: "=", maxSplits: 1, omittingEmptySubsequences: false)
+            let trimmedKey = (parts.first.map(String.init) ?? "")
+                .trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !trimmedKey.isEmpty else { continue }
+            let value = parts.count > 1
+                ? String(parts[1]).trimmingCharacters(in: .whitespacesAndNewlines)
+                : ""
+            result[trimmedKey] = value
+        }
+        return result
     }
 
     private static func trimmed(_ value: String) -> String {

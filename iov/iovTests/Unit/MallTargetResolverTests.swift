@@ -27,21 +27,29 @@ final class MallTargetResolverTests: XCTestCase {
         XCTAssertEqual(route(.h5(URL(string: "ftp://cdn.example/a")!)), .failure(.insecureURL))
     }
 
-    func testNativeRegistryDefaultsToRejectAll() {
-        XCTAssertEqual(route(.native(routeCode: "mall.product", params: nil)), .failure(.unknownRoute))
+    func testNativeRegistryUsesGlobalAppRoutesAndRejectsUnknown() {
+        XCTAssertEqual(route(.native(routeCode: "mall.product", params: "productId=p-1")),
+                       .success(.native(AppNativeDestination(routeCode: "mall.product",
+                                                            params: ["productId": "p-1"]))))
+        XCTAssertEqual(route(.native(routeCode: "mall.product", params: "evil=1")),
+                       .failure(.unknownRoute))
+        XCTAssertEqual(route(.native(routeCode: "mall.other", params: nil)),
+                       .failure(.unknownRoute))
     }
 
-    func testNativeRegistryResolvesRegisteredRouteAndParamKeys() {
-        let registry = MallNativeRouteRegistry(routes: [
-            .init(routeCode: "mall.product", allowedParamKeys: ["productId"])
+    func testNativeRegistryResolvesCustomRegisteredRouteAndParamKeys() {
+        let registry = AppNativeRouteRegistry(registrations: [
+            AppNativeRouteRegistration(routeCode: "mall.product",
+                                       allowedParamKeys: ["productId"]) { params in
+                AppNativeDestination(routeCode: "mall.product", params: params)
+            }
         ])
         let resolver = MallTargetResolver(nativeRegistry: registry)
 
         XCTAssertEqual(resolver.resolve(.native(routeCode: "mall.product", params: "productId=p-1")),
-                       .success(.native(routeCode: "mall.product", params: "productId=p-1")))
+                       .success(.native(AppNativeDestination(routeCode: "mall.product",
+                                                            params: ["productId": "p-1"]))))
         XCTAssertEqual(resolver.resolve(.native(routeCode: "mall.product", params: "evil=1")),
-                       .failure(.unknownRoute))
-        XCTAssertEqual(resolver.resolve(.native(routeCode: "mall.other", params: nil)),
                        .failure(.unknownRoute))
     }
 

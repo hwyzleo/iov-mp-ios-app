@@ -343,7 +343,7 @@ final class ExploreModelIntentTests: XCTestCase {
         XCTAssertEqual(model.presentationError, .target(.invalidTarget))
         XCTAssertTrue(AppRouter.shared.routeStack.isEmpty)
 
-        intent.onTapItem(target: .native(routeCode: "order.detail", params: ["orderNo": "O1"]))
+        intent.onTapItem(target: .native(routeCode: "order.unknown", params: ["orderNo": "O1"]))
         XCTAssertEqual(model.presentationError, .target(.invalidTarget))
         XCTAssertTrue(AppRouter.shared.routeStack.isEmpty)
     }

@@ -64,4 +64,5 @@ protocol MallModelRouterProtocol: MviModelRouterProtocol {
     func routeToCart()
     func routeToOrders()
     func routeToWeb(_ url: URL)
+    func routeToNative(_ destination: AppNativeDestination)
 }
