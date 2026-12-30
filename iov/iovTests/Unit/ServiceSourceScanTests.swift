@@ -152,6 +152,7 @@ final class ServiceSourceScanTests: XCTestCase {
             "service_error_unauthorized", "service_error_invalid_response",
             "service_error_network", "service_error_unknown",
             "service_notice_title", "service_notice_body",
+            "service_after_sales_title",
             "service_after_sales_booking", "service_after_sales_paused",
             "service_after_sales_more", "service_after_sales_empty",
             "service_after_sales_error", "service_after_sales_login_required",
@@ -171,6 +172,12 @@ final class ServiceSourceScanTests: XCTestCase {
             XCTAssertTrue(zh.contains(key), "CMS 默认文案 key 必须存在于 zh: \(key)")
             XCTAssertTrue(en.contains(key), "CMS 默认文案 key 必须存在于 en: \(key)")
         }
+        let zhText = try read(Self.projectRoot.appendingPathComponent("zh-Hans.lproj/Localizable.strings"))
+        let enText = try read(Self.projectRoot.appendingPathComponent("en.lproj/Localizable.strings"))
+        XCTAssertTrue(zhText.contains("\"service_after_sales_title\" = \"售后服务\";"),
+                      "zh service_after_sales_title 文案应为「售后服务」")
+        XCTAssertTrue(enText.contains("\"service_after_sales_title\" = \"After-Sales Service\";"),
+                      "en service_after_sales_title 文案应为 After-Sales Service")
         let removed = ["energy_service", "after_sales_service", "distance_from_car",
                        "price_unit_per_kwh", "nearest_service_outpost", "book_now"]
         for key in removed {
@@ -224,6 +231,48 @@ final class ServiceSourceScanTests: XCTestCase {
         for rawCode in ["501005", "501001", "501011", "401202"] {
             XCTAssertFalse(componentView.contains(rawCode), "组件视图不得比较/展示原始错误码 \(rawCode)")
         }
+    }
+
+    // MARK: - 售后服务组件标题行（IOS-APP-DSN-CR-048 修订）
+
+    func testAfterSalesComponentTitleRowRenderedAtTopFromConfigAndHiddenWhenAbsent() throws {
+        let componentView = try read(Self.appSourceRoot.appendingPathComponent("Module/Service/Page/ServiceAfterSalesViews.swift"))
+        guard let bodyStart = componentView.range(of: "var body: some View")?.lowerBound,
+              let bodyEnd = componentView.range(of: "// MARK: - 图片区")?.lowerBound else {
+            return XCTFail("缺少组件 body 或图片区")
+        }
+        let body = String(componentView[bodyStart..<bodyEnd])
+        XCTAssertTrue(body.contains("if let title = ServiceL10n.optionalText(for: config.titleKey)"),
+                      "顶部标题行复用 ServiceL10n 解析 config.titleKey，缺失/隐藏时不渲染")
+        XCTAssertTrue(body.contains("Text(verbatim: title)"), "标题行仅显示本地化文案")
+        XCTAssertTrue(body.contains(".font(AppTheme.fonts.title1)"), "标题样式与 SERVICE_ENERGY 一致")
+        XCTAssertTrue(body.contains(".foregroundColor(AppTheme.colors.textPrimary)"))
+        XCTAssertFalse(body.contains("titleKey ??"), "不得回退展示原始 key")
+        XCTAssertFalse(body.contains("Text(verbatim: config.titleKey"), "不得直接把 key 当文案展示")
+
+        // 标题行位于图片 / 内容 / 更多入口之前（组件顶部）
+        guard let titleRange = body.range(of: "ServiceL10n.optionalText(for: config.titleKey)"),
+              let imageRange = body.range(of: "imageArea") else {
+            return XCTFail("缺少标题行或图片区")
+        }
+        XCTAssertLessThan(titleRange.lowerBound, imageRange.lowerBound, "标题行必须在组件顶部")
+        // 隐藏时不渲染标题行且不占间距：标题视图仅由 if let 包裹，无占位视图 / else 分支
+        let titleSection = String(body[body.startIndex..<titleRange.lowerBound])
+        XCTAssertFalse(titleSection.contains("Spacer"), "标题隐藏不得占位")
+        XCTAssertFalse(titleSection.contains("opacity(0)"), "标题隐藏不得以透明占位")
+        let titleBlock = String(body[titleRange.lowerBound..<imageRange.lowerBound])
+        XCTAssertFalse(titleBlock.contains("else"), "无标题时不渲染占位分支")
+
+        // SERVICE_ENERGY 标题样式对齐校验
+        let energyView = try read(Self.appSourceRoot.appendingPathComponent("Module/Service/Page/ServiceEnergyViews.swift"))
+        XCTAssertTrue(energyView.contains("ServiceL10n.optionalText(for: titleKey)"))
+        XCTAssertTrue(energyView.contains(".font(AppTheme.fonts.title1)"))
+
+        // 标题 key 解析行为：缺失/null 默认显示，显式空串/未知隐藏
+        XCTAssertEqual(ServiceAfterSalesConfig().titleKey, "service_after_sales_title")
+        XCTAssertNil(ServiceAfterSalesConfig(titleKey: nil).titleKey)
+        XCTAssertNil(ServiceAfterSalesConfig(titleKey: "").titleKey)
+        XCTAssertNil(ServiceAfterSalesConfig(titleKey: "unknown_title_key").titleKey)
     }
 
 }

@@ -999,6 +999,7 @@
 "feedback_detail_image_expired_hint" = "图片链接会过期，过期后请下拉刷新";
 "feedback_detail_image_load_failed" = "图片加载失败，点击重试";
 // IOS-APP-DSN-CR-048 售后服务组件与原生落地页
+"service_after_sales_title" = "售后服务";
 "service_after_sales_booking" = "预约";
 "service_after_sales_paused" = "暂不接单";
 "service_after_sales_more" = "更多附近售后门店";

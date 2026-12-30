@@ -50,6 +50,15 @@ private enum ServiceFieldDecoding {
         return trimmed.isEmpty ? nil : trimmed
     }
 
+    /// 原始字符串解码：保留显式空串 / 空白的原始值（不 trim），字段缺失 / null / 非字符串为 nil。
+    /// 用于需要区分「字段缺失」与「显式空串」的语义（如 SERVICE_AFTER_SALES.titleKey）。
+    static func rawString<K: CodingKey>(_ container: KeyedDecodingContainer<K>, forKey key: K) -> String? {
+        guard container.contains(key), (try? container.decodeNil(forKey: key)) != true else {
+            return nil
+        }
+        return try? container.decode(String.self, forKey: key)
+    }
+
     static func timestampText<K: CodingKey>(_ container: KeyedDecodingContainer<K>, forKey key: K) -> String? {
         if let text = try? container.decode(String.self, forKey: key) {
             let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -188,7 +197,8 @@ struct ServiceComponentDTO: Codable, Equatable {
         componentId = ServiceFieldDecoding.string(container, forKey: .componentId)
         type = ServiceFieldDecoding.string(container, forKey: .type)
         sortNo = ServiceFieldDecoding.int(container, forKey: .sortNo)
-        titleKey = ServiceFieldDecoding.string(container, forKey: .titleKey)
+        // 保留原始 titleKey（显式 "" / 空白与缺失 / null 区分）；其余组件在映射层按既有 normalized 规则处理。
+        titleKey = ServiceFieldDecoding.rawString(container, forKey: .titleKey)
         style = ServiceFieldDecoding.string(container, forKey: .style)
         columns = ServiceFieldDecoding.int(container, forKey: .columns)
         intervalSeconds = ServiceFieldDecoding.int(container, forKey: .intervalSeconds)

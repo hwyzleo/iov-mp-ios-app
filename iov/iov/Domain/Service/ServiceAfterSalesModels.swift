@@ -20,7 +20,13 @@ import Alamofire
 struct ServiceAfterSalesConfig: Equatable {
     static let defaultRadiusMeters = 5000
     static let radiusMetersRange = 100...50000
+    /// 默认标题文案 key（旧 CMS 缺失 titleKey / null 时兼容显示「售后服务」）
+    static let defaultTitleKey = "service_after_sales_title"
+    /// 标题白名单：仅默认标题 key 可显示；未知值安全隐藏，不展示原始 key
+    static let titleKeyWhitelist: Set<String> = [defaultTitleKey]
 
+    /// 解析后的标题 key：nil 表示隐藏标题行（显式空串 / 未知 key）；缺省兼容默认显示
+    let titleKey: String?
     let radiusMeters: Int
     /// 运营图片：仅合法 https；非法 / 缺失为 nil（视图显示占位，不伪造图片）
     let imageURL: URL?
@@ -30,12 +36,14 @@ struct ServiceAfterSalesConfig: Equatable {
     let bookingTarget: ServiceTargetViewState?
     let moreTarget: ServiceTargetViewState?
 
-    init(radiusMeters: Int? = nil,
+    init(titleKey: String? = ServiceAfterSalesConfig.defaultTitleKey,
+         radiusMeters: Int? = nil,
          imageUrl: String? = nil,
          imageTarget: ServiceTargetViewState? = nil,
          storeTarget: ServiceTargetViewState? = nil,
          bookingTarget: ServiceTargetViewState? = nil,
          moreTarget: ServiceTargetViewState? = nil) {
+        self.titleKey = Self.resolvedTitleKey(titleKey)
         if let radius = radiusMeters, Self.radiusMetersRange.contains(radius) {
             self.radiusMeters = radius
         } else {
@@ -51,6 +59,26 @@ struct ServiceAfterSalesConfig: Equatable {
     /// 查询 AFS list 的 `radiusMeters` 规范字符串（整数米，不做 km 换算）
     var radiusQueryValue: String {
         String(radiusMeters)
+    }
+
+    /// 来自 DTO 的 titleKey 兼容解析：
+    /// - 字段缺失 / null（nil，旧 CMS 配置）→ 默认 `service_after_sales_title`；
+    /// - 显式空串 / 空白（trim 后为空）→ nil（隐藏标题行）；
+    /// - `service_after_sales_title` → 显示该 key；
+    /// - 其它未知非空值 → nil（安全隐藏，不展示原始 key）。
+    static func resolveTitleKey(fromDTO raw: String?) -> String? {
+        guard let raw = raw else { return defaultTitleKey }
+        let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return nil }
+        return titleKeyWhitelist.contains(trimmed) ? trimmed : nil
+    }
+
+    /// 配置内归一：保留 nil 表示显式隐藏；空白 / 未白名单 key 一律隐藏。
+    private static func resolvedTitleKey(_ raw: String?) -> String? {
+        guard let raw = raw else { return nil }
+        let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty, titleKeyWhitelist.contains(trimmed) else { return nil }
+        return trimmed
     }
 
     private static func effectiveTarget(_ target: ServiceTargetViewState?) -> ServiceTargetViewState? {

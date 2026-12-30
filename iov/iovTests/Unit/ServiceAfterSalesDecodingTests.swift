@@ -64,10 +64,11 @@ final class ServiceAfterSalesDecodingTests: XCTestCase {
         let mapped = try ServiceViewStateMapper.mapPage(dto).get()
         XCTAssertEqual(mapped.components.map(\.id), ["sc_after_sales", "sc_grid"])
         let component = mapped.components[0]
-        XCTAssertNil(component.titleKey, "无 titleKey 标题行")
+        XCTAssertNil(component.titleKey, "售后标题状态由 config.titleKey 承载")
         guard case let .afterSales(config) = component.content else {
             return XCTFail("SERVICE_AFTER_SALES 必须分派为 .afterSales")
         }
+        XCTAssertEqual(config.titleKey, "service_after_sales_title", "旧 CMS 缺 titleKey 默认显示标题")
         XCTAssertEqual(config.radiusMeters, 8000)
         XCTAssertEqual(config.radiusQueryValue, "8000")
         XCTAssertEqual(config.imageURL?.absoluteString, "https://cdn.example.com/as.png")
@@ -103,6 +104,7 @@ final class ServiceAfterSalesDecodingTests: XCTestCase {
                        "visible=false 忽略；非法配置容错不丢弃组件")
 
         guard case let .afterSales(defaultConfig) = mapped.components[0].content else { return XCTFail() }
+        XCTAssertEqual(defaultConfig.titleKey, "service_after_sales_title", "缺 titleKey 默认显示售后标题")
         XCTAssertEqual(defaultConfig.radiusMeters, 5000)
         XCTAssertNil(defaultConfig.imageURL)
         XCTAssertNil(defaultConfig.imageTarget)
@@ -113,8 +115,114 @@ final class ServiceAfterSalesDecodingTests: XCTestCase {
         for index in [1, 2, 3] {
             guard case let .afterSales(config) = mapped.components[index].content else { return XCTFail() }
             XCTAssertEqual(config.radiusMeters, 5000, "非法半径回退 5000")
+            XCTAssertEqual(config.titleKey, "service_after_sales_title", "缺 titleKey 默认显示售后标题")
         }
-        XCTAssertNil(mapped.components[4].titleKey, "售后组件固定无 titleKey 标题行")
+        guard case let .afterSales(unknownTitleConfig) = mapped.components[4].content else { return XCTFail() }
+        XCTAssertNil(unknownTitleConfig.titleKey, "非白名单 titleKey 安全隐藏，不展示原始 key")
+        XCTAssertNil(mapped.components[4].titleKey, "售后标题状态由 config.titleKey 承载")
+    }
+
+    // MARK: - 标题文案兼容解析（IOS-APP-DSN-CR-048 修订）
+
+    func testAfterSalesTitleKeyMissingNullEmptyValidAndUnknown() throws {
+        let payload = servicePageJSON(releaseId: "sr_title", components: [
+            serviceAfterSalesComponentJSON("title_missing"),
+            serviceAfterSalesComponentJSON("title_null", titleKey: NSNull()),
+            serviceAfterSalesComponentJSON("title_empty", titleKey: ""),
+            serviceAfterSalesComponentJSON("title_blank", titleKey: "   "),
+            serviceAfterSalesComponentJSON("title_valid", titleKey: "service_after_sales_title"),
+            serviceAfterSalesComponentJSON("title_valid_padded", titleKey: " service_after_sales_title "),
+            serviceAfterSalesComponentJSON("title_unknown_fixed", titleKey: "service_after_sales_error"),
+            serviceAfterSalesComponentJSON("title_unknown_custom", titleKey: "custom_after_sales_title")
+        ])
+        let dto = try decodeService(ServicePageDTO.self, payload)
+        XCTAssertEqual(dto.components.count, 8)
+        XCTAssertNil(dto.components[0].titleKey, "缺失字段解码为 nil")
+        XCTAssertNil(dto.components[1].titleKey, "显式 null 解码为 nil")
+        XCTAssertEqual(dto.components[2].titleKey, "", "显式空串保留原始空串语义")
+        XCTAssertEqual(dto.components[3].titleKey, "   ", "空白串保留原始值由映射层归一")
+        XCTAssertEqual(dto.components[4].titleKey, "service_after_sales_title")
+        XCTAssertEqual(dto.components[5].titleKey, " service_after_sales_title ")
+        XCTAssertEqual(dto.components[6].titleKey, "service_after_sales_error")
+        XCTAssertEqual(dto.components[7].titleKey, "custom_after_sales_title")
+
+        let mapped = try ServiceViewStateMapper.mapPage(dto).get()
+        XCTAssertEqual(mapped.components.map(\.id), [
+            "title_missing", "title_null", "title_empty", "title_blank",
+            "title_valid", "title_valid_padded", "title_unknown_fixed", "title_unknown_custom"
+        ])
+        let expectedTitleKeys: [String?] = [
+            "service_after_sales_title", // 缺失字段（旧 CMS）→ 默认显示
+            "service_after_sales_title", // null → 默认显示
+            nil,                         // 显式空串 → 隐藏
+            nil,                         // 空白 → 隐藏
+            "service_after_sales_title", // 合法 key → 显示
+            "service_after_sales_title", // 前后空白归一后合法 → 显示
+            nil,                         // 未知固定文案 key → 安全隐藏
+            nil                          // 未知自定义 key → 安全隐藏
+        ]
+        for (index, expected) in expectedTitleKeys.enumerated() {
+            guard case let .afterSales(config) = mapped.components[index].content else {
+                return XCTFail("index \(index) 应为 afterSales")
+            }
+            XCTAssertEqual(config.titleKey, expected, "titleKey 解析规则 index \(index)")
+            XCTAssertNil(mapped.components[index].titleKey, "组件层不展示原始 titleKey")
+        }
+    }
+
+    func testAfterSalesConfigTitleDefaultsAndExplicitHidden() {
+        XCTAssertEqual(ServiceAfterSalesConfig().titleKey, "service_after_sales_title",
+                       "无 titleKey 参数时默认显示标题")
+        XCTAssertEqual(ServiceAfterSalesConfig(radiusMeters: 100).titleKey, "service_after_sales_title")
+        XCTAssertEqual(ServiceAfterSalesConfig(titleKey: "service_after_sales_title").titleKey,
+                       "service_after_sales_title")
+        XCTAssertEqual(ServiceAfterSalesConfig(titleKey: " service_after_sales_title ").titleKey,
+                       "service_after_sales_title")
+        XCTAssertNil(ServiceAfterSalesConfig(titleKey: nil).titleKey, "可显式表示隐藏标题")
+        XCTAssertNil(ServiceAfterSalesConfig(titleKey: "").titleKey)
+        XCTAssertNil(ServiceAfterSalesConfig(titleKey: "  ").titleKey)
+        XCTAssertNil(ServiceAfterSalesConfig(titleKey: "unknown_key").titleKey,
+                     "未知 key 安全隐藏不展示原始 key")
+        XCTAssertEqual(ServiceAfterSalesConfig.resolveTitleKey(fromDTO: nil), "service_after_sales_title")
+        XCTAssertNil(ServiceAfterSalesConfig.resolveTitleKey(fromDTO: ""))
+        XCTAssertNil(ServiceAfterSalesConfig.resolveTitleKey(fromDTO: "   "))
+        XCTAssertEqual(ServiceAfterSalesConfig.resolveTitleKey(fromDTO: "service_after_sales_title"),
+                       "service_after_sales_title")
+        XCTAssertNil(ServiceAfterSalesConfig.resolveTitleKey(fromDTO: "service_after_sales_error"))
+    }
+
+    func testComponentTitleKeyRawEmptyDoesNotAffectGridNoticeOrEnergy() throws {
+        let payload = servicePageJSON(releaseId: "sr_title_regression", components: [
+            serviceComponentJSON("grid_empty_title",
+                                 type: "SERVICE_GRID",
+                                 sortNo: 10,
+                                 titleKey: "",
+                                 items: [serviceItemJSON(itemId: "i1", entryKey: "roadside_assistance")]),
+            serviceEnergyComponentJSON("energy_empty_title",
+                                       sortNo: 20,
+                                       titleKey: ""),
+            serviceComponentJSON("notice_empty_title",
+                                 type: "SERVICE_NOTICE",
+                                 sortNo: 30,
+                                 titleKey: "",
+                                 bodyKey: "service_notice_body"),
+            serviceAfterSalesComponentJSON("after_sales_missing_title", sortNo: 40)
+        ])
+        let dto = try decodeService(ServicePageDTO.self, payload)
+        XCTAssertEqual(dto.components[0].titleKey, "", "DTO 保留显式空串")
+        XCTAssertEqual(dto.components[1].titleKey, "")
+        XCTAssertEqual(dto.components[2].titleKey, "")
+        XCTAssertNil(dto.components[3].titleKey)
+
+        let mapped = try ServiceViewStateMapper.mapPage(dto).get()
+        XCTAssertEqual(mapped.components.map(\.id), [
+            "grid_empty_title", "energy_empty_title", "notice_empty_title", "after_sales_missing_title"
+        ])
+        XCTAssertNil(mapped.components[0].titleKey, "grid 空 titleKey 仍按既有归一隐藏")
+        XCTAssertNil(mapped.components[1].titleKey, "SERVICE_ENERGY 空 titleKey 行为不变")
+        XCTAssertNil(mapped.components[2].titleKey, "notice 空 titleKey 仍按既有归一隐藏")
+        guard case let .afterSales(config) = mapped.components[3].content else { return XCTFail() }
+        XCTAssertEqual(config.titleKey, "service_after_sales_title", "售后缺字段默认显示标题")
     }
 
     func testUnknownComponentAndLegacyCMSWithoutAfterSalesStillRenderOtherComponents() throws {

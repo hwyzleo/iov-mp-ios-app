@@ -8,7 +8,8 @@
 //  - 运营图片（Kingfisher，缺失 / 失败显示占位，不伪造图片）+ imageTarget 点击区域
 //  - 最近门店卡片（两行紧凑排版：名称+状态 / 地址+距离 + 预约按钮）+ storeTarget / bookingTarget 独立点击区域
 //  - 更多附近售后门店入口（仅配置有效 moreTarget 时显示）
-//  - 加载 / 空态 / 错误重试 / 位置提示；无 titleKey 标题行；无假数据
+//  - 组件顶部标题行（config.titleKey，默认「售后服务」，显式空串/未知 key 隐藏不占间距）
+//  - 加载 / 空态 / 错误重试 / 位置提示；无假数据
 //
 
 import SwiftUI
@@ -26,6 +27,11 @@ struct ServiceAfterSalesComponentView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
+            if let title = ServiceL10n.optionalText(for: config.titleKey) {
+                Text(verbatim: title)
+                    .font(AppTheme.fonts.title1)
+                    .foregroundColor(AppTheme.colors.textPrimary)
+            }
             imageArea
             content
             moreEntry

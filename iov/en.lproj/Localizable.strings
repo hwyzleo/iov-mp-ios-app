@@ -999,6 +999,7 @@
 "feedback_detail_image_expired_hint" = "Image links expire; pull to refresh after expiration";
 "feedback_detail_image_load_failed" = "Failed to load image, tap to retry";
 // IOS-APP-DSN-CR-048 after-sales service component and native pages
+"service_after_sales_title" = "After-Sales Service";
 "service_after_sales_booking" = "Book";
 "service_after_sales_paused" = "Not accepting orders";
 "service_after_sales_more" = "More nearby service centers";

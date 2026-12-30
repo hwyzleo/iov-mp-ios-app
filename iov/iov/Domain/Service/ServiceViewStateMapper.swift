@@ -71,8 +71,10 @@ enum ServiceViewStateMapper {
                                                       rawType: raw.type,
                                                       isDynamicData: false)
             case "SERVICE_AFTER_SALES":
-                // MKT-CMS-DSN-CR-016 / IOS-APP-DSN-CR-048：组件层零条目、平铺配置、无 titleKey。
+                // MKT-CMS-DSN-CR-016 修订 / IOS-APP-DSN-CR-048 修订：组件层零条目、平铺配置；
+                // titleKey 区分缺失/null（默认显示 service_after_sales_title）与显式空串（隐藏）。
                 let config = ServiceAfterSalesConfig(
+                    titleKey: ServiceAfterSalesConfig.resolveTitleKey(fromDTO: raw.titleKey),
                     radiusMeters: raw.radiusMeters,
                     imageUrl: raw.imageUrl,
                     imageTarget: ServiceAfterSalesTargetParser.clickableTarget(from: raw.imageTarget),
