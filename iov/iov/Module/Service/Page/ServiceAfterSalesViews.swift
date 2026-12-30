@@ -6,7 +6,7 @@
 //
 //  服务页售后服务组件视图：
 //  - 运营图片（Kingfisher，缺失 / 失败显示占位，不伪造图片）+ imageTarget 点击区域
-//  - 最近门店卡片（名称 / 地址 / distanceMeters / displayLabel / 预约按钮）+ storeTarget / bookingTarget 独立点击区域
+//  - 最近门店卡片（两行紧凑排版：名称+状态 / 地址+距离 + 预约按钮）+ storeTarget / bookingTarget 独立点击区域
 //  - 更多附近售后门店入口（moreTarget）
 //  - 加载 / 空态 / 错误重试 / 位置提示；无 titleKey 标题行；无假数据
 //
@@ -291,10 +291,9 @@ private struct ServiceAfterSalesStoreCard: View {
             }) {
                 Text(verbatim: ServiceL10n.text(for: "service_after_sales_booking",
                                                 fallbackKey: "service_after_sales_booking"))
-                    .font(AppTheme.fonts.subtext.weight(.semibold))
                     .frame(maxWidth: .infinity)
             }
-            .buttonStyle(AppSecondaryButtonStyle())
+            .buttonStyle(ServiceAfterSalesBookingButtonStyle())
             .disabled(!ServiceAfterSalesPresenter.canBook(store, config: config))
             .opacity(ServiceAfterSalesPresenter.canBook(store, config: config) ? 1 : 0.5)
         }
@@ -315,29 +314,47 @@ private struct ServiceAfterSalesStoreCard: View {
                     .font(AppTheme.fonts.body.weight(.semibold))
                     .foregroundColor(AppTheme.colors.textPrimary)
                     .fixedSize(horizontal: false, vertical: true)
-                Spacer(minLength: 0)
-                if config.storeTarget != nil {
-                    AppIcon(systemName: "chevron.right",
-                            size: 12,
-                            tint: AppTheme.colors.brand)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                if let label = store.displayLabel, !label.isEmpty {
+                    Text(verbatim: label)
+                        .font(.system(size: 11, weight: .semibold))
+                        .foregroundColor(AppTheme.colors.brand)
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 3)
+                        .background(AppTheme.colors.brand.opacity(0.12))
+                        .clipShape(RoundedRectangle(cornerRadius: AppTheme.layout.radiusBadge, style: .continuous))
+                        .fixedSize(horizontal: true, vertical: false)
+                        .multilineTextAlignment(.trailing)
+                        .layoutPriority(1)
                 }
             }
-            if let label = store.displayLabel, !label.isEmpty {
-                Text(verbatim: label)
-                    .font(.system(size: 11, weight: .semibold))
-                    .foregroundColor(AppTheme.colors.brand)
-                    .padding(.horizontal, 8)
-                    .padding(.vertical, 3)
-                    .background(AppTheme.colors.brand.opacity(0.12))
-                    .clipShape(RoundedRectangle(cornerRadius: AppTheme.layout.radiusBadge, style: .continuous))
+            HStack(alignment: .top, spacing: 8) {
+                Text(verbatim: store.address ?? unknownText)
+                    .font(AppTheme.fonts.subtext)
+                    .foregroundColor(AppTheme.colors.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                Text(verbatim: ServiceAfterSalesPresenter.distanceDisplayText(meters: store.distanceMeters))
+                    .font(AppTheme.fonts.subtext.weight(.semibold))
+                    .foregroundColor(AppTheme.colors.textPrimary)
+                    .fixedSize(horizontal: true, vertical: false)
+                    .multilineTextAlignment(.trailing)
+                    .layoutPriority(1)
             }
-            Text(verbatim: store.address ?? unknownText)
-                .font(AppTheme.fonts.subtext)
-                .foregroundColor(AppTheme.colors.textSecondary)
-                .fixedSize(horizontal: false, vertical: true)
-            Text(verbatim: ServiceAfterSalesPresenter.distanceDisplayText(meters: store.distanceMeters))
-                .font(AppTheme.fonts.subtext.weight(.semibold))
-                .foregroundColor(AppTheme.colors.textPrimary)
         }
+    }
+}
+
+// MARK: - 预约按钮样式
+
+private struct ServiceAfterSalesBookingButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(AppTheme.fonts.subtext.weight(.semibold))
+            .foregroundColor(AppTheme.colors.onBrand)
+            .frame(maxWidth: .infinity)
+            .frame(height: 40)
+            .background(configuration.isPressed ? AppTheme.colors.brandPressed : AppTheme.colors.brand)
+            .clipShape(RoundedRectangle(cornerRadius: AppTheme.layout.radiusCard, style: .continuous))
     }
 }

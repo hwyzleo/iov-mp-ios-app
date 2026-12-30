@@ -385,6 +385,55 @@ final class ServiceAfterSalesRoutesPagesTests: XCTestCase {
         XCTAssertFalse(apiSource.contains("book("))
     }
 
+    // MARK: - 最近门店卡片排版与预约按钮样式（IOS-APP-DSN-CR-048）
+
+    func testNearestStoreCardTwoLineLayoutAndBookingButtonStyle() throws {
+        let component = try source("Module/Service/Page/ServiceAfterSalesViews.swift")
+        guard let cardStart = component.range(of: "private struct ServiceAfterSalesStoreCard: View")?.lowerBound,
+              let styleStart = component.range(of: "// MARK: - 预约按钮样式")?.lowerBound else {
+            return XCTFail("缺少最近门店卡片或预约按钮样式")
+        }
+        let card = String(component[cardStart..<styleStart])
+        let buttonStyle = String(component[styleStart...])
+
+        // 两行紧凑排版：第 1 行名称 + 状态，第 2 行地址 + 距离；移除独立状态徽标行与距离行
+        guard let infoStart = card.range(of: "private var storeInfo: some View")?.lowerBound else {
+            return XCTFail("缺少门店信息区")
+        }
+        let info = String(card[infoStart...])
+        XCTAssertEqual(info.components(separatedBy: "HStack").count - 1, 2, "门店信息应为两行 HStack 排版")
+        XCTAssertTrue(info.contains("store.name ?? store.shortName ?? unknownText"))
+        XCTAssertTrue(info.contains("if let label = store.displayLabel, !label.isEmpty"))
+        XCTAssertTrue(info.contains("Text(verbatim: label)"))
+        XCTAssertFalse(info.contains("\"OPEN\""), "状态文案必须使用接口原值，不得硬编码")
+        XCTAssertFalse(info.contains("\"PAUSED\""), "状态文案必须使用接口原值，不得硬编码")
+        XCTAssertFalse(info.contains("\"UNKNOWN\""), "状态文案必须使用接口原值，不得硬编码")
+        XCTAssertFalse(info.contains("chevron.right"), "状态入列后不再展示行尾 chevron 抢位")
+        XCTAssertTrue(info.contains("store.address ?? unknownText"))
+        XCTAssertTrue(info.contains("ServiceAfterSalesPresenter.distanceDisplayText(meters: store.distanceMeters)"),
+                      "距离复用 Presenter 输出，不二次计算")
+        XCTAssertTrue(info.contains(".multilineTextAlignment(.trailing)"), "状态与距离右对齐")
+        XCTAssertTrue(info.contains(".layoutPriority(1)"), "状态与距离优先布局不被地址挤压")
+        XCTAssertTrue(info.contains(".fixedSize(horizontal: true, vertical: false)"), "状态与距离不换行不挤压")
+        XCTAssertTrue(card.contains(".contentShape(Rectangle())"), "门店信息区保持 storeTarget 可点")
+
+        // 预约按钮：品牌填充 + onBrand 文本 + radiusCard + 高度 40pt，禁用态行为不变
+        XCTAssertTrue(buttonStyle.contains("AppTheme.colors.brand"))
+        XCTAssertTrue(buttonStyle.contains("AppTheme.colors.onBrand"))
+        XCTAssertTrue(buttonStyle.contains("AppTheme.layout.radiusCard"))
+        XCTAssertTrue(buttonStyle.contains(".frame(height: 40)"), "预约按钮高度约 38–40pt，低于 minTouchTarget 56")
+        XCTAssertFalse(buttonStyle.contains("minTouchTarget"), "预约按钮不得回落到 56pt 触控高度")
+        XCTAssertTrue(card.contains(".buttonStyle(ServiceAfterSalesBookingButtonStyle())"))
+        XCTAssertFalse(card.contains("AppSecondaryButtonStyle"), "最近门店卡片预约按钮不再复用 56pt 次级按钮")
+        XCTAssertTrue(card.contains("if ServiceAfterSalesPresenter.canBook(store, config: config) {"))
+        XCTAssertTrue(card.contains("onBookingTap()"))
+        XCTAssertTrue(card.contains(".disabled(!ServiceAfterSalesPresenter.canBook(store, config: config))"))
+        XCTAssertTrue(card.contains(".opacity(ServiceAfterSalesPresenter.canBook(store, config: config) ? 1 : 0.5)"))
+        XCTAssertTrue(card.contains("service_after_sales_paused"), "暂停文案保留")
+        XCTAssertFalse(component.contains("立即预约"))
+        XCTAssertFalse(component.contains("预约逻辑"))
+    }
+
     func testAfterSalesPagesAndServiceKeepNoPollingTimers() throws {
         for relative in [
             "Domain/Service/ServiceAfterSalesService.swift",
