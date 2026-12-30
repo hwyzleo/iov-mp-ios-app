@@ -434,6 +434,56 @@ final class ServiceAfterSalesRoutesPagesTests: XCTestCase {
         XCTAssertFalse(component.contains("预约逻辑"))
     }
 
+    // MARK: - 二次优化：去掉最后位置行 / 更多入口仅可跳转时显示（IOS-APP-DSN-CR-048）
+
+    func testComponentHasNoLastKnownRowAboveStoreCard() throws {
+        let component = try source("Module/Service/Page/ServiceAfterSalesViews.swift")
+        guard let contentStart = component.range(of: "private var content: some View")?.lowerBound,
+              let contentEnd = component.range(of: "private func messageBlock")?.lowerBound else {
+            return XCTFail("缺少状态内容区")
+        }
+        let content = String(component[contentStart..<contentEnd])
+        guard let storeBranchStart = content.range(of: "if let store = content.nearestStore {")?.lowerBound,
+              let storeBranchEnd = content.range(of: "} else {")?.lowerBound else {
+            return XCTFail("缺少最近门店分支")
+        }
+        let storeBranch = String(content[storeBranchStart..<storeBranchEnd])
+        XCTAssertTrue(storeBranch.contains("ServiceAfterSalesStoreCard"), "有最近门店直接渲染门店卡片")
+        XCTAssertFalse(storeBranch.contains("ServiceAfterSalesLastKnownRow"), "门店卡片上方不再展示最后位置行")
+        XCTAssertFalse(storeBranch.contains("service_after_sales_location_last_known"))
+        XCTAssertFalse(storeBranch.contains("content.location.isStale"), "视图不再按 stale 分支渲染位置提示行")
+        XCTAssertFalse(storeBranch.contains("onRefresh"), "门店卡片上方不再渲染非 stale 刷新按钮行")
+        XCTAssertFalse(storeBranch.contains("Button"), "门店卡片上方不再渲染额外按钮")
+    }
+
+    func testMoreEntryRendersOnlyWhenMoreTargetConfigured() throws {
+        let component = try source("Module/Service/Page/ServiceAfterSalesViews.swift")
+        guard let entryStart = component.range(of: "private var moreEntry: some View")?.lowerBound,
+              let entryEnd = component.range(of: "private var moreLabel")?.lowerBound else {
+            return XCTFail("缺少更多入口")
+        }
+        let entry = String(component[entryStart..<entryEnd])
+        XCTAssertTrue(entry.contains("if config.moreTarget != nil"), "仅配置有效 moreTarget 时显示入口")
+        XCTAssertTrue(entry.contains("Button(action: onMoreTap)"), "可跳转时点击行为不变")
+        XCTAssertTrue(entry.contains(".accessibilityAddTraits(.isButton)"), "可点入口保持按钮语义")
+        XCTAssertFalse(entry.contains("else"), "无 moreTarget 时整行不渲染，不保留禁用占位")
+        XCTAssertFalse(entry.contains("isClickable: false"), "不再渲染不可点占位样式")
+        XCTAssertFalse(entry.contains(".isStaticText"), "不再渲染静态占位语义")
+
+        let labelStart = component.range(of: "private var moreLabel", options: .backwards)
+        let label = String(component[(labelStart?.lowerBound ?? component.startIndex)...])
+        XCTAssertTrue(label.contains("AppTheme.colors.brand"), "可点入口保持品牌色")
+        XCTAssertFalse(label.contains("textTertiary"), "不再保留不可点灰色样式")
+        XCTAssertFalse(label.contains("fillSubtle"), "不再保留不可点浅底样式")
+
+        // 配置层：NONE / 未配置解析为 nil，H5 / NATIVE 保留为可跳转
+        XCTAssertNil(ServiceAfterSalesConfig(moreTarget: nil).moreTarget)
+        XCTAssertNil(ServiceAfterSalesConfig(moreTarget: .none).moreTarget)
+        XCTAssertNotNil(ServiceAfterSalesConfig(moreTarget: .h5(URL(string: "https://example.com/more")!)).moreTarget)
+        XCTAssertNotNil(ServiceAfterSalesConfig(moreTarget: .native(routeCode: "service.aftersales.storeList",
+                                                                   params: [:])).moreTarget)
+    }
+
     func testAfterSalesPagesAndServiceKeepNoPollingTimers() throws {
         for relative in [
             "Domain/Service/ServiceAfterSalesService.swift",

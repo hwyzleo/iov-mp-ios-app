@@ -7,7 +7,7 @@
 //  服务页售后服务组件视图：
 //  - 运营图片（Kingfisher，缺失 / 失败显示占位，不伪造图片）+ imageTarget 点击区域
 //  - 最近门店卡片（两行紧凑排版：名称+状态 / 地址+距离 + 预约按钮）+ storeTarget / bookingTarget 独立点击区域
-//  - 更多附近售后门店入口（moreTarget）
+//  - 更多附近售后门店入口（仅配置有效 moreTarget 时显示）
 //  - 加载 / 空态 / 错误重试 / 位置提示；无 titleKey 标题行；无假数据
 //
 
@@ -93,20 +93,6 @@ struct ServiceAfterSalesComponentView: View {
 
         case let .content(content):
             if let store = content.nearestStore {
-                if content.location.isStale {
-                    ServiceAfterSalesLastKnownRow(location: content.location, onRefresh: onRefresh)
-                } else {
-                    HStack {
-                        Spacer(minLength: 0)
-                        Button(action: onRefresh) {
-                            Text(verbatim: ServiceL10n.text(for: "service_after_sales_retry",
-                                                            fallbackKey: "service_after_sales_retry"))
-                                .font(AppTheme.fonts.subtext.weight(.semibold))
-                                .foregroundColor(AppTheme.colors.brand)
-                        }
-                        .buttonStyle(.plain)
-                    }
-                }
                 ServiceAfterSalesStoreCard(store: store,
                                            config: config,
                                            onStoreTap: onStoreTap,
@@ -181,35 +167,32 @@ struct ServiceAfterSalesComponentView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    // MARK: - 更多入口（独立点击；无门店仍按配置可跳转）
+    // MARK: - 更多入口（独立点击；仅配置有效 moreTarget 时显示，无门店仍按配置可跳转）
 
     @ViewBuilder
     private var moreEntry: some View {
         if config.moreTarget != nil {
             Button(action: onMoreTap) {
-                moreLabel(isClickable: true)
+                moreLabel
             }
             .buttonStyle(.plain)
             .accessibilityAddTraits(.isButton)
-        } else {
-            moreLabel(isClickable: false)
-                .accessibilityAddTraits(.isStaticText)
         }
     }
 
-    private func moreLabel(isClickable: Bool) -> some View {
+    private var moreLabel: some View {
         HStack(spacing: 6) {
             Text(verbatim: ServiceL10n.text(for: "service_after_sales_more",
                                             fallbackKey: "service_after_sales_more"))
                 .font(AppTheme.fonts.subtext.weight(.semibold))
-                .foregroundColor(isClickable ? AppTheme.colors.brand : AppTheme.colors.textTertiary)
+                .foregroundColor(AppTheme.colors.brand)
             AppIcon(systemName: "chevron.right",
                     size: 12,
-                    tint: isClickable ? AppTheme.colors.brand : AppTheme.colors.textTertiary)
+                    tint: AppTheme.colors.brand)
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 8)
-        .background(isClickable ? AppTheme.colors.brand.opacity(0.12) : AppTheme.colors.fillSubtle)
+        .background(AppTheme.colors.brand.opacity(0.12))
         .clipShape(RoundedRectangle(cornerRadius: AppTheme.layout.radiusBadge, style: .continuous))
         .contentShape(Rectangle())
     }

@@ -208,7 +208,17 @@ final class ServiceSourceScanTests: XCTestCase {
         XCTAssertTrue(componentView.contains("KFImage"))
         XCTAssertTrue(componentView.contains("service_after_sales_paused"))
         XCTAssertTrue(componentView.contains("service_after_sales_more"))
-        XCTAssertTrue(componentView.contains("service_after_sales_location_last_known"))
+        XCTAssertTrue(componentView.contains("if config.moreTarget != nil"), "更多入口仅在配置有效跳转目标时显示")
+        XCTAssertFalse(componentView.contains("isClickable: false"), "不渲染更多入口禁用占位")
+        if let contentStart = componentView.range(of: "private var content: some View")?.lowerBound,
+           let contentEnd = componentView.range(of: "private func messageBlock")?.lowerBound {
+            let contentSource = String(componentView[contentStart..<contentEnd])
+            XCTAssertFalse(contentSource.contains("ServiceAfterSalesLastKnownRow"), "门店卡片上方不再展示最后位置行")
+            XCTAssertFalse(contentSource.contains("service_after_sales_location_last_known"), "组件状态内容不再引用最后位置文案 key")
+        } else {
+            XCTFail("缺少状态内容区")
+        }
+        // 最后位置文案 key 保留在中英文 Localizable（已在本地化测试断言中英存在）
         XCTAssertFalse(componentView.contains("CLLocationManager"))
         XCTAssertFalse(componentView.contains("distance(from:"), "不得二次计算距离")
         for rawCode in ["501005", "501001", "501011", "401202"] {
