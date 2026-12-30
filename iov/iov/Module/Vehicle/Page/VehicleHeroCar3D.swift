@@ -252,7 +252,7 @@ struct VehicleHeroCar3D: UIViewRepresentable {
         private var center = simd_float3(0, 0, 0)
         private var elevation: Float = 0.09   // 固定俯仰角（约 5.2°，轻微向下倾斜，不看顶/底）
         private var distance: Float = 6.0
-        private var azimuth: Float = 0.50     // 初始 3/4 方位
+        private var azimuth: Float = .pi       // 初始侧面视角：车头朝左
         private var lift: Float = 0.0         // 全屏页居中显示：目标点即包围盒中心
         private var loadToken = UUID()
         private let loadQueue = DispatchQueue(label: "com.hwyz.iov.vehicle-3d-scene", qos: .userInitiated)

@@ -62,6 +62,8 @@ final class VehicleBodyModel3dSourceScanTests: XCTestCase {
         XCTAssertFalse(view.contains("abs(t.x) > abs(t.y)"), "不得按方向判定拒绝起手（否则斜向/竖向起手无反应）")
         XCTAssertTrue(view.contains("translation(in: view).x"), "只消费横向位移，竖向忽略")
         XCTAssertTrue(view.contains("azimuth -= dx * 0.012"))
+        XCTAssertTrue(view.contains("private var azimuth: Float = .pi"),
+                      "默认加载为车辆侧面视角且车头朝左")
         XCTAssertFalse(view.contains("eulerAngles.y =") && view.contains("handlePinch"),
                        "只允许横向拖动，不实现竖向/缩放交互")
     }
