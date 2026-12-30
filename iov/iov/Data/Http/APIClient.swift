@@ -16,6 +16,8 @@ enum APIAuthMode {
     case currentToken
     /// 刷新令牌接口：仅公共头，不携带 Authorization（避免刷新递归）
     case refreshToken
+    /// 匿名公共接口：仅公共头，不读取/注入 token、不触发刷新（App 版本检查）
+    case anonymous
 }
 
 /// 统一网络抽象（IOS-APP-DSN-CR-036）
@@ -242,6 +244,8 @@ final class APIClient: APIClientProtocol {
         case .currentToken:
             return .success(applying(extraHeaders: endpoint.extraHeaders, to: currentHeaders))
         case .refreshToken:
+            return .success(applying(extraHeaders: endpoint.extraHeaders, to: tspBaseHeaders))
+        case .anonymous:
             return .success(applying(extraHeaders: endpoint.extraHeaders, to: tspBaseHeaders))
         }
     }

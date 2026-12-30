@@ -55,6 +55,7 @@ extension SettingPage {
         var loginAction: (()->Void)?
         var logoutAction: (()->Void)?
         var appVersion: String
+        @ObservedObject private var appVersionManager = AppVersionManager.shared
         @State private var showAlert = false
         @State private var showClearCacheAlert = false
         @State private var cacheSizeDisplay = "0 MB"
@@ -105,6 +106,40 @@ extension SettingPage {
                             }
                             .buttonStyle(.plain)
                             
+                            // 检查更新（IOS-APP-REQ/DSN-CR-049：未登录与已登录均可用）
+                            Button(action: {
+                                _ = appVersionManager.checkManually()
+                            }) {
+                                VStack {
+                                    HStack {
+                                        Text(LocalizedStringKey("app_version_check_update"))
+                                            .foregroundStyle(AppTheme.colors.textPrimary)
+                                            .font(AppTheme.fonts.body)
+                                        Spacer()
+                                        if appVersionManager.isChecking {
+                                            ProgressView()
+                                                .tint(AppTheme.colors.textSecondary)
+                                            Text(LocalizedStringKey("app_version_checking"))
+                                                .foregroundStyle(AppTheme.colors.textSecondary)
+                                                .font(AppTheme.fonts.body)
+                                        } else {
+                                            Text("v\(appVersion)")
+                                                .foregroundStyle(AppTheme.colors.textSecondary)
+                                                .font(AppTheme.fonts.body)
+                                            AppIcon(systemName: "chevron.right")
+                                                .foregroundColor(AppTheme.colors.textSecondary)
+                                                .font(AppTheme.fonts.body)
+                                        }
+                                    }
+                                    .padding(.top, 20)
+                                    Divider()
+                                        .padding(.top, 15)
+                                }
+                                .contentShape(Rectangle())
+                            }
+                            .buttonStyle(.plain)
+                            .disabled(appVersionManager.isChecking)
+
                             // 关于我们
                             Button(action: { 
                                 tapAboutUs?()
@@ -160,6 +195,48 @@ extension SettingPage {
                 .onAppear {
                     refreshCacheSize()
                 }
+                .alert(Text(LocalizedStringKey("tip")), isPresented: manualResultPresentedBinding) {
+                    if isManualResultFailure {
+                        Button(LocalizedStringKey("app_version_retry")) {
+                            appVersionManager.clearManualResult()
+                            _ = appVersionManager.checkManually()
+                        }
+                        Button(LocalizedStringKey("cancel"), role: .cancel) {
+                            appVersionManager.clearManualResult()
+                        }
+                    } else {
+                        Button(LocalizedStringKey("confirm")) {
+                            appVersionManager.clearManualResult()
+                        }
+                    }
+                } message: {
+                    Text(LocalizedStringKey(manualResultMessageKey))
+                }
+            }
+        }
+
+        private var manualResultPresentedBinding: Binding<Bool> {
+            Binding(get: { appVersionManager.manualResult != nil },
+                    set: { isPresented in
+                        if !isPresented {
+                            appVersionManager.clearManualResult()
+                        }
+                    })
+        }
+
+        private var isManualResultFailure: Bool {
+            if case .failure = appVersionManager.manualResult {
+                return true
+            }
+            return false
+        }
+
+        private var manualResultMessageKey: String {
+            switch appVersionManager.manualResult {
+            case let .failure(failure):
+                return failure.messageKey
+            case .upToDate, .none:
+                return "app_version_up_to_date"
             }
         }
         

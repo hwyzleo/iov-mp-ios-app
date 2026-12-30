@@ -1020,3 +1020,21 @@
 "service_after_sales_not_found" = "Service center unavailable";
 "service_after_sales_retry" = "Retry";
 "service_after_sales_distance_unknown" = "Distance unknown";
+
+// IOS-APP-DSN-CR-049 App version management and update prompt
+"app_version_check_update" = "Check for Updates";
+"app_version_checking" = "Checking...";
+"app_version_up_to_date" = "You're on the latest version";
+"app_version_current_version" = "Current version v%@";
+"app_version_optional_title" = "New Version Available";
+"app_version_force_title" = "Update Required";
+"app_version_new_version" = "New version v%@";
+"app_version_go_update" = "Go to App Store";
+"app_version_later" = "Not Now";
+"app_version_store_unavailable" = "Unable to open the App Store. Please check your network or try again later.";
+"app_version_check_failed_network" = "Network error. Please check your connection and try again.";
+"app_version_check_failed_service" = "Service temporarily unavailable. Please try again later.";
+"app_version_check_failed_invalid" = "Invalid response data. Please try again later.";
+"app_version_check_failed_local_version" = "Unable to determine the current version. Please try again later.";
+"app_version_startup_check_failed_notice" = "Unable to check for updates right now";
+"app_version_retry" = "Retry";

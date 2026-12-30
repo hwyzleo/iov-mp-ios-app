@@ -13,6 +13,8 @@ struct ContentView: View {
     @StateObject private var appRouter = AppRouter.shared
     /// 订阅车辆数据版本号，保证车辆增删后 Tab 能自动切换（避免 body 里读非响应式单例）
     @ObservedObject private var vehicleManager = VehicleManager.shared
+    /// App 版本检查全局状态（IOS-APP-DSN-CR-049）：根级强制更新页 / 可选更新 sheet
+    @ObservedObject private var appVersionManager = AppVersionManager.shared
     
     init() {
         // 设置 TabBar 的外观以适配深色主题
@@ -33,6 +35,48 @@ struct ContentView: View {
     }
     
     var body: some View {
+        ZStack {
+            navigationContent
+                .sheet(item: $appRouter.presentedItem) { route in
+                    destinationView(for: route)
+                }
+                .fullScreenCover(item: $appRouter.fullScreenItem) { route in
+                    destinationView(for: route)
+                }
+        }
+        .fullScreenCover(item: $appVersionManager.forceUpdate) { presentation in
+            AppVersionForceUpdateView(presentation: presentation)
+        }
+        .sheet(item: $appVersionManager.optionalUpdate) { presentation in
+            AppVersionOptionalUpdateView(presentation: presentation) {
+                appVersionManager.dismissOptionalUpdate()
+            }
+        }
+        .overlay(alignment: .top) {
+            if let notice = appVersionManager.transientNotice {
+                AppVersionTransientNoticeBanner(messageKey: notice)
+                    .padding(.horizontal, AppTheme.layout.margin)
+                    .padding(.top, 8)
+                    .task(id: notice) {
+                        try? await Task.sleep(nanoseconds: 3_000_000_000)
+                        if appVersionManager.transientNotice == notice {
+                            appVersionManager.dismissTransientNotice()
+                        }
+                    }
+            }
+        }
+        .task {
+            _ = appVersionManager.checkOnColdStartIfNeeded()
+        }
+        .preferredColorScheme(.dark)
+        .background(AppTheme.colors.background.ignoresSafeArea())
+        .onChange(of: appRouter.path) { _ in
+            // 系统返回手势 / 导航栏返回键会直接改 path（不经 pop()），同步类型化路由栈以支持 popTo
+            appRouter.syncStackToPath()
+        }
+    }
+
+    private var navigationContent: some View {
         NavigationStack(path: $appRouter.path) {
             if globalState.needShowLoginPage {
                 LoginPage.buildMobileLogin()
@@ -95,18 +139,6 @@ struct ContentView: View {
                     destinationView(for: route)
                 }
             }
-        }
-        .sheet(item: $appRouter.presentedItem) { route in
-            destinationView(for: route)
-        }
-        .fullScreenCover(item: $appRouter.fullScreenItem) { route in
-            destinationView(for: route)
-        }
-        .preferredColorScheme(.dark)
-        .background(AppTheme.colors.background.ignoresSafeArea())
-        .onChange(of: appRouter.path) { _ in
-            // 系统返回手势 / 导航栏返回键会直接改 path（不经 pop()），同步类型化路由栈以支持 popTo
-            appRouter.syncStackToPath()
         }
     }
     

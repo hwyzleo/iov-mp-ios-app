@@ -506,4 +506,23 @@ extension ExploreActivityPhase {
             return AppTheme.colors.textTertiary
         }
     }
+
+    // MARK: - App 版本管理（IOS-APP-DSN-CR-049）
+    static let app_version_check_update = LocalizedStringKey("app_version_check_update")
+    static let app_version_checking = LocalizedStringKey("app_version_checking")
+    static let app_version_up_to_date = LocalizedStringKey("app_version_up_to_date")
+    static let app_version_current_version = LocalizedStringKey("app_version_current_version")
+    static let app_version_optional_title = LocalizedStringKey("app_version_optional_title")
+    static let app_version_force_title = LocalizedStringKey("app_version_force_title")
+    static let app_version_new_version = LocalizedStringKey("app_version_new_version")
+    static let app_version_go_update = LocalizedStringKey("app_version_go_update")
+    static let app_version_later = LocalizedStringKey("app_version_later")
+    static let app_version_store_unavailable = LocalizedStringKey("app_version_store_unavailable")
+    static let app_version_check_failed_network = LocalizedStringKey("app_version_check_failed_network")
+    static let app_version_check_failed_service = LocalizedStringKey("app_version_check_failed_service")
+    static let app_version_check_failed_invalid = LocalizedStringKey("app_version_check_failed_invalid")
+    static let app_version_check_failed_local_version = LocalizedStringKey("app_version_check_failed_local_version")
+    static let app_version_startup_check_failed_notice = LocalizedStringKey("app_version_startup_check_failed_notice")
+    static let app_version_retry = LocalizedStringKey("app_version_retry")
 }
+

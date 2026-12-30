@@ -1020,3 +1020,21 @@
 "service_after_sales_not_found" = "门店暂不可用";
 "service_after_sales_retry" = "重试";
 "service_after_sales_distance_unknown" = "距离未知";
+
+// IOS-APP-DSN-CR-049 App 版本管理与更新提示
+"app_version_check_update" = "检查更新";
+"app_version_checking" = "检查中…";
+"app_version_up_to_date" = "当前已是最新版本";
+"app_version_current_version" = "当前版本 v%@";
+"app_version_optional_title" = "发现新版本";
+"app_version_force_title" = "需要更新";
+"app_version_new_version" = "新版本 v%@";
+"app_version_go_update" = "前往 App Store";
+"app_version_later" = "暂不更新";
+"app_version_store_unavailable" = "无法打开 App Store，请检查网络或稍后重试";
+"app_version_check_failed_network" = "网络异常，请检查网络后重试";
+"app_version_check_failed_service" = "服务暂不可用，请稍后重试";
+"app_version_check_failed_invalid" = "返回数据异常，请稍后重试";
+"app_version_check_failed_local_version" = "当前版本信息异常，请稍后重试";
+"app_version_startup_check_failed_notice" = "暂时无法检查更新";
+"app_version_retry" = "重试";

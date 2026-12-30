@@ -32,6 +32,7 @@ final class AppDependencies {
     let serviceAPI: ServiceAPI
     let feedbackAPI: FeedbackAPI
     let afterSalesAPI: AfterSalesAPI
+    let appVersionAPI: AppVersionAPI
 
     // 业务服务（组合根统一装配，取代旧 `ServiceContainer` 的按需新建）
     let loginService: LoginServiceProtocol
@@ -44,6 +45,7 @@ final class AppDependencies {
     let serviceEnergyService: ServiceEnergyServiceProtocol
     let feedbackService: FeedbackServiceProtocol
     let afterSalesService: ServiceAfterSalesServiceProtocol
+    let appVersionService: AppVersionServiceProtocol
 
     init(apiClient: any APIClientProtocol) {
         self.apiClient = apiClient
@@ -63,6 +65,7 @@ final class AppDependencies {
         self.serviceAPI = ServiceAPI(client: apiClient)
         self.feedbackAPI = FeedbackAPI(client: apiClient)
         self.afterSalesAPI = AfterSalesAPI(client: apiClient)
+        self.appVersionAPI = AppVersionAPI(client: apiClient)
 
         self.loginService = RealLoginService(api: authAPI)
         self.marketingService = RealMarketingService(api: orderAPI)
@@ -76,6 +79,7 @@ final class AppDependencies {
         self.feedbackService = RealFeedbackService(api: feedbackAPI)
         self.afterSalesService = RealServiceAfterSalesService(afterSalesAPI: afterSalesAPI,
                                                               remoteControlAPI: remoteControlAPI)
+        self.appVersionService = RealAppVersionService(api: appVersionAPI)
     }
 
     private convenience init() {

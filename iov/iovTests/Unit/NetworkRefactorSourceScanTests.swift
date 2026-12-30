@@ -46,9 +46,10 @@ final class NetworkRefactorSourceScanTests: XCTestCase {
             "AuthAPI.swift", "AccountProfileAPI.swift", "OrderAPI.swift", "ExploreAPI.swift",
             "VehicleBindingAPI.swift", "MallAPI.swift", "RemoteControlAPI.swift", "PushAPI.swift",
             "VehicleBodyAPI.swift", "MessageAPI.swift", "CommunityAPI.swift", "PointsAPI.swift",
-            "CrmAPI.swift", "ServiceAPI.swift", "FeedbackAPI.swift", "AfterSalesAPI.swift"
+            "CrmAPI.swift", "ServiceAPI.swift", "FeedbackAPI.swift", "AfterSalesAPI.swift",
+            "AppVersionAPI.swift"
         ]
-        XCTAssertEqual(Set(files), expected, "必须为 16 个分域 API 客户端（CR-036 12 个 + CR-043 CRM + CR-044 Service + CR-046 Feedback + CR-048 AfterSales）")
+        XCTAssertEqual(Set(files), expected, "必须为 17 个分域 API 客户端（CR-036 12 个 + CR-043 CRM + CR-044 Service + CR-046 Feedback + CR-048 AfterSales + CR-049 AppVersion）")
     }
 
     func testAppDependenciesAssemblesAllDomainAPIs() throws {
@@ -57,7 +58,7 @@ final class NetworkRefactorSourceScanTests: XCTestCase {
                          "vehicleBindingAPI", "mallAPI", "remoteControlAPI", "pushAPI",
                          "vehicleBodyAPI", "messageAPI", "communityAPI", "pointsAPI", "crmAPI",
                          "serviceAPI", "feedbackAPI", "feedbackService",
-                         "afterSalesAPI", "afterSalesService"] {
+                         "afterSalesAPI", "afterSalesService", "appVersionAPI", "appVersionService"] {
             XCTAssertTrue(deps.contains("let \(property):"), "组合根必须装配 \(property)")
         }
     }

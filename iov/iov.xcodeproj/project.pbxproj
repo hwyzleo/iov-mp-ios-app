@@ -7,6 +7,23 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		C0500000000000000000B001 /* AppVersionBean.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0500000000000000000A001 /* AppVersionBean.swift */; };
+		C0500000000000000000B002 /* AppVersionAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0500000000000000000A002 /* AppVersionAPI.swift */; };
+		C0500000000000000000B003 /* AppVersionModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0500000000000000000A003 /* AppVersionModels.swift */; };
+		C0500000000000000000B004 /* AppVersionService.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0500000000000000000A004 /* AppVersionService.swift */; };
+		C0500000000000000000B005 /* AppVersionCacheStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0500000000000000000A005 /* AppVersionCacheStore.swift */; };
+		C0500000000000000000B006 /* AppVersionManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0500000000000000000A006 /* AppVersionManager.swift */; };
+		C0500000000000000000B007 /* AppVersionForceUpdateView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0500000000000000000A007 /* AppVersionForceUpdateView.swift */; };
+		C0500000000000000000B008 /* AppVersionOptionalUpdateView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0500000000000000000A008 /* AppVersionOptionalUpdateView.swift */; };
+		C0500000000000000000E101 /* AppVersionTestSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0500000000000000000D001 /* AppVersionTestSupport.swift */; };
+		C0500000000000000000E102 /* AppVersionDTOTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0500000000000000000D002 /* AppVersionDTOTests.swift */; };
+		C0500000000000000000E103 /* AppVersionAPITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0500000000000000000D003 /* AppVersionAPITests.swift */; };
+		C0500000000000000000E104 /* AppVersionServiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0500000000000000000D004 /* AppVersionServiceTests.swift */; };
+		C0500000000000000000E105 /* AppVersionCacheStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0500000000000000000D005 /* AppVersionCacheStoreTests.swift */; };
+		C0500000000000000000E106 /* AppVersionManagerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0500000000000000000D006 /* AppVersionManagerTests.swift */; };
+		C0500000000000000000E107 /* AppVersionViewStateTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0500000000000000000D007 /* AppVersionViewStateTests.swift */; };
+		C0500000000000000000E108 /* AppVersionSourceScanTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0500000000000000000D008 /* AppVersionSourceScanTests.swift */; };
+		C0500000000000000000E109 /* AppVersionFlowIntegrationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0500000000000000000D009 /* AppVersionFlowIntegrationTests.swift */; };
 		C0490000000000000000B001 /* AfterSalesAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0490000000000000000A001 /* AfterSalesAPI.swift */; };
 		C0490000000000000000B002 /* ServiceAfterSalesBean.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0490000000000000000A002 /* ServiceAfterSalesBean.swift */; };
 		C0490000000000000000B003 /* ServiceAfterSalesModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0490000000000000000A003 /* ServiceAfterSalesModels.swift */; };
@@ -1799,6 +1816,23 @@
 		C0460000000000000000A103 /* ServiceEnergyLocationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ServiceEnergyLocationTests.swift"; sourceTree = "<group>"; };
 		C0460000000000000000A104 /* ServiceEnergyContractTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ServiceEnergyContractTests.swift"; sourceTree = "<group>"; };
 		C0460000000000000000A105 /* ServiceEnergyModelIntentTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ServiceEnergyModelIntentTests.swift"; sourceTree = "<group>"; };
+		C0500000000000000000A001 /* AppVersionBean.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AppVersionBean.swift"; sourceTree = "<group>"; };
+		C0500000000000000000A002 /* AppVersionAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AppVersionAPI.swift"; sourceTree = "<group>"; };
+		C0500000000000000000A003 /* AppVersionModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AppVersionModels.swift"; sourceTree = "<group>"; };
+		C0500000000000000000A004 /* AppVersionService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AppVersionService.swift"; sourceTree = "<group>"; };
+		C0500000000000000000A005 /* AppVersionCacheStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AppVersionCacheStore.swift"; sourceTree = "<group>"; };
+		C0500000000000000000A006 /* AppVersionManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AppVersionManager.swift"; sourceTree = "<group>"; };
+		C0500000000000000000A007 /* AppVersionForceUpdateView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AppVersionForceUpdateView.swift"; sourceTree = "<group>"; };
+		C0500000000000000000A008 /* AppVersionOptionalUpdateView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AppVersionOptionalUpdateView.swift"; sourceTree = "<group>"; };
+		C0500000000000000000D001 /* AppVersionTestSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AppVersionTestSupport.swift"; sourceTree = "<group>"; };
+		C0500000000000000000D002 /* AppVersionDTOTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AppVersionDTOTests.swift"; sourceTree = "<group>"; };
+		C0500000000000000000D003 /* AppVersionAPITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AppVersionAPITests.swift"; sourceTree = "<group>"; };
+		C0500000000000000000D004 /* AppVersionServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AppVersionServiceTests.swift"; sourceTree = "<group>"; };
+		C0500000000000000000D005 /* AppVersionCacheStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AppVersionCacheStoreTests.swift"; sourceTree = "<group>"; };
+		C0500000000000000000D006 /* AppVersionManagerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AppVersionManagerTests.swift"; sourceTree = "<group>"; };
+		C0500000000000000000D007 /* AppVersionViewStateTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AppVersionViewStateTests.swift"; sourceTree = "<group>"; };
+		C0500000000000000000D008 /* AppVersionSourceScanTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AppVersionSourceScanTests.swift"; sourceTree = "<group>"; };
+		C0500000000000000000D009 /* AppVersionFlowIntegrationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AppVersionFlowIntegrationTests.swift"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -1912,6 +1946,7 @@
 		35FF51AC741932DC1AA8CB55 /* Integration */ = {
 			isa = PBXGroup;
 			children = (
+				C0500000000000000000D009 /* AppVersionFlowIntegrationTests.swift */,
 				C0430000000000000000D008 /* TestDriveFlowIntegrationTests.swift */,
 				C0260000000000000000D00B /* CommunityFlowIntegrationTests.swift */,
 				C0270000000000000000D006 /* ActivityFlowIntegrationTests.swift */,
@@ -1974,6 +2009,7 @@
 		77774BDDEBE30160BE11502D /* Domain */ = {
 			isa = PBXGroup;
 			children = (
+				C0500000000000000000C001 /* AppVersion */,
 				C0480000000000000000C001 /* Feedback */,
 				C0430000000000000000C001 /* Crm */,
 				C0450000000000000000C001 /* Service */,
@@ -2566,6 +2602,7 @@
 		BFA188012C8412AA004D625D /* Sub */ = {
 			isa = PBXGroup;
 			children = (
+				C0500000000000000000C002 /* AppVersion */,
 				C0480000000000000000C002 /* Feedback */,
 				C0430000000000000000C002 /* TestDrive */,
 				BFA188022C8412B9004D625D /* Message */,
@@ -2771,6 +2808,7 @@
 		BFA188522C8419D1004D625D /* Bean */ = {
 			isa = PBXGroup;
 			children = (
+				C0500000000000000000A001 /* AppVersionBean.swift */,
 				C0460000000000000000A001 /* ServiceEnergyBean.swift */,
 				C0490000000000000000A002 /* ServiceAfterSalesBean.swift */,
 				C0480000000000000000A001 /* FeedbackBean.swift */,
@@ -4439,6 +4477,7 @@
 		C03600000000000000000001 /* API */ = {
 			isa = PBXGroup;
 			children = (
+				C0500000000000000000A002 /* AppVersionAPI.swift */,
 				C0430000000000000000A002 /* CrmAPI.swift */,
 				C0480000000000000000A002 /* FeedbackAPI.swift */,
 				C0490000000000000000A001 /* AfterSalesAPI.swift */,
@@ -4600,6 +4639,7 @@
 		CDD7838A5B3FD7A2E497C197 /* Support */ = {
 			isa = PBXGroup;
 			children = (
+				C0500000000000000000D001 /* AppVersionTestSupport.swift */,
 				C0460000000000000000A101 /* ServiceEnergyTestSupport.swift */,
 				C0480000000000000000D001 /* FeedbackTestSupport.swift */,
 				C0490000000000000000D001 /* ServiceAfterSalesTestSupport.swift */,
@@ -4645,6 +4685,13 @@
 		F61F434E8B472A403A5BBA59 /* Unit */ = {
 			isa = PBXGroup;
 			children = (
+				C0500000000000000000D002 /* AppVersionDTOTests.swift */,
+				C0500000000000000000D003 /* AppVersionAPITests.swift */,
+				C0500000000000000000D004 /* AppVersionServiceTests.swift */,
+				C0500000000000000000D005 /* AppVersionCacheStoreTests.swift */,
+				C0500000000000000000D006 /* AppVersionManagerTests.swift */,
+				C0500000000000000000D007 /* AppVersionViewStateTests.swift */,
+				C0500000000000000000D008 /* AppVersionSourceScanTests.swift */,
 				C0480000000000000000D002 /* FeedbackDecodingTests.swift */,
 				C0490000000000000000D005 /* ServiceAfterSalesRoutesPagesTests.swift */,
 				C0490000000000000000D004 /* ServiceAfterSalesModelIntentTests.swift */,
@@ -5097,11 +5144,39 @@
 		};
 /* End PBXShellScriptBuildPhase section */
 
+		C0500000000000000000C001 /* AppVersion */ = {
+			isa = PBXGroup;
+			children = (
+				C0500000000000000000A003 /* AppVersionModels.swift */,
+				C0500000000000000000A004 /* AppVersionService.swift */,
+				C0500000000000000000A005 /* AppVersionCacheStore.swift */,
+				C0500000000000000000A006 /* AppVersionManager.swift */,
+			);
+			path = AppVersion;
+			sourceTree = "<group>";
+		};
+		C0500000000000000000C002 /* AppVersion */ = {
+			isa = PBXGroup;
+			children = (
+				C0500000000000000000A007 /* AppVersionForceUpdateView.swift */,
+				C0500000000000000000A008 /* AppVersionOptionalUpdateView.swift */,
+			);
+			path = AppVersion;
+			sourceTree = "<group>";
+		};
 /* Begin PBXSourcesBuildPhase section */
 		BFA187662C83111E004D625D /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				C0500000000000000000B001 /* AppVersionBean.swift in Sources */,
+				C0500000000000000000B002 /* AppVersionAPI.swift in Sources */,
+				C0500000000000000000B003 /* AppVersionModels.swift in Sources */,
+				C0500000000000000000B004 /* AppVersionService.swift in Sources */,
+				C0500000000000000000B005 /* AppVersionCacheStore.swift in Sources */,
+				C0500000000000000000B006 /* AppVersionManager.swift in Sources */,
+				C0500000000000000000B007 /* AppVersionForceUpdateView.swift in Sources */,
+				C0500000000000000000B008 /* AppVersionOptionalUpdateView.swift in Sources */,
 				C0490000000000000000B001 /* AfterSalesAPI.swift in Sources */,
 				C0490000000000000000B002 /* ServiceAfterSalesBean.swift in Sources */,
 				C0490000000000000000B003 /* ServiceAfterSalesModels.swift in Sources */,
@@ -5768,6 +5843,15 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				C0500000000000000000E101 /* AppVersionTestSupport.swift in Sources */,
+				C0500000000000000000E102 /* AppVersionDTOTests.swift in Sources */,
+				C0500000000000000000E103 /* AppVersionAPITests.swift in Sources */,
+				C0500000000000000000E104 /* AppVersionServiceTests.swift in Sources */,
+				C0500000000000000000E105 /* AppVersionCacheStoreTests.swift in Sources */,
+				C0500000000000000000E106 /* AppVersionManagerTests.swift in Sources */,
+				C0500000000000000000E107 /* AppVersionViewStateTests.swift in Sources */,
+				C0500000000000000000E108 /* AppVersionSourceScanTests.swift in Sources */,
+				C0500000000000000000E109 /* AppVersionFlowIntegrationTests.swift in Sources */,
 				C0490000000000000000E101 /* ServiceAfterSalesTestSupport.swift in Sources */,
 				C0490000000000000000E102 /* ServiceAfterSalesDecodingTests.swift in Sources */,
 				C0490000000000000000E103 /* ServiceAfterSalesServiceTests.swift in Sources */,
