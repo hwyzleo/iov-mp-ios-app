@@ -437,6 +437,53 @@ final class ServiceEnergyLocationTests: XCTestCase {
         XCTAssertFalse(inline.contains("infoRow"), "旧 infoRow 已移除")
     }
 
+    // MARK: - 底部总数与更多站点同行左右布局（IOS-APP-DSN-CR-045 修订）
+
+    func testFooterPlacesTotalAndMoreEntryOnSameRowWithLeftFlexibleRightFixed() throws {
+        let viewSource = try read(Self.appSourceRoot.appendingPathComponent("Module/Service/Page/ServiceEnergyViews.swift"))
+        guard let footerStart = viewSource.range(of: "private struct ServiceEnergyFooterView: View")?.lowerBound,
+              let footerEnd = viewSource.range(of: "// MARK: - 通用提示")?.lowerBound else {
+            return XCTFail("缺少底部总数 + 更多占位源码区")
+        }
+        let footer = String(viewSource[footerStart..<footerEnd])
+
+        guard let bodyStart = footer.range(of: "var body: some View")?.lowerBound,
+              let bodyEnd = footer.range(of: "private var moreTitle")?.lowerBound else {
+            return XCTFail("缺少 footer body 源码区")
+        }
+        let body = String(footer[bodyStart..<bodyEnd])
+
+        // 同一行左右布局：HStack 取代竖排 VStack
+        XCTAssertTrue(body.contains("HStack(alignment: .center, spacing: 12)"), "底部总数与更多入口需同行左右排布")
+        XCTAssertFalse(body.contains("VStack(alignment: .leading, spacing: 10)"), "footer 不再竖排")
+        XCTAssertTrue(body.contains("Text(verbatim: footerText)"), "左侧展示 footerText")
+        XCTAssertTrue(body.contains(".multilineTextAlignment(.leading)"), "左侧文案 leading 对齐")
+        XCTAssertTrue(body.contains(".fixedSize(horizontal: false, vertical: true)"), "长文案允许换行不截断")
+        XCTAssertTrue(body.contains(".frame(maxWidth: .infinity, alignment: .leading)"), "左侧占满剩余宽度并推右侧入口靠右")
+
+        // 右侧更多入口：可点 / 静态占位分支语义不变，固定宽度优先不被挤压
+        XCTAssertTrue(body.contains("if moreTarget != nil"), "更多站点仅配置有效 moreTarget 时可点")
+        XCTAssertTrue(body.contains("Button(action: onMoreTap)"), "可点更多入口保留原点击回调")
+        XCTAssertTrue(body.contains(".accessibilityLabel(Text(verbatim: moreTitle))"), "可点入口保留无障碍标签")
+        XCTAssertTrue(body.contains(".accessibilityAddTraits(.isButton)"), "可点入口保留按钮语义")
+        XCTAssertTrue(body.contains("moreLabel(isClickable: false)"), "无 target 时保持不可点占位")
+        XCTAssertTrue(body.contains(".accessibilityAddTraits(.isStaticText)"), "占位入口保持静态文本语义")
+        XCTAssertEqual(body.components(separatedBy: ".fixedSize(horizontal: true, vertical: false)").count - 1, 2,
+                       "可点与占位两个分支均固定宽度不被挤压")
+        XCTAssertEqual(body.components(separatedBy: ".layoutPriority(1)").count - 1, 2,
+                       "可点与占位两个分支均优先布局")
+
+        // 左侧文案逻辑保留：empty / noAvailable / total
+        XCTAssertTrue(footer.contains("service_energy_empty"))
+        XCTAssertTrue(footer.contains("service_energy_no_available_count"))
+        XCTAssertTrue(footer.contains("service_energy_total_count"))
+        XCTAssertTrue(footer.contains("String(format: format, radiusStationTotal)"))
+        XCTAssertTrue(footer.contains("String(format: format, total)"))
+        XCTAssertTrue(footer.contains("\"service_energy_more\""))
+        XCTAssertFalse(footer.contains("distance(from:"), "footer 不得二次计算距离")
+        XCTAssertFalse(footer.contains("Timer.scheduledTimer"), "footer 不得定时轮询")
+    }
+
     func testNoPollingTimerInEnergyCode() throws {
         for relative in ["Domain/Service/ServiceEnergyService.swift",
                          "Module/Service/Intent/ServiceIntent.swift",

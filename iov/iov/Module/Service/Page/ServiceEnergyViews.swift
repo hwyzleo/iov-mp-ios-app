@@ -424,11 +424,14 @@ private struct ServiceEnergyFooterView: View {
     var onMoreTap: () -> Void = {}
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        // 底部总数 + 更多入口同行左右排布：左侧文案可换行，右侧入口固定宽度优先不被挤压
+        HStack(alignment: .center, spacing: 12) {
             Text(verbatim: footerText)
                 .font(AppTheme.fonts.subtext)
                 .foregroundColor(AppTheme.colors.textSecondary)
+                .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
 
             if moreTarget != nil {
                 Button(action: onMoreTap) {
@@ -437,10 +440,14 @@ private struct ServiceEnergyFooterView: View {
                 .buttonStyle(.plain)
                 .accessibilityLabel(Text(verbatim: moreTitle))
                 .accessibilityAddTraits(.isButton)
+                .fixedSize(horizontal: true, vertical: false)
+                .layoutPriority(1)
             } else {
                 // 未配置 / NONE / 非法 target：保持不可点占位视觉与语义（避免死入口）
                 moreLabel(isClickable: false)
                     .accessibilityAddTraits(.isStaticText)
+                    .fixedSize(horizontal: true, vertical: false)
+                    .layoutPriority(1)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
